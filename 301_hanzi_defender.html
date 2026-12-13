@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>เกมฝึกเขียนอักษรจีน - 汉语会话301句</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.5/dist/hanzi-writer.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;700&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ป้องกันการเลื่อนหน้าจอหรือซูมขณะใช้นิ้ว/Apple Pencil วาดบน iPad */
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+            font-family: 'Kanit', sans-serif;
+            background-color: #161922;
+        }
+
+        .hanzi-font {
+            font-family: 'Noto Serif SC', 'PingFang SC', 'Microsoft YaHei', 'SimSun', serif;
+        }
+
+        /* ฉากท้องฟ้ายามค่ำคืนสไตล์เดียวกับตัวอย่าง */
+        .night-sky {
+            background: radial-gradient(circle at 82% 18%, rgba(255, 250, 224, 0.14) 0%, rgba(26, 31, 44, 0.95) 35%, #12151e 100%);
+        }
+
+        /* ดวงจันทร์ */
+        .moon {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #fffdf2, #e2dec9);
+            box-shadow: 0 0 28px rgba(255, 250, 210, 0.45);
+        }
+
+        /* เอฟเฟกต์แสงกระพริบของดาว */
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.25; transform: scale(0.9); }
+            50% { opacity: 0.9; transform: scale(1.15); }
+        }
+        .star {
+            position: absolute;
+            background: #fff;
+            border-radius: 50%;
+            animation: twinkle infinite ease-in-out;
+        }
+
+        /* เอฟเฟกต์ตัวละครแพนด้ากระโดดดีใจ */
+        @keyframes pandaJump {
+            0%, 100% { transform: translateY(0) scale(1); }
+            40% { transform: translateY(-16px) scale(1.08); }
+            70% { transform: translateY(-4px) scale(0.96); }
+        }
+        .panda-celebrate {
+            animation: pandaJump 0.45s ease-out;
+        }
+
+        /* เอฟเฟกต์สั่นเมื่อเสียหัวใจ */
+        @keyframes shakeScreen {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-5px); }
+            80% { transform: translateX(5px); }
+        }
+        .shake {
+            animation: shakeScreen 0.35s ease-in-out;
+        }
+
+        /* ปุ่มสไตล์เกมนูนมีมิติ */
+        .game-btn {
+            transition: all 0.12s ease;
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25);
+        }
+        .game-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
+        }
+    </style>
+</head>
+<body class="flex flex-col h-screen w-screen overflow-hidden">
+
+    <!-- ส่วนบน: ฉากท้องฟ้ายามค่ำคืนและตัวอักษรจีนที่ลอยลงมา (52% ของความสูงจอ) -->
+    <div id="skyArea" class="relative w-full h-[52%] night-sky overflow-hidden flex flex-col justify-between border-b-4 border-[#3a3f4d]">
+        
+        <!-- ดวงดาวพื้นหลัง -->
+        <div id="starsContainer" class="absolute inset-0 pointer-events-none"></div>
+
+        <!-- ดวงจันทร์ -->
+        <div class="moon absolute top-5 right-7 pointer-events-none"></div>
+
+        <!-- แถบสถานะด้านบน: คะแนน, หัวใจ 15 ดวง, และปุ่มควบคุมความเร็ว/หยุด -->
+        <div class="relative z-20 flex flex-wrap items-center justify-between px-3 pt-2.5 gap-2">
+            <!-- กล่องด่านและคะแนน -->
+            <div class="flex items-center gap-2 bg-slate-900/80 backdrop-blur-sm border border-slate-700/80 px-3 py-1.5 rounded-2xl text-white shadow-md">
+                <span id="stageBadgeTop" class="bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 text-xs font-bold px-2 py-0.5 rounded-lg">ด่าน 1/4</span>
+                <span id="stageProgressTop" class="text-xs font-semibold text-slate-300">(0/10)</span>
+                <span class="text-slate-600">|</span>
+                <span class="text-amber-400 text-base">★</span>
+                <span id="scoreDisplay" class="text-lg font-bold text-amber-300">0</span>
+            </div>
+
+            <!-- แถบหัวใจ 15 ดวง -->
+            <div class="flex items-center gap-1.5 bg-slate-900/80 backdrop-blur-sm border border-slate-700/80 px-3 py-1.5 rounded-2xl shadow-md max-w-[60%] sm:max-w-none">
+                <div id="heartsContainer" class="flex flex-wrap items-center gap-0.5 text-xs sm:text-sm leading-none"></div>
+                <span id="heartsCountText" class="ml-1.5 text-xs font-bold text-rose-400 whitespace-nowrap">15/15</span>
+            </div>
+
+            <!-- ปุ่มปรับความเร็วและหยุดชั่วคราว -->
+            <div class="flex items-center gap-1.5">
+                <div class="flex items-center bg-indigo-600 text-white text-xs sm:text-sm font-semibold px-2.5 py-1.5 rounded-xl border border-indigo-400/40 shadow-md">
+                    <label for="levelSelectTop" class="mr-1 whitespace-nowrap">ระดับ:</label>
+                    <select id="levelSelectTop" class="bg-indigo-700 text-white font-bold rounded-lg px-1.5 py-0.5 outline-none cursor-pointer">
+                        <option value="1">Lv.1 (เร็วสุด)</option>
+                        <option value="2">Lv.2</option>
+                        <option value="3">Lv.3</option>
+                        <option value="4">Lv.4</option>
+                        <option value="5">Lv.5 (กลาง)</option>
+                        <option value="6">Lv.6</option>
+                        <option value="7">Lv.7</option>
+                        <option value="8" selected>Lv.8 (ช้า)</option>
+                        <option value="9">Lv.9</option>
+                        <option value="10">Lv.10 (ช้าสุด)</option>
+                    </select>
+                </div>
+                <button id="pauseBtn" class="game-btn bg-slate-700 hover:bg-slate-600 text-white text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-xl border border-slate-500/40">
+                    พัก
+                </button>
+            </div>
+        </div>
+
+        <!-- พื้นที่แคนวาสสำหรับแสดงตัวอักษรจีนลอยลงมาและเอฟเฟกต์แสง -->
+        <canvas id="skyCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-10"></canvas>
+
+        <!-- ฉากบ้าน รั้ว และตัวละครแพนด้าด้านล่างของท้องฟ้า -->
+        <div class="relative z-10 w-full h-16 pointer-events-none flex items-end justify-between px-4 sm:px-10">
+            <!-- บ้านสไตล์จีน/ญี่ปุ่นแบบมินิมอลซ้ายมือ -->
+            <div class="w-36 sm:w-48 h-14 bg-[#9e845c] border-t-4 border-[#4b3e2a] rounded-t-sm relative shadow-lg flex items-end justify-center pb-1">
+                <div class="w-16 sm:w-20 h-9 bg-[#f5e7c6] border-2 border-[#4b3e2a] grid grid-cols-3 grid-rows-2">
+                    <div class="border border-[#4b3e2a]/50"></div>
+                    <div class="border border-[#4b3e2a]/50"></div>
+                    <div class="border border-[#4b3e2a]/50"></div>
+                    <div class="border border-[#4b3e2a]/50"></div>
+                    <div class="border border-[#4b3e2a]/50"></div>
+                    <div class="border border-[#4b3e2a]/50"></div>
+                </div>
+            </div>
+
+            <!-- รั้วไม้ตรงกลาง -->
+            <div class="flex-1 h-5 border-t-2 border-b-2 border-[#8c7a62]/70 mx-1 flex justify-around items-end">
+                <div class="w-1 h-6 bg-[#8c7a62]/70"></div>
+                <div class="w-1 h-6 bg-[#8c7a62]/70"></div>
+                <div class="w-1 h-6 bg-[#8c7a62]/70"></div>
+                <div class="w-1 h-6 bg-[#8c7a62]/70"></div>
+                <div class="w-1 h-6 bg-[#8c7a62]/70"></div>
+                <div class="w-1 h-6 bg-[#8c7a62]/70"></div>
+            </div>
+
+            <!-- ตัวละครแพนด้าน้อยนักปราชญ์ด้านขวา -->
+            <div id="pandaMascot" class="relative mb-0.5 mr-2 sm:mr-8 flex flex-col items-center">
+                <svg width="54" height="58" viewBox="0 0 64 68" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- หู -->
+                    <circle cx="18" cy="14" r="7" fill="#1e222d"/>
+                    <circle cx="46" cy="14" r="7" fill="#1e222d"/>
+                    <!-- หมวกบัณฑิต -->
+                    <rect x="23" y="4" width="18" height="7" rx="2" fill="#2d3343"/>
+                    <rect x="19" y="10" width="26" height="3" rx="1.5" fill="#d97706"/>
+                    <!-- หัวแพนด้า -->
+                    <ellipse cx="32" cy="26" rx="18" ry="15" fill="#ffffff" stroke="#1e222d" stroke-width="2.5"/>
+                    <!-- ขอบตาดำ -->
+                    <ellipse cx="24" cy="25" rx="5.5" ry="4.5" transform="rotate(-15 24 25)" fill="#1e222d"/>
+                    <ellipse cx="40" cy="25" rx="5.5" ry="4.5" transform="rotate(15 40 25)" fill="#1e222d"/>
+                    <!-- ลูกตา -->
+                    <circle cx="25" cy="24.5" r="2" fill="#ffffff"/>
+                    <circle cx="39" cy="24.5" r="2" fill="#ffffff"/>
+                    <!-- จมูกและปาก -->
+                    <ellipse cx="32" cy="30" rx="2.8" ry="1.8" fill="#1e222d"/>
+                    <path d="M29 33.5Q32 36 35 33.5" stroke="#1e222d" stroke-width="2" stroke-linecap="round"/>
+                    <!-- ลำตัวชุดจีน -->
+                    <path d="M17 42C17 39 47 39 47 42L51 64H13L17 42Z" fill="#2b3242" stroke="#1e222d" stroke-width="2"/>
+                    <path d="M25 40L32 50L39 40" fill="#ffffff"/>
+                    <!-- หนังสือในมือ -->
+                    <rect x="10" y="45" width="14" height="16" rx="2" fill="#f59e0b" stroke="#1e222d" stroke-width="2"/>
+                    <line x1="17" y1="45" x2="17" y2="61" stroke="#1e222d" stroke-width="1.5"/>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- ส่วนล่าง: กระดานเขียนอักษรจีน (48% ของความสูงจอ) -->
+    <div id="padContainer" class="relative w-full h-[48%] bg-[#f7f7f5] flex flex-col items-center justify-center overflow-hidden">
+        
+        <!-- เส้นประตารางคัดจีน (米字格 - Mi Zi Ge) พร้อมระบบลำดับขีดนำทาง HanziWriter -->
+        <div id="guideBox" class="relative border-2 border-dashed border-slate-300 rounded-2xl flex items-center justify-center bg-white/80 shadow-inner">
+            <!-- เส้นกากบาทและเส้นทแยงมุม -->
+            <div class="pointer-events-none absolute inset-x-0 top-1/2 border-t border-dashed border-slate-200"></div>
+            <div class="pointer-events-none absolute inset-y-0 left-1/2 border-l border-dashed border-slate-200"></div>
+            <svg class="pointer-events-none absolute inset-0 w-full h-full opacity-40" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <line x1="0" y1="0" x2="100" y2="100" stroke="#cbd5e1" stroke-width="0.8" stroke-dasharray="3,3"/>
+                <line x1="100" y1="0" x2="0" y2="100" stroke="#cbd5e1" stroke-width="0.8" stroke-dasharray="3,3"/>
+            </svg>
+            <!-- ลายน้ำสำรองกรณีโหลดข้อมูลขีดไม่สำเร็จ -->
+            <span id="watermarkChar" class="pointer-events-none hanzi-font text-slate-300/65 select-none transition-opacity duration-200 hidden" style="font-size: 160px; line-height: 1;"></span>
+            <!-- พื้นที่แคนวาส/SVG ลำดับขีดนำทางแบบโต้ตอบ -->
+            <div id="hanziWriterTarget" class="relative z-10 w-full h-full flex items-center justify-center"></div>
+        </div>
+
+        <!-- แคนวาสสำรองสำหรับวาดเส้นอิสระ (ใช้เมื่อโหมดลำดับขีดโหลดไม่สำเร็จ) -->
+        <canvas id="drawCanvas" class="hidden absolute inset-0 w-full h-full cursor-crosshair z-10"></canvas>
+
+        <!-- แถบปุ่มเครื่องมือมุมบนของกระดานเขียน -->
+        <div class="absolute top-3 left-3 right-3 z-20 flex items-center justify-between pointer-events-none">
+            <div class="flex items-center gap-1.5 sm:gap-2 pointer-events-auto">
+                <button id="hintToggleBtn" class="game-btn bg-amber-200 hover:bg-amber-300 text-amber-950 border border-amber-400 text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl flex items-center gap-1">
+                    <span>💡</span>
+                    <span id="hintBtnLabel">ลำดับนำทาง: เปิด</span>
+                </button>
+                <button id="demoStrokeBtn" class="game-btn bg-sky-500 hover:bg-sky-600 text-white border border-sky-600 text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl flex items-center gap-1">
+                    <span>✍️</span>
+                    <span>ดูลำดับขีด</span>
+                </button>
+            </div>
+
+            <div class="flex items-center gap-1.5 sm:gap-2 pointer-events-auto">
+                <div id="strokeCounterBadge" class="bg-slate-800/85 text-white text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl">
+                    ขีดที่ 0/0
+                </div>
+                <button id="undoBtn" class="hidden game-btn bg-slate-200 hover:bg-slate-300 text-slate-700 border border-slate-300 text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl">
+                    ↩ ลบขีด
+                </button>
+                <button id="clearBtn" class="game-btn bg-rose-500 hover:bg-rose-600 text-white border border-rose-600 text-xs sm:text-sm font-semibold px-3 sm:px-4 py-2 rounded-xl flex items-center gap-1">
+                    <span>🔄</span>
+                    <span>เริ่มตัวนี้ใหม่</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ข้อความสถานะการตรวจลายมือด้านล่าง -->
+        <div id="feedbackToast" class="pointer-events-none absolute bottom-3 z-20 px-4 py-1.5 rounded-full text-sm font-semibold bg-slate-800/85 text-white opacity-0 transition-opacity duration-200">
+            เขียนตามรอยลำดับขีดได้เลย!
+        </div>
+    </div>
+
+    <!-- หน้าจอเริ่มต้น / จบเกม (Modal Overlay) -->
+    <div id="overlayModal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 text-center shadow-2xl border-4 border-amber-400">
+            <div class="w-20 h-20 mx-auto mb-3 bg-amber-100 rounded-full flex items-center justify-center text-4xl shadow-inner">
+                🐼
+            </div>
+            <h1 id="modalTitle" class="text-2xl sm:text-3xl font-bold text-slate-800 mb-2">
+                ฝึกเขียนอักษรจีน 301 句
+            </h1>
+            <p id="modalSubtitle" class="text-slate-600 text-sm sm:text-base mb-5 leading-relaxed">
+                อักษรจีนเดี่ยวๆ จากบทเรียนจะค่อยๆ ลอยลงมาอย่างต่อเนื่อง<br>
+                ใช้ <span class="font-semibold text-indigo-600">Apple Pencil / นิ้วมือ / เมาส์</span> เขียนตัวอักษรนั้นบนกระดานด้านล่างให้ทันก่อนตกถึงพื้น!
+            </p>
+
+            <div id="finalStatsBox" class="hidden bg-slate-100 rounded-2xl p-4 mb-5">
+                <div class="text-sm text-slate-500">คะแนนรวมที่ทำได้</div>
+                <div id="finalScoreValue" class="text-4xl font-bold text-amber-500 my-1">0</div>
+                <div id="finalCharsCount" class="text-xs text-slate-500">เขียนสำเร็จ 0 ตัวอักษร</div>
+                <div id="solvedCharsList" class="mt-2.5 pt-2.5 border-t border-slate-200 hanzi-font text-base tracking-widest text-emerald-700 font-bold"></div>
+            </div>
+
+            <!-- ตัวเลือกด่านที่ 1 - 4 (ด่านละ 10 ตัว) -->
+            <div class="bg-emerald-50/90 border border-emerald-200 rounded-2xl p-3.5 mb-3.5 text-left">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-sm font-bold text-emerald-950">เลือกด่านฝึกเขียน (ด่านละ 10 ตัว)</span>
+                    <span id="modalStageBadge" class="text-xs font-bold bg-emerald-600 text-white px-2.5 py-0.5 rounded-full">ด่าน 1</span>
+                </div>
+                <div class="grid grid-cols-4 gap-1.5">
+                    <button type="button" data-stage="0" class="stage-select-btn py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-sm">ด่าน 1</button>
+                    <button type="button" data-stage="1" class="stage-select-btn py-2 rounded-xl text-xs font-bold bg-white text-emerald-800 border border-emerald-200">ด่าน 2</button>
+                    <button type="button" data-stage="2" class="stage-select-btn py-2 rounded-xl text-xs font-bold bg-white text-emerald-800 border border-emerald-200">ด่าน 3</button>
+                    <button type="button" data-stage="3" class="stage-select-btn py-2 rounded-xl text-xs font-bold bg-white text-emerald-800 border border-emerald-200">ด่าน 4</button>
+                </div>
+                <div id="modalStagePreview" class="mt-2 text-center hanzi-font text-sm tracking-widest text-emerald-900 bg-white/80 py-1.5 px-2 rounded-xl border border-emerald-100">
+                    你 好 吗 我 很 也 们 她 他 都
+                </div>
+            </div>
+
+            <!-- ตัวเลือกระดับความเร็วการไหล Level 1-10 (เร็วไปช้า) -->
+            <div class="bg-indigo-50/90 border border-indigo-200 rounded-2xl p-3.5 mb-5 text-left">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-sm font-bold text-indigo-950">ระดับการไหล (เร็ว → ช้า)</span>
+                    <span id="modalLevelBadge" class="text-xs font-bold bg-indigo-600 text-white px-2.5 py-0.5 rounded-full">Level 8 (ช้า)</span>
+                </div>
+                <input id="levelSliderModal" type="range" min="1" max="10" value="8" class="w-full accent-indigo-600 cursor-pointer h-2 bg-indigo-200 rounded-lg">
+                <div class="flex justify-between text-[11px] font-semibold text-slate-500 mt-1 px-0.5">
+                    <span>Lv.1 เร็วสุด</span>
+                    <span>Lv.5 กลาง</span>
+                    <span>Lv.10 ช้าสุด</span>
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-2.5">
+                <button id="startGameBtn" class="game-btn w-full py-3.5 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold text-lg rounded-2xl shadow-lg">
+                    เริ่มเล่นทันที ▶
+                </button>
+            </div>
+            <p class="mt-4 text-xs text-slate-400">
+                มีหัวใจทั้งหมด 15 ดวง • แบ่ง 4 ด่าน (ด่านละ 10 ตัวอักษรเดี่ยว)
+            </p>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * แบ่งคลังอักษรจีนเดี่ยวจากหนังสือ 汉语会话301句 (หน้า 14 และหน้า 22)
+         * ออกเป็น 4 ด่าน ด่านละ 10 ตัวอักษรเดี่ยว (ไม่มีคำแปล ไม่มีพินอิน)
+         */
+        const STAGES = [
+            {
+                stage: 1,
+                title: 'ด่าน 1: ทักทายและสรรพนาม',
+                chars: ['你', '好', '吗', '我', '很', '也', '们', '她', '他', '都']
+            },
+            {
+                stage: 2,
+                title: 'ด่าน 2: ครอบครัวและบุคคล',
+                chars: ['来', '爸', '妈', '大', '卫', '玛', '丽', '王', '兰', '刘']
+            },
+            {
+                stage: 3,
+                title: 'ด่าน 3: คำทักทายและตัวเลข 1–3',
+                chars: ['早', '身', '体', '谢', '再', '见', '老', '师', '一', '二']
+            },
+            {
+                stage: 4,
+                title: 'ด่าน 4: ตัวเลขและวันเวลา',
+                chars: ['三', '四', '五', '六', '七', '八', '九', '十', '今', '天']
+            }
+        ];
+
+        // ตั้งค่าสถานะเกม
+        const MAX_HEARTS = 15;
+        // ระดับการไหล Level 1 (เร็วสุด) ถึง Level 10 (ช้าสุด)
+        const LEVEL_PRESETS = [
+            { level: 1, label: 'Level 1 (เร็วสุด)', speed: 56, spawnInterval: 2800 },
+            { level: 2, label: 'Level 2 (เร็วมาก)', speed: 49, spawnInterval: 3200 },
+            { level: 3, label: 'Level 3 (เร็ว)', speed: 43, spawnInterval: 3600 },
+            { level: 4, label: 'Level 4 (ค่อนข้างเร็ว)', speed: 37, spawnInterval: 4000 },
+            { level: 5, label: 'Level 5 (ปานกลาง)', speed: 32, spawnInterval: 4400 },
+            { level: 6, label: 'Level 6 (ปานกลาง-ช้า)', speed: 27, spawnInterval: 4800 },
+            { level: 7, label: 'Level 7 (เริ่มช้า)', speed: 23, spawnInterval: 5200 },
+            { level: 8, label: 'Level 8 (ช้า)', speed: 19, spawnInterval: 5600 },
+            { level: 9, label: 'Level 9 (ช้ามาก)', speed: 15, spawnInterval: 6200 },
+            { level: 10, label: 'Level 10 (ช้าสุด)', speed: 11, spawnInterval: 7000 }
+        ];
+
+        let state = {
+            isRunning: false,
+            isPaused: false,
+            score: 0,
+            hearts: MAX_HEARTS,
+            stageIndex: 0, // ด่านปัจจุบัน (0-3)
+            stageSolvedChars: new Set(), // ตัวอักษรที่เขียนผ่านแล้วในด่านปัจจุบัน (เป้าหมาย 10/10)
+            stageQueue: [], // คิวตัวอักษรที่ยังเหลือในด่าน
+            levelIndex: 7, // ค่าเริ่มต้น: Level 8 (ช้า เขียนตามรอยลำดับขีดทันสบายๆ)
+            fallingItems: [], // รายการอักษรจีนที่กำลังลอยลงมา
+            particles: [], // เอฟเฟกต์ประกายไฟเมื่อเขียนถูก
+            lastTimestamp: 0,
+            timeSinceLastSpawn: 0,
+            showWatermark: true,
+            autoClearTimer: null
+        };
+
+        // อ้างอิง DOM Elements
+        const skyArea = document.getElementById('skyArea');
+        const skyCanvas = document.getElementById('skyCanvas');
+        const skyCtx = skyCanvas.getContext('2d');
+
+        const padContainer = document.getElementById('padContainer');
+        const drawCanvas = document.getElementById('drawCanvas');
+        const drawCtx = drawCanvas.getContext('2d');
+        const guideBox = document.getElementById('guideBox');
+        const watermarkChar = document.getElementById('watermarkChar');
+        const hanziWriterTarget = document.getElementById('hanziWriterTarget');
+        const demoStrokeBtn = document.getElementById('demoStrokeBtn');
+        const strokeCounterBadge = document.getElementById('strokeCounterBadge');
+
+        const stageBadgeTop = document.getElementById('stageBadgeTop');
+        const stageProgressTop = document.getElementById('stageProgressTop');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const heartsContainer = document.getElementById('heartsContainer');
+        const heartsCountText = document.getElementById('heartsCountText');
+        const levelSelectTop = document.getElementById('levelSelectTop');
+        const levelSliderModal = document.getElementById('levelSliderModal');
+        const modalLevelBadge = document.getElementById('modalLevelBadge');
+        const modalStageBadge = document.getElementById('modalStageBadge');
+        const modalStagePreview = document.getElementById('modalStagePreview');
+        const stageSelectBtns = document.querySelectorAll('.stage-select-btn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const hintToggleBtn = document.getElementById('hintToggleBtn');
+        const hintBtnLabel = document.getElementById('hintBtnLabel');
+        const undoBtn = document.getElementById('undoBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const feedbackToast = document.getElementById('feedbackToast');
+        const pandaMascot = document.getElementById('pandaMascot');
+
+        const overlayModal = document.getElementById('overlayModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalSubtitle = document.getElementById('modalSubtitle');
+        const finalStatsBox = document.getElementById('finalStatsBox');
+        const finalScoreValue = document.getElementById('finalScoreValue');
+        const finalCharsCount = document.getElementById('finalCharsCount');
+        const solvedCharsList = document.getElementById('solvedCharsList');
+        const startGameBtn = document.getElementById('startGameBtn');
+        let isNextStageMode = false;
+
+        // ระบบเสียงสังเคราะห์เบาๆ ด้วย Web Audio API (ไม่ต้องพึ่งไฟล์เสียงภายนอก)
+        let audioCtx = null;
+        function playTone(type) {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+                if (type === 'success') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, now); // C5
+                    osc.frequency.setValueAtTime(659.25, now + 0.08); // E5
+                    osc.frequency.setValueAtTime(783.99, now + 0.16); // G5
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+                    osc.start(now);
+                    osc.stop(now + 0.35);
+                } else if (type === 'miss') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.linearRampToValueAtTime(140, now + 0.25);
+                    gain.gain.setValueAtTime(0.16, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+                    osc.start(now);
+                    osc.stop(now + 0.28);
+                } else if (type === 'stroke') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(340, now);
+                    gain.gain.setValueAtTime(0.04, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+                    osc.start(now);
+                    osc.stop(now + 0.05);
+                }
+            } catch (e) {
+                // ข้ามเสียงหากเบราว์เซอร์บล็อก
+            }
+        }
+
+        // สร้างดวงดาวประดับท้องฟ้า
+        function createStars() {
+            const container = document.getElementById('starsContainer');
+            container.innerHTML = '';
+            for (let i = 0; i < 32; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                const size = Math.random() * 2.5 + 1;
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.left = `${Math.random() * 100}%`;
+                star.style.top = `${Math.random() * 82}%`;
+                star.style.animationDuration = `${Math.random() * 3 + 2}s`;
+                star.style.animationDelay = `${Math.random() * 2}s`;
+                container.appendChild(star);
+            }
+        }
+
+        // อัปเดตการแสดงผลหัวใจ 15 ดวง
+        function renderHearts() {
+            heartsContainer.innerHTML = '';
+            for (let i = 0; i < MAX_HEARTS; i++) {
+                const span = document.createElement('span');
+                if (i < state.hearts) {
+                    span.textContent = '❤️';
+                    span.className = 'transition-transform duration-200 scale-100';
+                } else {
+                    span.textContent = '🖤';
+                    span.className = 'opacity-35 scale-90';
+                }
+                heartsContainer.appendChild(span);
+            }
+            heartsCountText.textContent = `${state.hearts}/${MAX_HEARTS}`;
+        }
+
+        // แสดงข้อความแจ้งเตือนสั้นๆ บนกระดาน
+        let toastTimeout = null;
+        function showFeedback(text, colorClass = 'bg-slate-800/85 text-white') {
+            feedbackToast.textContent = text;
+            feedbackToast.className = `pointer-events-none absolute bottom-3 z-20 px-4 py-1.5 rounded-full text-sm font-semibold transition-opacity duration-200 opacity-100 ${colorClass}`;
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                feedbackToast.classList.remove('opacity-100');
+                feedbackToast.classList.add('opacity-0');
+            }, 1400);
+        }
+
+        // ปรับขนาด Canvas ให้คมชัดตาม Retina / iPad Display
+        let writerInstance = null;
+        let activeWriterChar = '';
+        let activeWriterSize = 0;
+        let useFallbackDrawMode = false;
+
+        function resizeCanvases() {
+            const dpr = window.devicePixelRatio || 1;
+
+            // 1. Sky Canvas
+            const skyRect = skyArea.getBoundingClientRect();
+            skyCanvas.width = skyRect.width * dpr;
+            skyCanvas.height = skyRect.height * dpr;
+            skyCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            // 2. Draw Canvas & Guide Box
+            const padRect = padContainer.getBoundingClientRect();
+            drawCanvas.width = padRect.width * dpr;
+            drawCanvas.height = padRect.height * dpr;
+            drawCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            // ปรับขนาดกรอบตารางคัดจีนให้พอดีกับพื้นที่
+            const boxSize = Math.floor(Math.min(padRect.width * 0.72, padRect.height * 0.78, 280));
+            guideBox.style.width = `${boxSize}px`;
+            guideBox.style.height = `${boxSize}px`;
+            watermarkChar.style.fontSize = `${Math.floor(boxSize * 0.82)}px`;
+
+            if (activeWriterChar && Math.abs(boxSize - activeWriterSize) > 6) {
+                setupStrokeOrderBoard(activeWriterChar, true);
+            }
+            if (useFallbackDrawMode) {
+                buildBoardGuideSnapMap();
+                redrawUserStrokes();
+            }
+        }
+
+        // สร้างกระดานลำดับขีดนำทาง (Stroke Order Quiz + Guide) ด้วย HanziWriter
+        function setupStrokeOrderBoard(char, forceRebuild = false) {
+            if (!char) {
+                hanziWriterTarget.innerHTML = '';
+                activeWriterChar = '';
+                strokeCounterBadge.textContent = 'ขีดที่ 0/0';
+                return;
+            }
+            const padRect = padContainer.getBoundingClientRect();
+            const boxSize = Math.floor(Math.min(padRect.width * 0.72, padRect.height * 0.78, 280));
+            if (!forceRebuild && char === activeWriterChar && Math.abs(boxSize - activeWriterSize) <= 6) {
+                return;
+            }
+
+            activeWriterChar = char;
+            activeWriterSize = boxSize;
+
+            if (typeof HanziWriter === 'undefined') {
+                enableFallbackMode(char);
+                return;
+            }
+
+            useFallbackDrawMode = false;
+            drawCanvas.classList.add('hidden');
+            watermarkChar.classList.add('hidden');
+            undoBtn.classList.add('hidden');
+            hanziWriterTarget.innerHTML = '';
+
+            try {
+                writerInstance = HanziWriter.create('hanziWriterTarget', char, {
+                    width: boxSize,
+                    height: boxSize,
+                    padding: Math.floor(boxSize * 0.08),
+                    showOutline: state.showWatermark,
+                    showCharacter: false,
+                    strokeColor: '#1e293b',        // สีหมึกพู่กันสวยคมเมื่อเขียนถูกขีด
+                    outlineColor: '#cbd5e1',       // สีรอยนำทางตัวอักษรทั้งตัว
+                    highlightColor: '#10b981',     // สีเขียวนำทางขีดถัดไปเมื่อเขียนผิดจังหวะหรือกดดูตัวอย่าง
+                    drawingColor: '#0284c7',       // สีเส้นหมึกขณะกำลังลากนิ้ว/ปากกา
+                    drawingWidth: Math.max(14, Math.floor(boxSize * 0.068)),
+                    strokeAnimationSpeed: 1.35,
+                    delayBetweenStrokes: 180,
+                    showHintAfterMisses: 1,        // หากลากผิดทิศ 1 ครั้ง จะแสดงแอนิเมชันนำทางขีดนั้นทันที
+                    highlightOnComplete: true,
+                    leniency: 1.35,                // ผ่อนปรนความคลาดเคลื่อนเล็กน้อยให้เด็กเขียนเข้าเส้นง่าย
+                    onLoadCharDataSuccess: (charData) => {
+                        const totalStrokes = charData.strokes.length;
+                        strokeCounterBadge.textContent = `ขีดที่ 1/${totalStrokes}`;
+                        startStrokeQuiz(char, totalStrokes);
+                    },
+                    onLoadCharDataError: () => {
+                        enableFallbackMode(char);
+                    }
+                });
+            } catch (e) {
+                enableFallbackMode(char);
+            }
+        }
+
+        function startStrokeQuiz(char, totalStrokes) {
+            if (!writerInstance) return;
+            writerInstance.quiz({
+                onCorrectStroke: (strokeData) => {
+                    playTone('stroke');
+                    const nextNum = Math.min(totalStrokes, strokeData.strokeNum + 2);
+                    strokeCounterBadge.textContent = `ขีดที่ ${nextNum}/${totalStrokes}`;
+                },
+                onMistake: () => {
+                    playTone('miss');
+                    showFeedback('ลองลากตามเส้นประสีเขียวดูนะ!', 'bg-amber-600 text-white');
+                },
+                onComplete: () => {
+                    strokeCounterBadge.textContent = `ครบ ${totalStrokes}/${totalStrokes} ขีด!`;
+                    const matchedItem = state.fallingItems.find(i => i.char === char);
+                    if (matchedItem) {
+                        setTimeout(() => handleCharSuccess(matchedItem), 220);
+                    }
+                }
+            });
+        }
+
+        function enableFallbackMode(char) {
+            useFallbackDrawMode = true;
+            drawCanvas.classList.remove('hidden');
+            watermarkChar.classList.remove('hidden');
+            watermarkChar.textContent = state.showWatermark ? char : '';
+            undoBtn.classList.remove('hidden');
+            strokeCounterBadge.textContent = 'โหมดวาดอิสระ';
+            buildBoardGuideSnapMap();
+            redrawUserStrokes();
+        }
+
+        // สร้างแผนที่จุดศูนย์กลางเส้นต้นแบบบนกระดานจริง เพื่อช่วยดึงเส้นเข้าทรงสวย (Magnetic Snap)
+        let snapTargetGrid = null;
+        let snapCanvasW = 0;
+        let snapCanvasH = 0;
+
+        function buildBoardGuideSnapMap() {
+            const padRect = padContainer.getBoundingClientRect();
+            const w = Math.floor(padRect.width);
+            const h = Math.floor(padRect.height);
+            if (w <= 0 || h <= 0) return;
+
+            snapCanvasW = w;
+            snapCanvasH = h;
+            const lowest = [...state.fallingItems].sort((a, b) => b.y - a.y)[0];
+            if (!lowest || !state.showWatermark) {
+                snapTargetGrid = null;
+                return;
+            }
+
+            const off = document.createElement('canvas');
+            off.width = w;
+            off.height = h;
+            const ctx = off.getContext('2d');
+            const boxSize = Math.min(w * 0.72, h * 0.78, 280);
+            ctx.fillStyle = '#000';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.font = `bold ${Math.floor(boxSize * 0.82)}px "Noto Serif SC", "PingFang SC", "Microsoft YaHei", "SimSun", serif`;
+            ctx.fillText(lowest.char, w / 2, h / 2);
+
+            snapTargetGrid = ctx.getImageData(0, 0, w, h).data;
+        }
+
+        // ช่วยปรับพิกัดปากกาให้เรียบเนียนและดึงเข้าหารอยนำทางเล็กน้อยเมื่อเขียนใกล้เส้นต้นแบบ
+        function applySmartSnap(pt, prevPt) {
+            let x = pt.x;
+            let y = pt.y;
+
+            // 1. กรองความสั่นของมือ (Exponential Moving Average)
+            if (prevPt) {
+                x = prevPt.x * 0.32 + x * 0.68;
+                y = prevPt.y * 0.32 + y * 0.68;
+            }
+
+            // 2. หากเปิดรอยนำทาง ให้ดึงเส้นเข้าหารอยต้นแบบอย่างนุ่มนวลในรัศมี 14px
+            if (snapTargetGrid && snapCanvasW > 0 && snapCanvasH > 0) {
+                const cx = Math.round(x);
+                const cy = Math.round(y);
+                const radius = 14;
+                let sumX = 0, sumY = 0, weightSum = 0;
+
+                for (let dy = -radius; dy <= radius; dy += 2) {
+                    const ny = cy + dy;
+                    if (ny < 0 || ny >= snapCanvasH) continue;
+                    for (let dx = -radius; dx <= radius; dx += 2) {
+                        const nx = cx + dx;
+                        if (nx < 0 || nx >= snapCanvasW) continue;
+                        const alpha = snapTargetGrid[(ny * snapCanvasW + nx) * 4 + 3];
+                        if (alpha > 80) {
+                            const dist = Math.hypot(dx, dy);
+                            if (dist <= radius) {
+                                const w = (radius - dist + 1) * (alpha / 255);
+                                sumX += nx * w;
+                                sumY += ny * w;
+                                weightSum += w;
+                            }
+                        }
+                    }
+                }
+
+                if (weightSum > 0) {
+                    const targetX = sumX / weightSum;
+                    const targetY = sumY / weightSum;
+                    // แรงดึง 38% เพื่อให้เขียนเข้าเส้นสวยแต่ยังเป็นธรรมชาติตามมือผู้เล่น
+                    x = x * 0.62 + targetX * 0.38;
+                    y = y * 0.62 + targetY * 0.38;
+                }
+            }
+
+            return { x, y };
+        }
+
+        /**
+         * ระบบตรวจจับลายมืออักษรจีนแบบ Raster Grid Matching (แม่นยำและทำงานทันทีในเบราว์เซอร์)
+         * หลักการ:
+         * 1. แปลงเส้นที่ผู้เล่นวาดบนกระดาน (Normalize & Center) ให้อยู่ในตารางขนาด 64x64 พิกเซล
+         * 2. สร้างภาพต้นแบบของอักษรจีนเป้าหมายแต่ละตัวที่ลอยอยู่บนจอในตาราง 64x64 พิกเซลเช่นกัน
+         * 3. คำนวณค่าความครอบคลุม (Recall: ผู้เล่นเขียนทับเส้นต้นแบบได้ครบแค่ไหน)
+         *    และค่าความแม่นยำ (Precision: เส้นที่วาดออกนอกเส้นต้นแบบมากเกินไปหรือไม่)
+         */
+        const GRID_SIZE = 64;
+        const templateCache = new Map();
+
+        function getCharTemplateGrid(char) {
+            if (templateCache.has(char)) {
+                return templateCache.get(char);
+            }
+
+            const offCanvas = document.createElement('canvas');
+            offCanvas.width = GRID_SIZE;
+            offCanvas.height = GRID_SIZE;
+            const ctx = offCanvas.getContext('2d');
+
+            // วาดอักษรจีนต้นแบบลงตรงกลาง
+            ctx.fillStyle = '#000000';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.font = `bold ${Math.floor(GRID_SIZE * 0.82)}px "Noto Serif SC", "PingFang SC", "Microsoft YaHei", "SimSun", sans-serif`;
+            ctx.fillText(char, GRID_SIZE / 2, GRID_SIZE / 2 + 2);
+
+            const imgData = ctx.getImageData(0, 0, GRID_SIZE, GRID_SIZE).data;
+
+            // หา Bounding Box ของตัวอักษรต้นแบบเพื่อจัดสัดส่วนให้เปรียบเทียบได้แม้เขียนตัวเล็กหรือใหญ่
+            let minX = GRID_SIZE, minY = GRID_SIZE, maxX = 0, maxY = 0;
+            let hasPixels = false;
+            for (let y = 0; y < GRID_SIZE; y++) {
+                for (let x = 0; x < GRID_SIZE; x++) {
+                    const alpha = imgData[(y * GRID_SIZE + x) * 4 + 3];
+                    if (alpha > 50) {
+                        hasPixels = true;
+                        if (x < minX) minX = x;
+                        if (x > maxX) maxX = x;
+                        if (y < minY) minY = y;
+                        if (y > maxY) maxY = y;
+                    }
+                }
+            }
+
+            // วาดใหม่แบบขยายเต็มกรอบมาตรฐาน (Normalized Bounding Box)
+            const normCanvas = document.createElement('canvas');
+            normCanvas.width = GRID_SIZE;
+            normCanvas.height = GRID_SIZE;
+            const nCtx = normCanvas.getContext('2d');
+
+            if (hasPixels) {
+                const w = Math.max(1, maxX - minX + 1);
+                const h = Math.max(1, maxY - minY + 1);
+                const pad = 6;
+                const targetSize = GRID_SIZE - pad * 2;
+                // รักษาสัดส่วน (Aspect Ratio) สำหรับตัวอักษรแบนหรือผอม เช่น 一, 二, 三, 十
+                const scale = Math.min(targetSize / w, targetSize / h);
+                const drawW = w * scale;
+                const drawH = h * scale;
+                const offsetX = (GRID_SIZE - drawW) / 2;
+                const offsetY = (GRID_SIZE - drawH) / 2;
+
+                nCtx.drawImage(offCanvas, minX, minY, w, h, offsetX, offsetY, drawW, drawH);
+            }
+
+            const normData = nCtx.getImageData(0, 0, GRID_SIZE, GRID_SIZE).data;
+            const binaryGrid = new Uint8Array(GRID_SIZE * GRID_SIZE);
+            // สร้าง Dilated Grid (ขยายรัศมีเส้นต้นแบบเล็กน้อยเพื่อเผื่อความคลาดเคลื่อนของลายมือเด็ก)
+            const dilatedGrid = new Uint8Array(GRID_SIZE * GRID_SIZE);
+
+            let totalInk = 0;
+            for (let y = 0; y < GRID_SIZE; y++) {
+                for (let x = 0; x < GRID_SIZE; x++) {
+                    const idx = y * GRID_SIZE + x;
+                    if (normData[idx * 4 + 3] > 60) {
+                        binaryGrid[idx] = 1;
+                        totalInk++;
+                        for (let dy = -3; dy <= 3; dy++) {
+                            for (let dx = -3; dx <= 3; dx++) {
+                                const nx = x + dx;
+                                const ny = y + dy;
+                                if (nx >= 0 && nx < GRID_SIZE && ny >= 0 && ny < GRID_SIZE) {
+                                    dilatedGrid[ny * GRID_SIZE + nx] = 1;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            const result = { binaryGrid, dilatedGrid, totalInk };
+            templateCache.set(char, result);
+            return result;
+        }
+
+        // ตัวแปรและฟังก์ชันสำหรับการวาดเส้นในโหมดสำรอง (Fallback Draw Mode)
+        let strokes = [];
+        let currentStroke = null;
+        let isDrawing = false;
+
+        function getPointerPos(e) {
+            const rect = drawCanvas.getBoundingClientRect();
+            return {
+                x: e.clientX - rect.left,
+                y: e.clientY - rect.top
+            };
+        }
+
+        function redrawUserStrokes() {
+            const rect = drawCanvas.getBoundingClientRect();
+            drawCtx.clearRect(0, 0, rect.width, rect.height);
+
+            const allStrokes = currentStroke ? [...strokes, currentStroke] : strokes;
+            drawCtx.strokeStyle = '#1e293b';
+            drawCtx.lineCap = 'round';
+            drawCtx.lineJoin = 'round';
+            drawCtx.lineWidth = 10;
+
+            for (const stroke of allStrokes) {
+                if (!stroke || stroke.length === 0) continue;
+                drawCtx.beginPath();
+                drawCtx.moveTo(stroke[0].x, stroke[0].y);
+                if (stroke.length === 1) {
+                    drawCtx.lineTo(stroke[0].x + 0.1, stroke[0].y + 0.1);
+                } else {
+                    for (let i = 1; i < stroke.length - 1; i++) {
+                        const midX = (stroke[i].x + stroke[i + 1].x) / 2;
+                        const midY = (stroke[i].y + stroke[i + 1].y) / 2;
+                        drawCtx.quadraticCurveTo(stroke[i].x, stroke[i].y, midX, midY);
+                    }
+                    const last = stroke[stroke.length - 1];
+                    drawCtx.lineTo(last.x, last.y);
+                }
+                drawCtx.stroke();
+            }
+        }
+
+        function clearBoard() {
+            strokes = [];
+            currentStroke = null;
+            isDrawing = false;
+            redrawUserStrokes();
+
+            if (!useFallbackDrawMode && activeWriterChar) {
+                setupStrokeOrderBoard(activeWriterChar, true);
+            }
+        }
+
+        drawCanvas.addEventListener('pointerdown', (e) => {
+            if (!state.isRunning || state.isPaused || !useFallbackDrawMode) return;
+            e.preventDefault();
+            drawCanvas.setPointerCapture(e.pointerId);
+            isDrawing = true;
+            const rawPt = getPointerPos(e);
+            const snappedPt = applySmartSnap(rawPt, null);
+            currentStroke = [snappedPt];
+            playTone('stroke');
+            redrawUserStrokes();
+        });
+
+        drawCanvas.addEventListener('pointermove', (e) => {
+            if (!isDrawing || !currentStroke) return;
+            e.preventDefault();
+            const rawPt = getPointerPos(e);
+            const prevPt = currentStroke[currentStroke.length - 1];
+            const dist = Math.hypot(rawPt.x - prevPt.x, rawPt.y - prevPt.y);
+            if (dist >= 1.5) {
+                const snappedPt = applySmartSnap(rawPt, prevPt);
+                currentStroke.push(snappedPt);
+                redrawUserStrokes();
+            }
+        });
+
+        function finishStroke(e) {
+            if (!isDrawing) return;
+            isDrawing = false;
+            if (currentStroke && currentStroke.length > 0) {
+                strokes.push(currentStroke);
+            }
+            currentStroke = null;
+            redrawUserStrokes();
+            if (useFallbackDrawMode && state.fallingItems.length > 0) {
+                evaluateFallbackDrawing();
+            }
+        }
+
+        drawCanvas.addEventListener('pointerup', finishStroke);
+        drawCanvas.addEventListener('pointercancel', finishStroke);
+
+        // ตรวจจับลายมือในโหมดสำรอง (กรณีโหลดข้อมูลลำดับขีดไม่สำเร็จ)
+        function evaluateFallbackDrawing() {
+            const rect = drawCanvas.getBoundingClientRect();
+            const off = document.createElement('canvas');
+            off.width = GRID_SIZE;
+            off.height = GRID_SIZE;
+            const ctx = off.getContext('2d');
+
+            let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+            for (const stroke of strokes) {
+                for (const pt of stroke) {
+                    if (pt.x < minX) minX = pt.x;
+                    if (pt.x > maxX) maxX = pt.x;
+                    if (pt.y < minY) minY = pt.y;
+                    if (pt.y > maxY) maxY = pt.y;
+                }
+            }
+            if (!isFinite(minX)) return;
+
+            const w = Math.max(12, maxX - minX);
+            const h = Math.max(12, maxY - minY);
+            const pad = 6;
+            const scale = Math.min((GRID_SIZE - pad * 2) / w, (GRID_SIZE - pad * 2) / h);
+            const offsetX = (GRID_SIZE - w * scale) / 2;
+            const offsetY = (GRID_SIZE - h * scale) / 2;
+
+            ctx.strokeStyle = '#000';
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.lineWidth = 3.5;
+            for (const stroke of strokes) {
+                if (stroke.length === 0) continue;
+                ctx.beginPath();
+                ctx.moveTo((stroke[0].x - minX) * scale + offsetX, (stroke[0].y - minY) * scale + offsetY);
+                for (let i = 1; i < stroke.length; i++) {
+                    ctx.lineTo((stroke[i].x - minX) * scale + offsetX, (stroke[i].y - minY) * scale + offsetY);
+                }
+                ctx.stroke();
+            }
+
+            const drawnData = ctx.getImageData(0, 0, GRID_SIZE, GRID_SIZE).data;
+            let bestItem = null;
+            let bestScore = 0;
+
+            for (const item of state.fallingItems) {
+                const tpl = getCharTemplateGrid(item.char);
+                let hitTemplate = 0;
+                let drawnPixels = 0;
+                let onTargetPixels = 0;
+
+                for (let i = 0; i < GRID_SIZE * GRID_SIZE; i++) {
+                    const isDrawn = drawnData[i * 4 + 3] > 50;
+                    if (isDrawn) {
+                        drawnPixels++;
+                        if (tpl.dilatedGrid[i]) onTargetPixels++;
+                    }
+                    if (tpl.binaryGrid[i]) {
+                        let covered = false;
+                        const x = i % GRID_SIZE;
+                        const y = Math.floor(i / GRID_SIZE);
+                        for (let dy = -2; dy <= 2 && !covered; dy++) {
+                            for (let dx = -2; dx <= 2; dx++) {
+                                const nx = x + dx, ny = y + dy;
+                                if (nx >= 0 && nx < GRID_SIZE && ny >= 0 && ny < GRID_SIZE) {
+                                    if (drawnData[(ny * GRID_SIZE + nx) * 4 + 3] > 50) {
+                                        covered = true;
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                        if (covered) hitTemplate++;
+                    }
+                }
+
+                if (drawnPixels < 15 || tpl.totalInk === 0) continue;
+                const recall = hitTemplate / tpl.totalInk;
+                const precision = onTargetPixels / drawnPixels;
+                const combined = recall * 0.55 + precision * 0.45;
+                if (recall >= 0.58 && precision >= 0.52 && combined > bestScore) {
+                    bestScore = combined;
+                    bestItem = item;
+                }
+            }
+
+            if (bestItem) {
+                handleCharSuccess(bestItem);
+            }
+        }
+
+        // สร้างเอฟเฟกต์ประกายดาวเมื่อเขียนตัวอักษรสำเร็จ
+        function spawnBurstParticles(x, y) {
+            const colors = ['#fbbf24', '#34d399', '#60a5fa', '#f472b6', '#ffffff'];
+            for (let i = 0; i < 18; i++) {
+                const angle = (Math.PI * 2 * i) / 18 + (Math.random() - 0.5) * 0.3;
+                const speed = 60 + Math.random() * 110;
+                state.particles.push({
+                    x: x,
+                    y: y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    radius: 2.5 + Math.random() * 2.5,
+                    alpha: 1,
+                    color: colors[i % colors.length]
+                });
+            }
+        }
+
+        // จัดการเมื่อเขียนอักษรจีนถูกต้อง
+        function handleCharSuccess(item) {
+            playTone('success');
+
+            // สร้างเอฟเฟกต์ดาวกระจายตรงตำแหน่งตัวอักษร
+            spawnBurstParticles(item.x, item.y);
+
+            // ลบตัวอักษรนั้นออกจากหน้าจอ
+            state.fallingItems = state.fallingItems.filter(i => i.id !== item.id);
+
+            // เพิ่มคะแนนและบันทึกความคืบหน้าของด่าน
+            state.score += 1;
+            scoreDisplay.textContent = state.score;
+            state.stageSolvedChars.add(item.char);
+            updateStageUI();
+
+            // แพนด้ากระโดดดีใจ
+            pandaMascot.classList.remove('panda-celebrate');
+            void pandaMascot.offsetWidth;
+            pandaMascot.classList.add('panda-celebrate');
+
+            // ล้างกระดานอัตโนมัติอย่างรวดเร็วเพื่อให้เขียนตัวถัดไปได้ทันที
+            clearBoard();
+
+            // ตรวจสอบว่าเขียนครบทั้ง 10 ตัวในด่านนี้หรือยัง
+            if (state.stageSolvedChars.size >= 10) {
+                if (state.stageIndex < STAGES.length - 1) {
+                    // แสดงหน้าจอชื่นชมและสรุปคะแนนประจำด่าน ก่อนให้กดไปด่านถัดไป
+                    showStageCompleteModal(state.stageIndex);
+                } else {
+                    // ผ่านครบทั้ง 4 ด่าน (40 ตัวอักษร)
+                    winAllStages();
+                }
+                return;
+            }
+
+            showFeedback(`เยี่ยมมาก! "${item.char}" (${state.stageSolvedChars.size}/10)`, 'bg-emerald-600 text-white');
+
+            // หากบนหน้าจอไม่มีตัวอักษรเหลืออยู่เลย ให้ปล่อยตัวใหม่ทันทีไม่ต้องรอ
+            if (state.fallingItems.length === 0) {
+                spawnCharacter();
+                state.timeSinceLastSpawn = 0;
+            }
+        }
+
+        // อัปเดตตัวอักษรลายน้ำและกระดานลำดับขีดนำทาง (ตัวที่อยู่ต่ำสุดบนจอ)
+        let lastWatermarkChar = '';
+        function updateWatermark() {
+            if (state.fallingItems.length === 0) {
+                watermarkChar.textContent = '';
+                if (lastWatermarkChar !== '') {
+                    lastWatermarkChar = '';
+                    snapTargetGrid = null;
+                    setupStrokeOrderBoard('');
+                }
+                return;
+            }
+            // เลือกตัวอักษรที่อยู่ต่ำสุด (ใกล้ถึงพื้นที่สุด) เป็นเป้าหมายหลักบนกระดาน
+            const lowest = [...state.fallingItems].sort((a, b) => b.y - a.y)[0];
+            const nextChar = lowest ? lowest.char : '';
+            if (nextChar !== lastWatermarkChar) {
+                lastWatermarkChar = nextChar;
+                setupStrokeOrderBoard(nextChar, true);
+            }
+        }
+
+        // สุ่มหยิบตัวอักษรจากด่านปัจจุบัน (10 ตัวต่อด่าน) โดยไม่ซ้ำตัวที่เขียนผ่านแล้ว
+        function getNextChar() {
+            const currentStageChars = STAGES[state.stageIndex].chars;
+            const remainingChars = currentStageChars.filter(c => !state.stageSolvedChars.has(c));
+            if (remainingChars.length === 0) {
+                return currentStageChars[0];
+            }
+
+            // พยายามเลือกตัวที่ยังไม่ได้ลอยอยู่บนจอในขณะนี้ก่อน
+            const onScreenChars = new Set(state.fallingItems.map(i => i.char));
+            const notOnScreen = remainingChars.filter(c => !onScreenChars.has(c));
+            const pool = notOnScreen.length > 0 ? notOnScreen : remainingChars;
+
+            return pool[Math.floor(Math.random() * pool.length)];
+        }
+
+        // เตรียมข้อมูลด่าน (ด่านละ 10 ตัว)
+        function initStage(stageIdx) {
+            state.stageIndex = Math.min(STAGES.length - 1, Math.max(0, stageIdx));
+            state.stageSolvedChars = new Set();
+            state.fallingItems = [];
+            lastWatermarkChar = '';
+            updateStageUI();
+        }
+
+        function updateStageUI() {
+            const currentStage = STAGES[state.stageIndex];
+            if (stageBadgeTop) stageBadgeTop.textContent = `ด่าน ${currentStage.stage}/4`;
+            if (stageProgressTop) stageProgressTop.textContent = `(${state.stageSolvedChars.size}/10)`;
+        }
+
+        // ปล่อยตัวอักษรจีนใหม่ลงมาจากด้านบน
+        function spawnCharacter() {
+            const skyRect = skyArea.getBoundingClientRect();
+            const margin = 56;
+            const usableWidth = Math.max(120, skyRect.width - margin * 2);
+            const char = getNextChar();
+
+            // พยายามหาตำแหน่ง X ที่ไม่ทับกับตัวที่เพิ่งปล่อยลงมา
+            let x = margin + Math.random() * usableWidth;
+            for (let attempt = 0; attempt < 8; attempt++) {
+                const candidateX = margin + Math.random() * usableWidth;
+                const tooClose = state.fallingItems.some(item => item.y < 110 && Math.abs(item.x - candidateX) < 68);
+                if (!tooClose) {
+                    x = candidateX;
+                    break;
+                }
+            }
+
+            state.fallingItems.push({
+                id: Date.now() + Math.random(),
+                char: char,
+                x: x,
+                y: 36,
+                swayPhase: Math.random() * Math.PI * 2
+            });
+
+            updateWatermark();
+        }
+
+        // ลูปหลักของเกม (Animation & Physics Loop)
+        function gameLoop(timestamp) {
+            if (!state.isRunning) return;
+
+            if (!state.lastTimestamp) state.lastTimestamp = timestamp;
+            const dt = Math.min((timestamp - state.lastTimestamp) / 1000, 0.1);
+            state.lastTimestamp = timestamp;
+
+            if (!state.isPaused) {
+                const preset = LEVEL_PRESETS[state.levelIndex];
+                const skyRect = skyArea.getBoundingClientRect();
+                const groundY = skyRect.height - 46; // ระดับพื้น/รั้วด้านล่าง
+
+                // นับเวลาเพื่อปล่อยตัวอักษรใหม่ต่อเนื่องโดยไม่ต้องรอตัวเก่าหาย
+                state.timeSinceLastSpawn += dt * 1000;
+                if (state.timeSinceLastSpawn >= preset.spawnInterval) {
+                    spawnCharacter();
+                    state.timeSinceLastSpawn = 0;
+                }
+
+                // อัปเดตตำแหน่งอักษรที่ลอยลงมา
+                for (let i = state.fallingItems.length - 1; i >= 0; i--) {
+                    const item = state.fallingItems[i];
+                    item.y += preset.speed * dt;
+                    item.swayPhase += dt * 1.4;
+
+                    // ตรวจสอบว่าตกถึงพื้นหรือยัง
+                    if (item.y >= groundY) {
+                        state.fallingItems.splice(i, 1);
+                        handleCharMissed(item);
+                    }
+                }
+
+                // อัปเดตเอฟเฟกต์ประกายแสง
+                for (let i = state.particles.length - 1; i >= 0; i--) {
+                    const p = state.particles[i];
+                    p.x += p.vx * dt;
+                    p.y += p.vy * dt;
+                    p.alpha -= dt * 1.8;
+                    if (p.alpha <= 0) {
+                        state.particles.splice(i, 1);
+                    }
+                }
+
+                updateWatermark();
+            }
+
+            renderSkyCanvas();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // วาดตัวอักษรจีนลอยลงมาบนท้องฟ้า (อักษรเดี่ยวล้วน ไม่มีพินอิน ไม่มีคำแปล)
+        function renderSkyCanvas() {
+            const skyRect = skyArea.getBoundingClientRect();
+            skyCtx.clearRect(0, 0, skyRect.width, skyRect.height);
+            const groundY = skyRect.height - 46;
+
+            // วาดตัวอักษรจีนแต่ละตัว
+            for (const item of state.fallingItems) {
+                const swayX = Math.sin(item.swayPhase) * 6;
+                const drawX = item.x + swayX;
+                const drawY = item.y;
+
+                // คำนวณระยะใกล้พื้นเพื่อเปลี่ยนสีเตือนเล็กน้อยเมื่อใกล้ตกพื้น
+                const progress = Math.min(1, Math.max(0, drawY / groundY));
+                const isDanger = progress > 0.78;
+
+                // วงแสงนุ่มๆ รอบตัวอักษรจีน
+                const glowRadius = 34;
+                const grad = skyCtx.createRadialGradient(drawX, drawY, 4, drawX, drawY, glowRadius);
+                if (isDanger) {
+                    grad.addColorStop(0, 'rgba(251, 113, 133, 0.28)');
+                    grad.addColorStop(1, 'rgba(251, 113, 133, 0)');
+                } else {
+                    grad.addColorStop(0, 'rgba(255, 255, 255, 0.16)');
+                    grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                }
+                skyCtx.fillStyle = grad;
+                skyCtx.beginPath();
+                skyCtx.arc(drawX, drawY, glowRadius, 0, Math.PI * 2);
+                skyCtx.fill();
+
+                // วาดตัวอักษรจีนเดี่ยวสีขาวสว่างคมชัด
+                skyCtx.save();
+                skyCtx.font = 'bold 44px "Noto Serif SC", "PingFang SC", "Microsoft YaHei", serif';
+                skyCtx.textAlign = 'center';
+                skyCtx.textBaseline = 'middle';
+                skyCtx.shadowColor = isDanger ? 'rgba(244, 63, 94, 0.85)' : 'rgba(255, 255, 255, 0.55)';
+                skyCtx.shadowBlur = 12;
+                skyCtx.fillStyle = isDanger ? '#fecdd3' : '#ffffff';
+                skyCtx.fillText(item.char, drawX, drawY);
+                skyCtx.restore();
+            }
+
+            // วาดเอฟเฟกต์ประกายดาวกระจายเมื่อเขียนสำเร็จ
+            for (const p of state.particles) {
+                skyCtx.save();
+                skyCtx.globalAlpha = Math.max(0, p.alpha);
+                skyCtx.fillStyle = p.color;
+                skyCtx.beginPath();
+                skyCtx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                skyCtx.fill();
+                skyCtx.restore();
+            }
+        }
+
+        // จัดการเมื่อตัวอักษรตกถึงพื้น (เสียหัวใจ 1 ดวง)
+        function handleCharMissed(item) {
+            playTone('miss');
+            state.hearts = Math.max(0, state.hearts - 1);
+            renderHearts();
+
+            // เอฟเฟกต์หน้าจอสั่นเบาๆ
+            skyArea.classList.remove('shake');
+            void skyArea.offsetWidth;
+            skyArea.classList.add('shake');
+
+            showFeedback(`พลาดตัว "${item.char}" (-1 ❤️)`, 'bg-rose-600 text-white');
+
+            if (state.hearts <= 0) {
+                endGame();
+                return;
+            }
+
+            // หากไม่มีตัวอักษรบนจอแล้ว ให้ปล่อยตัวใหม่ทันทีและล้างกระดานสำหรับตัวใหม่
+            clearBoard();
+            if (state.fallingItems.length === 0) {
+                spawnCharacter();
+                state.timeSinceLastSpawn = 0;
+            } else {
+                updateWatermark();
+            }
+        }
+
+        // ตั้งค่าระดับการไหล Level 1 - 10 (เร็วไปช้า)
+        function setFlowLevel(levelNum) {
+            const clamped = Math.min(10, Math.max(1, parseInt(levelNum, 10) || 8));
+            state.levelIndex = clamped - 1;
+            const preset = LEVEL_PRESETS[state.levelIndex];
+            if (levelSelectTop) levelSelectTop.value = String(clamped);
+            if (levelSliderModal) levelSliderModal.value = String(clamped);
+            if (modalLevelBadge) modalLevelBadge.textContent = preset.label;
+        }
+
+        // เริ่มเกมใหม่ หรือเริ่มด่านถัดไปต่อเนื่อง
+        function startGame() {
+            overlayModal.classList.add('hidden');
+            finalStatsBox.classList.add('hidden');
+
+            if (!isNextStageMode) {
+                state.score = 0;
+                state.hearts = MAX_HEARTS;
+                scoreDisplay.textContent = '0';
+                renderHearts();
+            }
+
+            isNextStageMode = false;
+            state.isRunning = true;
+            state.isPaused = false;
+            pauseBtn.textContent = 'พัก';
+            state.particles = [];
+            state.lastTimestamp = 0;
+            state.timeSinceLastSpawn = 0;
+
+            initStage(state.stageIndex);
+            clearBoard();
+            resizeCanvases();
+
+            // ปล่อยตัวอักษรแรกทันที
+            spawnCharacter();
+            showFeedback(`เริ่ม ${STAGES[state.stageIndex].title}!`, 'bg-emerald-600 text-white');
+            requestAnimationFrame(gameLoop);
+        }
+
+        // แสดงหน้าต่างชื่นชมและสรุปคะแนนเมื่อจบแต่ละด่าน (ครบ 10 ตัว)
+        function showStageCompleteModal(completedStageIdx) {
+            state.isRunning = false;
+            const completedStage = STAGES[completedStageIdx];
+            const nextStageIdx = completedStageIdx + 1;
+
+            // คำนวณคำชื่นชมและดาวตามจำนวนหัวใจที่เหลือ
+            let praiseTitle = `ยอดเยี่ยม! ผ่านด่านที่ ${completedStage.stage} แล้ว 🎉`;
+            let starsText = '⭐⭐⭐';
+            if (state.hearts >= 13) {
+                praiseTitle = `สุดยอดอัจฉริยะ! ผ่านด่านที่ ${completedStage.stage} ไร้ที่ติ 🏆`;
+                starsText = '⭐⭐⭐ (ยอดเยี่ยมมาก!)';
+            } else if (state.hearts >= 8) {
+                praiseTitle = `เก่งมาก! ผ่านด่านที่ ${completedStage.stage} สำเร็จ 🎉`;
+                starsText = '⭐⭐ (ทำได้ดีมาก!)';
+            } else {
+                praiseTitle = `สำเร็จแล้ว! ผ่านด่านที่ ${completedStage.stage} 💪`;
+                starsText = '⭐ (พยายามได้ดีมาก!)';
+            }
+
+            modalTitle.textContent = praiseTitle;
+            modalSubtitle.innerHTML = `ระดับความสำเร็จ: <span class="font-bold text-amber-500">${starsText}</span><br>หัวใจคงเหลือ <span class="font-bold text-rose-500">${state.hearts}/${MAX_HEARTS}</span> ดวง`;
+
+            finalStatsBox.classList.remove('hidden');
+            finalScoreValue.textContent = state.score;
+            finalCharsCount.textContent = `เขียนผ่านครบ 10/10 ตัวอักษรใน ${completedStage.title}`;
+            solvedCharsList.textContent = Array.from(state.stageSolvedChars).join('  ');
+
+            // เตรียมปุ่มสำหรับไปด่านถัดไป
+            isNextStageMode = true;
+            selectStageModal(nextStageIdx);
+            startGameBtn.textContent = `ไปด่านที่ ${nextStageIdx + 1} ต่อเลย ▶`;
+            overlayModal.classList.remove('hidden');
+        }
+
+        // แสดงหน้าต่างยินดีเมื่อผ่านครบทั้ง 4 ด่าน (40 ตัวอักษร)
+        function winAllStages() {
+            state.isRunning = false;
+            modalTitle.textContent = 'สุดยอด! ผ่านครบทั้ง 4 ด่านแล้ว 🏆';
+            modalSubtitle.innerHTML = `คุณเขียนอักษรจีนครบทั้ง 40 ตัวจากบทเรียนสำเร็จแล้ว!<br>หัวใจคงเหลือ <span class="font-bold text-rose-500">${state.hearts}/${MAX_HEARTS}</span> ดวง`;
+
+            finalStatsBox.classList.remove('hidden');
+            finalScoreValue.textContent = state.score;
+            finalCharsCount.textContent = 'พิชิตครบทุกด่าน (40/40 ตัวอักษร)';
+            solvedCharsList.textContent = Array.from(state.stageSolvedChars).join('  ');
+
+            isNextStageMode = false;
+            selectStageModal(0);
+            startGameBtn.textContent = 'เริ่มเล่นใหม่ตั้งแต่ด่าน 1 ▶';
+            overlayModal.classList.remove('hidden');
+        }
+
+        // แสดงหน้าต่างเมื่อหัวใจหมด (Game Over)
+        function endGame() {
+            state.isRunning = false;
+            const currentStage = STAGES[state.stageIndex];
+            modalTitle.textContent = 'หัวใจหมดแล้ว ลองใหม่อีกครั้งนะ 🐼';
+            modalSubtitle.innerHTML = `คุณมาถึง <span class="font-bold text-emerald-600">${currentStage.title}</span><br>กดปุ่มด้านล่างเพื่อเริ่มฝึกเขียนใหม่ได้เลย!`;
+
+            finalStatsBox.classList.remove('hidden');
+            finalScoreValue.textContent = state.score;
+            finalCharsCount.textContent = `เขียนสำเร็จในด่านนี้ ${state.stageSolvedChars.size}/10 ตัวอักษร`;
+            const solvedArr = Array.from(state.stageSolvedChars);
+            solvedCharsList.textContent = solvedArr.length > 0 ? solvedArr.join('  ') : 'สู้ๆ นะ ลองเขียนตามรอยนำทางดู!';
+
+            isNextStageMode = false;
+            startGameBtn.textContent = `เริ่มเล่นด่านที่ ${currentStage.stage} ใหม่ ▶`;
+            overlayModal.classList.remove('hidden');
+        }
+
+        // เลือกด่านในหน้าต่าง Modal
+        function selectStageModal(idx) {
+            const clamped = Math.min(STAGES.length - 1, Math.max(0, idx));
+            state.stageIndex = clamped;
+            const stageObj = STAGES[clamped];
+
+            if (modalStageBadge) modalStageBadge.textContent = `ด่าน ${stageObj.stage}`;
+            if (modalStagePreview) modalStagePreview.textContent = stageObj.chars.join(' ');
+
+            stageSelectBtns.forEach((btn, bIdx) => {
+                if (bIdx === clamped) {
+                    btn.className = 'stage-select-btn py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-sm';
+                } else {
+                    btn.className = 'stage-select-btn py-2 rounded-xl text-xs font-bold bg-white text-emerald-800 border border-emerald-200';
+                }
+            });
+        }
+
+        startGameBtn.addEventListener('click', startGame);
+
+        stageSelectBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const idx = parseInt(btn.getAttribute('data-stage'), 10) || 0;
+                selectStageModal(idx);
+                if (isNextStageMode) {
+                    startGameBtn.textContent = `เล่นด่านที่ ${idx + 1} ต่อเลย ▶`;
+                }
+            });
+        });
+
+        // ควบคุมแถบเลือกระดับความเร็ว Level 1-10
+        if (levelSliderModal) {
+            levelSliderModal.addEventListener('input', (e) => {
+                setFlowLevel(e.target.value);
+            });
+        }
+        if (levelSelectTop) {
+            levelSelectTop.addEventListener('change', (e) => {
+                setFlowLevel(e.target.value);
+                if (state.isRunning) {
+                    showFeedback(`ปรับความเร็วเป็น ${LEVEL_PRESETS[state.levelIndex].label}`, 'bg-indigo-600 text-white');
+                }
+            });
+        }
+
+        // ปุ่มหยุดชั่วคราว (พัก / เล่นต่อ)
+        pauseBtn.addEventListener('click', () => {
+            if (!state.isRunning) return;
+            state.isPaused = !state.isPaused;
+            pauseBtn.textContent = state.isPaused ? 'เล่นต่อ' : 'พัก';
+            showFeedback(state.isPaused ? '⏸ หยุดพักชั่วคราว' : '▶ เล่นต่อ!', 'bg-slate-800/90 text-white');
+        });
+
+        // ปุ่มเปิด/ปิดรอยลำดับนำทาง
+        hintToggleBtn.addEventListener('click', () => {
+            state.showWatermark = !state.showWatermark;
+            hintBtnLabel.textContent = state.showWatermark ? 'ลำดับนำทาง: เปิด' : 'ลำดับนำทาง: ปิด';
+            if (activeWriterChar) {
+                setupStrokeOrderBoard(activeWriterChar, true);
+            }
+            if (useFallbackDrawMode) {
+                watermarkChar.textContent = state.showWatermark ? activeWriterChar : '';
+                buildBoardGuideSnapMap();
+            }
+        });
+
+        // ปุ่มดูตัวอย่างลำดับขีด (Animation)
+        demoStrokeBtn.addEventListener('click', () => {
+            if (!activeWriterChar) return;
+            if (!useFallbackDrawMode && writerInstance) {
+                writerInstance.animateCharacter({
+                    onComplete: () => {
+                        setupStrokeOrderBoard(activeWriterChar, true);
+                    }
+                });
+            } else {
+                showFeedback(`ตัวอักษรเป้าหมาย: "${activeWriterChar}"`, 'bg-sky-600 text-white');
+            }
+        });
+
+        // ปุ่มลบขีดล่าสุด (ในโหมดสำรอง) และปุ่มล้างกระดานเริ่มตัวนี้ใหม่
+        undoBtn.addEventListener('click', () => {
+            if (useFallbackDrawMode && strokes.length > 0) {
+                strokes.pop();
+                redrawUserStrokes();
+            }
+        });
+
+        clearBtn.addEventListener('click', () => {
+            clearBoard();
+            showFeedback('ล้างกระดานแล้ว เขียนใหม่ได้เลย!', 'bg-slate-800/85 text-white');
+        });
+
+        // รองรับการปรับขนาดหน้าจอหรือหมุนจอ iPad
+        window.addEventListener('resize', resizeCanvases);
+        window.addEventListener('load', () => {
+            selectStageModal(0);
+            setFlowLevel(8);
+            createStars();
+            renderHearts();
+            resizeCanvases();
+        });
+    </script>
+</body>
+</html>
