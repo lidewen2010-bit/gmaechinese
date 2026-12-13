@@ -87,6 +87,13 @@ create trigger on_gmae_auth_user_created
 after insert on auth.users
 for each row execute procedure public.handle_new_gmae_user();
 
+
+-- Explicit Data API privileges for authenticated members (RLS policies still restrict rows).
+grant usage on schema public to authenticated;
+grant select, update on public.profiles to authenticated;
+grant select, insert, update on public.learning_progress to authenticated;
+grant usage, select on sequence public.learning_progress_id_seq to authenticated;
+
 -- After a trusted teacher account has registered, promote it manually:
 -- update public.profiles set role = 'teacher'
 -- where id = 'PASTE-THAT-USER-UUID-HERE';
