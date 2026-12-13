@@ -44,7 +44,33 @@ function speak(t){if(!('speechSynthesis'in window)){alert('เบราว์เ
 document.querySelectorAll('[data-say]').forEach(b=>b.addEventListener('click',()=>speak(b.dataset.say)));
 const answers=[1,0,2,1];let selected={};document.querySelectorAll('.task').forEach(task=>task.querySelectorAll('.choice').forEach(btn=>btn.addEventListener('click',()=>{task.querySelectorAll('.choice').forEach(x=>x.classList.remove('selected'));btn.classList.add('selected');selected[task.dataset.q]=Number(btn.dataset.v);task.querySelector('.result').textContent='เลือกคำตอบแล้ว';})));
 const score=document.getElementById('score'),bar=document.getElementById('progress'),progressText=document.getElementById('progressText');
-document.getElementById('check').addEventListener('click',()=>{if(Object.keys(selected).length!==4){score.style.display='block';score.textContent='กรุณาตอบให้ครบทั้ง 4 ข้อก่อนตรวจคำตอบ';return;}let n=0;document.querySelectorAll('.task').forEach((task,i)=>{const ok=selected[i]===answers[i];if(ok)n++;task.querySelector('.result').textContent=ok?'✓ ถูกต้อง':'✗ ยังไม่ถูกต้อง ลองทบทวนแล้วทำใหม่';});const pct=Math.round(n/4*100);score.style.display='block';score.innerHTML='<strong>ผลคะแนน '+n+'/4 ('+pct+'%)</strong><br>'+(n===4?'ยอดเยี่ยม! ผ่านบทเรียนนี้':'ลองทบทวนคำศัพท์และทำแบบทดสอบอีกครั้ง');bar.style.width=pct+'%';progressText.textContent='ผลแบบทดสอบล่าสุด: '+n+' จาก 4 คะแนน ('+pct+'%)';try{localStorage.setItem('gmae_lesson01_score',String(n));}catch(e){}});
+document.getElementById('check').addEventListener('click',()=>{if(Object.keys(selected).length!==4){score.style.display='block';score.textContent='กรุณาตอบให้ครบทั้ง 4 ข้อก่อนตรวจคำตอบ';return;}let n=0;document.querySelectorAll('.task').forEach((task,i)=>{const ok=selected[i]===answers[i];if(ok)n++;task.querySelector('.result').textContent=ok?'✓ ถูกต้อง':'✗ ยังไม่ถูกต้อง ลองทบทวนแล้วทำใหม่';});const pct=Math.round(n/4*100);score.style.display='block';score.innerHTML='<strong>ผลคะแนน '+n+'/4 ('+pct+'%)</strong><br>'+(n===4?'ยอดเยี่ยม! ผ่านบทเรียนนี้':'ลองทบทวนคำศัพท์และทำแบบทดสอบอีกครั้ง');bar.style.width=pct+'%';progressText.textContent='ผลแบบทดสอบล่าสุด: '+n+' จาก 4 คะแนน ('+pct+'%)';try{localStorage.setItem('gmae_lesson01_score',String(n));window.dispatchEvent(new CustomEvent('gmae-lesson-score',{detail:{lesson_id:'lesson-01',score:n,max_score:4}}));}catch(e){}});
 document.getElementById('reset').addEventListener('click',()=>{selected={};document.querySelectorAll('.choice').forEach(x=>x.classList.remove('selected'));document.querySelectorAll('.result').forEach(x=>x.textContent='');score.style.display='none';bar.style.width='0%';progressText.textContent='เริ่มทำแบบทดสอบใหม่';});
 try{const saved=localStorage.getItem('gmae_lesson01_score');if(saved!==null){const n=Number(saved);bar.style.width=(n/4*100)+'%';progressText.textContent='คะแนนที่บันทึกไว้ในอุปกรณ์นี้: '+n+' จาก 4 คะแนน';}}catch(e){}
+</script><script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+const cfg=window.GMAE_SUPABASE_CONFIG||{};
+if(cfg.url&&cfg.anonKey){
+  const db=createClient(cfg.url,cfg.anonKey);
+  window.addEventListener('gmae-lesson-score',async event=>{
+    const {data:{user}}=await db.auth.getUser();
+    if(!user){const p=document.getElementById('progressText');if(p)p.textContent+=' · สมัคร/เข้าสู่ระบบเพื่อเก็บคะแนนไว้ในบัญชี';return;}
+    const result=await db.from('learning_progress').upsert({
+      user_id:user.id,lesson_id:event.detail.lesson_id,
+      score:event.detail.score,max_score:event.detail.max_score,
+      completed_at:new Date().toISOString()
+    },{onConflict:'user_id,lesson_id'});
+    const p=document.getElementById('progressText');
+    if(p)p.textContent+=result.error?' · ยังบันทึกขึ้นบัญชีไม่ได้ กรุณาตรวจการตั้งค่าฐานข้อมูล':' · บันทึกคะแนนในบัญชีสมาชิกแล้ว';
+  });
+  const {data:{session}}=await db.auth.getSession();
+  if(session){
+    const {data,error}=await db.from('learning_progress').select('score,max_score,completed_at').eq('lesson_id','lesson-01').maybeSingle();
+    if(!error&&data){
+      const bar=document.getElementById('progress'),p=document.getElementById('progressText');
+      if(bar)bar.style.width=(data.max_score?data.score/data.max_score*100:0)+'%';
+      if(p)p.textContent='คะแนนล่าสุดในบัญชีสมาชิก: '+data.score+' จาก '+data.max_score;
+    }
+  }
+}
 </script></body></html>
