@@ -4,5 +4,5 @@
 // NEVER put a service_role/secret key in this file.
 window.GMAE_SUPABASE_CONFIG = {
   url: "https://jfbmapdocnxdxrbhvcjx.supabase.co",
-  anonKey: ""
+  anonKey: "sb_publishable_rwOeHvutP05fS6qy1pIMVA_l-d_Jfhu"
 };
