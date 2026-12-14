@@ -8,7 +8,8 @@ const DECKS={
    {h:"你好",p:"nǐ hǎo",m:"สวัสดี"},{h:"你",p:"nǐ",m:"คุณ (เอกพจน์)"},{h:"好",p:"hǎo",m:"ดี / สบายดี"},{h:"吗",p:"ma",m:"คำช่วยท้ายคำถาม"},
    {h:"我",p:"wǒ",m:"ฉัน"},{h:"很",p:"hěn",m:"มาก"},{h:"也",p:"yě",m:"ก็ / ด้วย"},{h:"你们",p:"nǐmen",m:"พวกคุณ"},
    {h:"她",p:"tā",m:"เธอ"},{h:"他",p:"tā",m:"เขา"},{h:"他们",p:"tāmen",m:"พวกเขา"},{h:"我们",p:"wǒmen",m:"พวกเรา"},
-   {h:"都",p:"dōu",m:"ทั้งหมด / ล้วน"},{h:"来",p:"lái",m:"มา"},{h:"爸爸",p:"bàba",m:"พ่อ"},{h:"妈妈",p:"māma",m:"แม่"}
+   {h:"都",p:"dōu",m:"ทั้งหมด / ล้วน"},{h:"来",p:"lái",m:"มา"},{h:"爸爸",p:"bàba",m:"พ่อ"},{h:"妈妈",p:"māma",m:"แม่"},
+   {h:"大卫",p:"Dàwèi",m:"ชื่อบุคคลในบทสนทนา",kind:"ชื่อเฉพาะ"},{h:"玛丽",p:"Mǎlì",m:"ชื่อบุคคลในบทสนทนา",kind:"ชื่อเฉพาะ"},{h:"王兰",p:"Wáng Lán",m:"ชื่อบุคคลในบทสนทนา",kind:"ชื่อเฉพาะ"},{h:"刘京",p:"Liú Jīng",m:"ชื่อบุคคลในบทสนทนา",kind:"ชื่อเฉพาะ"}
   ]
  },
  "lesson-02":{
@@ -18,9 +19,9 @@ const DECKS={
    {h:"老师",p:"lǎoshī",m:"คุณครู"},{h:"您",p:"nín",m:"ท่าน / คุณ (รูปสุภาพ)"},{h:"一",p:"yī",m:"หนึ่ง"},{h:"二",p:"èr",m:"สอง"},
    {h:"三",p:"sān",m:"สาม"},{h:"四",p:"sì",m:"สี่"},{h:"五",p:"wǔ",m:"ห้า"},{h:"六",p:"liù",m:"หก"},
    {h:"七",p:"qī",m:"เจ็ด"},{h:"八",p:"bā",m:"แปด"},{h:"九",p:"jiǔ",m:"เก้า"},{h:"十",p:"shí",m:"สิบ"},
-   {h:"号（日）",p:"hào (rì)",m:"วันที่ / หมายเลข"},{h:"今天",p:"jīntiān",m:"วันนี้"}
+   {h:"号（日）",p:"hào (rì)",m:"วันที่ / หมายเลข"},{h:"今天",p:"jīntiān",m:"วันนี้"},
+   {h:"李",p:"Lǐ",m:"ชื่อบุคคลในบทสนทนา",kind:"ชื่อเฉพาะ"},{h:"王",p:"Wáng",m:"ชื่อบุคคลในบทสนทนา",kind:"ชื่อเฉพาะ"},{h:"张",p:"Zhāng",m:"ชื่อบุคคลในบทสนทนา",kind:"ชื่อเฉพาะ"}
   ]
- }
 };
 let root=null,userId="",lessonId="lesson-01",filter="all",randomOrder=false,order=[];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -55,7 +56,7 @@ function tabs(){
 function cardHtml(word,index){
  const state=statuses()[word.h];
  return '<article class="review-word-card '+(state==="known"?"is-known":state==="review"?"needs-review":"")+'">'+
- '<div class="review-word-top"><span class="review-index">'+esc(word.m.split(" / ")[0])+'</span>'+
+ '<div class="review-word-top"><span class="review-index">'+esc(word.kind||("คำศัพท์ "+String(index+1).padStart(2,"0")))+'</span>'+
  '<button class="review-sound" type="button" data-say="'+esc(word.h)+'" aria-label="ฟังเสียง '+esc(word.h)+'" title="ฟังเสียง">◖))</button></div>'+
  '<div class="review-hanzi" lang="zh">'+esc(word.h)+'</div>'+
  '<div class="review-pinyin">'+esc(word.p)+'</div>'+
