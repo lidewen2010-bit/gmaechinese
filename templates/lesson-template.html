@@ -74,10 +74,10 @@
 .tone-label{font-size:11px;color:#0f766e;font-weight:750}
 .sample-syllable{font-size:18px;font-weight:800;color:#64748b;letter-spacing:.3px;margin-top:4px}
 .initial-example-card{min-height:142px;gap:7px}
+.inline-answer{display:inline-block;width:180px;max-width:55%;border:1px solid #cbded7;border-radius:7px;padding:5px 8px;font:inherit;vertical-align:baseline}
 
 .template-note{background:#fff7df;border:1px solid #f2e5b9;border-radius:14px;padding:13px;margin:12px 0;font-size:13px}
 .template-placeholder{border:1px dashed #9abdb0;border-radius:12px;background:#f8fcfa;padding:14px;color:#60766e}
-.inline-answer{display:inline-block;width:180px;max-width:55%;border:1px solid #cbded7;border-radius:7px;padding:5px 8px;font:inherit;vertical-align:baseline}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.7.2/dist/hanzi-writer.min.js"></script>
 </head>
@@ -174,32 +174,64 @@
 </div>
 </section>
 
-<section class="panel">
+<section class="panel" id="phonetics">
 <h2>五 · 语音 Phonetics | สัทศาสตร์</h2>
-<p class="sub">ใช้ลำดับและรายละเอียดเสียงตาม Pinyin ใน PDF ของบทนี้เท่านั้น</p>
+<p class="sub">ใช้ลำดับและรายละเอียด Pinyin ตาม PDF ของบทนี้เท่านั้น · การ์ดสัทศาสตร์ไม่แสดงอักษรจีน</p>
+
 <div class="phon">
 <b>声母 Initials · พยัญชนะต้น</b>
+<p class="sound-intro">แสดงเฉพาะ Pinyin และพยางค์ตัวอย่างที่จำเป็นต่อการฝึกออกเสียงตามบทเรียน · ไม่มีอักษรจีนบนการ์ด</p>
 <div class="sound-grid">
-<div class="sound-chip"><div class="sound-symbol">[Pinyin initials]</div><button class="sound-mini" type="button" data-audio-src="[URL ไฟล์เสียงมาตรฐาน]">🔊 ฟัง</button></div>
-<!-- Repeat for all initials in this chapter. Do not display Hanzi or invented example text on the Pinyin card unless the teacher requests it. -->
+<div class="sound-chip initial-example-card">
+ <div class="sound-symbol">[initial]</div>
+ <div class="sample-syllable">[Pinyin syllable with tone mark]</div>
+ <button class="sound-mini card-audio" type="button" data-audio-src="[URL MP3 ที่ตรวจสอบแล้ว]" aria-label="ฟังเสียง [initial]">🔊 ฟัง</button>
+</div>
+<!-- ทำซ้ำตามพยัญชนะต้นใน PDF ของบทนั้น ตรวจ Pinyin และโทนของตัวอย่างก่อนใส่ไฟล์เสียง -->
 </div>
 </div>
+
 <div class="phon">
 <b>韵母 Finals · สระ</b>
+<p class="sound-intro">แสดงเฉพาะสัญลักษณ์ Pinyin และปุ่มเสียง · ไม่แสดงอักษรจีนหรือคำตัวอย่างบนการ์ด</p>
 <div class="sound-grid">
-<div class="sound-chip"><div class="sound-symbol">[Pinyin finals]</div><button class="sound-mini" type="button" data-audio-src="[URL ไฟล์เสียงมาตรฐาน]">🔊 ฟัง</button></div>
-<!-- Repeat for all finals in this chapter. -->
+<div class="sound-chip">
+ <div class="sound-symbol">[final]</div>
+ <button class="sound-mini card-audio" type="button" data-audio-src="[URL MP3 ที่ตรวจสอบแล้ว]" aria-label="ฟังเสียง [final]">🔊 ฟัง</button>
+</div>
+<!-- ทำซ้ำตามสระใน PDF ของบทนั้น -->
 </div>
 </div>
-<!-- Add the tone, neutral tone, tone sandhi and spelling sections only as they appear in this chapter's source. Keep the standard tone symbols/numbers: 1 ˉ, 2 ˊ, 3 ˇ, 4 ˋ. -->
-<div class="phon"><b>声调 Tones · วรรณยุกต์</b>
+
+<!-- เพิ่ม/ตัดหัวข้อวรรณยุกต์ เสียงเบา การเปลี่ยนเสียง และหลักการเขียนตามบท PDF จริง -->
+<div class="phon">
+<b>声调 Tones · วรรณยุกต์</b>
+<p class="sound-intro">ใช้เครื่องหมาย Pinyin มาตรฐาน และตัวอย่างเสียงที่ตรงกับเนื้อหาในบท</p>
 <div class="tone-grid">
-<div class="tone-card"><div class="tone-number">1</div><div class="tone-mark">ˉ</div><div class="tone-pinyin">[Pinyin tone 1]</div><button class="sound-mini" type="button" data-audio-src="[URL เสียง 1]">🔊 ฟัง</button></div>
-<div class="tone-card"><div class="tone-number">2</div><div class="tone-mark">ˊ</div><div class="tone-pinyin">[Pinyin tone 2]</div><button class="sound-mini" type="button" data-audio-src="[URL เสียง 2]">🔊 ฟัง</button></div>
-<div class="tone-card"><div class="tone-number">3</div><div class="tone-mark">ˇ</div><div class="tone-pinyin">[Pinyin tone 3]</div><button class="sound-mini" type="button" data-audio-src="[URL เสียง 3]">🔊 ฟัง</button></div>
-<div class="tone-card"><div class="tone-number">4</div><div class="tone-mark">ˋ</div><div class="tone-pinyin">[Pinyin tone 4]</div><button class="sound-mini" type="button" data-audio-src="[URL เสียง 4]">🔊 ฟัง</button></div>
+<div class="tone-card"><div class="tone-number">1</div><div class="tone-mark">ˉ</div><div class="tone-pinyin">[Pinyin tone 1]</div><button class="sound-mini" type="button" data-audio-src="[URL MP3 เสียง 1]">🔊 ฟัง</button></div>
+<div class="tone-card"><div class="tone-number">2</div><div class="tone-mark">ˊ</div><div class="tone-pinyin">[Pinyin tone 2]</div><button class="sound-mini" type="button" data-audio-src="[URL MP3 เสียง 2]">🔊 ฟัง</button></div>
+<div class="tone-card"><div class="tone-number">3</div><div class="tone-mark">ˇ</div><div class="tone-pinyin">[Pinyin tone 3]</div><button class="sound-mini" type="button" data-audio-src="[URL MP3 เสียง 3]">🔊 ฟัง</button></div>
+<div class="tone-card"><div class="tone-number">4</div><div class="tone-mark">ˋ</div><div class="tone-pinyin">[Pinyin tone 4]</div><button class="sound-mini" type="button" data-audio-src="[URL MP3 เสียง 4]">🔊 ฟัง</button></div>
 </div>
 </div>
+
+<div class="phon">
+<b>Spelling Notes · หลักการเขียน Pinyin</b>
+<ul>
+<li>[อธิบายกฎตามบทและ PDF]</li>
+</ul>
+<p class="sound-intro">การ์ดแสดงเฉพาะกฎและ Pinyin ที่มีเครื่องหมายวรรณยุกต์ · ไม่แสดงอักษรจีน · ไม่ใส่ป้าย “วรรณยุกต์เสียงที่ 1 · ˉ · 55” ซ้ำบนการ์ด</p>
+<div class="sound-grid spelling-rule-grid">
+<div class="sound-chip spelling-rule-card">
+ <div class="sound-symbol">[spelling rule]</div>
+ <div class="sound-pinyin">[Pinyin examples with proper tone marks]</div>
+ <button class="sound-mini tone-sequence-button" type="button" data-audio-seq="[file1,file2]" aria-label="ฟังตัวอย่างเสียง">🔊 ฟัง</button>
+</div>
+<!-- ทำซ้ำเมื่อบท PDF มี spelling notes และตรวจสอบทุก MP3 -->
+</div>
+</div>
+
+<p class="audio-credit">ไฟล์เสียงต้องเป็นเสียงบันทึกภาษาจีนกลางที่ได้รับอนุญาต ตรวจสอบไฟล์และการออกเสียงทุกไฟล์ก่อนเผยแพร่ · ไม่ใช้ TTS อ่าน Pinyin เป็นชื่ออักษรภาษาอังกฤษ</p>
 </section>
 
 <section class="panel">
@@ -245,6 +277,7 @@
 </main>
 <footer>BIRD CHINESE CLASS AI THAILAND · 学中文 · 快乐学习</footer>
 <script src="chinese-audio.js"></script>
+<script src="pinyin-audio-sequences.js"></script>
 <script>
 (function(){
 const canvas=document.getElementById("drawBoard"),ctx=canvas.getContext("2d");
