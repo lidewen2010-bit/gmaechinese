@@ -8,7 +8,7 @@
 <section class="card"><h2>สมัครสมาชิก</h2><div class="small">สร้างบัญชีผู้เรียนใหม่</div><form id="signup"><label class="field" for="name">ชื่อที่ใช้แสดง</label><input id="name" required maxlength="80" autocomplete="name"><label class="field" for="su-email">อีเมล</label><input id="su-email" type="email" required autocomplete="email"><label class="field" for="su-pass">รหัสผ่าน (อย่างน้อย 8 ตัวอักษร)</label><input id="su-pass" type="password" minlength="8" required autocomplete="new-password"><button class="btn" type="submit">สมัครสมาชิก</button></form></section>
 <section class="card"><h2>เข้าสู่ระบบ</h2><div class="small">สำหรับสมาชิกที่มีบัญชีแล้ว</div><form id="login"><label class="field" for="li-email">อีเมล</label><input id="li-email" type="email" required autocomplete="email"><label class="field" for="li-pass">รหัสผ่าน</label><input id="li-pass" type="password" required autocomplete="current-password"><button class="btn" type="submit">เข้าสู่ระบบ</button></form></section>
 </div>
-<section id="signed" class="card hidden"><h2>ยินดีต้อนรับ</h2><div id="who" class="profile"></div><p class="small">บัญชีนี้สามารถใช้สำหรับบันทึกความก้าวหน้าการเรียน เมื่อเชื่อมระบบคะแนนในบทเรียน</p><button id="logout" class="btn ghost">ออกจากระบบ</button></section>
+<section id="signed" class="card hidden"><h2>กำลังเปิดหน้าห้องเรียน…</h2><p class="small">เข้าสู่ระบบเรียบร้อยแล้ว กำลังพาไปยังหน้าหลักสมาชิก</p></section>
 <div id="message" class="status" aria-live="polite">เลือกทดลองเรียนฟรีได้ทันที ไม่จำเป็นต้องสมัครสมาชิก</div>
 <section class="trial"><strong>🎓 ทดลองเรียนฟรี ไม่ต้องสมัครสมาชิก</strong><p class="small">เข้าเรียนและเล่นเกมได้ตามปกติ คะแนนทดลองในอุปกรณ์นี้ยังไม่ใช่ผลการเรียนที่บันทึกในบัญชีสมาชิก</p><a href="lessons.html">ดูบทเรียน 20 บท →</a><a href="lesson-01.html">ทดลองบทที่ 1 →</a><a href="game.html">เข้าเกมเดิม →</a></section>
 </main><footer class="wrap small" style="padding:28px 0">BIRD CHINESE CLASS AI THAILAND · ข้อมูลสมาชิกใช้เพื่อจัดการการเรียนรู้ตามนโยบายของเว็บไซต์</footer>
@@ -16,14 +16,38 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const cfg=window.GMAE_SUPABASE_CONFIG||{}, ready=Boolean(cfg.url&&cfg.anonKey);
 const setup=document.getElementById('setup'),app=document.getElementById('app'),signed=document.getElementById('signed'),message=document.getElementById('message');
-let supabase=null;
-function say(t,warn=false){message.textContent=t;message.className='status'+(warn?' warn':'')}
-function showSession(session){if(session?.user){app.classList.add('hidden');setup.classList.add('hidden');signed.classList.remove('hidden');document.getElementById('who').textContent=session.user.user_metadata?.display_name||session.user.email;}else{signed.classList.add('hidden');if(ready){app.classList.remove('hidden');setup.classList.add('hidden');}}}
-if(ready){supabase=createClient(cfg.url,cfg.anonKey);setup.classList.add('hidden');app.classList.remove('hidden');
-const {data:{session}}=await supabase.auth.getSession();showSession(session);
-supabase.auth.onAuthStateChange((_event,s)=>showSession(s));
-document.getElementById('signup').addEventListener('submit',async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;say('กำลังสร้างบัญชี…');const name=document.getElementById('name').value.trim(),email=document.getElementById('su-email').value.trim(),password=document.getElementById('su-pass').value;const {data,error}=await supabase.auth.signUp({email,password,options:{data:{display_name:name},emailRedirectTo:location.href}});b.disabled=false;if(error){say(error.message,true);return;}say(data.session?'สมัครสมาชิกและเข้าสู่ระบบแล้ว':'สมัครสำเร็จ กรุณาตรวจอีเมลเพื่อยืนยันบัญชีก่อนเข้าสู่ระบบ');if(data.session)showSession(data.session);});
-document.getElementById('login').addEventListener('submit',async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;say('กำลังเข้าสู่ระบบ…');const {data,error}=await supabase.auth.signInWithPassword({email:document.getElementById('li-email').value.trim(),password:document.getElementById('li-pass').value});b.disabled=false;if(error){say(error.message,true);return;}say('เข้าสู่ระบบเรียบร้อย');showSession(data.session);});
-document.getElementById('logout').addEventListener('click',async()=>{const {error}=await supabase.auth.signOut();if(error)say(error.message,true);else{showSession(null);say('ออกจากระบบแล้ว');}});
+let supabase=null, redirecting=false;
+function say(t,warn=false){message.textContent=t;message.className='status'+(warn?' warn':'');}
+function openDashboard(){
+ if(redirecting)return;
+ redirecting=true;
+ app.classList.add('hidden');setup.classList.add('hidden');signed.classList.remove('hidden');
+ window.location.replace('dashboard.html');
+}
+if(ready){
+ supabase=createClient(cfg.url,cfg.anonKey);
+ setup.classList.add('hidden');app.classList.remove('hidden');
+ const {data:{session},error}=await supabase.auth.getSession();
+ if(error){say('ไม่สามารถตรวจสอบสถานะสมาชิกได้: '+error.message,true);}
+ if(session?.user){openDashboard();}
+ supabase.auth.onAuthStateChange((event,s)=>{
+  if(s?.user&&(event==='SIGNED_IN'||event==='INITIAL_SESSION'))openDashboard();
+ });
+ document.getElementById('signup').addEventListener('submit',async e=>{
+  e.preventDefault();const b=e.submitter;b.disabled=true;say('กำลังสร้างบัญชี…');
+  const name=document.getElementById('name').value.trim(),email=document.getElementById('su-email').value.trim(),password=document.getElementById('su-pass').value;
+  const {data,error}=await supabase.auth.signUp({email,password,options:{data:{display_name:name},emailRedirectTo:location.origin+location.pathname}});
+  b.disabled=false;
+  if(error){say(error.message,true);return;}
+  if(data.session?.user){say('สมัครสมาชิกสำเร็จ กำลังเปิดหน้าห้องเรียน');openDashboard();}
+  else{say('สมัครสำเร็จ กรุณาตรวจอีเมลเพื่อยืนยันบัญชีก่อนเข้าสู่ระบบ');}
+ });
+ document.getElementById('login').addEventListener('submit',async e=>{
+  e.preventDefault();const b=e.submitter;b.disabled=true;say('กำลังเข้าสู่ระบบ…');
+  const {data,error}=await supabase.auth.signInWithPassword({email:document.getElementById('li-email').value.trim(),password:document.getElementById('li-pass').value});
+  b.disabled=false;
+  if(error){say(error.message,true);return;}
+  if(data.session?.user){say('เข้าสู่ระบบเรียบร้อย กำลังเปิดหน้าห้องเรียน');openDashboard();}
+ });
 }else{app.classList.add('hidden');}
 </script></body></html>
