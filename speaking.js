@@ -23,7 +23,7 @@ const LESSONS={
 };
 let root=null,userId="",lessonId="lesson-01",phraseIndex=0;
 let stream=null,recorder=null,chunks=[],recognition=null;
-let isRecording=false,recognitionDone=true,recorderDone=true,recognitionError="";
+let isRecording=false,starting=false,processing=false,finalizing=false,recognitionDone=true,recorderDone=true,recognitionError="";
 let recognizedText="",audioUrl="",audioBlob=null,lastScore=null;
 let currentAttemptId=0;
 
@@ -85,7 +85,8 @@ function stopRecognition(){
  }
 }
 function finalizeWhenReady(){
- if(!recorderDone||!recognitionDone)return;
+ if(!recorderDone||!recognitionDone||finalizing)return;
+ finalizing=true;processing=false;
  if(recognizedText.trim())saveScore();
  else{
   render();
@@ -93,16 +94,19 @@ function finalizeWhenReady(){
  }
 }
 async function startRecording(){
- if(isRecording)return;
+ if(isRecording||starting||processing)return;
  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){
   sayStatus("เบราว์เซอร์นี้ไม่รองรับการอัดเสียง กรุณาใช้ Chrome หรือ Edge ผ่าน HTTPS","error");return;
  }
  if(audioUrl){URL.revokeObjectURL(audioUrl);audioUrl="";audioBlob=null;}
  chunks=[];recognizedText="";recognitionError="";lastScore=null;
- recognitionDone=true;recorderDone=false;isRecording=true;
- currentAttemptId++;
+ recognitionDone=true;recorderDone=false;isRecording=true;starting=true;processing=false;finalizing=false;
+ const attempt=++currentAttemptId;
+ render();sayStatus("กำลังขออนุญาตใช้ไมโครโฟน…","info");
  try{
-  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  const newStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  if(attempt!==currentAttemptId){newStream.getTracks().forEach(t=>t.stop());return;}
+  stream=newStream;
   const mimeTypes=["audio/webm;codecs=opus","audio/webm","audio/mp4"];
   const mime=mimeTypes.find(x=>MediaRecorder.isTypeSupported?.(x));
   recorder=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream);
@@ -112,15 +116,15 @@ async function startRecording(){
    if(audioBlob.size){audioUrl=URL.createObjectURL(audioBlob);}
    recorderDone=true;stopStream();render();finalizeWhenReady();
   };
-  recorder.onerror=()=>{recorderDone=true;recognitionDone=true;stopStream();isRecording=false;sayStatus("เกิดข้อผิดพลาดระหว่างบันทึกเสียง","error");};
+  recorder.onerror=()=>{
+   recorderDone=true;recognitionDone=true;stopStream();isRecording=false;starting=false;processing=false;
+   render();sayStatus("เกิดข้อผิดพลาดระหว่างบันทึกเสียง","error");
+  };
   recorder.start(250);
   const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(Recognition){
    recognition=new Recognition();
-   recognition.lang="zh-CN";
-   recognition.continuous=true;
-   recognition.interimResults=true;
-   recognition.maxAlternatives=3;
+   recognition.lang="zh-CN";recognition.continuous=true;recognition.interimResults=true;recognition.maxAlternatives=3;
    recognitionDone=false;
    recognition.onresult=e=>{
     let finalText="",interim="";
@@ -138,6 +142,9 @@ async function startRecording(){
     recognitionDone=true;
    };
    recognition.onend=()=>{
+    if(isRecording&&!recognitionError){
+     try{recognition.start();return;}catch{}
+    }
     recognitionDone=true;
     if(!isRecording)finalizeWhenReady();
    };
@@ -146,37 +153,34 @@ async function startRecording(){
    recognitionDone=true;
    recognitionError="เบราว์เซอร์นี้ไม่รองรับ Speech Recognition จึงบันทึกและเล่นเสียงได้ แต่ให้คะแนนอัตโนมัติไม่ได้";
   }
-  render();
+  starting=false;render();
   sayStatus("กำลังบันทึกเสียง · พูดประโยคภาษาจีนให้จบ แล้วกดหยุด","recording");
  }catch(error){
-  isRecording=false;recorderDone=true;recognitionDone=true;stopStream();
+  isRecording=false;starting=false;processing=false;recorderDone=true;recognitionDone=true;stopStream();
   const message=error?.name==="NotAllowedError"?"ยังไม่ได้อนุญาตใช้ไมโครโฟน กรุณากดอนุญาตในหน้าต่างของเบราว์เซอร์":
    error?.name==="NotFoundError"?"ไม่พบไมโครโฟน กรุณาเชื่อมต่อไมโครโฟนก่อน":
    error?.name==="NotReadableError"?"ไมโครโฟนกำลังถูกใช้งานโดยแอปอื่น":
    "ไม่สามารถเปิดไมโครโฟนได้: "+(error?.message||"กรุณาตรวจสิทธิ์ไมโครโฟน");
-  sayStatus(message,"error");render();
+  render();sayStatus(message,"error");
  }
 }
 function stopRecording(){
- if(!isRecording)return;
- isRecording=false;
- if(recorder&&recorder.state!=="inactive"){
-  try{recorder.stop();}catch{recorderDone=true;}
- }else recorderDone=true;
- stopRecognition();
- stopStream();
- render();
+ if(!isRecording||starting)return;
+ isRecording=false;processing=true;
+ if(recorder&&recorder.state!=="inactive"){try{recorder.stop();}catch{recorderDone=true;}}
+ else recorderDone=true;
+ stopRecognition();stopStream();render();
  sayStatus("หยุดบันทึกแล้ว · กำลังประมวลผลข้อความเสียง…","info");
  if(recognitionDone&&recorderDone)finalizeWhenReady();
 }
 function selectLesson(id){
- if(isRecording)stopRecording();
+ if(isRecording||starting||processing)return;
  lessonId=LESSONS[id]?id:"lesson-01";phraseIndex=0;recognizedText="";lastScore=null;
  if(audioUrl){URL.revokeObjectURL(audioUrl);audioUrl="";audioBlob=null;}
  render();
 }
 function selectPhrase(i){
- if(isRecording)stopRecording();
+ if(isRecording||starting||processing)return;
  phraseIndex=Math.max(0,Math.min(lesson().phrases.length-1,Number(i)||0));
  recognizedText="";lastScore=null;
  if(audioUrl){URL.revokeObjectURL(audioUrl);audioUrl="";audioBlob=null;}
@@ -197,11 +201,11 @@ function render(){
  const scoreHtml=lastScore!==null?'<div class="speech-score"><span>คะแนนความตรงกันของข้อความ</span><strong>'+lastScore+' / 100</strong><small>คำนวณจากจำนวนตัวอักษรที่รู้จำได้เทียบกับประโยคเป้าหมาย</small></div>':'';
  root.innerHTML=
  '<section class="speaking-head"><div><span class="speaking-kicker">🎙️ SPEAKING PRACTICE</span><h1>ฝึกฟังและพูดภาษาจีน</h1><p>เลือกบทเรียน เลือกประโยค ฟังเสียงตัวอย่าง แล้วบันทึกเสียงของตัวเอง</p></div>'+
- '<div class="speaking-lesson-select"><label for="speakingLesson">เลือกบทเรียน</label><select id="speakingLesson">'+Object.entries(LESSONS).map(([id,x])=>'<option value="'+id+'" '+(id===lessonId?'selected':'')+'>'+esc(x.label)+'</option>').join("")+'</select></div></section>'+
- '<section class="speaking-phrase-panel"><div class="speaking-phrase-label">เลือกประโยคที่ต้องการฝึก</div><div class="speaking-phrase-tabs">'+lesson().phrases.map((x,i)=>'<button type="button" class="speaking-phrase-tab '+(i===phraseIndex?'active':'')+'" data-phrase-index="'+i+'">'+esc(x.h)+'</button>').join("")+'</div></section>'+
+ '<div class="speaking-lesson-select"><label for="speakingLesson">เลือกบทเรียน</label><select id="speakingLesson" '+(starting||isRecording||processing?'disabled':'')+'>'+Object.entries(LESSONS).map(([id,x])=>'<option value="'+id+'" '+(id===lessonId?'selected':'')+'>'+esc(x.label)+'</option>').join("")+'</select></div></section>'+
+ '<section class="speaking-phrase-panel"><div class="speaking-phrase-label">เลือกประโยคที่ต้องการฝึก</div><div class="speaking-phrase-tabs">'+lesson().phrases.map((x,i)=>'<button type="button" class="speaking-phrase-tab '+(i===phraseIndex?'active':'')+'" data-phrase-index="'+i+'" '+(starting||isRecording||processing?'disabled':'')+'">'+esc(x.h)+'</button>').join("")+'</div></section>'+
  '<section class="speaking-practice-card"><div class="speaking-target-label">'+esc(current.n)+' · ประโยคต้นแบบ</div><div class="speaking-target-hanzi" lang="zh">'+esc(current.h)+'</div><div class="speaking-target-pinyin">'+esc(current.p)+'</div><div class="speaking-target-meaning">'+esc(current.m)+'</div>'+
  '<div class="speaking-action-row"><button class="speaking-example-button" type="button" data-speaking-action="example">🔊 ฟังเสียงตัวอย่าง</button>'+
- (isRecording?'<button class="speaking-stop-button" type="button" data-speaking-action="stop">■ หยุดบันทึก</button>':'<button class="speaking-record-button" type="button" data-speaking-action="record">🎙️ อนุญาตไมค์ / บันทึกเสียง</button>')+'</div>'+
+ (starting?'<button class="speaking-record-button" type="button" disabled>กำลังขอสิทธิ์ไมโครโฟน…</button>':isRecording?'<button class="speaking-stop-button" type="button" data-speaking-action="stop">■ หยุดบันทึก</button>':'<button class="speaking-record-button" type="button" data-speaking-action="record" '+(processing?'disabled':'')+'>'+(processing?'กำลังประเมินเสียง…':'🎙️ อนุญาตไมค์ / บันทึกเสียง')+'</button>')+'</div>'+
  '<div class="speaking-status" data-speaking-status role="status" aria-live="polite">กด “อนุญาตไมค์ / บันทึกเสียง” แล้วพูดตามประโยคตัวอย่าง</div>'+
  '<div class="speaking-live-transcript"><small>ข้อความที่ระบบกำลังฟัง</small><div data-live-transcript>'+(recognizedText?esc(recognizedText):'รอเริ่มบันทึกเสียง')+'</div></div>'+
  selectedText+
