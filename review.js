@@ -22,6 +22,7 @@ const DECKS={
    {h:"号（日）",p:"hào (rì)",m:"วันที่ / หมายเลข"},{h:"今天",p:"jīntiān",m:"วันนี้"},
    {h:"李",p:"Lǐ",m:"ชื่อบุคคลในบทสนทนา",kind:"ชื่อเฉพาะ"},{h:"王",p:"Wáng",m:"ชื่อบุคคลในบทสนทนา",kind:"ชื่อเฉพาะ"},{h:"张",p:"Zhāng",m:"ชื่อบุคคลในบทสนทนา",kind:"ชื่อเฉพาะ"}
   ]
+ }
 };
 let root=null,userId="",lessonId="lesson-01",filter="all",randomOrder=false,order=[];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
