@@ -167,9 +167,9 @@ async function startRecording(){
 function stopRecording(){
  if(!isRecording||starting)return;
  isRecording=false;processing=true;
- if(recorder&&recorder.state!=="inactive"){try{recorder.stop();}catch{recorderDone=true;}}
- else recorderDone=true;
- stopRecognition();stopStream();render();
+ if(recorder&&recorder.state!=="inactive"){try{recorder.stop();}catch{recorderDone=true;stopStream();}}
+ else{recorderDone=true;stopStream();}
+ stopRecognition();render();
  sayStatus("หยุดบันทึกแล้ว · กำลังประมวลผลข้อความเสียง…","info");
  if(recognitionDone&&recorderDone)finalizeWhenReady();
 }
@@ -209,7 +209,7 @@ function render(){
  '<div class="speaking-status" data-speaking-status role="status" aria-live="polite">กด “อนุญาตไมค์ / บันทึกเสียง” แล้วพูดตามประโยคตัวอย่าง</div>'+
  '<div class="speaking-live-transcript"><small>ข้อความที่ระบบกำลังฟัง</small><div data-live-transcript>'+(recognizedText?esc(recognizedText):'รอเริ่มบันทึกเสียง')+'</div></div>'+
  selectedText+
- (audioUrl?'<div class="own-audio-panel"><b>🎧 เสียงที่คุณบันทึก</b><audio controls preload="metadata" src="'+audioUrl+'"></audio><a class="speaking-download" href="'+audioUrl+'" download="bird-speaking-'+lessonId+'-'+(phraseIndex+1)+'.webm">ดาวน์โหลดไฟล์เสียงของฉัน</a></div>':'')+
+ (audioUrl?'<div class="own-audio-panel"><b>🎧 เสียงที่คุณบันทึก</b><audio controls preload="metadata" src="'+audioUrl+'"></audio><a class="speaking-download" href="'+audioUrl+'" download="bird-speaking-'+lessonId+'-'+(phraseIndex+1)+(audioBlob?.type.includes("mp4")?".mp4":".webm")+'">ดาวน์โหลดไฟล์เสียงของฉัน</a></div>':'')+
  scoreHtml+
  '<div class="speaking-privacy-note">เสียงบันทึกอยู่ในหน้านี้บนอุปกรณ์ของคุณ สามารถกดฟังหรือดาวน์โหลดได้ ระบบยังไม่อัปโหลดเสียงไปเก็บบนเซิร์ฟเวอร์</div></section>'+
  '<section class="speaking-score-explainer"><b>ระบบประเมินการพูดอัตโนมัติ</b><p>คะแนนเป็นค่าประมาณจาก AI Speech Recognition ของเบราว์เซอร์ โดยเปรียบเทียบข้อความที่ระบบฟังได้กับประโยคเป้าหมาย ไม่ได้วิเคราะห์ความถูกต้องของวรรณยุกต์ น้ำเสียง หรือหน่วยเสียงอย่างละเอียด หากต้องการประเมินสำเนียงจีนเชิงลึก ต้องเชื่อมต่อบริการ Pronunciation Assessment โดยเฉพาะ</p></section>'+
