@@ -8,7 +8,7 @@
 (function(){
   "use strict";
   const LANG_RE=/^(zh[-_](CN|Hans)|cmn[-_]CN)(-|$)/i;
-  const PREFERRED=/(xiaoxiao|yunxi|yunyang|yunfeng|huihui|kangkang|ting[- ]?ting|mandarin|普通话)/i;
+  const PREFERRED=/(xiaoxiao|yunxi|yunyang|yunfeng|xiaoyi|ting[- ]?ting|mandarin|普通话)/i;
   let voices=[];
   let currentAudio=null;
   let activeButton=null;
@@ -26,7 +26,9 @@
       if(/^zh[-_]CN$/i.test(v.lang)) score+=100;
       else if(/^cmn[-_]CN$/i.test(v.lang)) score+=95;
       else if(/^zh[-_]Hans/i.test(v.lang)) score+=85;
-      if(PREFERRED.test(v.name||"")) score+=35;
+      if(PREFERRED.test(v.name||"")) score+=40;
+      if(/neural|natural/i.test(v.name||"")) score+=25;
+      if(/huihui|kangkang/i.test(v.name||"")) score-=8;
       if(/microsoft/i.test(v.name||"")) score+=12;
       if(/google/i.test(v.name||"")) score+=14;
       if(v.localService===false) score+=4;
