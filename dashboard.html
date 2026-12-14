@@ -660,8 +660,11 @@ async function loadData(){
  const displayName=profile.display_name||user.user_metadata?.display_name||user.email?.split("@")[0]||"ผู้เรียน";
  document.getElementById("topName").textContent=displayName;
  document.getElementById("topRole").textContent=profile.role==="teacher"?"ครูผู้สอน":"นักเรียน";
- render("home");
+ render(currentView);
 }
+window.addEventListener("storage",event=>{
+ if(currentView==="progress"&&event.key&&["bird-vocabulary-review-v1-","bird-assessment-history-v1-","bird-game-attempts-","bird-speaking-history-v1-"].some(prefix=>event.key===prefix+user?.id))render("progress");
+});
 if(!cfg.url||!cfg.anonKey){
  root.innerHTML='<div class="loading">ระบบสมาชิกยังไม่ได้ตั้งค่า Supabase กรุณาติดต่อผู้ดูแลเว็บไซต์</div>';
 }else{
