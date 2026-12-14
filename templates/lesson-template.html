@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#FFFBF2">
+<title>บทที่ [เลขบท] [ชื่อบท] | BIRD CHINESE CLASS AI THAILAND</title>
+<!-- MASTER LESSON TEMPLATE
+     Copy this file to lesson-NN.html for each new chapter.
+     Keep the section order and CSS. Replace all [PLACEHOLDER] content using that chapter's PDF only.
+     Do not copy Chapter 1 vocabulary/exercises into another chapter.
+-->
+<style>
+:root{--ink:#1f2937;--muted:#64748b;--teal:#0f766e;--pale:#d8f1e9;--cream:#fffbf2;--paper:#fff;--line:#dcebe5;--sky:#e0f2fe;--amber:#fff3cd}*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.65 system-ui,"Segoe UI",Tahoma,sans-serif}.wrap{width:min(1050px,93%);margin:auto}header{position:sticky;top:0;background:#fffbf2f2;backdrop-filter:blur(10px);border-bottom:1px solid var(--line);z-index:5}.nav{min-height:66px;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-weight:850;color:var(--ink);text-decoration:none}.brand small{display:block;color:var(--muted);font-size:11px}.back{color:var(--teal);font-weight:750;text-decoration:none}.hero{padding:30px 0 20px}.eyebrow{color:var(--teal);font-weight:800}.hero h1{font-size:clamp(32px,5vw,46px);margin:7px 0}.hero h1 span{color:var(--teal)}.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.meta span{background:var(--pale);color:var(--teal);padding:5px 11px;border-radius:99px;font-size:12px;font-weight:750}.panel{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:22px;margin:15px 0;box-shadow:0 5px 20px #173d2a0a}.panel h2{margin:0 0 6px;font-size:21px}.sub{color:var(--muted);font-size:14px;margin:0 0 16px}.video{position:relative;aspect-ratio:16/9;background:#122d2b;border-radius:16px;overflow:hidden}.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.btn,.sound,.read{border:0;border-radius:12px;background:var(--teal);color:white;padding:10px 15px;font:inherit;font-weight:750;cursor:pointer;text-decoration:none;display:inline-block}.sound{background:var(--pale);color:var(--teal);font-size:13px;margin-top:8px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.word{border:1px solid var(--line);border-radius:16px;padding:13px;text-align:center;min-width:0}.hanzi{font-size:32px;font-weight:850;line-height:1.3;overflow-wrap:anywhere}.pinyin{color:var(--teal);font-weight:800}.meaning{color:var(--muted);font-size:13px}.goals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:0;list-style:none}.goals li{background:#f0f8f4;border-radius:12px;padding:11px}.dialogue{border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0}.dialogue h3{margin:0 0 9px;color:var(--teal);font-size:17px}.line{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #edf2ee}.line:first-of-type{border:0}.line b{font-size:20px}.line small{display:block;color:var(--teal);font-weight:700}.line p{margin:0;color:var(--muted);font-size:13px}.item{padding:13px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns: minmax(140px,1fr) 1fr;gap:4px 12px}.item b{color:var(--teal)}.item small{grid-column:1/-1;color:var(--muted)}.names{display:flex;flex-wrap:wrap;gap:8px}.name{background:#f1f7f5;border:1px solid var(--line);border-radius:12px;padding:9px 13px;display:grid;min-width:100px}.name b{font-size:22px}.name span{color:var(--muted);font-size:12px}.phon{background:#f2f8f6;border-radius:14px;padding:14px;margin:10px 0}.phon b{color:var(--teal)}.read{margin:4px;background:var(--sky);color:#075985}.exercise{padding-left:22px}.exercise li{margin:9px 0}.q{padding:13px 0;border-bottom:1px solid var(--line)}.q label{display:block;padding:6px 8px;cursor:pointer}.feedback{display:block;color:var(--teal);min-height:18px}.score{font-size:17px;font-weight:850;color:var(--teal);margin-top:12px}.writing{display:grid;grid-template-columns:1fr 1fr;gap:16px}.char-picker{display:flex;gap:7px;flex-wrap:wrap}.char{font-size:22px;background:white;border:1px solid var(--line);border-radius:10px;padding:7px 12px;cursor:pointer}.char[aria-pressed=true]{background:var(--teal);color:white}.writerbox{display:grid;place-items:center;min-height:260px;background:#f4f8f4;border-radius:15px;padding:8px}.draw{width:min(100%,340px);aspect-ratio:1;display:block;background-color:white;background-image:linear-gradient(to right,transparent calc(50% - 1px),#e6e6e6 50%,transparent calc(50% + 1px)),linear-gradient(to bottom,transparent calc(50% - 1px),#e6e6e6 50%,transparent calc(50% + 1px));border:1px solid var(--line);border-radius:14px;touch-action:none}.actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.hint{background:var(--amber);border-radius:13px;padding:12px;font-size:13px;margin-top:12px}.status{font-size:13px;color:var(--muted);min-height:20px}
+.sound-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px;margin:10px 0}
+.sound-chip{border:1px solid var(--line);border-radius:12px;padding:9px;text-align:center;background:#fbfefd}
+.sound-symbol{font-weight:850;color:var(--teal);font-size:17px}
+.sound-char{font-size:23px;font-weight:800;line-height:1.3}
+.sound-pinyin{font-size:12px;color:var(--muted);font-weight:700}
+.sound-mini{border:0;border-radius:10px;background:var(--pale);color:var(--teal);padding:7px 10px;margin-top:6px;cursor:pointer;font:inherit;font-size:12px;font-weight:750}
+.sound[aria-busy=true],.sound-mini[aria-busy=true]{opacity:.6;cursor:wait}
+.audio-variants{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.audio-status{font-size:12px;color:var(--muted);background:#f4f8f6;border-radius:10px;padding:8px 11px}footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
+@media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.goals,.writing{grid-template-columns:1fr}.panel{padding:16px}.item{grid-template-columns:1fr}.item small{grid-column:auto}}@media(max-width:390px){.grid{grid-template-columns:1fr}}
+.tone-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.tone-card{border:1px solid var(--line);border-radius:16px;background:#fbfefd;padding:13px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:5px}
+.tone-number{width:32px;height:32px;border-radius:50%;background:var(--teal);color:#fff;font-weight:900;display:grid;place-items:center}
+.tone-mark{font-size:30px;font-weight:850;color:var(--teal);line-height:1}
+.tone-pinyin{font-size:25px;font-weight:850;color:var(--teal)}
+.tone-char{font-size:26px;font-weight:850}
+.tone-card small{color:var(--muted);font-size:12px}
+.hint-box{background:#fff7df;border:1px solid #f2e5b9;border-radius:14px;padding:14px;margin:12px 0}
+.book-exercise{border-top:1px solid var(--line);padding-top:15px;margin-top:18px}
+.book-exercise:first-of-type{border-top:0;margin-top:0}
+.book-exercise h3{margin:0 0 10px;font-size:17px}
+.book-exercise h4{margin:18px 0 8px;color:var(--teal);font-size:15px}
+.dialogue-practice{border:1px solid var(--line);border-radius:14px;padding:13px;margin:10px 0;background:#fff}
+.dialogue-practice p{margin:6px 0}
+.answer-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 12px}
+.answer-line span{font-weight:750;min-width:60px}
+.answer-line input{flex:1;min-width:160px;border:1px solid #cbded7;border-radius:9px;padding:9px 10px;font:inherit}
+.book-list{padding-left:24px}
+.book-list li{margin:12px 0}
+.book-list small,.drill-text small{display:block;color:var(--muted);margin-top:3px}
+.drill-list{display:grid;gap:8px;margin:10px 0}
+.drill-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.drill-text b{display:block}
+.drill-text small{font-size:12px}
+.role-buttons{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+@media(max-width:680px){.tone-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.drill-row{align-items:flex-start;flex-direction:column}.answer-line{align-items:flex-start}.answer-line input{width:100%}}
+.sound-intro{font-size:13px;color:var(--muted);margin:5px 0 12px}
+.sound-pinyin{font-size:15px;color:#64748b;font-weight:750;margin:12px 0 4px}
+.sound-note{font-size:11px;line-height:1.35;color:#718096;margin-top:5px;text-align:center}
+.sound-grid{grid-template-columns:repeat(auto-fill,minmax(145px,1fr))}
+.sound-chip{min-height:148px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;padding:14px 10px}
+.sound-chip .sound-symbol{font-size:27px;font-weight:900;line-height:1.2}
+.sound-chip .sound-mini{margin-top:7px}
+
+.pinyin-audio-panel{background:#f4faf7;border:1px solid #dcebe5;border-radius:15px;padding:16px;margin:14px 0}
+.pinyin-audio{display:block;width:100%;max-width:540px;margin:12px 0}
+.audio-source{font-size:13px;margin:8px 0}
+.audio-source a{color:#0f766e;font-weight:700;text-decoration:underline}
+.pinyin-audio-panel small{display:block;color:#64748b;line-height:1.5}
+.sound-chip{min-height:90px;display:flex;align-items:center;justify-content:center}
+.sound-chip .sound-symbol{font-size:29px;font-weight:900}
+
+.sound-chip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:118px;padding:13px 10px}
+.sound-chip .sound-symbol{font-size:29px;font-weight:900;line-height:1.2}
+.card-audio{min-width:82px;min-height:38px;padding:7px 12px;border-radius:11px}
+.card-audio[aria-busy="true"]{opacity:.58;cursor:wait}
+.audio-credit{font-size:12px;color:var(--muted);margin:10px 0 4px}
+.audio-credit a{color:var(--teal);font-weight:700}
+
+.tone-label{font-size:11px;color:#0f766e;font-weight:750}
+.sample-syllable{font-size:18px;font-weight:800;color:#64748b;letter-spacing:.3px;margin-top:4px}
+.initial-example-card{min-height:142px;gap:7px}
+
+.template-note{background:#fff7df;border:1px solid #f2e5b9;border-radius:14px;padding:13px;margin:12px 0;font-size:13px}
+.template-placeholder{border:1px dashed #9abdb0;border-radius:12px;background:#f8fcfa;padding:14px;color:#60766e}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.7.2/dist/hanzi-writer.min.js"></script>
+</head>
+<body>
+<header><div class="wrap nav">
+<a class="brand" href="./">🐼 BIRD CHINESE CLASS AI THAILAND<small>学中文 · 快乐学习</small></a>
+<a class="back" href="lessons.html">← บทเรียนทั้งหมด</a>
+</div></header>
+<main class="wrap">
+<section class="hero">
+<div class="eyebrow">CHINESE LESSON · [เลขบท 2 หลัก]</div>
+<h1>บทที่ [เลขบท] <span>[ชื่อบทภาษาจีน]</span></h1>
+<p>[ชื่อภาษาอังกฤษ] · [คำแปลภาษาไทย]</p>
+<div class="meta"><span>[วันที่เรียน]</span><span>[ระดับ]</span><span>[ช่วงหมายเลขประโยค]</span></div>
+</section>
+
+<!-- Optional chapter replay player. Also add the same replay video to index.html under "เลือกเส้นทางการเรียนรู้". -->
+<section class="panel">
+<h2>▶️ วิดีโอเรียนย้อนหลัง · บทที่ [เลขบท]</h2>
+<p class="sub">[ชื่อบท] · [ชื่ออังกฤษ] | [วันที่]</p>
+<div class="video"><iframe src="[YouTube embed URL]" title="วิดีโอเรียนย้อนหลังบทที่ [เลขบท]" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+<p><a class="btn" href="[YouTube watch URL]" target="_blank" rel="noopener">เปิดดูบน YouTube ↗</a></p>
+</section>
+
+<section class="panel">
+<h2>🎯 เป้าหมายการเรียนรู้</h2>
+<ul class="goals">
+<li>[เป้าหมายจากบทเรียนข้อ 1]</li>
+<li>[เป้าหมายจากบทเรียนข้อ 2]</li>
+<li>[เป้าหมายจากบทเรียนข้อ 3]</li>
+<li>[เป้าหมายจากบทเรียนข้อ 4]</li>
+</ul>
+</section>
+
+<section class="panel">
+<h2>一 · 句子 Sentences | ประโยคหลัก</h2>
+<p class="sub">[หมายเลขประโยคและคำแนะนำตามหนังสือ]</p>
+<div class="grid">
+<!-- Repeat .word cards for every sentence in this chapter. Use the exact characters, Pinyin and translation from the source. -->
+<article class="word">
+<small>[หมายเลขประโยค]</small>
+<div class="hanzi" lang="zh">[ประโยคภาษาจีน]</div>
+<div class="pinyin">[Pinyin พร้อมเครื่องหมายวรรณยุกต์]</div>
+<div class="meaning">[คำแปล]</div>
+<button class="sound" type="button" data-audio-src="[URL ไฟล์เสียง MP3]">🔊 ฟังเสียง</button>
+</article>
+</div>
+</section>
+
+<section class="panel">
+<h2>二 · 会话 Conversations | บทสนทนา</h2>
+<p class="sub">[คำชี้แจงบทสนทนาจากหนังสือ]</p>
+<div class="dialogue">
+<h3>[ชื่อสถานการณ์/บทสนทนา]</h3>
+<div class="line">
+<div><b lang="zh">[ผู้พูด：ประโยคจีน]</b><small>[Pinyin]</small><p>[คำแปลภาษาไทย]</p></div>
+<button class="sound" type="button" data-audio-src="[URL ไฟล์เสียง MP3]">🔊</button>
+</div>
+<!-- Repeat .line for every speaker line and .dialogue for each conversation. -->
+</div>
+</section>
+
+<section class="panel">
+<h2>三 · 替换与扩展 | การแทนคำและขยายประโยค</h2>
+<h3>替换 Substitution · การแทนคำ</h3>
+<div class="item">
+<b>[ประโยค/รูปแบบเดิม]</b><span>→ [คำที่ใช้แทน]</span><small>[คำอธิบายตามหนังสือ]</small>
+<button class="sound" type="button" data-audio-src="[URL ไฟล์เสียง MP3]">🔊 ฟังเสียง</button>
+</div>
+<!-- Repeat .item for each replacement pattern from the PDF. -->
+<h3>扩展 Extension · การขยายประโยค</h3>
+<div class="item">
+<b>[ประโยคภาษาจีน]</b><span>[Pinyin]</span><small>[คำแปลภาษาไทย]</small>
+<button class="sound" type="button" data-audio-src="[URL ไฟล์เสียง MP3]">🔊 ฟังเสียง</button>
+</div>
+<!-- Repeat .item for each extension example from the PDF. -->
+</section>
+
+<section class="panel">
+<h2>四 · 生词 New Words | คำศัพท์ใหม่</h2>
+<p class="sub">แสดงคำศัพท์เฉพาะบทนี้ตามหนังสือ</p>
+<div class="grid">
+<article class="word">
+<small>[ลำดับคำศัพท์]</small>
+<div class="hanzi" lang="zh">[อักษรจีน]</div>
+<div class="pinyin">[Pinyin]</div>
+<div class="meaning">[ความหมาย]</div>
+<button class="sound" type="button" data-audio-src="[URL ไฟล์เสียง MP3]">🔊 ฟังเสียง</button>
+</article>
+</div>
+<h3>专名 Proper Nouns · ชื่อเฉพาะ</h3>
+<div class="names">
+<div class="name"><b lang="zh">[ชื่อจีน]</b><span>[Pinyin / คำอธิบาย]</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>五 · 语音 Phonetics | สัทศาสตร์</h2>
+<p class="sub">ใช้ลำดับและรายละเอียดเสียงตาม Pinyin ใน PDF ของบทนี้เท่านั้น</p>
+<div class="phon">
+<b>声母 Initials · พยัญชนะต้น</b>
+<div class="sound-grid">
+<div class="sound-chip"><div class="sound-symbol">[Pinyin initials]</div><button class="sound-mini" type="button" data-audio-src="[URL ไฟล์เสียงมาตรฐาน]">🔊 ฟัง</button></div>
+<!-- Repeat for all initials in this chapter. Do not display Hanzi or invented example text on the Pinyin card unless the teacher requests it. -->
+</div>
+</div>
+<div class="phon">
+<b>韵母 Finals · สระ</b>
+<div class="sound-grid">
+<div class="sound-chip"><div class="sound-symbol">[Pinyin finals]</div><button class="sound-mini" type="button" data-audio-src="[URL ไฟล์เสียงมาตรฐาน]">🔊 ฟัง</button></div>
+<!-- Repeat for all finals in this chapter. -->
+</div>
+</div>
+<!-- Add the tone, neutral tone, tone sandhi and spelling sections only as they appear in this chapter's source. Keep the standard tone symbols/numbers: 1 ˉ, 2 ˊ, 3 ˇ, 4 ˋ. -->
+<div class="phon"><b>声调 Tones · วรรณยุกต์</b>
+<div class="tone-grid">
+<div class="tone-card"><div class="tone-number">1</div><div class="tone-mark">ˉ</div><div class="tone-pinyin">[Pinyin tone 1]</div><button class="sound-mini" type="button" data-audio-src="[URL เสียง 1]">🔊 ฟัง</button></div>
+<div class="tone-card"><div class="tone-number">2</div><div class="tone-mark">ˊ</div><div class="tone-pinyin">[Pinyin tone 2]</div><button class="sound-mini" type="button" data-audio-src="[URL เสียง 2]">🔊 ฟัง</button></div>
+<div class="tone-card"><div class="tone-number">3</div><div class="tone-mark">ˇ</div><div class="tone-pinyin">[Pinyin tone 3]</div><button class="sound-mini" type="button" data-audio-src="[URL เสียง 3]">🔊 ฟัง</button></div>
+<div class="tone-card"><div class="tone-number">4</div><div class="tone-mark">ˋ</div><div class="tone-pinyin">[Pinyin tone 4]</div><button class="sound-mini" type="button" data-audio-src="[URL เสียง 4]">🔊 ฟัง</button></div>
+</div>
+</div>
+</section>
+
+<section class="panel">
+<h2>六 · 练习 Exercises | แบบฝึกหัด</h2>
+<p class="sub">คัดลอกแบบฝึกหัดจาก PDF บทนี้ตามลำดับเดิม ไม่เพิ่มข้อสอบใหม่แทนหนังสือ</p>
+<div class="book-exercise">
+<h3>[หัวข้อแบบฝึกหัดตามหนังสือ]</h3>
+<div class="dialogue-practice">
+<p>[ข้อความโจทย์/บทสนทนาจากต้นฉบับ]</p>
+<div class="answer-line"><span>[ผู้พูด]</span><input type="text" aria-label="คำตอบ" placeholder="เขียนคำตอบ"></div>
+</div>
+<!-- Repeat exercise blocks in the same order as the PDF. -->
+</div>
+</section>
+
+<section class="panel">
+<h2>✍️ ฝึกเขียนอักษรจีนด้วยมือ</h2>
+<p class="sub">ใช้นิ้วมือ เมาส์ หรือปากกาสัมผัสเขียนอักษรบนกระดาน แล้วล้างเพื่อฝึกใหม่ได้</p>
+<div class="writing">
+<div>
+<canvas id="drawBoard" class="draw" width="340" height="340"></canvas>
+<div class="actions"><button class="btn" id="clearBoard" type="button">ล้างกระดาน</button><button class="btn" id="saveBoard" type="button">บันทึกภาพการเขียน</button></div>
+<div id="drawStatus" class="status"></div>
+</div>
+<div>
+<h3>เลือกตัวอักษรเพื่อฝึกดูลำดับขีด</h3>
+<div id="charPicker" class="char-picker">
+<button type="button" class="char" data-char="[อักษรจีน]" aria-pressed="true">[อักษรจีน]</button>
+<!-- Add every character selected for handwriting in this chapter. -->
+</div>
+<div class="actions"><button class="btn" id="showStroke" type="button">▶ ดูลำดับขีด</button><button class="btn" id="quizStroke" type="button">✍️ ฝึกเขียนตามลำดับ</button></div>
+<div class="writerbox"><div id="writer"></div></div>
+<div id="strokeStatus" class="status">เลือกตัวอักษร แล้วกดดูตัวอย่างลำดับขีด</div>
+</div>
+</div>
+<div class="hint">ระบบลำดับขีดใช้ Hanzi Writer ผ่านอินเทอร์เน็ต หากโหลดข้อมูลตัวอักษรไม่สำเร็จ ยังสามารถฝึกเขียนด้วยมือบนกระดานด้านซ้ายได้ตามปกติ</div>
+</section>
+
+<section class="panel">
+<a class="btn" href="lessons.html">กลับหน้ารวมบทเรียน</a>
+<a class="btn" href="[ลิงก์บทถัดไป]">ไปบทถัดไป →</a>
+</section>
+</main>
+<footer>BIRD CHINESE CLASS AI THAILAND · 学中文 · 快乐学习</footer>
+<script src="chinese-audio.js"></script>
+<script>
+(function(){
+const canvas=document.getElementById("drawBoard"),ctx=canvas.getContext("2d");
+ctx.lineWidth=8;ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="#0f766e";
+let drawing=false;
+canvas.addEventListener("pointerdown",e=>{drawing=true;canvas.setPointerCapture(e.pointerId);const r=canvas.getBoundingClientRect();ctx.beginPath();ctx.moveTo((e.clientX-r.left)*canvas.width/r.width,(e.clientY-r.top)*canvas.height/r.height);});
+canvas.addEventListener("pointermove",e=>{if(!drawing)return;const r=canvas.getBoundingClientRect();ctx.lineTo((e.clientX-r.left)*canvas.width/r.width,(e.clientY-r.top)*canvas.height/r.height);ctx.stroke();});
+["pointerup","pointercancel","lostpointercapture"].forEach(ev=>canvas.addEventListener(ev,()=>drawing=false));
+document.getElementById("clearBoard").onclick=()=>{ctx.clearRect(0,0,canvas.width,canvas.height);document.getElementById("drawStatus").textContent="ล้างกระดานแล้ว เริ่มเขียนใหม่ได้เลย";};
+document.getElementById("saveBoard").onclick=()=>{const a=document.createElement("a");a.download="BIRD-Chinese-Lesson-[เลขบท]-writing.png";a.href=canvas.toDataURL("image/png");a.click();document.getElementById("drawStatus").textContent="บันทึกภาพแล้ว";};
+let currentChar=document.querySelector(".char")?.dataset.char||"";
+function showChar(c,mode){currentChar=c;document.querySelectorAll(".char").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.char===c)));const target=document.getElementById("writer");target.innerHTML="";const status=document.getElementById("strokeStatus");if(!window.HanziWriter){status.textContent="ไม่สามารถโหลดตัวช่วยลำดับขีดได้ในขณะนี้";return;}try{const w=HanziWriter.create("writer",c,{width:240,height:240,padding:12,showOutline:true,showCharacter:false,strokeAnimationSpeed:1,delayBetweenStrokes:450});if(mode==="quiz"){w.quiz({onComplete:()=>status.textContent="ยอดเยี่ยม! เขียนตามลำดับขีดได้ถูกต้อง"});}else{w.animateCharacter({onComplete:()=>status.textContent="แสดงลำดับขีดครบแล้ว"});}}catch(e){status.textContent="ไม่พบข้อมูลลำดับขีดของอักษรนี้";}}
+document.querySelectorAll(".char").forEach(b=>b.addEventListener("click",()=>showChar(b.dataset.char,"animate")));
+document.getElementById("showStroke").onclick=()=>showChar(currentChar,"animate");
+document.getElementById("quizStroke").onclick=()=>showChar(currentChar,"quiz");
+})();
+</script>
+</body>
+</html>
