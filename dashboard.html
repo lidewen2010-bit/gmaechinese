@@ -144,6 +144,51 @@ footer{text-align:center;color:#8a9992;font-size:10px;padding:22px}
 @media(max-width:1050px){.review-word-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){.review-head-panel{align-items:stretch;flex-direction:column;padding:14px}.review-head-controls{align-items:stretch}.review-head-controls label{width:100%}.review-head-controls select{width:100%;min-width:0}.review-tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.review-filter,.review-random{white-space:nowrap}.review-summary{align-items:flex-start;flex-direction:column;gap:4px}.review-word-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.review-word-card{padding:12px;min-height:245px;border-radius:15px}.review-hanzi{font-size:30px}.review-card-actions button{font-size:10px;padding:9px 3px}}
 @media(max-width:390px){.review-word-grid{grid-template-columns:1fr}.review-word-card{min-height:225px}}
+
+/* Microphone speaking practice */
+.speaking-head{display:flex;align-items:center;justify-content:space-between;gap:16px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:17px 19px;box-shadow:var(--shadow)}
+.speaking-kicker{font-size:10px;color:var(--teal-dark);font-weight:900;letter-spacing:1.2px}
+.speaking-head h1{margin:2px 0;font-size:20px}.speaking-head p{margin:0;color:var(--muted);font-size:11px}
+.speaking-lesson-select{min-width:230px;display:grid;gap:5px}.speaking-lesson-select label{font-size:11px;font-weight:850;color:#45635a}
+.speaking-lesson-select select{width:100%;padding:10px 12px;border:1px solid #d5e9e0;border-radius:11px;background:#fff;color:#234f47;font-size:12px;font-weight:800}
+.speaking-phrase-panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px;margin-top:12px}
+.speaking-phrase-label{font-size:11px;color:#5d7269;font-weight:850;margin:0 0 9px}
+.speaking-phrase-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.speaking-phrase-tab{border:1px solid #e2e8e5;background:#fff;border-radius:12px;padding:9px 13px;color:#374151;font-size:12px;font-weight:850}
+.speaking-phrase-tab.active{background:#119889;border-color:#119889;color:#fff}
+.speaking-practice-card{background:#fffdf4;border:1px solid #f0e6ad;border-radius:20px;margin-top:13px;padding:23px 18px 17px;text-align:center}
+.speaking-target-label{font-size:11px;color:#8b8a77;font-weight:750}
+.speaking-target-hanzi{font-family:system-ui,"Noto Sans SC","Microsoft YaHei",sans-serif;font-size:44px;line-height:1.35;font-weight:900;color:#101827;margin-top:5px}
+.speaking-target-pinyin{font-size:19px;color:#187c70;font-weight:850;margin-top:1px}
+.speaking-target-meaning{font-size:13px;color:#4b5563;margin-top:8px}
+.speaking-action-row{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:25px auto 13px}
+.speaking-action-row button{border:0;border-radius:14px;padding:14px 20px;color:#fff;font-size:13px;font-weight:850;min-width:175px}
+.speaking-example-button{background:#0789c7}.speaking-record-button{background:#df174a}.speaking-stop-button{background:#a82b39}
+.speaking-action-row button:disabled{opacity:.55;cursor:not-allowed}
+.speaking-status{max-width:780px;margin:0 auto 10px;border-radius:11px;padding:9px 12px;font-size:11px;color:#52645d;background:#f1f7f4}
+.speaking-status.recording{background:#fff0f1;color:#b52f46;font-weight:850}
+.speaking-status.success{background:#e9f9ef;color:#25734e;font-weight:800}
+.speaking-status.warning{background:#fff7df;color:#946820}
+.speaking-status.error{background:#fff0ef;color:#b64242}
+.speaking-live-transcript,.speech-transcript{max-width:760px;margin:11px auto;background:#fff;border:1px solid #e5e9e5;border-radius:12px;padding:10px 13px;text-align:left}
+.speaking-live-transcript small,.speech-transcript small{display:block;color:#89948d;font-size:10px;margin-bottom:4px}
+.speaking-live-transcript div,.speech-transcript strong{display:block;font-size:14px;color:#304d45;min-height:20px}
+.speech-score{max-width:520px;margin:13px auto 0;background:#eaf8f2;border:1px solid #bde6d4;border-radius:15px;padding:13px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.speech-score span{font-size:11px;color:#4d7464;font-weight:850}.speech-score strong{font-size:34px;color:#0c856f}.speech-score small{font-size:10px;color:#6c8d7d}
+.own-audio-panel{max-width:700px;margin:12px auto 0;background:#fff;border:1px solid #dcebe4;border-radius:14px;padding:12px;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.own-audio-panel b{font-size:12px;color:#42655a}.own-audio-panel audio{width:min(100%,380px);height:38px}
+.speaking-download{font-size:11px;font-weight:850;color:#087d70;text-decoration:underline}
+.speaking-privacy-note{font-size:10px;color:#89948d;margin:14px auto 0;max-width:800px}
+.speaking-score-explainer{margin-top:12px;background:#f0f7ff;border:1px solid #d5e7f6;border-radius:15px;padding:13px 15px}
+.speaking-score-explainer b{font-size:12px;color:#365a78}.speaking-score-explainer p{margin:5px 0 0;font-size:11px;line-height:1.6;color:#577086}
+.speaking-history-panel{margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}
+.speaking-history-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.speaking-history-head h2{font-size:13px;margin:0}.speaking-history-head span{font-size:10px;color:var(--muted)}
+.speaking-history-list{display:grid;gap:7px;margin-top:10px}
+.speaking-history-row{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid #edf1ee;border-radius:11px;padding:9px 11px}
+.speaking-history-row b{font-size:15px}.speaking-history-row small{display:block;color:#8b9790;font-size:10px;margin-top:2px}
+.speaking-history-row>strong{font-size:16px;color:#138473;white-space:nowrap}
+.speaking-history-empty{text-align:center;padding:18px;color:#8c9891;font-size:11px}
+@media(max-width:720px){.speaking-head{align-items:stretch;flex-direction:column;padding:14px}.speaking-lesson-select{min-width:0}.speaking-phrase-tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.speaking-phrase-tab{white-space:nowrap}.speaking-practice-card{padding:18px 12px}.speaking-target-hanzi{font-size:38px}.speaking-action-row{gap:8px;margin:18px auto 12px}.speaking-action-row button{min-width:0;width:100%;padding:12px}.own-audio-panel{flex-direction:column;align-items:stretch}.own-audio-panel audio{width:100%}}
 </style>
 </head>
 <body>
@@ -182,6 +227,7 @@ footer{text-align:center;color:#8a9992;font-size:10px;padding:22px}
 <script src="chinese-audio.js"></script>
 <script src="games.js"></script>
 <script src="review.js"></script>
+<script src="speaking.js"></script>
 <script src="supabase-config.js"></script>
 <script type="module">
 import {createClient} from "https://esm.sh/@supabase/supabase-js@2";
@@ -239,7 +285,7 @@ function renderLessons(){return pageHead("บทเรียนภาษาจ�
 function renderReplay(){return pageHead("วิดีโอเรียนย้อนหลัง","เลือกวิดีโอเพื่อทบทวนเนื้อหาในแต่ละบท")+'<section class="panel replay-panel">'+replayCards()+'</section>';}
 function renderReview(){return '<div class="loading">กำลังโหลดคลังทบทวนคำศัพท์…</div>';}
 function renderGames(){return '<div class="loading">กำลังเตรียมเกมตามบทเรียน…</div>';}
-function renderSpeaking(){return pageHead("ฝึกฟังและพูด","ฝึกฟังประโยคและเสียง Pinyin จากบทเรียนที่เปิดให้เรียน")+'<div class="simple-grid">'+lessons.map(l=>'<article class="simple-card"><h3 lang="zh">บทที่ '+Number(l.number)+' · '+l.title+'</h3><p>'+l.description+' · ฝึกฟังประโยค สัทศาสตร์ และบทสนทนาในบทเรียน</p><a class="simple-link" href="'+l.url+'#phonetics">ฝึกสัทศาสตร์และฟังเสียง →</a></article>').join("")+'</div>';}
+function renderSpeaking(){return '<div class="loading">กำลังเตรียมห้องฝึกฟังและพูด…</div>';}
 function renderTests(){return pageHead("แบบฝึกหัดและการทดสอบ","ทำแบบฝึกหัดตามหนังสือภายในแต่ละบท")+'<div class="notice">แบบฝึกหัดปัจจุบันยึดตาม PDF ของแต่ละบท ระบบจะแสดงเฉพาะกิจกรรมที่มีอยู่จริงในบทเรียน ไม่สร้างคะแนนทดสอบที่ยังไม่ได้บันทึก</div><section class="panel"><div class="lesson-grid">'+lessons.map(l=>'<article class="simple-card"><h3 lang="zh">บทที่ '+Number(l.number)+' · '+l.title+'</h3><p>'+l.description+'</p><a class="simple-link" href="'+l.url+'#exercises">เปิดแบบฝึกหัด →</a></article>').join("")+'</div></section>';}
 function renderProgress(){
  const entries=progress.length?progress.map(row=>{const l=lessons.find(x=>x.id===row.lesson_id),p=percent(row);return '<div class="progress-row"><div class="progress-row-top"><span>'+escapeHTML(l?l.title:row.lesson_id)+'</span><strong>'+p+'%</strong></div><div class="progress-track"><div class="progress-fill" style="width:'+p+'%"></div></div><small>คะแนน '+escapeHTML(row.score)+'/'+escapeHTML(row.max_score)+' · บันทึก '+new Date(row.completed_at).toLocaleDateString("th-TH")+'</small></div>';}).join(""):'<div class="loading">ยังไม่มีผลการเรียนที่บันทึกในบัญชี เริ่มทำกิจกรรมในบทเรียนเพื่อบันทึกความก้าวหน้า</div>';
@@ -258,6 +304,7 @@ function render(view=currentView){
  attachVideoButtons();
  if(currentView==="games"){if(window.BirdGames)window.BirdGames.mount(root,lessons,user.id);else root.innerHTML='<div class="loading">โหลดระบบเกมไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
  if(currentView==="review"){if(window.BirdReview)window.BirdReview.mount(root,lessons,user.id);else root.innerHTML='<div class="loading">โหลดคลังคำศัพท์ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
+ if(currentView==="speaking"){if(window.BirdSpeaking)window.BirdSpeaking.mount(root,lessons,user.id);else root.innerHTML='<div class="loading">โหลดระบบฝึกพูดไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
  if(window.innerWidth<=720)closeDrawer();
 }
 function closeDrawer(){document.getElementById("sidebar").classList.remove("open");document.getElementById("overlay").classList.remove("show");}
