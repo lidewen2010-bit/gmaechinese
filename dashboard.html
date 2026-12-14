@@ -42,6 +42,71 @@ footer{text-align:center;color:#8a9992;font-size:10px;padding:22px}
 @media(max-width:980px){.shell{grid-template-columns:190px minmax(0,1fr)}.quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){.top-inner{min-height:60px;width:94%}.brand-name{font-size:13px}.brand-mark{width:34px;height:34px}.top-btn.back-site{display:none}.top-actions{gap:5px}.user-chip{min-width:0;padding:5px 7px}.user-chip small{display:none}.logout{padding:7px 8px;font-size:10px}.shell{display:block;width:94%;margin-top:10px}.mobile-menu{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 11px;margin-bottom:9px;font-weight:800;color:var(--teal-dark)}.sidebar{position:fixed;z-index:60;top:0;bottom:0;left:0;width:min(285px,84vw);border-radius:0 17px 17px 0;overflow-y:auto;transform:translateX(-105%);transition:transform .22s}.sidebar.open{transform:translateX(0)}.overlay.show{display:block;position:fixed;inset:0;background:#112d2780;z-index:55}.welcome{padding:14px;align-items:flex-start;flex-direction:column}.progress-box{width:100%}.stats{gap:8px}.stat{padding:11px}.stat-value{font-size:19px}.lesson-grid,.replay-grid,.simple-grid{grid-template-columns:1fr}.quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.quick-card{padding:10px;min-height:68px}.quick-icon{width:37px;height:37px;flex-basis:37px}.quick-card strong{font-size:11px}.section-title{align-items:flex-start;flex-direction:column}}
 @media(max-width:390px){.brand-sub{display:none}.top-btn.lang-btn{display:none}.quick-grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
+
+/* Lesson-selectable Chinese game centre */
+.game-center-panel{background:#fff;border:1px solid #d8eee5;border-radius:20px;padding:17px;box-shadow:var(--shadow)}
+.game-center-head>div>span{font-size:10px;letter-spacing:1.2px;color:var(--teal-dark);font-weight:900}
+.game-center-head h2{font-size:20px;margin:2px 0 3px}.game-center-head p{font-size:11px;color:var(--muted);margin:0}
+.game-select-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#f0faf6;border:1px solid #d9eee4;border-radius:14px;padding:12px;margin:14px 0}
+.game-select-row label{font-size:12px;font-weight:850;color:#355e54}
+.game-select-row select{flex:1;min-width:220px;padding:10px 12px;border:1px solid #cfe5dc;border-radius:10px;background:#fff;color:var(--ink);font-weight:750}
+.game-content-link{font-size:11px;color:var(--teal-dark);font-weight:850;white-space:nowrap}
+.game-type-tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:thin}
+.game-type-tab{border:1px solid #e1f1eb;background:#f0faf6;color:#315c53;border-radius:13px;padding:10px 13px;white-space:nowrap;min-width:135px;text-align:left}
+.game-type-tab b{display:block;font-size:11px}.game-type-tab small{display:block;font-size:9px;color:#799088;margin-top:2px}
+.game-type-tab.active{background:var(--teal);border-color:var(--teal);color:#fff}.game-type-tab.active small{color:#d9fff5}
+.game-play-area{background:#fbfefa;border:1px solid #e2f0e9;border-radius:17px;padding:15px;min-height:250px}
+.game-mode-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+.game-mode-head b{display:block;font-size:14px;color:#225b50}.game-mode-head small{display:block;font-size:10px;color:var(--muted);margin-top:4px}
+.game-mode-head>span{font-size:10px;color:#59716a;white-space:nowrap;font-weight:750}
+.flash-wrap{display:flex;justify-content:center;padding:8px}
+.flash-card{width:min(100%,520px);min-height:230px;border:2px solid #9fe8d9;background:#fff;border-radius:22px;box-shadow:0 7px 22px #0e766e10;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;padding:22px;color:var(--ink)}
+.flash-card strong{font-size:58px;line-height:1.25}.flash-card.revealed strong{font-size:46px}
+.flash-hint{font-size:11px;color:#92a09a}.flash-pinyin{font-size:18px;font-weight:850;color:var(--teal-dark)}.flash-meaning{font-size:18px;font-weight:750}
+.game-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:12px 0}
+.game-primary,.game-secondary{border:0;border-radius:11px;padding:10px 17px;font-size:12px;font-weight:850}
+.game-primary{background:var(--teal);color:#fff}.game-primary:disabled{opacity:.4;cursor:not-allowed}
+.game-secondary{background:#eaf3ef;color:#45635a;border:1px solid #d9e8e0}.game-secondary:disabled{opacity:.45}
+.game-progress-line{height:6px;background:#e5eee9;border-radius:99px;overflow:hidden;margin-top:15px}.game-progress-line span{display:block;height:100%;background:#16a394;border-radius:99px}
+.game-small-note{font-size:10px;color:var(--muted);text-align:center;margin:8px 0 0}
+.matching-columns{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:760px;margin:auto}
+.matching-columns>div{display:grid;gap:9px}
+.match-tile{border:1px solid #d9e9e2;background:#fff;border-radius:12px;min-height:54px;padding:9px;text-align:center;color:#315b52;font-weight:800}
+.match-tile b{display:block;font-size:20px}.match-tile small{display:block;font-size:10px;color:var(--muted);font-weight:600}
+.match-tile.selected{border:2px solid #0f9b8d;background:#e5f8f2}.match-tile.matched{background:#e6f7ed;border-color:#98d6b2;color:#43835d;opacity:.7}
+.fill-question{background:#fff;border:1px solid #d8eee5;border-radius:16px;text-align:center;padding:25px 14px;margin-bottom:13px}
+.fill-context{font-size:10px;color:var(--muted);margin-bottom:9px}.fill-question strong{font-size:27px;display:block;color:#174d43}.fill-question>small{display:block;margin-top:9px;color:#85948e;font-size:10px}
+.game-option-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;max-width:680px;margin:auto}
+.game-option{background:#fff;border:1px solid #d6e9e1;border-radius:12px;padding:12px;font-size:14px;font-weight:800;color:#315c53}
+.game-option:disabled{opacity:.72}.game-option:hover:not(:disabled){border-color:#0f9b8d;background:#effaf6}
+.game-feedback{text-align:center;padding:10px;border-radius:11px;margin:12px auto 0;max-width:500px;font-size:12px;font-weight:850}
+.game-feedback.correct{background:#e7f7ee;color:#28754b}.game-feedback.incorrect{background:#fff0ec;color:#b6574c}
+.next-game-question{display:block;margin:10px auto 0}
+.listen-panel{display:flex;flex-direction:column;align-items:center;gap:9px;background:#fff;border:1px solid #d7eee5;border-radius:16px;padding:24px 12px;margin-bottom:13px}
+.listen-icon{width:60px;height:60px;border-radius:50%;background:#e8f5ff;display:grid;place-items:center;font-size:26px}
+.listen-play{border:0;border-radius:11px;background:#0f9b8d;color:#fff;padding:10px 17px;font-size:12px;font-weight:850}
+.listen-panel small{font-size:10px;color:var(--muted)}
+.builder-target{background:#fff;border:1px solid #d8eee5;border-radius:15px;padding:13px;margin-bottom:12px}
+.builder-target>small{font-size:10px;color:var(--muted)}.builder-answer{display:flex;flex-wrap:wrap;gap:7px;min-height:45px;align-items:center;margin-top:9px;color:#a0aaa5;font-size:12px}
+.builder-answer span{background:#e4f7f0;border:1px solid #bde8d9;color:#146e62;border-radius:9px;padding:8px 11px;font-size:16px;font-weight:850}
+.builder-tiles{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
+.builder-tile{border:1px solid #d6e7df;border-radius:10px;background:#fff;padding:11px 14px;font-size:17px;font-weight:850;color:#234f47}
+.builder-tile:disabled{opacity:.3}
+.game-result{text-align:center;padding:30px 12px}.result-icon{font-size:40px}.game-result h3{font-size:18px;margin:8px 0}.game-result p{font-size:12px;color:var(--muted);margin:0 0 15px}
+.writing-game-layout{display:grid;grid-template-columns:minmax(140px,.8fr) minmax(240px,1.2fr);gap:14px;align-items:start}
+.writing-char-list{display:flex;flex-wrap:wrap;gap:7px}
+.writing-char{width:42px;height:42px;background:#fff;border:1px solid #d9e8e0;border-radius:10px;font-size:21px;color:#315c53}
+.writing-char.active{background:#0f9789;color:#fff;border-color:#0f9789}
+.writing-stage{background:#fff;border:1px solid #d8eee5;border-radius:15px;padding:12px;text-align:center}
+.writing-stage-char{font-size:22px;font-weight:850;color:#1b6559}
+.writing-stage-controls{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin:8px}
+.writing-writer{width:250px;height:250px;max-width:100%;margin:8px auto;background:#fff;border:1px dashed #c9ddd4;border-radius:12px}
+.writing-writer svg{max-width:100%;height:auto}
+.game-history{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px;margin-top:12px}
+.game-history>b{font-size:12px}.game-history p,.game-history small{display:block;font-size:10px;color:var(--muted);margin:5px 0}
+.game-history-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.game-history-list span{background:#edf7f3;border-radius:8px;padding:6px 9px;font-size:10px;color:#41695d}
+@media(max-width:720px){.game-center-panel{padding:12px}.game-select-row{align-items:stretch}.game-select-row label{width:100%}.game-select-row select{min-width:100%;width:100%}.game-type-tabs{margin-right:-2px}.game-play-area{padding:11px}.flash-card{min-height:200px}.matching-columns{gap:7px}.match-tile{font-size:11px;padding:7px 4px}.writing-game-layout{grid-template-columns:1fr}.writing-char-list{justify-content:center}.game-mode-head{flex-direction:column}.game-mode-head>span{white-space:normal}}
 </style>
 </head>
 <body>
@@ -77,6 +142,8 @@ footer{text-align:center;color:#8a9992;font-size:10px;padding:22px}
 <footer>BIRD CHINESE CLASS AI THAILAND · 学中文 · 快乐学习</footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="chinese-audio.js"></script>
+<script src="games.js"></script>
 <script src="supabase-config.js"></script>
 <script type="module">
 import {createClient} from "https://esm.sh/@supabase/supabase-js@2";
@@ -133,7 +200,7 @@ function pageHead(title,desc){return '<div class="page-head"><h1>'+title+'</h1><
 function renderLessons(){return pageHead("บทเรียนภาษาจีน","บทเรียนที่เปิดให้เรียนในระบบขณะนี้")+'<section class="panel">'+lessonCards()+'</section><p class="notice">บทเรียนเพิ่มเติมจะเปิดให้เรียนเมื่อผู้สอนเผยแพร่เนื้อหาและแบบฝึกหัดของบทนั้น</p>';}
 function renderReplay(){return pageHead("วิดีโอเรียนย้อนหลัง","เลือกวิดีโอเพื่อทบทวนเนื้อหาในแต่ละบท")+'<section class="panel replay-panel">'+replayCards()+'</section>';}
 function renderReview(){return pageHead("ทบทวนคำศัพท์","ฝึกอ่านคำศัพท์ พินอิน และความหมายจากบทเรียน")+'<div class="simple-grid"><article class="simple-card"><h3>คลังคำศัพท์ภาษาจีน</h3><p>เปิดดูอักษรจีน พินอิน และคำแปลจากคลังคำศัพท์ของเว็บไซต์</p><a class="simple-link" href="vocabulary.html">เปิดคลังคำศัพท์ →</a></article><article class="simple-card"><h3>ทบทวนจากบทเรียน</h3><p>กลับไปอ่านประโยค บทสนทนา และคำศัพท์ในบทที่เรียน</p><a class="simple-link" href="lessons.html">เลือกบทเรียน →</a></article></div>';}
-function renderGames(){return pageHead("เกมการเรียนรู้","ฝึกภาษาจีนผ่านเกมและกิจกรรมที่มีในเว็บไซต์")+'<div class="simple-grid"><article class="simple-card"><h3>✍️ เกมฝึกเขียนอักษรจีน</h3><p>ฝึกลากเส้น ฝึกเขียน และดูลำดับขีดในเกมเดิม</p><a class="simple-link" href="game.html">เข้าเล่นเกม →</a></article><article class="simple-card"><h3>เกมในบทเรียน</h3><p>เลือกบทเรียนเพื่อทำกิจกรรมและแบบฝึกหัดที่อยู่ในบทนั้น</p><a class="simple-link" href="lessons.html">ดูบทเรียน →</a></article></div>';}
+function renderGames(){return '<div class="loading">กำลังเตรียมเกมตามบทเรียน…</div>';}
 function renderSpeaking(){return pageHead("ฝึกฟังและพูด","ฝึกฟังประโยคและเสียง Pinyin จากบทเรียนที่เปิดให้เรียน")+'<div class="simple-grid">'+lessons.map(l=>'<article class="simple-card"><h3 lang="zh">บทที่ '+Number(l.number)+' · '+l.title+'</h3><p>'+l.description+' · ฝึกฟังประโยค สัทศาสตร์ และบทสนทนาในบทเรียน</p><a class="simple-link" href="'+l.url+'#phonetics">ฝึกสัทศาสตร์และฟังเสียง →</a></article>').join("")+'</div>';}
 function renderTests(){return pageHead("แบบฝึกหัดและการทดสอบ","ทำแบบฝึกหัดตามหนังสือภายในแต่ละบท")+'<div class="notice">แบบฝึกหัดปัจจุบันยึดตาม PDF ของแต่ละบท ระบบจะแสดงเฉพาะกิจกรรมที่มีอยู่จริงในบทเรียน ไม่สร้างคะแนนทดสอบที่ยังไม่ได้บันทึก</div><section class="panel"><div class="lesson-grid">'+lessons.map(l=>'<article class="simple-card"><h3 lang="zh">บทที่ '+Number(l.number)+' · '+l.title+'</h3><p>'+l.description+'</p><a class="simple-link" href="'+l.url+'#exercises">เปิดแบบฝึกหัด →</a></article>').join("")+'</div></section>';}
 function renderProgress(){
@@ -151,6 +218,8 @@ function render(view=currentView){
  document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===currentView));
  root.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>render(b.dataset.view)));
  attachVideoButtons();
+ if(currentView==="games"){if(window.BirdGames)window.BirdGames.mount(root,lessons,user.id);else root.innerHTML='<div class="loading">โหลดระบบเกมไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
+ if(currentView==="games"){if(window.BirdGames)window.BirdGames.mount(root,lessons,user.id);else root.innerHTML='<div class="loading">โหลดระบบเกมไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
  if(window.innerWidth<=720)closeDrawer();
 }
 function closeDrawer(){document.getElementById("sidebar").classList.remove("open");document.getElementById("overlay").classList.remove("show");}
