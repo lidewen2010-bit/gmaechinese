@@ -109,12 +109,15 @@
       showToast("ไม่สามารถเริ่มเสียงอ่านภาษาจีนได้");
     }
   }
+  const AUDIO_KEYS={"initial-b":"八","initial-p":"趴","initial-m":"妈","initial-f":"发","initial-d":"搭","initial-t":"他","initial-n":"拿","initial-l":"拉","initial-g":"嘎","initial-k":"咖","initial-h":"哈","final-a":"啊","final-o":"哦","final-e":"饿","final-i":"衣","final-u":"乌","final-umlaut-u":"女","final-ai":"爱","final-ei":"诶","final-ao":"熬","final-ou":"欧","final-en":"恩","final-ie":"谢","final-uo":"多","final-an":"安","final-ang":"昂","final-ing":"英","final-iou":"丢","initial-j":"鸡","initial-q":"七","initial-x":"西","initial-z":"字","initial-c":"次","initial-s":"四","initial-zh":"知","initial-ch":"吃","initial-sh":"师","initial-r":"日","final-eng":"冷","final-ong":"东","final-ia":"家","final-iao":"叫","final-ian":"天","final-in":"心","final-iang":"想","final-iong":"用","final-apical-i-1":"字、次、四","final-apical-i-2":"知、吃、师、日","final-er":"二"};
   function handleClick(event){
-    const button=event.target.closest("[data-say],[data-audio-src]");
+    const button=event.target.closest("[data-audio-key],[data-say],[data-audio-src]");
     if(!button) return;
     event.preventDefault();
     const src=button.getAttribute("data-audio-src");
     if(src){playRecorded(src,button);return;}
+    const key=button.getAttribute("data-audio-key");
+    if(key){speak(AUDIO_KEYS[key]||"",button);return;}
     speak(button.getAttribute("data-say"),button);
   }
   document.addEventListener("click",handleClick);
