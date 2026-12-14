@@ -138,6 +138,7 @@ async function startRecording(){
     if(live)live.textContent=recognizedText+(interim?" "+interim:"")||"กำลังรอฟังเสียง…";
    };
    recognition.onerror=e=>{
+    if(e.error==="no-speech"&&isRecording){recognitionError="";recognitionDone=false;return;}
     recognitionError=e.error==="not-allowed"?"ไม่ได้รับอนุญาตให้ใช้ไมโครโฟนสำหรับรู้จำเสียง":("ระบบรู้จำเสียงขัดข้อง ("+e.error+")");
     recognitionDone=true;
    };
