@@ -13,4 +13,20 @@
 <section class="panel"><h2>五 · 语音 Phonetics | สัทศาสตร์</h2><p id="phon"></p><div class="note"><b>ข้อสังเกตสำคัญ</b><ul id="notes"></ul></div><p class="sub">แบบฝึกอ่านพินอิน</p><div id="drills"></div></section>
 <section class="panel"><h2>六 · 练习 Exercises | แบบฝึกหัด</h2><p class="sub">เลือกคำตอบให้ครบทุกข้อ แล้วตรวจคะแนน</p><div id="quiz"></div><button class="btn" id="check">ตรวจคำตอบ</button><div class="score" id="score" aria-live="polite"></div></section>
 <section class="panel"><h2>✍️ ฝึกเขียนอักษรจีนและดูลำดับขีด</h2><p class="sub">เลือกอักษร แล้วฝึกด้วยนิ้วมือ เมาส์ หรือปากกาสัมผัส</p><div class="writing"><div><div class="chars" id="chars"></div><p><button class="btn" id="showStroke">▶ ดูลำดับขีด</button> <button class="btn" id="writeStroke">✍️ ฝึกเขียน</button></p><p id="strokeStatus" class="sub">เลือกอักษรเพื่อเริ่มฝึก</p></div><div class="writerbox"><div id="writer"></div></div></div><p class="sub">ระบบลำดับขีดใช้ Hanzi Writer ผ่านอินเทอร์เน็ต การฝึกเขียนด้วยมือบนสมุดสามารถทำควบคู่กันได้</p></section>
-<section class="panel"><a class="btn" href="lessons.html">กลับหน้ารวมบทเรียน</a> <a class="btn" href="lesson-01.html">← กลับบทที่ 1</a></section><p id="audioStatus" class="sub"></p></main><footer>BIRD CHINESE CLASS AI THAILAND · 学中文 · 快乐学习</footer><script src="lesson-data.js"></script></body></html>
+<section class="panel"><a class="btn" href="lessons.html">กลับหน้ารวมบทเรียน</a> <a class="btn" href="lesson-01.html">← กลับบทที่ 1</a></section><p id="audioStatus" class="sub"></p></main><footer>BIRD CHINESE CLASS AI THAILAND · 学中文 · 快乐学习</footer><script src="lesson-data.js"></script><script src="supabase-config.js"></script>
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+const cfg=window.GMAE_SUPABASE_CONFIG||{};
+if(cfg.url&&cfg.anonKey){
+ const db=createClient(cfg.url,cfg.anonKey);
+ window.addEventListener('gmae-lesson-score',async event=>{
+  const {data:{user}}=await db.auth.getUser();
+  if(!user){const p=document.getElementById('score');if(p)p.textContent+=' · เข้าสู่ระบบเพื่อบันทึกคะแนนในบัญชี';return;}
+  const {error}=await db.from('learning_progress').upsert({
+   user_id:user.id,lesson_id:event.detail.lesson_id,score:event.detail.score,
+   max_score:event.detail.max_score,completed_at:new Date().toISOString()
+  },{onConflict:'user_id,lesson_id'});
+  const p=document.getElementById('score');if(p)p.textContent+=error?' · บันทึกไม่สำเร็จ กรุณาลองอีกครั้ง':' · บันทึกคะแนนในบัญชีสมาชิกแล้ว';
+ });
+}
+</script></body></html>
