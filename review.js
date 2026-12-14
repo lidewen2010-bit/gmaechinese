@@ -58,7 +58,7 @@ function cardHtml(word,index){
  const state=statuses()[word.h];
  return '<article class="review-word-card '+(state==="known"?"is-known":state==="review"?"needs-review":"")+'">'+
  '<div class="review-word-top"><span class="review-index">'+esc(word.kind||("คำศัพท์ "+String(index+1).padStart(2,"0")))+'</span>'+
- '<button class="review-sound" type="button" data-say="'+esc(word.h)+'" aria-label="ฟังเสียง '+esc(word.h)+'" title="ฟังเสียง">◖))</button></div>'+
+ '<button class="review-sound" type="button" data-say="'+esc(word.h)+'" aria-label="ฟังเสียง '+esc(word.h)+'" title="ฟังเสียง">🔊</button></div>'+
  '<div class="review-hanzi" lang="zh">'+esc(word.h)+'</div>'+
  '<div class="review-pinyin">'+esc(word.p)+'</div>'+
  '<div class="review-meaning">'+esc(word.m)+'</div>'+
