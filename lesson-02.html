@@ -70,6 +70,12 @@
 .drill-row .drill-text{min-width:0}
 .drill-row .drill-text b{font-size:16px;color:#147b70;letter-spacing:.2px}
 .tone-sequence-button[aria-busy="true"]{opacity:.7}
+
+.spelling-rule-grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.spelling-rule-card{min-height:155px;justify-content:center;gap:10px}
+.spelling-rule-card .sound-symbol{font-size:19px;line-height:1.3;text-align:center}
+.spelling-rule-card .sound-pinyin{font-size:16px;font-weight:850;color:#64748b;text-align:center}
+.spelling-rule-card .tone-one-label{display:inline-block;margin-top:0;font-size:11px;font-weight:750;color:#0b8175;background:#e4f6ef;border-radius:99px;padding:3px 8px}
 </style><script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.7.2/dist/hanzi-writer.min.js"></script></head>
 <body><header><div class="wrap nav"><a class="brand" href="./">🐼 BIRD CHINESE CLASS AI THAILAND<small>学中文 · 快乐学习</small></a><a class="back" href="lessons.html">← บทเรียนทั้งหมด</a></div></header>
 <main class="wrap"><section class="hero"><div class="eyebrow">CHINESE LESSON · 02</div><h1>บทที่ 02 <span>你身体好吗？</span></h1><p>HOW ARE YOU? · สบายดีไหม</p><div class="meta"><span>9 ธันวาคม 2569</span><span>ระดับเริ่มต้น</span><span>ประโยค 005–008</span></div></section>
@@ -116,7 +122,42 @@
 </div>
 </div></div>
 <p class="audio-credit">ไฟล์เสียงบันทึกภาษาจีนกลางรายพยางค์: <a href="https://github.com/davinfifield/mp3-chinese-pinyin-sound" target="_blank" rel="noopener">mp3-chinese-pinyin-sound</a> · Public Domain (Unlicense)</p>
-<div class="phon"><b>拼写说明 Notes on spelling (2) · หลักการเขียน</b><ul><li>เมื่อ i หรือ u เป็นพยางค์เดี่ยว ให้เขียนนำหน้าด้วย y หรือ w เช่น i → yi, u → wu</li><li>สระ -i หลัง z, c, s แทนเสียงลิ้นปลายฟัน [ɿ] ส่วน -i หลัง zh, ch, sh, r แทนเสียงลิ้นปลายงุ้ม [ʅ] จึงไม่ออกเสียงเป็น [i] ทั่วไป</li><li>เมื่อ iou ตามหลังพยัญชนะต้น ให้ตัด o ออกและเขียนเป็น iu เช่น jiǔ（九）</li></ul><div class="sound-grid"><div class="sound-chip"><div class="sound-symbol">i → yi</div><div class="sound-char" lang="zh">衣</div><div class="sound-pinyin">yī</div><button class="sound-mini" type="button" data-say="衣">🔊 ฟัง</button></div><div class="sound-chip"><div class="sound-symbol">u → wu</div><div class="sound-char" lang="zh">乌</div><div class="sound-pinyin">wū</div><button class="sound-mini" type="button" data-say="乌">🔊 ฟัง</button></div><div class="sound-chip"><div class="sound-symbol">-i after z/c/s</div><div class="sound-char" lang="zh">字、次、四</div><div class="sound-pinyin">zì、cì、sì</div><button class="sound-mini" type="button" data-say="字、次、四">🔊 ฟัง</button></div><div class="sound-chip"><div class="sound-symbol">-i after zh/ch/sh/r</div><div class="sound-char" lang="zh">知、吃、是、日</div><div class="sound-pinyin">zhī、chī、shì、rì</div><button class="sound-mini" type="button" data-say="知、吃、是、日">🔊 ฟัง</button></div><div class="sound-chip"><div class="sound-symbol">iou → iu</div><div class="sound-char" lang="zh">九</div><div class="sound-pinyin">jiǔ</div><button class="sound-mini" type="button" data-say="九">🔊 ฟัง</button></div></div></div>
+<div class="phon"><b>拼写说明 Notes on spelling (2) · หลักการเขียน</b>
+<ul>
+<li>เมื่อ i หรือ u เป็นพยางค์เดี่ยว ให้เขียนนำหน้าด้วย y หรือ w เช่น i → yi, u → wu</li>
+<li>สระ -i หลัง z, c, s ใช้เสียงลิ้นปลายฟัน ส่วน -i หลัง zh, ch, sh, r ใช้เสียงลิ้นปลายงุ้ม ทั้งสองกลุ่มออกเสียงต่างกัน</li>
+<li>เมื่อ iou ตามหลังพยัญชนะต้น ให้ตัด o ออกและเขียนเป็น iu เช่น diū</li>
+</ul>
+<p class="sub">ตัวอย่างทั้งหมดใช้เสียงวรรณยุกต์ที่ 1 (第一声 ˉ) · ระดับสูงคงที่ 55</p>
+<div class="sound-grid spelling-rule-grid">
+<div class="sound-chip spelling-rule-card">
+ <div class="sound-symbol">i → yi</div>
+ <div class="sound-pinyin">yī</div>
+ <span class="tone-one-label">เสียงที่ 1 · ˉ · 55</span>
+ <button class="sound-mini tone-sequence-button" type="button" data-audio-seq="yi1" aria-label="ฟังตัวอย่างเสียงที่ 1 i → yi">🔊 ฟัง</button>
+</div><div class="sound-chip spelling-rule-card">
+ <div class="sound-symbol">u → wu</div>
+ <div class="sound-pinyin">wū</div>
+ <span class="tone-one-label">เสียงที่ 1 · ˉ · 55</span>
+ <button class="sound-mini tone-sequence-button" type="button" data-audio-seq="wu1" aria-label="ฟังตัวอย่างเสียงที่ 1 u → wu">🔊 ฟัง</button>
+</div><div class="sound-chip spelling-rule-card">
+ <div class="sound-symbol">-i after z/c/s</div>
+ <div class="sound-pinyin">zī · cī · sī</div>
+ <span class="tone-one-label">เสียงที่ 1 · ˉ · 55</span>
+ <button class="sound-mini tone-sequence-button" type="button" data-audio-seq="zi1,ci1,si1" aria-label="ฟังตัวอย่างเสียงที่ 1 -i after z/c/s">🔊 ฟัง</button>
+</div><div class="sound-chip spelling-rule-card">
+ <div class="sound-symbol">-i after zh/ch/sh/r</div>
+ <div class="sound-pinyin">zhī · chī · shī · rī</div>
+ <span class="tone-one-label">เสียงที่ 1 · ˉ · 55</span>
+ <button class="sound-mini tone-sequence-button" type="button" data-audio-seq="zhi1,chi1,shi1,ri1" aria-label="ฟังตัวอย่างเสียงที่ 1 -i after zh/ch/sh/r">🔊 ฟัง</button>
+</div><div class="sound-chip spelling-rule-card">
+ <div class="sound-symbol">iou → iu</div>
+ <div class="sound-pinyin">diū</div>
+ <span class="tone-one-label">เสียงที่ 1 · ˉ · 55</span>
+ <button class="sound-mini tone-sequence-button" type="button" data-audio-seq="diu1" aria-label="ฟังตัวอย่างเสียงที่ 1 iou → iu">🔊 ฟัง</button>
+</div>
+</div>
+</div>
 </section>
 <section class="panel" id="exercises"><h2>六 · 练习 Exercises | แบบฝึกหัด</h2><p class="sub">แบบฝึกหัดตามหนังสือบทที่ 2 · นำแบบทดสอบเดิมออกแล้ว</p>
 <div class="book-exercise"><h3>1. 完成对话 · Complete the following conversations</h3>
