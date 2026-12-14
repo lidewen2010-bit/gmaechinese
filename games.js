@@ -1,0 +1,292 @@
+/* BIRD CHINESE CLASS AI THAILAND — Lesson-based game center */
+(function () {
+  "use strict";
+
+  const COURSE = {
+    "lesson-01": {
+      label: "บทที่ 1 · 你好",
+      vocab: [
+        {h:"你好",p:"nǐ hǎo",m:"สวัสดี"},{h:"你",p:"nǐ",m:"คุณ (เอกพจน์)"},{h:"好",p:"hǎo",m:"ดี / สบายดี"},{h:"吗",p:"ma",m:"คำช่วยท้ายคำถาม"},
+        {h:"我",p:"wǒ",m:"ฉัน"},{h:"很",p:"hěn",m:"มาก"},{h:"也",p:"yě",m:"ก็ / ด้วย"},{h:"你们",p:"nǐmen",m:"พวกคุณ"},
+        {h:"她",p:"tā",m:"เธอ"},{h:"他",p:"tā",m:"เขา"},{h:"他们",p:"tāmen",m:"พวกเขา"},{h:"我们",p:"wǒmen",m:"พวกเรา"},
+        {h:"都",p:"dōu",m:"ทั้งหมด / ล้วน"},{h:"来",p:"lái",m:"มา"},{h:"爸爸",p:"bàba",m:"พ่อ"},{h:"妈妈",p:"māma",m:"แม่"}
+      ],
+      sentences: [
+        {h:"你好！",p:"Nǐ hǎo!",m:"สวัสดี",tokens:["你","好！"]},
+        {h:"你好吗？",p:"Nǐ hǎo ma?",m:"คุณสบายดีไหม",tokens:["你","好","吗？"]},
+        {h:"（我）很好。",p:"(Wǒ) hěn hǎo.",m:"(ฉัน) สบายดีมาก",tokens:["（我）","很","好。"]},
+        {h:"我也很好。",p:"Wǒ yě hěn hǎo.",m:"ฉันก็สบายดีเหมือนกัน",tokens:["我","也","很","好。"]}
+      ],
+      fill: [
+        {q:"你 ____ 吗？",a:"好",opts:["好","很","也","来"],hint:"ประโยคถามว่า คุณสบายดีไหม"},
+        {q:"我 ____ 很好。",a:"也",opts:["也","吗","来","你"],hint:"ประโยคนี้มีความหมายว่า ฉันก็สบายดีเหมือนกัน"},
+        {q:"（我）____ 好。",a:"很",opts:["很","吗","也","来"],hint:"เติมคำที่ขยายความว่า มาก"},
+        {q:"你 ____！",a:"好",opts:["好","吗","我","也"],hint:"ประโยคทักทาย"}
+      ]
+    },
+    "lesson-02": {
+      label: "บทที่ 2 · 你身体好吗？",
+      vocab: [
+        {h:"早",p:"zǎo",m:"เช้า / อรุณสวัสดิ์"},{h:"身体",p:"shēntǐ",m:"ร่างกาย / สุขภาพ"},{h:"谢谢",p:"xièxie",m:"ขอบคุณ"},{h:"再见",p:"zàijiàn",m:"ลาก่อน"},
+        {h:"老师",p:"lǎoshī",m:"คุณครู"},{h:"您",p:"nín",m:"ท่าน / คุณ (รูปสุภาพ)"},{h:"一",p:"yī",m:"หนึ่ง"},{h:"二",p:"èr",m:"สอง"},
+        {h:"三",p:"sān",m:"สาม"},{h:"四",p:"sì",m:"สี่"},{h:"五",p:"wǔ",m:"ห้า"},{h:"六",p:"liù",m:"หก"},
+        {h:"七",p:"qī",m:"เจ็ด"},{h:"八",p:"bā",m:"แปด"},{h:"九",p:"jiǔ",m:"เก้า"},{h:"十",p:"shí",m:"สิบ"},
+        {h:"号（日）",p:"hào (rì)",m:"วันที่ / หมายเลข"},{h:"今天",p:"jīntiān",m:"วันนี้"}
+      ],
+      sentences: [
+        {h:"你早！",p:"Nǐ zǎo!",m:"อรุณสวัสดิ์ / สวัสดีตอนเช้า",tokens:["你","早！"]},
+        {h:"你身体好吗？",p:"Nǐ shēntǐ hǎo ma?",m:"คุณสบายดีไหม",tokens:["你","身体","好","吗？"]},
+        {h:"谢谢！",p:"Xièxie!",m:"ขอบคุณ",tokens:["谢谢！"]},
+        {h:"再见！",p:"Zàijiàn!",m:"ลาก่อน",tokens:["再见！"]}
+      ],
+      fill: [
+        {q:"你 ____！",a:"早",opts:["早","好","见","谢"],hint:"เป็นคำทักทายในตอนเช้า"},
+        {q:"你身体 ____ 吗？",a:"好",opts:["好","早","见","谢"],hint:"ประโยคถามเกี่ยวกับสุขภาพ"},
+        {q:"____ 谢！",a:"谢",opts:["谢","早","再","身"],hint:"คำกล่าวขอบคุณในบทนี้"},
+        {q:"再 ____！",a:"见",opts:["见","早","好","体"],hint:"คำกล่าวลา"}
+      ]
+    }
+  };
+
+  const TYPES = [
+    ["flashcards","1. Flashcards","บัตรคำศัพท์"],
+    ["matching","2. Matching Game","จับคู่ความหมาย"],
+    ["fill","3. Fill in the Blank","เติมคำในประโยค"],
+    ["listening","4. Listening Quiz","ฟังแล้วเลือก"],
+    ["builder","5. Sentence Builder","เรียงประโยค"],
+    ["writing","6. Chinese Writing","ฝึกเขียนและลำดับขีด"]
+  ];
+
+  let root = null, userId = "", lessonId = "lesson-01", mode = "flashcards";
+  let flash = null, matching = null, fill = null, listening = null, builder = null;
+  let writingChar = "", writerScriptPromise = null;
+
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const shuffle = (arr) => {
+    const a = [...arr];
+    for (let i=a.length-1;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+    return a;
+  };
+  const lesson = () => COURSE[lessonId] || COURSE["lesson-01"];
+  const attemptsKey = () => "bird-game-attempts-" + userId;
+  function attempts() { try { return JSON.parse(localStorage.getItem(attemptsKey()) || "[]"); } catch { return []; } }
+  function saveAttempt(type, score, max) {
+    const rows = attempts();
+    rows.unshift({lesson_id:lessonId,game_type:type,score,max_score:max,completed_at:new Date().toISOString()});
+    try { localStorage.setItem(attemptsKey(),JSON.stringify(rows.slice(0,100))); } catch {}
+    render();
+  }
+
+  function selectorHtml() {
+    return '<div class="game-select-row"><label for="birdGameLesson">เลือกบทเรียนที่จะเล่น</label><select id="birdGameLesson">'+
+      Object.entries(COURSE).map(([id,c])=>'<option value="'+id+'" '+(id===lessonId?'selected':'')+'>'+esc(c.label)+'</option>').join("")+
+      '</select><a class="game-content-link" href="'+lessonId+'.html">เปิดเนื้อหาบทเรียน ↗</a></div>';
+  }
+  function historyHtml() {
+    const rows=attempts().filter(x=>x.lesson_id===lessonId).slice(0,5);
+    return '<div class="game-history"><b>ผลการเล่นล่าสุดของบทนี้</b>'+
+      (rows.length?'<div class="game-history-list">'+rows.map(x=>'<span>'+esc(TYPES.find(t=>t[0]===x.game_type)?.[2]||x.game_type)+' · '+x.score+'/'+x.max_score+'</span>').join("")+'</div>':'<p>ยังไม่มีประวัติการเล่นเกมในอุปกรณ์นี้</p>')+
+      '<small>บันทึกผลเกมไว้ในเบราว์เซอร์นี้ก่อน ยังไม่ซิงค์ข้ามอุปกรณ์หรือรวมกับคะแนนบทเรียนใน Supabase</small></div>';
+  }
+  function tabsHtml() {
+    return '<div class="game-type-tabs">'+TYPES.map(t=>'<button type="button" class="game-type-tab '+(mode===t[0]?'active':'')+'" data-game-mode="'+t[0]+'"><b>'+t[1]+'</b><small>'+t[2]+'</small></button>').join("")+'</div>';
+  }
+  function headerHtml(title,sub,progress) {
+    return '<div class="game-mode-head"><div><b>'+title+'</b><small>'+sub+'</small></div><span>'+progress+'</span></div>';
+  }
+
+  function renderFlash() {
+    const words=lesson().vocab;
+    if(!flash || flash.lessonId!==lessonId) flash={lessonId,index:0,show:false,known:[],review:[],done:false};
+    if(flash.done) return '<div class="game-result"><div class="result-icon">🎉</div><h3>จบเกม Flashcards แล้ว</h3><p>จำได้ '+flash.known.length+' จาก '+words.length+' คำ · ต้องทบทวน '+flash.review.length+' คำ</p><button class="game-primary" data-action="restart-flash">เล่นอีกครั้ง</button></div>';
+    const w=words[flash.index];
+    return headerHtml("Flashcards · บัตรคำศัพท์","แตะบัตรเพื่อดูพินอินและความหมาย แล้วเลือกว่าจำได้หรือควรทบทวน","การ์ด "+(flash.index+1)+" / "+words.length)+
+      '<div class="flash-wrap"><button type="button" class="flash-card '+(flash.show?'revealed':'')+'" data-action="flip"><span class="flash-hint">'+(flash.show?'พินอินและความหมาย':'แตะการ์ดเพื่อเปิดคำตอบ')+'</span><strong lang="zh">'+esc(w.h)+'</strong>'+
+      (flash.show?'<span class="flash-pinyin">'+esc(w.p)+'</span><span class="flash-meaning">'+esc(w.m)+'</span>':'')+'</button></div>'+
+      '<div class="game-actions"><button class="game-secondary" data-action="flash-review">↻ ต้องทบทวน</button><button class="game-primary" data-action="flash-known">✓ จำได้</button></div>'+
+      '<div class="game-progress-line"><span style="width:'+Math.round(flash.index/words.length*100)+'%"></span></div>'+
+      '<div class="game-small-note">จำได้ '+flash.known.length+' คำ · ต้องทบทวน '+flash.review.length+' คำ</div>';
+  }
+
+  function startMatching() {
+    const pairs=shuffle(lesson().vocab).slice(0,4);
+    matching={lessonId,pairs,selected:null,matched:[],wrong:0,done:false};
+    matching.rightOrder=shuffle(pairs.map((w,i)=>({i,m:w.m})));
+  }
+  function renderMatching() {
+    if(!matching||matching.lessonId!==lessonId) startMatching();
+    if(matching.done) return '<div class="game-result"><div class="result-icon">🎯</div><h3>จับคู่ครบแล้ว!</h3><p>จับคู่ถูก '+matching.matched.length+'/4 คู่ · ผิด '+matching.wrong+' ครั้ง</p><button class="game-primary" data-action="restart-matching">เริ่มเกมใหม่</button></div>';
+    const left=matching.pairs.map((w,i)=>'<button class="match-tile '+(matching.matched.includes(i)?'matched':'')+' '+(matching.selected?.side==="left"&&matching.selected.i===i?'selected':'')+'" data-action="match" data-side="left" data-index="'+i+'" '+(matching.matched.includes(i)?'disabled':'')+'><b lang="zh">'+esc(w.h)+'</b><small>'+esc(w.p)+'</small></button>').join("");
+    const right=matching.rightOrder.map(x=>'<button class="match-tile '+(matching.matched.includes(x.i)?'matched':'')+' '+(matching.selected?.side==="right"&&matching.selected.i===x.i?'selected':'')+'" data-action="match" data-side="right" data-index="'+x.i+'" '+(matching.matched.includes(x.i)?'disabled':'')+'>'+esc(x.m)+'</button>').join("");
+    return headerHtml("Matching Game · จับคู่คำศัพท์","เลือกคำจีนทางซ้าย แล้วเลือกความหมายที่ตรงกันทางขวา","ถูก "+matching.matched.length+"/4")+
+      '<div class="matching-columns"><div>'+left+'</div><div>'+right+'</div></div><p class="game-small-note">จับคู่ผิด '+matching.wrong+' ครั้ง</p>';
+  }
+
+  function renderFill() {
+    const qs=lesson().fill;
+    if(!fill||fill.lessonId!==lessonId) fill={lessonId,index:0,score:0,answered:false,correct:false,done:false};
+    if(fill.done) return '<div class="game-result"><div class="result-icon">🧩</div><h3>ทำแบบเติมคำครบแล้ว</h3><p>ได้ '+fill.score+' / '+qs.length+' คะแนน</p><button class="game-primary" data-action="restart-fill">ทำอีกครั้ง</button></div>';
+    const q=qs[fill.index];
+    return headerHtml("Fill in the Blank · เติมคำในประโยค","เลือกคำที่เติมในช่องว่างให้ตรงกับประโยคของบทเรียน","ข้อ "+(fill.index+1)+" / "+qs.length)+
+      '<div class="fill-question"><div class="fill-context">เติมคำในประโยคต่อไปนี้</div><strong lang="zh">'+esc(q.q)+'</strong><small>'+esc(q.hint)+'</small></div>'+
+      '<div class="game-option-grid">'+q.opts.map(x=>'<button class="game-option" data-action="fill-answer" data-answer="'+esc(x)+'" '+(fill.answered?'disabled':'')+'>'+esc(x)+'</button>').join("")+'</div>'+
+      (fill.answered?'<div class="game-feedback '+(fill.correct?'correct':'incorrect')+'">'+(fill.correct?'✓ ถูกต้อง':'ยังไม่ถูก · คำตอบคือ '+esc(q.a))+'</div><button class="game-primary next-game-question" data-action="next-fill">'+(fill.index===qs.length-1?'ดูผลคะแนน':'ข้อต่อไป →')+'</button>':'');
+  }
+
+  function renderListening() {
+    const qs=lesson().sentences;
+    if(!listening||listening.lessonId!==lessonId) listening={lessonId,index:0,score:0,answered:false,correct:false,done:false};
+    if(listening.done) return '<div class="game-result"><div class="result-icon">🎧</div><h3>จบ Listening Quiz</h3><p>ได้ '+listening.score+' / '+qs.length+' คะแนน</p><button class="game-primary" data-action="restart-listening">ฟังและทำอีกครั้ง</button></div>';
+    const q=qs[listening.index],opts=shuffle(qs);
+    return headerHtml("Listening Quiz · ฟังแล้วเลือกคำตอบ","กดฟังภาษาจีน แล้วเลือกคำแปลภาษาไทยที่ตรงกับเสียง","ข้อ "+(listening.index+1)+" / "+qs.length)+
+      '<div class="listen-panel"><div class="listen-icon">🎧</div><button type="button" class="listen-play" data-say="'+esc(q.h)+'">🔊 กดฟังเสียงภาษาจีน</button><small>เสียงอ่าน Mandarin zh-CN ตามเสียงที่ติดตั้งในอุปกรณ์</small></div>'+
+      '<div class="game-option-grid">'+opts.map(x=>'<button class="game-option" data-action="listen-answer" data-answer="'+esc(x.h)+'" '+(listening.answered?'disabled':'')+'>'+esc(x.m)+'</button>').join("")+'</div>'+
+      (listening.answered?'<div class="game-feedback '+(listening.correct?'correct':'incorrect')+'">'+(listening.correct?'✓ ถูกต้อง':'คำตอบที่ถูกต้อง: '+esc(q.m))+'</div><button class="game-primary next-game-question" data-action="next-listening">'+(listening.index===qs.length-1?'ดูผลคะแนน':'ข้อต่อไป →')+'</button>':'');
+  }
+
+  function renderBuilder() {
+    const qs=lesson().sentences;
+    if(!builder||builder.lessonId!==lessonId) builder={lessonId,index:0,chosen:[],used:[],score:0,checked:false,correct:false,done:false,available:null};
+    if(builder.done) return '<div class="game-result"><div class="result-icon">🏗️</div><h3>สร้างประโยคครบแล้ว</h3><p>เรียงประโยคถูก '+builder.score+' / '+qs.length+' ประโยค</p><button class="game-primary" data-action="restart-builder">เริ่มเรียงประโยคใหม่</button></div>';
+    const q=qs[builder.index];
+    if(!builder.available) builder.available=shuffle(q.tokens.map((v,i)=>({v,i})));
+    const answer=builder.chosen.length?builder.chosen.map(x=>'<span>'+esc(x)+'</span>').join(""):'แตะคำด้านล่างเพื่อเริ่มเรียง';
+    return headerHtml("Sentence Builder · เรียงประโยค","แตะคำตามลำดับให้เป็นประโยคที่ถูกต้องในบทเรียน","ข้อ "+(builder.index+1)+" / "+qs.length)+
+      '<div class="builder-target"><small>พื้นที่เรียงประโยค</small><div class="builder-answer">'+answer+'</div></div>'+
+      '<div class="builder-tiles">'+builder.available.map((x,i)=>'<button class="builder-tile" data-action="builder-token" data-index="'+i+'" '+(builder.used.includes(i)||builder.checked?'disabled':'')+'>'+esc(x.v)+'</button>').join("")+'</div>'+
+      '<div class="game-actions"><button class="game-secondary" data-action="builder-undo" '+(!builder.chosen.length||builder.checked?'disabled':'')+'>ลบคำล่าสุด</button><button class="game-primary" data-action="builder-check" '+(builder.chosen.length!==q.tokens.length||builder.checked?'disabled':'')+'>ตรวจคำตอบ</button></div>'+
+      (builder.checked?'<div class="game-feedback '+(builder.correct?'correct':'incorrect')+'">'+(builder.correct?'✓ เรียงประโยคถูกต้อง':'ลองเรียงใหม่อีกครั้ง')+'</div><button class="game-primary next-game-question" data-action="next-builder">'+(builder.index===qs.length-1?'ดูผลคะแนน':'ประโยคถัดไป →')+'</button>':'');
+  }
+
+  function renderWriting() {
+    const chars=[...new Set(lesson().vocab.flatMap(w=>[...w.h].filter(ch=>/[\u3400-\u9fff]/.test(ch))))];
+    if(!writingChar||!chars.includes(writingChar)) writingChar=chars[0]||"你";
+    return headerHtml("Chinese Writing · ฝึกเขียนอักษรจีน","เลือกอักษรจากคำศัพท์บทนี้ แล้วดูหรือฝึกลำดับขีด","เลือกได้ "+chars.length+" ตัว")+
+      '<div class="writing-game-layout"><div class="writing-char-list">'+chars.map(ch=>'<button class="writing-char '+(ch===writingChar?'active':'')+'" data-action="writing-char" data-char="'+ch+'">'+ch+'</button>').join("")+'</div>'+
+      '<div class="writing-stage"><div class="writing-stage-char" id="birdGameWriterChar">'+writingChar+'</div><div class="writing-stage-controls"><button class="game-secondary" data-action="writing-show">▶ ดูลำดับขีด</button><button class="game-primary" data-action="writing-quiz">✍️ ลองเขียน</button></div><div class="writing-writer" id="birdGameWriter"></div><p class="game-small-note" id="birdGameWriterStatus">เลือกอักษรแล้วกดดูตัวอย่างลำดับขีด</p><a class="game-content-link" href="game.html">เปิดเกมฝึกเขียนแบบเต็ม ↗</a></div></div>';
+  }
+
+  function gameHtml() {
+    const current=lesson();
+    let body=mode==="flashcards"?renderFlash():mode==="matching"?renderMatching():mode==="fill"?renderFill():mode==="listening"?renderListening():mode==="builder"?renderBuilder():renderWriting();
+    return '<div class="page-head"><h1>เกมการเรียนรู้</h1><p>เลือกบทเรียนก่อน แล้วเลือกเกมที่ต้องการฝึก</p></div>'+
+      '<section class="game-center-panel"><div class="game-center-head"><div><span>🎮 GAME CENTER</span><h2>เกมทบทวนภาษาจีน — <span lang="zh">'+esc(current.label)+'</span></h2><p>เกมทุกแบบใช้คำศัพท์และประโยคจากบทเรียนที่เลือก</p></div></div>'+
+      selectorHtml()+tabsHtml()+'<div class="game-play-area">'+body+'</div></section>'+historyHtml();
+  }
+
+  function loadWriterScript() {
+    if(window.HanziWriter) return Promise.resolve(true);
+    if(!writerScriptPromise) writerScriptPromise=new Promise(resolve=>{
+      const script=document.createElement("script");
+      script.src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.7.2/dist/hanzi-writer.min.js";
+      script.onload=()=>resolve(!!window.HanziWriter);script.onerror=()=>resolve(false);document.head.appendChild(script);
+    });
+    return writerScriptPromise;
+  }
+  async function initWriter(modeName) {
+    const target=document.getElementById("birdGameWriter"),status=document.getElementById("birdGameWriterStatus");
+    if(!target||!status)return;
+    status.textContent="กำลังโหลดระบบลำดับขีด…";
+    const ok=await loadWriterScript();
+    if(!ok||!window.HanziWriter){status.textContent="โหลดระบบลำดับขีดไม่ได้ กรุณาตรวจอินเทอร์เน็ต";return;}
+    target.innerHTML="";
+    try {
+      const writer=HanziWriter.create("birdGameWriter",writingChar,{width:240,height:240,padding:12,showOutline:true,showCharacter:false,strokeAnimationSpeed:1,delayBetweenStrokes:450});
+      if(modeName==="quiz") writer.quiz({onComplete:()=>{status.textContent="ยอดเยี่ยม! เขียนตามลำดับขีดถูกต้อง";saveAttempt("writing",1,1);}});
+      else writer.animateCharacter({onComplete:()=>{status.textContent="แสดงลำดับขีดครบแล้ว";}});
+    } catch(e) { status.textContent="ไม่พบข้อมูลลำดับขีดของอักษรนี้"; }
+  }
+
+  function render() {
+    if(!root)return;
+    root.innerHTML=gameHtml();
+    const select=root.querySelector("#birdGameLesson");
+    select.addEventListener("change",()=>{
+      lessonId=select.value;flash=null;matching=null;fill=null;listening=null;builder=null;writingChar="";
+      render();
+    });
+    root.querySelectorAll("[data-game-mode]").forEach(btn=>btn.addEventListener("click",()=>{
+      mode=btn.dataset.gameMode;render();
+      if(mode==="writing")initWriter("animate");
+    }));
+    if(mode==="writing")initWriter("animate");
+  }
+
+  function handleAction(event) {
+    const btn=event.target.closest("[data-action]");
+    if(!btn||!root?.contains(btn))return;
+    const action=btn.dataset.action;
+    if(action==="flip"){flash.show=!flash.show;render();return;}
+    if(action==="flash-known"||action==="flash-review"){
+      const word=lesson().vocab[flash.index];
+      (action==="flash-known"?flash.known:flash.review).push(word.h);
+      flash.index++;flash.show=false;
+      if(flash.index>=lesson().vocab.length){flash.done=true;saveAttempt("flashcards",flash.known.length,lesson().vocab.length);}
+      else render();
+      return;
+    }
+    if(action==="restart-flash"){flash=null;render();return;}
+    if(action==="match"){
+      const i=Number(btn.dataset.index),side=btn.dataset.side;
+      if(matching.matched.includes(i))return;
+      if(!matching.selected){matching.selected={i,side};render();return;}
+      if(matching.selected.side===side){matching.selected={i,side};render();return;}
+      if(matching.selected.i===i){
+        matching.matched.push(i);matching.selected=null;
+        if(matching.matched.length===4){matching.done=true;saveAttempt("matching",4,4);}else render();
+      }else{matching.wrong++;matching.selected=null;render();}
+      return;
+    }
+    if(action==="restart-matching"){matching=null;render();return;}
+    if(action==="fill-answer"){
+      if(fill.answered)return;
+      fill.answered=true;fill.correct=btn.dataset.answer===lesson().fill[fill.index].a;
+      if(fill.correct)fill.score++;render();return;
+    }
+    if(action==="next-fill"){
+      if(fill.index===lesson().fill.length-1){fill.done=true;saveAttempt("fill",fill.score,lesson().fill.length);}
+      else{fill.index++;fill.answered=false;fill.correct=false;render();}
+      return;
+    }
+    if(action==="restart-fill"){fill=null;render();return;}
+    if(action==="listen-answer"){
+      if(listening.answered)return;
+      listening.answered=true;listening.correct=btn.dataset.answer===lesson().sentences[listening.index].h;
+      if(listening.correct)listening.score++;render();return;
+    }
+    if(action==="next-listening"){
+      if(listening.index===lesson().sentences.length-1){listening.done=true;saveAttempt("listening",listening.score,lesson().sentences.length);}
+      else{listening.index++;listening.answered=false;listening.correct=false;render();}
+      return;
+    }
+    if(action==="restart-listening"){listening=null;render();return;}
+    if(action==="builder-token"){
+      const i=Number(btn.dataset.index);if(builder.checked||builder.used.includes(i))return;
+      builder.used.push(i);builder.chosen.push(builder.available[i].v);render();return;
+    }
+    if(action==="builder-undo"){
+      if(!builder.chosen.length||builder.checked)return;
+      builder.used.pop();builder.chosen.pop();render();return;
+    }
+    if(action==="builder-check"){
+      builder.checked=true;builder.correct=builder.chosen.join("")===lesson().sentences[builder.index].tokens.join("");
+      if(builder.correct)builder.score++;render();return;
+    }
+    if(action==="next-builder"){
+      if(builder.index===lesson().sentences.length-1){builder.done=true;saveAttempt("builder",builder.score,lesson().sentences.length);}
+      else{builder.index++;builder.chosen=[];builder.used=[];builder.checked=false;builder.correct=false;builder.available=null;render();}
+      return;
+    }
+    if(action==="restart-builder"){builder=null;render();return;}
+    if(action==="writing-char"){writingChar=btn.dataset.char;render();initWriter("animate");return;}
+    if(action==="writing-show"){initWriter("animate");return;}
+    if(action==="writing-quiz"){initWriter("quiz");return;}
+  }
+
+  function mount(target, _lessons, uid) {
+    root=target;userId=String(uid||"");
+    if(!root.dataset.birdGamesBound){root.addEventListener("click",handleAction);root.dataset.birdGamesBound="1";}
+    render();
+  }
+  window.BirdGames={mount};
+})();

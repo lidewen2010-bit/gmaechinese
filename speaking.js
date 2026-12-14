@@ -1,0 +1,226 @@
+/* BIRD CHINESE CLASS AI THAILAND — Speaking, microphone recording and recognition-based feedback */
+(function(){
+"use strict";
+const LESSONS={
+ "lesson-01":{
+  label:"บทที่ 1 · 你好",
+  phrases:[
+   {h:"你好！",p:"Nǐ hǎo!",m:"สวัสดี",n:"ประโยค 001"},
+   {h:"你好吗？",p:"Nǐ hǎo ma?",m:"คุณสบายดีไหม",n:"ประโยค 002"},
+   {h:"（我）很好。",p:"(Wǒ) hěn hǎo.",m:"(ฉัน) สบายดีมาก",n:"ประโยค 003"},
+   {h:"我也很好。",p:"Wǒ yě hěn hǎo.",m:"ฉันก็สบายดีเหมือนกัน",n:"ประโยค 004"}
+  ]
+ },
+ "lesson-02":{
+  label:"บทที่ 2 · 你身体好吗？",
+  phrases:[
+   {h:"你早！",p:"Nǐ zǎo!",m:"อรุณสวัสดิ์ / สวัสดีตอนเช้า",n:"ประโยค 005"},
+   {h:"你身体好吗？",p:"Nǐ shēntǐ hǎo ma?",m:"คุณสบายดีไหม",n:"ประโยค 006"},
+   {h:"谢谢！",p:"Xièxie!",m:"ขอบคุณ",n:"ประโยค 007"},
+   {h:"再见！",p:"Zàijiàn!",m:"ลาก่อน",n:"ประโยค 008"}
+  ]
+ }
+};
+let root=null,userId="",lessonId="lesson-01",phraseIndex=0;
+let stream=null,recorder=null,chunks=[],recognition=null;
+let isRecording=false,starting=false,processing=false,finalizing=false,recognitionDone=true,recorderDone=true,recognitionError="";
+let recognizedText="",audioUrl="",audioBlob=null,lastScore=null;
+let currentAttemptId=0;
+
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const lesson=()=>LESSONS[lessonId]||LESSONS["lesson-01"];
+const phrase=()=>lesson().phrases[phraseIndex]||lesson().phrases[0];
+const historyKey=()=>"bird-speaking-history-v1-"+userId;
+function history(){try{const x=JSON.parse(localStorage.getItem(historyKey())||"[]");return Array.isArray(x)?x:[]}catch{return []}}
+function sayStatus(message,type="info"){
+ const n=root?.querySelector("[data-speaking-status]");
+ if(n){n.textContent=message;n.className="speaking-status "+type;}
+}
+function speakTarget(){
+ if(window.BirdChineseAudio?.speak){window.BirdChineseAudio.speak(phrase().h);return;}
+ if(!("speechSynthesis" in window)){sayStatus("เบราว์เซอร์นี้ไม่มีเสียงอ่านภาษาจีน","error");return;}
+ const voices=speechSynthesis.getVoices().filter(v=>/^zh(-|_)/i.test(v.lang||""));
+ const v=voices.find(x=>/^zh[-_]CN/i.test(x.lang))||voices[0];
+ if(!v){sayStatus("ไม่พบเสียง Mandarin ในอุปกรณ์นี้ กรุณาติดตั้งเสียงภาษาจีนกลาง","error");return;}
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(phrase().h);u.voice=v;u.lang=v.lang;u.rate=.9;speechSynthesis.speak(u);
+}
+function normalizeChinese(s){return String(s||"").normalize("NFC").replace(/[\s\u3000，。！？、；：,.!?;:'"“”‘’（）()【】\[\]…·—-]/g,"");}
+function editDistance(a,b){
+ const x=[...a],y=[...b];let prev=Array.from({length:y.length+1},(_,i)=>i);
+ for(let i=1;i<=x.length;i++){
+  const curr=[i];
+  for(let j=1;j<=y.length;j++)curr[j]=Math.min(curr[j-1]+1,prev[j]+1,prev[j-1]+(x[i-1]===y[j-1]?0:1));
+  prev=curr;
+ }
+ return prev[y.length];
+}
+function calculateScore(target,spoken){
+ const a=normalizeChinese(target),b=normalizeChinese(spoken);
+ if(!a.length||!b.length)return null;
+ const distance=editDistance(a,b);
+ return Math.max(0,Math.round((1-distance/Math.max(a.length,b.length))*100));
+}
+function saveScore(){
+ if(!recognizedText.trim()){lastScore=null;render();sayStatus(recognitionError||"ยังไม่พบข้อความเสียงที่รู้จำได้ จึงยังคำนวณคะแนนไม่ได้","warning");return;}
+ const score=calculateScore(phrase().h,recognizedText);
+ lastScore=score;
+ const row={
+  lesson_id:lessonId,phrase:phrase().h,pinyin:phrase().p,translation:phrase().m,
+  recognized_text:recognizedText,score,created_at:new Date().toISOString(),
+  method:"browser-speech-recognition",note:"ค่าประมาณจากความตรงกันของข้อความที่ระบบรู้จำได้ ไม่ใช่การวิเคราะห์โทนเสียงหรือหน่วยเสียง"
+ };
+ const rows=history();rows.unshift(row);
+ try{localStorage.setItem(historyKey(),JSON.stringify(rows.slice(0,100)));}
+ catch(e){sayStatus("คำนวณคะแนนได้ แต่บันทึกประวัติไม่ได้ พื้นที่ในเบราว์เซอร์อาจเต็ม","warning");}
+ render();
+ sayStatus("ประเมินเสร็จแล้ว · คะแนนความตรงกันของข้อความ "+score+"/100","success");
+}
+function stopStream(){
+ if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
+}
+function stopRecognition(){
+ if(recognition){
+  try{recognition.stop();}catch{}
+ }
+}
+function finalizeWhenReady(){
+ if(!recorderDone||!recognitionDone||finalizing)return;
+ finalizing=true;processing=false;
+ if(recognizedText.trim())saveScore();
+ else{
+  render();
+  sayStatus(recognitionError||"บันทึกเสียงแล้ว แต่ระบบยังถอดข้อความไม่ได้ จึงไม่มีคะแนนอัตโนมัติ","warning");
+ }
+}
+async function startRecording(){
+ if(isRecording||starting||processing)return;
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){
+  sayStatus("เบราว์เซอร์นี้ไม่รองรับการอัดเสียง กรุณาใช้ Chrome หรือ Edge ผ่าน HTTPS","error");return;
+ }
+ if(audioUrl){URL.revokeObjectURL(audioUrl);audioUrl="";audioBlob=null;}
+ chunks=[];recognizedText="";recognitionError="";lastScore=null;
+ recognitionDone=true;recorderDone=false;isRecording=true;starting=true;processing=false;finalizing=false;
+ const attempt=++currentAttemptId;
+ render();sayStatus("กำลังขออนุญาตใช้ไมโครโฟน…","info");
+ try{
+  const newStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  if(attempt!==currentAttemptId){newStream.getTracks().forEach(t=>t.stop());return;}
+  stream=newStream;
+  const mimeTypes=["audio/webm;codecs=opus","audio/webm","audio/mp4"];
+  const mime=mimeTypes.find(x=>MediaRecorder.isTypeSupported?.(x));
+  recorder=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream);
+  recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+  recorder.onstop=()=>{
+   audioBlob=new Blob(chunks,{type:recorder?.mimeType||"audio/webm"});
+   if(audioBlob.size){audioUrl=URL.createObjectURL(audioBlob);}
+   recorderDone=true;stopStream();render();finalizeWhenReady();
+  };
+  recorder.onerror=()=>{
+   recorderDone=true;recognitionDone=true;stopStream();isRecording=false;starting=false;processing=false;
+   render();sayStatus("เกิดข้อผิดพลาดระหว่างบันทึกเสียง","error");
+  };
+  recorder.start(250);
+  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(Recognition){
+   recognition=new Recognition();
+   recognition.lang="zh-CN";recognition.continuous=true;recognition.interimResults=true;recognition.maxAlternatives=3;
+   recognitionDone=false;
+   recognition.onresult=e=>{
+    let finalText="",interim="";
+    for(let i=e.resultIndex;i<e.results.length;i++){
+     const item=e.results[i];
+     if(item.isFinal)finalText+=item[0].transcript;
+     else interim+=item[0].transcript;
+    }
+    if(finalText)recognizedText+=finalText;
+    const live=root?.querySelector("[data-live-transcript]");
+    if(live)live.textContent=recognizedText+(interim?" "+interim:"")||"กำลังรอฟังเสียง…";
+   };
+   recognition.onerror=e=>{
+    if(e.error==="no-speech"&&isRecording){recognitionError="";recognitionDone=false;return;}
+    recognitionError=e.error==="not-allowed"?"ไม่ได้รับอนุญาตให้ใช้ไมโครโฟนสำหรับรู้จำเสียง":("ระบบรู้จำเสียงขัดข้อง ("+e.error+")");
+    recognitionDone=true;
+   };
+   recognition.onend=()=>{
+    if(isRecording&&!recognitionError){
+     try{recognition.start();return;}catch{}
+    }
+    recognitionDone=true;
+    if(!isRecording)finalizeWhenReady();
+   };
+   try{recognition.start();}catch(e){recognitionDone=true;recognitionError="ไม่สามารถเริ่มระบบรู้จำเสียงได้ แต่ยังบันทึกและฟังเสียงตัวเองได้";}
+  }else{
+   recognitionDone=true;
+   recognitionError="เบราว์เซอร์นี้ไม่รองรับ Speech Recognition จึงบันทึกและเล่นเสียงได้ แต่ให้คะแนนอัตโนมัติไม่ได้";
+  }
+  starting=false;render();
+  sayStatus("กำลังบันทึกเสียง · พูดประโยคภาษาจีนให้จบ แล้วกดหยุด","recording");
+ }catch(error){
+  isRecording=false;starting=false;processing=false;recorderDone=true;recognitionDone=true;stopStream();
+  const message=error?.name==="NotAllowedError"?"ยังไม่ได้อนุญาตใช้ไมโครโฟน กรุณากดอนุญาตในหน้าต่างของเบราว์เซอร์":
+   error?.name==="NotFoundError"?"ไม่พบไมโครโฟน กรุณาเชื่อมต่อไมโครโฟนก่อน":
+   error?.name==="NotReadableError"?"ไมโครโฟนกำลังถูกใช้งานโดยแอปอื่น":
+   "ไม่สามารถเปิดไมโครโฟนได้: "+(error?.message||"กรุณาตรวจสิทธิ์ไมโครโฟน");
+  render();sayStatus(message,"error");
+ }
+}
+function stopRecording(){
+ if(!isRecording||starting)return;
+ isRecording=false;processing=true;
+ if(recorder&&recorder.state!=="inactive"){try{recorder.stop();}catch{recorderDone=true;stopStream();}}
+ else{recorderDone=true;stopStream();}
+ stopRecognition();render();
+ sayStatus("หยุดบันทึกแล้ว · กำลังประมวลผลข้อความเสียง…","info");
+ if(recognitionDone&&recorderDone)finalizeWhenReady();
+}
+function selectLesson(id){
+ if(isRecording||starting||processing)return;
+ lessonId=LESSONS[id]?id:"lesson-01";phraseIndex=0;recognizedText="";lastScore=null;
+ if(audioUrl){URL.revokeObjectURL(audioUrl);audioUrl="";audioBlob=null;}
+ render();
+}
+function selectPhrase(i){
+ if(isRecording||starting||processing)return;
+ phraseIndex=Math.max(0,Math.min(lesson().phrases.length-1,Number(i)||0));
+ recognizedText="";lastScore=null;
+ if(audioUrl){URL.revokeObjectURL(audioUrl);audioUrl="";audioBlob=null;}
+ render();
+}
+function recentHistory(){
+ return history().filter(x=>x.lesson_id===lessonId).slice(0,8);
+}
+function historyHtml(){
+ const rows=recentHistory();
+ if(!rows.length)return '<div class="speaking-history-empty">ยังไม่มีประวัติการฝึกพูดในบทนี้</div>';
+ return '<div class="speaking-history-list">'+rows.map(x=>'<div class="speaking-history-row"><div><b lang="zh">'+esc(x.phrase)+'</b><small>'+esc(x.pinyin)+' · '+new Date(x.created_at).toLocaleString("th-TH")+'</small></div><strong>'+x.score+'/100</strong></div>').join("")+'</div>';
+}
+function render(){
+ if(!root)return;
+ const current=phrase();
+ const selectedText=recognizedText?'<div class="speech-transcript"><small>ระบบรู้จำเสียงที่คุณพูด</small><strong>'+esc(recognizedText)+'</strong></div>':'';
+ const scoreHtml=lastScore!==null?'<div class="speech-score"><span>คะแนนความตรงกันของข้อความ</span><strong>'+lastScore+' / 100</strong><small>คำนวณจากจำนวนตัวอักษรที่รู้จำได้เทียบกับประโยคเป้าหมาย</small></div>':'';
+ root.innerHTML=
+ '<section class="speaking-head"><div><span class="speaking-kicker">🎙️ SPEAKING PRACTICE</span><h1>ฝึกฟังและพูดภาษาจีน</h1><p>เลือกบทเรียน เลือกประโยค ฟังเสียงตัวอย่าง แล้วบันทึกเสียงของตัวเอง</p></div>'+
+ '<div class="speaking-lesson-select"><label for="speakingLesson">เลือกบทเรียน</label><select id="speakingLesson" '+(starting||isRecording||processing?'disabled':'')+'>'+Object.entries(LESSONS).map(([id,x])=>'<option value="'+id+'" '+(id===lessonId?'selected':'')+'>'+esc(x.label)+'</option>').join("")+'</select></div></section>'+
+ '<section class="speaking-phrase-panel"><div class="speaking-phrase-label">เลือกประโยคที่ต้องการฝึก</div><div class="speaking-phrase-tabs">'+lesson().phrases.map((x,i)=>'<button type="button" class="speaking-phrase-tab '+(i===phraseIndex?'active':'')+'" data-phrase-index="'+i+'" '+(starting||isRecording||processing?'disabled':'')+'">'+esc(x.h)+'</button>').join("")+'</div></section>'+
+ '<section class="speaking-practice-card"><div class="speaking-target-label">'+esc(current.n)+' · ประโยคต้นแบบ</div><div class="speaking-target-hanzi" lang="zh">'+esc(current.h)+'</div><div class="speaking-target-pinyin">'+esc(current.p)+'</div><div class="speaking-target-meaning">'+esc(current.m)+'</div>'+
+ '<div class="speaking-action-row"><button class="speaking-example-button" type="button" data-speaking-action="example">🔊 ฟังเสียงตัวอย่าง</button>'+
+ (starting?'<button class="speaking-record-button" type="button" disabled>กำลังขอสิทธิ์ไมโครโฟน…</button>':isRecording?'<button class="speaking-stop-button" type="button" data-speaking-action="stop">■ หยุดบันทึก</button>':'<button class="speaking-record-button" type="button" data-speaking-action="record" '+(processing?'disabled':'')+'>'+(processing?'กำลังประเมินเสียง…':'🎙️ อนุญาตไมค์ / บันทึกเสียง')+'</button>')+'</div>'+
+ '<div class="speaking-status" data-speaking-status role="status" aria-live="polite">กด “อนุญาตไมค์ / บันทึกเสียง” แล้วพูดตามประโยคตัวอย่าง</div>'+
+ '<div class="speaking-live-transcript"><small>ข้อความที่ระบบกำลังฟัง</small><div data-live-transcript>'+(recognizedText?esc(recognizedText):'รอเริ่มบันทึกเสียง')+'</div></div>'+
+ selectedText+
+ (audioUrl?'<div class="own-audio-panel"><b>🎧 เสียงที่คุณบันทึก</b><audio controls preload="metadata" src="'+audioUrl+'"></audio><a class="speaking-download" href="'+audioUrl+'" download="bird-speaking-'+lessonId+'-'+(phraseIndex+1)+(audioBlob?.type.includes("mp4")?".mp4":".webm")+'">ดาวน์โหลดไฟล์เสียงของฉัน</a></div>':'')+
+ scoreHtml+
+ '<div class="speaking-privacy-note">เสียงบันทึกอยู่ในหน้านี้บนอุปกรณ์ของคุณ สามารถกดฟังหรือดาวน์โหลดได้ ระบบยังไม่อัปโหลดเสียงไปเก็บบนเซิร์ฟเวอร์</div></section>'+
+ '<section class="speaking-score-explainer"><b>ระบบประเมินการพูดอัตโนมัติ</b><p>คะแนนเป็นค่าประมาณจาก AI Speech Recognition ของเบราว์เซอร์ โดยเปรียบเทียบข้อความที่ระบบฟังได้กับประโยคเป้าหมาย ไม่ได้วิเคราะห์ความถูกต้องของวรรณยุกต์ น้ำเสียง หรือหน่วยเสียงอย่างละเอียด หากต้องการประเมินสำเนียงจีนเชิงลึก ต้องเชื่อมต่อบริการ Pronunciation Assessment โดยเฉพาะ</p></section>'+
+ '<section class="speaking-history-panel"><div class="speaking-history-head"><h2>ประวัติการฝึกพูด — '+esc(lesson().label)+'</h2><span>'+recentHistory().length+' รายการล่าสุด</span></div>'+historyHtml()+'</section>';
+ root.querySelector("#speakingLesson").addEventListener("change",e=>selectLesson(e.target.value));
+ root.querySelectorAll("[data-phrase-index]").forEach(b=>b.addEventListener("click",()=>selectPhrase(b.dataset.phraseIndex)));
+ root.querySelector('[data-speaking-action="example"]')?.addEventListener("click",speakTarget);
+ root.querySelector('[data-speaking-action="record"]')?.addEventListener("click",startRecording);
+ root.querySelector('[data-speaking-action="stop"]')?.addEventListener("click",stopRecording);
+}
+function mount(target,_lessons,uid){root=target;userId=String(uid||"");render();}
+window.BirdSpeaking={mount};
+})();

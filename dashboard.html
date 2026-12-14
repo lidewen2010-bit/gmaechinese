@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fffbf2">
+<title>หน้าหลักสมาชิก | BIRD CHINESE CLASS AI THAILAND</title>
+<style>
+:root{--ink:#1f2937;--muted:#64748b;--teal:#0f8f83;--teal-dark:#08786f;--mint:#e5f6f0;--cream:#fffbf2;--paper:#fff;--line:#dcebe5;--sky:#e8f3ff;--amber:#fff4d8;--rose:#fff0ef;--shadow:0 5px 18px rgba(20,65,55,.06)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--cream);color:var(--ink);font:14px/1.55 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+button,a,input{font:inherit}a{color:inherit;text-decoration:none}button{cursor:pointer}
+.topbar{position:sticky;top:0;z-index:40;background:#fffefaed;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top-inner{width:min(1440px,96%);min-height:66px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}.brand-mark{width:39px;height:39px;border-radius:13px;background:#dff3ec;color:var(--teal-dark);display:grid;place-items:center;font-size:21px}.brand-name{font-weight:900;font-size:17px;letter-spacing:.1px;white-space:nowrap}.brand-sub{font-size:10px;color:var(--muted);font-weight:550}
+.top-actions{display:flex;align-items:center;gap:8px}.top-btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 11px;color:#52635d;font-size:12px;font-weight:750}.user-chip{display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid #d8eee5;background:#f3fbf7;border-radius:12px;min-width:115px}.avatar{width:29px;height:29px;border-radius:50%;background:#dff3ec;display:grid;place-items:center}.user-chip strong{display:block;font-size:12px}.user-chip small{display:block;font-size:10px;color:var(--muted)}
+.logout{border:1px solid #f4d8d6;background:#fff5f4;color:#c65d58;border-radius:10px;padding:8px 11px;font-size:12px;font-weight:800}
+.shell{width:min(1440px,96%);margin:16px auto 35px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;align-items:start}
+.sidebar{position:sticky;top:82px;background:#fff;border:1px solid var(--line);border-radius:17px;padding:9px;box-shadow:var(--shadow)}
+.nav-title{padding:9px 10px 7px;font-size:10px;color:#8a9992;font-weight:850;letter-spacing:.8px}
+.nav-item{width:100%;border:0;background:transparent;border-radius:10px;padding:10px 11px;display:flex;align-items:center;gap:10px;text-align:left;color:#53625d;font-weight:700;margin:2px 0}
+.nav-item .nav-icon{width:20px;text-align:center;font-size:15px}.nav-item small{display:block;font-size:10px;font-weight:500;color:#89958f}
+.nav-item:hover{background:#f2faf6;color:var(--teal-dark)}.nav-item.active{background:linear-gradient(100deg,#159b8b,#078578);color:#fff;box-shadow:0 3px 8px #0f8f8325}.nav-item.active small{color:#ddf8ef}
+.content{min-width:0}.mobile-menu{display:none}
+.notice{padding:10px 13px;border-radius:12px;background:#f0f7f4;border:1px solid var(--line);color:#587068;margin-bottom:12px;font-size:12px}
+.welcome{background:#fff;border:1px solid #d5eee5;border-radius:18px;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:18px;box-shadow:var(--shadow);margin-bottom:13px}
+.welcome-left{display:flex;align-items:center;gap:12px}.welcome-icon{width:46px;height:46px;border-radius:15px;background:#fff4d9;display:grid;place-items:center;font-size:23px}.welcome h1{font-size:19px;margin:0 0 2px}.welcome p{font-size:11px;color:var(--muted);margin:0}
+.progress-box{width:min(250px,35%);border:1px solid #d8eee5;background:#f8fffb;border-radius:13px;padding:10px 12px}.progress-head{display:flex;justify-content:space-between;gap:8px;font-size:11px;font-weight:800;color:#42665d}.progress-track{height:8px;border-radius:99px;background:#e6f2ed;margin-top:8px;overflow:hidden}.progress-fill{height:100%;background:linear-gradient(90deg,#0ea596,#7cdbb8);border-radius:99px;width:0}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:13px 0 19px}.stat{background:#fff;border:1px solid var(--line);border-radius:15px;padding:13px 15px;box-shadow:var(--shadow);min-width:0}.stat:nth-child(2){border-color:#d9e8f6}.stat:nth-child(3){border-color:#f3e6c6}.stat:nth-child(4){border-color:#f1dddd}.stat-label{font-size:10px;color:var(--muted);font-weight:700}.stat-value{font-size:22px;line-height:1.25;font-weight:900;color:var(--teal-dark);margin-top:4px}.stat:nth-child(2) .stat-value{color:#2472a3}.stat:nth-child(3) .stat-value{color:#c58a27}.stat:nth-child(4) .stat-value{color:#c45c60}.stat-note{font-size:10px;color:#8b9993;margin-top:3px}
+.section-title{display:flex;justify-content:space-between;align-items:end;gap:10px;margin:19px 3px 10px}.section-title h2{font-size:15px;margin:0}.section-title p{margin:2px 0 0;color:var(--muted);font-size:11px}.section-title a{font-size:11px;color:var(--teal-dark);font-weight:800}
+.quick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}.quick-card{display:flex;align-items:center;gap:11px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:15px;padding:13px;min-height:74px;box-shadow:var(--shadow);transition:.15s}.quick-card:hover{transform:translateY(-2px);border-color:#a9d8c9}.quick-icon{width:43px;height:43px;flex:0 0 43px;display:grid;place-items:center;border-radius:13px;background:#e5f6f0;font-size:20px}.quick-card:nth-child(2) .quick-icon{background:#e4f3ff}.quick-card:nth-child(3) .quick-icon{background:#fff1d2}.quick-card:nth-child(4) .quick-icon{background:#e3f7ef}.quick-card:nth-child(5) .quick-icon{background:#eaf0ff}.quick-card:nth-child(6) .quick-icon{background:#fff0e5}.quick-card strong{display:block;font-size:12px}.quick-card small{display:block;color:var(--muted);font-size:10px;margin-top:2px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:15px;box-shadow:var(--shadow);margin-top:12px}
+.lesson-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.lesson-card{border:1px solid #aee5d4;background:#fbfffd;border-radius:14px;padding:13px;min-width:0}.lesson-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.lesson-tag{border-radius:99px;background:#e2f7ef;color:#178b78;padding:3px 8px;font-size:9px;font-weight:900}.lesson-progress{font-size:10px;color:var(--muted)}.lesson-card h3{font-size:19px;margin:6px 0 0}.lesson-pinyin{color:var(--teal-dark);font-weight:800;font-size:11px}.lesson-desc{font-size:10px;color:var(--muted);min-height:31px;margin:5px 0 10px}.lesson-result{font-size:10px;color:#64748b;margin-bottom:8px}.lesson-link{display:block;background:linear-gradient(90deg,#119989,#078679);color:white;border-radius:10px;text-align:center;padding:9px 12px;font-size:11px;font-weight:850}.lesson-link:hover{filter:brightness(.97)}
+.replay-panel{border-color:#f0dede}.replay-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.replay-card{border:1px solid #e6e5dd;border-radius:14px;overflow:hidden;background:#fff;min-width:0}.replay-media{position:relative;aspect-ratio:16/9;background:#143d37}.replay-media img{display:block;width:100%;height:100%;object-fit:cover}.play-btn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:46px;width:46px;border:0;border-radius:50%;background:#e52e36e8;color:#fff;font-size:21px;box-shadow:0 3px 12px #0004}.replay-media iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.replay-info{padding:10px 11px}.replay-badge{display:inline-block;padding:3px 7px;border-radius:99px;background:#e5f6f0;color:#148777;font-size:9px;font-weight:850}.replay-info h3{font-size:12px;margin:6px 0 3px}.replay-info p{font-size:10px;color:var(--muted);margin:0 0 7px}.replay-info a{font-size:10px;color:#c65359;font-weight:800}
+.page-head{margin:3px 2px 13px}.page-head h1{font-size:21px;margin:0}.page-head p{font-size:12px;color:var(--muted);margin:3px 0 0}
+.simple-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.simple-card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:17px}.simple-card h3{margin:0 0 5px;font-size:15px}.simple-card p{color:var(--muted);font-size:12px;margin:0 0 12px}.simple-link{display:inline-block;background:var(--teal);color:#fff;padding:8px 12px;border-radius:9px;font-size:11px;font-weight:800}
+.progress-list{display:grid;gap:9px}.progress-row{padding:12px;background:#fff;border:1px solid var(--line);border-radius:12px}.progress-row-top{display:flex;justify-content:space-between;gap:10px;font-size:12px;font-weight:800}.progress-row small{color:var(--muted);font-size:10px}
+.profile-list{display:grid;grid-template-columns:150px 1fr;gap:9px;padding:12px 0;border-bottom:1px solid var(--line);font-size:12px}.profile-list span:first-child{color:var(--muted)}
+.loading{padding:25px;text-align:center;color:var(--muted);background:#fff;border-radius:16px;border:1px solid var(--line)}
+.toast{position:fixed;right:18px;bottom:18px;z-index:100;background:#143f37;color:white;padding:11px 15px;border-radius:12px;box-shadow:0 6px 24px #0002;font-size:12px;max-width:min(420px,90vw);display:none}.toast.show{display:block}
+.overlay{display:none}
+footer{text-align:center;color:#8a9992;font-size:10px;padding:22px}
+@media(max-width:980px){.shell{grid-template-columns:190px minmax(0,1fr)}.quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.top-inner{min-height:60px;width:94%}.brand-name{font-size:13px}.brand-mark{width:34px;height:34px}.top-btn.back-site{display:none}.top-actions{gap:5px}.user-chip{min-width:0;padding:5px 7px}.user-chip small{display:none}.logout{padding:7px 8px;font-size:10px}.shell{display:block;width:94%;margin-top:10px}.mobile-menu{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 11px;margin-bottom:9px;font-weight:800;color:var(--teal-dark)}.sidebar{position:fixed;z-index:60;top:0;bottom:0;left:0;width:min(285px,84vw);border-radius:0 17px 17px 0;overflow-y:auto;transform:translateX(-105%);transition:transform .22s}.sidebar.open{transform:translateX(0)}.overlay.show{display:block;position:fixed;inset:0;background:#112d2780;z-index:55}.welcome{padding:14px;align-items:flex-start;flex-direction:column}.progress-box{width:100%}.stats{gap:8px}.stat{padding:11px}.stat-value{font-size:19px}.lesson-grid,.replay-grid,.simple-grid{grid-template-columns:1fr}.quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.quick-card{padding:10px;min-height:68px}.quick-icon{width:37px;height:37px;flex-basis:37px}.quick-card strong{font-size:11px}.section-title{align-items:flex-start;flex-direction:column}}
+@media(max-width:390px){.brand-sub{display:none}.top-btn.lang-btn{display:none}.quick-grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
+
+/* Lesson-selectable Chinese game centre */
+.game-center-panel{background:#fff;border:1px solid #d8eee5;border-radius:20px;padding:17px;box-shadow:var(--shadow)}
+.game-center-head>div>span{font-size:10px;letter-spacing:1.2px;color:var(--teal-dark);font-weight:900}
+.game-center-head h2{font-size:20px;margin:2px 0 3px}.game-center-head p{font-size:11px;color:var(--muted);margin:0}
+.game-select-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#f0faf6;border:1px solid #d9eee4;border-radius:14px;padding:12px;margin:14px 0}
+.game-select-row label{font-size:12px;font-weight:850;color:#355e54}
+.game-select-row select{flex:1;min-width:220px;padding:10px 12px;border:1px solid #cfe5dc;border-radius:10px;background:#fff;color:var(--ink);font-weight:750}
+.game-content-link{font-size:11px;color:var(--teal-dark);font-weight:850;white-space:nowrap}
+.game-type-tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:thin}
+.game-type-tab{border:1px solid #e1f1eb;background:#f0faf6;color:#315c53;border-radius:13px;padding:10px 13px;white-space:nowrap;min-width:135px;text-align:left}
+.game-type-tab b{display:block;font-size:11px}.game-type-tab small{display:block;font-size:9px;color:#799088;margin-top:2px}
+.game-type-tab.active{background:var(--teal);border-color:var(--teal);color:#fff}.game-type-tab.active small{color:#d9fff5}
+.game-play-area{background:#fbfefa;border:1px solid #e2f0e9;border-radius:17px;padding:15px;min-height:250px}
+.game-mode-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+.game-mode-head b{display:block;font-size:14px;color:#225b50}.game-mode-head small{display:block;font-size:10px;color:var(--muted);margin-top:4px}
+.game-mode-head>span{font-size:10px;color:#59716a;white-space:nowrap;font-weight:750}
+.flash-wrap{display:flex;justify-content:center;padding:8px}
+.flash-card{width:min(100%,520px);min-height:230px;border:2px solid #9fe8d9;background:#fff;border-radius:22px;box-shadow:0 7px 22px #0e766e10;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;padding:22px;color:var(--ink)}
+.flash-card strong{font-size:58px;line-height:1.25}.flash-card.revealed strong{font-size:46px}
+.flash-hint{font-size:11px;color:#92a09a}.flash-pinyin{font-size:18px;font-weight:850;color:var(--teal-dark)}.flash-meaning{font-size:18px;font-weight:750}
+.game-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:12px 0}
+.game-primary,.game-secondary{border:0;border-radius:11px;padding:10px 17px;font-size:12px;font-weight:850}
+.game-primary{background:var(--teal);color:#fff}.game-primary:disabled{opacity:.4;cursor:not-allowed}
+.game-secondary{background:#eaf3ef;color:#45635a;border:1px solid #d9e8e0}.game-secondary:disabled{opacity:.45}
+.game-progress-line{height:6px;background:#e5eee9;border-radius:99px;overflow:hidden;margin-top:15px}.game-progress-line span{display:block;height:100%;background:#16a394;border-radius:99px}
+.game-small-note{font-size:10px;color:var(--muted);text-align:center;margin:8px 0 0}
+.matching-columns{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:760px;margin:auto}
+.matching-columns>div{display:grid;gap:9px}
+.match-tile{border:1px solid #d9e9e2;background:#fff;border-radius:12px;min-height:54px;padding:9px;text-align:center;color:#315b52;font-weight:800}
+.match-tile b{display:block;font-size:20px}.match-tile small{display:block;font-size:10px;color:var(--muted);font-weight:600}
+.match-tile.selected{border:2px solid #0f9b8d;background:#e5f8f2}.match-tile.matched{background:#e6f7ed;border-color:#98d6b2;color:#43835d;opacity:.7}
+.fill-question{background:#fff;border:1px solid #d8eee5;border-radius:16px;text-align:center;padding:25px 14px;margin-bottom:13px}
+.fill-context{font-size:10px;color:var(--muted);margin-bottom:9px}.fill-question strong{font-size:27px;display:block;color:#174d43}.fill-question>small{display:block;margin-top:9px;color:#85948e;font-size:10px}
+.game-option-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;max-width:680px;margin:auto}
+.game-option{background:#fff;border:1px solid #d6e9e1;border-radius:12px;padding:12px;font-size:14px;font-weight:800;color:#315c53}
+.game-option:disabled{opacity:.72}.game-option:hover:not(:disabled){border-color:#0f9b8d;background:#effaf6}
+.game-feedback{text-align:center;padding:10px;border-radius:11px;margin:12px auto 0;max-width:500px;font-size:12px;font-weight:850}
+.game-feedback.correct{background:#e7f7ee;color:#28754b}.game-feedback.incorrect{background:#fff0ec;color:#b6574c}
+.next-game-question{display:block;margin:10px auto 0}
+.listen-panel{display:flex;flex-direction:column;align-items:center;gap:9px;background:#fff;border:1px solid #d7eee5;border-radius:16px;padding:24px 12px;margin-bottom:13px}
+.listen-icon{width:60px;height:60px;border-radius:50%;background:#e8f5ff;display:grid;place-items:center;font-size:26px}
+.listen-play{border:0;border-radius:11px;background:#0f9b8d;color:#fff;padding:10px 17px;font-size:12px;font-weight:850}
+.listen-panel small{font-size:10px;color:var(--muted)}
+.builder-target{background:#fff;border:1px solid #d8eee5;border-radius:15px;padding:13px;margin-bottom:12px}
+.builder-target>small{font-size:10px;color:var(--muted)}.builder-answer{display:flex;flex-wrap:wrap;gap:7px;min-height:45px;align-items:center;margin-top:9px;color:#a0aaa5;font-size:12px}
+.builder-answer span{background:#e4f7f0;border:1px solid #bde8d9;color:#146e62;border-radius:9px;padding:8px 11px;font-size:16px;font-weight:850}
+.builder-tiles{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
+.builder-tile{border:1px solid #d6e7df;border-radius:10px;background:#fff;padding:11px 14px;font-size:17px;font-weight:850;color:#234f47}
+.builder-tile:disabled{opacity:.3}
+.game-result{text-align:center;padding:30px 12px}.result-icon{font-size:40px}.game-result h3{font-size:18px;margin:8px 0}.game-result p{font-size:12px;color:var(--muted);margin:0 0 15px}
+.writing-game-layout{display:grid;grid-template-columns:minmax(140px,.8fr) minmax(240px,1.2fr);gap:14px;align-items:start}
+.writing-char-list{display:flex;flex-wrap:wrap;gap:7px}
+.writing-char{width:42px;height:42px;background:#fff;border:1px solid #d9e8e0;border-radius:10px;font-size:21px;color:#315c53}
+.writing-char.active{background:#0f9789;color:#fff;border-color:#0f9789}
+.writing-stage{background:#fff;border:1px solid #d8eee5;border-radius:15px;padding:12px;text-align:center}
+.writing-stage-char{font-size:22px;font-weight:850;color:#1b6559}
+.writing-stage-controls{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin:8px}
+.writing-writer{width:250px;height:250px;max-width:100%;margin:8px auto;background:#fff;border:1px dashed #c9ddd4;border-radius:12px}
+.writing-writer svg{max-width:100%;height:auto}
+.game-history{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px;margin-top:12px}
+.game-history>b{font-size:12px}.game-history p,.game-history small{display:block;font-size:10px;color:var(--muted);margin:5px 0}
+.game-history-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.game-history-list span{background:#edf7f3;border-radius:8px;padding:6px 9px;font-size:10px;color:#41695d}
+@media(max-width:720px){.game-center-panel{padding:12px}.game-select-row{align-items:stretch}.game-select-row label{width:100%}.game-select-row select{min-width:100%;width:100%}.game-type-tabs{margin-right:-2px}.game-play-area{padding:11px}.flash-card{min-height:200px}.matching-columns{gap:7px}.match-tile{font-size:11px;padding:7px 4px}.writing-game-layout{grid-template-columns:1fr}.writing-char-list{justify-content:center}.game-mode-head{flex-direction:column}.game-mode-head>span{white-space:normal}}
+
+/* Chapter-based vocabulary review centre */
+.review-head-panel{display:flex;align-items:center;justify-content:space-between;gap:16px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px 20px;box-shadow:var(--shadow)}
+.review-head-panel h1{font-size:20px;margin:0 0 3px}.review-head-panel p{font-size:11px;color:var(--muted);margin:0}
+.review-head-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.review-head-controls label{font-size:11px;font-weight:800;color:#52685f}
+.review-head-controls select{min-width:195px;border:1px solid #d5e9e0;border-radius:10px;padding:9px 11px;background:#fff;color:#234f47;font-weight:750;font-size:12px}
+.review-filter-panel{margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:11px}
+.review-tabs{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.review-filter,.review-random{border:1px solid transparent;border-radius:11px;padding:10px 14px;font-size:11px;font-weight:850;background:#f2f4f5;color:#334155}
+.review-filter.active{background:#119889;color:#fff}
+.review-random{background:#fff4d8;color:#9a6520;border-color:#f5e7bd}
+.review-summary{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 4px 10px;color:#75847d;font-size:11px}
+.review-summary b{color:#126f64;font-size:13px}
+.review-summary .known-count{color:#17865d}.review-summary .review-count{color:#c4525d}
+.review-word-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.review-word-card{min-width:0;min-height:270px;background:#fff;border:1px solid #d8eee5;border-radius:19px;padding:17px 18px 14px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.review-word-card.is-known{border-color:#a4dfc1;background:#fcfffd}
+.review-word-card.needs-review{border-color:#f0c7cc;background:#fffdfd}
+.review-word-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.review-index{font-size:10px;color:#9aa69f;font-weight:750}
+.review-sound{width:43px;height:43px;border:0;border-radius:50%;background:#effbf7;color:#168a7b;font-size:20px;display:grid;place-items:center}
+.review-hanzi{font-family:system-ui,"Noto Sans SC","Microsoft YaHei",sans-serif;font-weight:900;font-size:37px;line-height:1.2;color:#101827;margin:4px 0 1px}
+.review-pinyin{font-size:17px;font-weight:800;color:#28766b}
+.review-meaning{font-size:14px;font-weight:800;color:#1f2937;margin-top:6px}
+.review-card-state{font-size:10px;color:#89958e;margin-top:3px;min-height:16px}
+.review-card-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;border-top:1px solid #edf1ee;margin-top:auto;padding-top:11px}
+.review-card-actions button{border:1px solid transparent;border-radius:10px;padding:10px 5px;font-size:11px;font-weight:850}
+.review-known{background:#ecfbf4;color:#166a4d}.review-known.selected{background:#c9f1dd;border-color:#7ac79f}
+.review-again{background:#fff1f1;color:#a53c54}.review-again.selected{background:#fbdde1;border-color:#eaa3ae}
+.review-empty{grid-column:1/-1;text-align:center;padding:45px 16px;color:#62736b;background:#fff;border:1px dashed #cfe3d9;border-radius:17px;font-weight:800}
+.review-empty small{font-weight:500;color:#9aa69f}
+.review-message{text-align:center;min-height:20px;margin:12px 0 3px;color:#22836e;font-size:11px;font-weight:750}
+.review-footnote{text-align:center;font-size:10px;color:#9aa69f;margin:5px 0 15px}
+@media(max-width:1050px){.review-word-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.review-head-panel{align-items:stretch;flex-direction:column;padding:14px}.review-head-controls{align-items:stretch}.review-head-controls label{width:100%}.review-head-controls select{width:100%;min-width:0}.review-tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.review-filter,.review-random{white-space:nowrap}.review-summary{align-items:flex-start;flex-direction:column;gap:4px}.review-word-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.review-word-card{padding:12px;min-height:245px;border-radius:15px}.review-hanzi{font-size:30px}.review-card-actions button{font-size:10px;padding:9px 3px}}
+@media(max-width:390px){.review-word-grid{grid-template-columns:1fr}.review-word-card{min-height:225px}}
+
+/* Microphone speaking practice */
+.speaking-head{display:flex;align-items:center;justify-content:space-between;gap:16px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:17px 19px;box-shadow:var(--shadow)}
+.speaking-kicker{font-size:10px;color:var(--teal-dark);font-weight:900;letter-spacing:1.2px}
+.speaking-head h1{margin:2px 0;font-size:20px}.speaking-head p{margin:0;color:var(--muted);font-size:11px}
+.speaking-lesson-select{min-width:230px;display:grid;gap:5px}.speaking-lesson-select label{font-size:11px;font-weight:850;color:#45635a}
+.speaking-lesson-select select{width:100%;padding:10px 12px;border:1px solid #d5e9e0;border-radius:11px;background:#fff;color:#234f47;font-size:12px;font-weight:800}
+.speaking-phrase-panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px;margin-top:12px}
+.speaking-phrase-label{font-size:11px;color:#5d7269;font-weight:850;margin:0 0 9px}
+.speaking-phrase-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.speaking-phrase-tab{border:1px solid #e2e8e5;background:#fff;border-radius:12px;padding:9px 13px;color:#374151;font-size:12px;font-weight:850}
+.speaking-phrase-tab.active{background:#119889;border-color:#119889;color:#fff}
+.speaking-practice-card{background:#fffdf4;border:1px solid #f0e6ad;border-radius:20px;margin-top:13px;padding:23px 18px 17px;text-align:center}
+.speaking-target-label{font-size:11px;color:#8b8a77;font-weight:750}
+.speaking-target-hanzi{font-family:system-ui,"Noto Sans SC","Microsoft YaHei",sans-serif;font-size:44px;line-height:1.35;font-weight:900;color:#101827;margin-top:5px}
+.speaking-target-pinyin{font-size:19px;color:#187c70;font-weight:850;margin-top:1px}
+.speaking-target-meaning{font-size:13px;color:#4b5563;margin-top:8px}
+.speaking-action-row{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:25px auto 13px}
+.speaking-action-row button{border:0;border-radius:14px;padding:14px 20px;color:#fff;font-size:13px;font-weight:850;min-width:175px}
+.speaking-example-button{background:#0789c7}.speaking-record-button{background:#df174a}.speaking-stop-button{background:#a82b39}
+.speaking-action-row button:disabled{opacity:.55;cursor:not-allowed}
+.speaking-status{max-width:780px;margin:0 auto 10px;border-radius:11px;padding:9px 12px;font-size:11px;color:#52645d;background:#f1f7f4}
+.speaking-status.recording{background:#fff0f1;color:#b52f46;font-weight:850}
+.speaking-status.success{background:#e9f9ef;color:#25734e;font-weight:800}
+.speaking-status.warning{background:#fff7df;color:#946820}
+.speaking-status.error{background:#fff0ef;color:#b64242}
+.speaking-live-transcript,.speech-transcript{max-width:760px;margin:11px auto;background:#fff;border:1px solid #e5e9e5;border-radius:12px;padding:10px 13px;text-align:left}
+.speaking-live-transcript small,.speech-transcript small{display:block;color:#89948d;font-size:10px;margin-bottom:4px}
+.speaking-live-transcript div,.speech-transcript strong{display:block;font-size:14px;color:#304d45;min-height:20px}
+.speech-score{max-width:520px;margin:13px auto 0;background:#eaf8f2;border:1px solid #bde6d4;border-radius:15px;padding:13px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.speech-score span{font-size:11px;color:#4d7464;font-weight:850}.speech-score strong{font-size:34px;color:#0c856f}.speech-score small{font-size:10px;color:#6c8d7d}
+.own-audio-panel{max-width:700px;margin:12px auto 0;background:#fff;border:1px solid #dcebe4;border-radius:14px;padding:12px;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.own-audio-panel b{font-size:12px;color:#42655a}.own-audio-panel audio{width:min(100%,380px);height:38px}
+.speaking-download{font-size:11px;font-weight:850;color:#087d70;text-decoration:underline}
+.speaking-privacy-note{font-size:10px;color:#89948d;margin:14px auto 0;max-width:800px}
+.speaking-score-explainer{margin-top:12px;background:#f0f7ff;border:1px solid #d5e7f6;border-radius:15px;padding:13px 15px}
+.speaking-score-explainer b{font-size:12px;color:#365a78}.speaking-score-explainer p{margin:5px 0 0;font-size:11px;line-height:1.6;color:#577086}
+.speaking-history-panel{margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}
+.speaking-history-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.speaking-history-head h2{font-size:13px;margin:0}.speaking-history-head span{font-size:10px;color:var(--muted)}
+.speaking-history-list{display:grid;gap:7px;margin-top:10px}
+.speaking-history-row{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid #edf1ee;border-radius:11px;padding:9px 11px}
+.speaking-history-row b{font-size:15px}.speaking-history-row small{display:block;color:#8b9790;font-size:10px;margin-top:2px}
+.speaking-history-row>strong{font-size:16px;color:#138473;white-space:nowrap}
+.speaking-history-empty{text-align:center;padding:18px;color:#8c9891;font-size:11px}
+@media(max-width:720px){.speaking-head{align-items:stretch;flex-direction:column;padding:14px}.speaking-lesson-select{min-width:0}.speaking-phrase-tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.speaking-phrase-tab{white-space:nowrap}.speaking-practice-card{padding:18px 12px}.speaking-target-hanzi{font-size:38px}.speaking-action-row{gap:8px;margin:18px auto 12px}.speaking-action-row button{min-width:0;width:100%;padding:12px}.own-audio-panel{flex-direction:column;align-items:stretch}.own-audio-panel audio{width:100%}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="top-inner">
+ <div class="brand"><div class="brand-mark">📘</div><div><div class="brand-name">BIRD CHINESE AI</div><div class="brand-sub">Lesson Review Center · ระบบทบทวนบทเรียนและจัดการเรียนรู้</div></div></div>
+ <div class="top-actions">
+  <a class="top-btn back-site" href="./">⌂ กลับเว็บไซต์</a>
+  <button class="top-btn lang-btn" id="languageToggle" type="button">TH · EN</button>
+  <div class="user-chip"><span class="avatar" id="topAvatar">🐼</span><span><strong id="topName">กำลังโหลด…</strong><small id="topRole">สมาชิก</small></span></div>
+  <button class="logout" id="logoutBtn" type="button">↪ ออก</button>
+ </div>
+</div></header>
+
+<div class="shell">
+ <button class="mobile-menu" id="mobileMenu" type="button">☰ เมนูหลัก</button>
+ <div class="overlay" id="overlay"></div>
+ <aside class="sidebar" id="sidebar">
+  <div class="nav-title">LEARNING MENU</div>
+  <button class="nav-item active" data-view="home"><span class="nav-icon">⌂</span><span data-th="หน้าหลัก" data-en="Home">หน้าหลัก<small>Home</small></span></button>
+  <button class="nav-item" data-view="lessons"><span class="nav-icon">▤</span><span data-th="บทเรียน" data-en="My Lessons">บทเรียน<small>My Lessons</small></span></button>
+  <button class="nav-item" data-view="replay"><span class="nav-icon">▷</span><span data-th="ดูย้อนหลัง" data-en="Replay">ดูย้อนหลัง<small>Replay</small></span></button>
+  <button class="nav-item" data-view="review"><span class="nav-icon">◌</span><span data-th="ทบทวนคำศัพท์" data-en="Review">ทบทวนคำศัพท์<small>Review</small></span></button>
+  <button class="nav-item" data-view="games"><span class="nav-icon">♧</span><span data-th="เกมการเรียนรู้" data-en="Games">เกมการเรียนรู้<small>Games</small></span></button>
+  <button class="nav-item" data-view="speaking"><span class="nav-icon">♬</span><span data-th="ฝึกฟังและพูด" data-en="Speaking">ฝึกฟังและพูด<small>Speaking</small></span></button>
+  <button class="nav-item" data-view="tests"><span class="nav-icon">▣</span><span data-th="แบบทดสอบ" data-en="Tests">แบบทดสอบ<small>Tests</small></span></button>
+  <button class="nav-item" data-view="progress"><span class="nav-icon">▥</span><span data-th="ผลการเรียน" data-en="My Progress">ผลการเรียน<small>My Progress</small></span></button>
+  <button class="nav-item" data-view="profile"><span class="nav-icon">♙</span><span data-th="โปรไฟล์" data-en="Profile">โปรไฟล์<small>Profile</small></span></button>
+ </aside>
+ <main class="content">
+  <div id="viewRoot"><div class="loading">กำลังโหลดข้อมูลสมาชิกและความก้าวหน้า…</div></div>
+ </main>
+</div>
+<footer>BIRD CHINESE CLASS AI THAILAND · 学中文 · 快乐学习</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="chinese-audio.js"></script>
+<script src="games.js"></script>
+<script src="review.js"></script>
+<script src="speaking.js"></script>
+<script src="supabase-config.js"></script>
+<script type="module">
+import {createClient} from "https://esm.sh/@supabase/supabase-js@2";
+const cfg=window.GMAE_SUPABASE_CONFIG||{};
+const root=document.getElementById("viewRoot");
+const toastEl=document.getElementById("toast");
+const lessons=[
+ {id:"lesson-01",number:"01",title:"你好",pinyin:"Nǐ hǎo · สวัสดี",en:"How do you do?",description:"การทักทายเบื้องต้น · ประโยค 001–004",date:"8 ธันวาคม 2569",url:"lesson-01.html",video:"e9GYjUJxmZQ"},
+ {id:"lesson-02",number:"02",title:"你身体好吗？",pinyin:"Nǐ shēntǐ hǎo ma · สบายดีไหม",en:"How are you?",description:"ถามสารทุกข์สุขดิบ · ประโยค 005–008",date:"9 ธันวาคม 2569",url:"lesson-02.html",video:"eZSlEIONnCQ"}
+];
+const TOTAL_COURSE_LESSONS=20;
+let supabase,user,profile,progress=[],currentView="home",language="th",channel=null;
+const escapeHTML=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(message){toastEl.textContent=message;toastEl.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>toastEl.classList.remove("show"),3200);}
+function percent(row){return row&&Number(row.max_score)>0?Math.max(0,Math.min(100,Math.round(Number(row.score)/Number(row.max_score)*100))):0;}
+function getRow(id){return progress.find(x=>x.lesson_id===id);}
+function overall(){return Math.min(100,Math.round(new Set(progress.map(x=>x.lesson_id)).size/TOTAL_COURSE_LESSONS*100));}
+function avgScore(){const rows=progress.filter(x=>Number(x.max_score)>0);if(!rows.length)return 0;const earned=rows.reduce((s,x)=>s+Number(x.score||0),0),max=rows.reduce((s,x)=>s+Number(x.max_score||0),0);return max?Math.round(earned/max*100):0;}
+function passedCount(){return progress.filter(x=>Number(x.max_score)>0&&Number(x.score)/Number(x.max_score)>=.8).length;}
+function currentDate(){return new Intl.DateTimeFormat("th-TH",{day:"numeric",month:"long",year:"numeric"}).format(new Date());}
+function titleFor(id){const l=lessons.find(x=>x.id===id);return l?l.title:id;}
+function statCard(label,value,note,icon){return '<article class="stat"><div class="stat-label">'+label+'</div><div class="stat-value">'+value+'</div><div class="stat-note">'+note+'</div></article>';}
+function lessonCards(){
+ return '<div class="lesson-grid">'+lessons.map(l=>{
+  const row=getRow(l.id),score=row?percent(row):0;
+  return '<article class="lesson-card"><div class="lesson-top"><span class="lesson-tag">LESSON '+l.number+'</span><span class="lesson-progress">ความก้าวหน้า '+score+'%</span></div><h3 lang="zh">'+l.title+'</h3><div class="lesson-pinyin">'+l.pinyin+' · '+l.en+'</div><p class="lesson-desc">'+l.description+'</p><div class="lesson-result">'+(row?'ผลล่าสุด '+escapeHTML(row.score)+'/'+escapeHTML(row.max_score)+' คะแนน':'ยังไม่มีผลการเรียนที่บันทึก')+'</div><a class="lesson-link" href="'+l.url+'">เข้าเรียนบทที่ '+Number(l.number)+' →</a></article>';
+ }).join("")+'</div>';
+}
+function replayCards(){
+ return '<div class="replay-grid">'+lessons.map(l=>'<article class="replay-card"><div class="replay-media" data-video-id="'+l.video+'"><img loading="lazy" src="https://img.youtube.com/vi/'+l.video+'/hqdefault.jpg" alt="วิดีโอทบทวนบทที่ '+l.number+'"><button class="play-btn" type="button" data-play-video aria-label="เล่นวิดีโอบทที่ '+l.number+'">▶</button></div><div class="replay-info"><span class="replay-badge">บทที่ '+Number(l.number)+' · '+l.date+'</span><h3 lang="zh">'+l.title+' · '+l.en+'</h3><p>'+l.description+'</p><a href="https://youtu.be/'+l.video+'" target="_blank" rel="noopener">เปิดบน YouTube ↗</a></div></article>').join("")+'</div>';
+}
+function attachVideoButtons(){
+ root.querySelectorAll("[data-play-video]").forEach(button=>button.addEventListener("click",()=>{
+  const box=button.closest(".replay-media"),id=box?.dataset.videoId;if(!box||!id)return;
+  const frame=document.createElement("iframe");frame.src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(id)+"?autoplay=1";frame.title="วิดีโอเรียนย้อนหลัง";frame.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";frame.allowFullscreen=true;box.replaceChildren(frame);
+ }));
+}
+function renderHome(){
+ return '<section class="welcome"><div class="welcome-left"><div class="welcome-icon">🔔</div><div><h1>สวัสดี, '+escapeHTML(profile?.display_name||user.user_metadata?.display_name||user.email?.split("@")[0]||"ผู้เรียน")+'</h1><p>ยินดีต้อนรับกลับเข้าสู่ห้องเรียน · '+currentDate()+'</p></div></div><div class="progress-box"><div class="progress-head"><span>ความก้าวหน้าโดยรวม</span><strong>'+overall()+'%</strong></div><div class="progress-track"><div class="progress-fill" style="width:'+overall()+'%"></div></div></div></section>'+
+ '<section class="stats">'+statCard("บทเรียนที่เปิดให้เรียน","2 บท","บทที่ 1–2 พร้อมเข้าเรียน","📚")+statCard("บทเรียนที่บันทึกผล",new Set(progress.map(x=>x.lesson_id)).size+" บท","ข้อมูลจากบัญชีสมาชิก","▤")+statCard("คะแนนเฉลี่ยสะสม",avgScore()+"%","คำนวณจากคะแนนที่บันทึก","★")+statCard("บทเรียนที่ผ่านเกณฑ์",passedCount()+" บท","คะแนนล่าสุดตั้งแต่ 80%","✓")+'</section>'+
+ '<div class="section-title"><div><h2>เมนูการเรียนรู้หลัก</h2><p>เลือกกิจกรรมที่ต้องการฝึกฝน</p></div></div>'+
+ '<section class="quick-grid">'+
+ '<button class="quick-card" data-view="lessons"><span class="quick-icon">📖</span><span><strong>เรียนบทเรียน</strong><small>Sentences & Role Play</small></span></button>'+
+ '<button class="quick-card" data-view="review"><span class="quick-icon">🔄</span><span><strong>ทบทวนคำศัพท์</strong><small>คำศัพท์และความหมาย</small></span></button>'+
+ '<button class="quick-card" data-view="speaking"><span class="quick-icon">🎙️</span><span><strong>ฝึกฟังและพูด</strong><small>เสียงอ่านและออกเสียง</small></span></button>'+
+ '<button class="quick-card" data-view="games"><span class="quick-icon">🎮</span><span><strong>เล่นเกมภาษาจีน</strong><small>Flashcards & Practice</small></span></button>'+
+ '<button class="quick-card" data-view="tests"><span class="quick-icon">▣</span><span><strong>แบบทดสอบ</strong><small>แบบฝึกหัดในแต่ละบท</small></span></button>'+
+ '<button class="quick-card" data-view="progress"><span class="quick-icon">📊</span><span><strong>รายงานผลการเรียน</strong><small>My Progress</small></span></button>'+
+ '</section>'+
+ '<div class="section-title"><div><h2>บทเรียนที่เปิดให้เรียน</h2><p>เลือกบทเรียนเพื่อเข้าเรียนต่อได้ทันที</p></div><a href="lessons.html">ดูบทเรียนทั้งหมด →</a></div><section class="panel">'+lessonCards()+'</section>'+
+ '<div class="section-title"><div><h2>▷ วิดีโอเรียนย้อนหลัง (YouTube)</h2><p>ทบทวนบทเรียนผ่านวิดีโอที่ผู้สอนจัดเตรียมไว้</p></div><button class="top-btn" data-view="replay">ดูทั้งหมด (2) →</button></div><section class="panel replay-panel">'+replayCards()+'</section>';
+}
+function pageHead(title,desc){return '<div class="page-head"><h1>'+title+'</h1><p>'+desc+'</p></div>';}
+function renderLessons(){return pageHead("บทเรียนภาษาจีน","บทเรียนที่เปิดให้เรียนในระบบขณะนี้")+'<section class="panel">'+lessonCards()+'</section><p class="notice">บทเรียนเพิ่มเติมจะเปิดให้เรียนเมื่อผู้สอนเผยแพร่เนื้อหาและแบบฝึกหัดของบทนั้น</p>';}
+function renderReplay(){return pageHead("วิดีโอเรียนย้อนหลัง","เลือกวิดีโอเพื่อทบทวนเนื้อหาในแต่ละบท")+'<section class="panel replay-panel">'+replayCards()+'</section>';}
+function renderReview(){return '<div class="loading">กำลังโหลดคลังทบทวนคำศัพท์…</div>';}
+function renderGames(){return '<div class="loading">กำลังเตรียมเกมตามบทเรียน…</div>';}
+function renderSpeaking(){return '<div class="loading">กำลังเตรียมห้องฝึกฟังและพูด…</div>';}
+function renderTests(){return pageHead("แบบฝึกหัดและการทดสอบ","ทำแบบฝึกหัดตามหนังสือภายในแต่ละบท")+'<div class="notice">แบบฝึกหัดปัจจุบันยึดตาม PDF ของแต่ละบท ระบบจะแสดงเฉพาะกิจกรรมที่มีอยู่จริงในบทเรียน ไม่สร้างคะแนนทดสอบที่ยังไม่ได้บันทึก</div><section class="panel"><div class="lesson-grid">'+lessons.map(l=>'<article class="simple-card"><h3 lang="zh">บทที่ '+Number(l.number)+' · '+l.title+'</h3><p>'+l.description+'</p><a class="simple-link" href="'+l.url+'#exercises">เปิดแบบฝึกหัด →</a></article>').join("")+'</div></section>';}
+function renderProgress(){
+ const entries=progress.length?progress.map(row=>{const l=lessons.find(x=>x.id===row.lesson_id),p=percent(row);return '<div class="progress-row"><div class="progress-row-top"><span>'+escapeHTML(l?l.title:row.lesson_id)+'</span><strong>'+p+'%</strong></div><div class="progress-track"><div class="progress-fill" style="width:'+p+'%"></div></div><small>คะแนน '+escapeHTML(row.score)+'/'+escapeHTML(row.max_score)+' · บันทึก '+new Date(row.completed_at).toLocaleDateString("th-TH")+'</small></div>';}).join(""):'<div class="loading">ยังไม่มีผลการเรียนที่บันทึกในบัญชี เริ่มทำกิจกรรมในบทเรียนเพื่อบันทึกความก้าวหน้า</div>';
+ return pageHead("รายงานผลการเรียน","ความก้าวหน้าที่บันทึกไว้ในบัญชีสมาชิก")+'<section class="stats">'+statCard("ความก้าวหน้าโดยรวม",overall()+"%","จากแผนการเรียน 20 บท")+statCard("คะแนนเฉลี่ย",avgScore()+"%","จากผลคะแนนที่มี")+statCard("บทเรียนที่มีผลบันทึก",new Set(progress.map(x=>x.lesson_id)).size+" บท","ไม่นับบทที่ยังไม่ส่งคะแนน")+statCard("บทเรียนที่ผ่านเกณฑ์",passedCount()+" บท","คะแนนล่าสุด 80% ขึ้นไป")+'</section><section class="panel"><div class="section-title"><div><h2>ความก้าวหน้ารายบท</h2><p>คะแนนล่าสุดที่ซิงค์จาก Supabase</p></div></div><div class="progress-list">'+entries+'</div></section>';
+}
+function renderProfile(){
+ const name=profile?.display_name||user.user_metadata?.display_name||"ยังไม่ได้ตั้งชื่อ";
+ return pageHead("โปรไฟล์สมาชิก","ข้อมูลบัญชีที่ใช้เข้าสู่ระบบ")+'<section class="panel"><div class="profile-list"><span>ชื่อที่แสดง</span><strong>'+escapeHTML(name)+'</strong></div><div class="profile-list"><span>อีเมล</span><strong>'+escapeHTML(user.email||"-")+'</strong></div><div class="profile-list"><span>ประเภทบัญชี</span><strong>'+(profile?.role==="teacher"?"ครูผู้สอน":"นักเรียน")+'</strong></div><div class="profile-list"><span>สมัครสมาชิกเมื่อ</span><strong>'+(profile?.created_at?new Date(profile.created_at).toLocaleDateString("th-TH"):"-")+'</strong></div><p class="stat-note">ระบบใช้ข้อมูลโปรไฟล์จาก Supabase ตามสิทธิ์บัญชีของคุณ</p></section>';
+}
+const renderers={home:renderHome,lessons:renderLessons,replay:renderReplay,review:renderReview,games:renderGames,speaking:renderSpeaking,tests:renderTests,progress:renderProgress,profile:renderProfile};
+function render(view=currentView){
+ currentView=renderers[view]?view:"home";
+ root.innerHTML=renderers[currentView]();
+ document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===currentView));
+ root.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>render(b.dataset.view)));
+ attachVideoButtons();
+ if(currentView==="games"){if(window.BirdGames)window.BirdGames.mount(root,lessons,user.id);else root.innerHTML='<div class="loading">โหลดระบบเกมไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
+ if(currentView==="review"){if(window.BirdReview)window.BirdReview.mount(root,lessons,user.id);else root.innerHTML='<div class="loading">โหลดคลังคำศัพท์ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
+ if(currentView==="speaking"){if(window.BirdSpeaking)window.BirdSpeaking.mount(root,lessons,user.id);else root.innerHTML='<div class="loading">โหลดระบบฝึกพูดไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
+ if(window.innerWidth<=720)closeDrawer();
+}
+function closeDrawer(){document.getElementById("sidebar").classList.remove("open");document.getElementById("overlay").classList.remove("show");}
+document.getElementById("mobileMenu").addEventListener("click",()=>{document.getElementById("sidebar").classList.add("open");document.getElementById("overlay").classList.add("show");});
+document.getElementById("overlay").addEventListener("click",closeDrawer);
+document.querySelectorAll(".nav-item").forEach(b=>b.addEventListener("click",()=>render(b.dataset.view)));
+document.getElementById("languageToggle").addEventListener("click",()=>{
+ language=language==="th"?"en":"th";
+ document.getElementById("languageToggle").textContent=language==="th"?"TH · EN":"EN · TH";
+ document.querySelectorAll("[data-th][data-en]").forEach(el=>{const text=el.getAttribute(language==="th"?"data-th":"data-en");if(text)el.childNodes[0].textContent=text;});
+});
+document.getElementById("logoutBtn").addEventListener("click",async()=>{
+ const button=document.getElementById("logoutBtn");button.disabled=true;button.textContent="กำลังออก…";
+ const {error}=await supabase.auth.signOut();
+ if(error){button.disabled=false;button.textContent="↪ ออก";toast("ออกจากระบบไม่สำเร็จ: "+error.message);return;}
+ window.location.replace("member.html");
+});
+
+async function loadData(){
+ const [pRes,progressRes]=await Promise.all([
+  supabase.from("profiles").select("display_name,role,created_at").eq("id",user.id).maybeSingle(),
+  supabase.from("learning_progress").select("lesson_id,score,max_score,completed_at").eq("user_id",user.id).order("completed_at",{ascending:false})
+ ]);
+ profile=pRes.data||{display_name:user.user_metadata?.display_name||"",role:"student",created_at:user.created_at};
+ progress=progressRes.data||[];
+ if(pRes.error)toast("อ่านโปรไฟล์ไม่สำเร็จ ระบบจะแสดงชื่อจากบัญชีอีเมลแทน");
+ if(progressRes.error)toast("อ่านความก้าวหน้าไม่สำเร็จ โปรดลองโหลดหน้าใหม่");
+ const displayName=profile.display_name||user.user_metadata?.display_name||user.email?.split("@")[0]||"ผู้เรียน";
+ document.getElementById("topName").textContent=displayName;
+ document.getElementById("topRole").textContent=profile.role==="teacher"?"ครูผู้สอน":"นักเรียน";
+ render("home");
+}
+if(!cfg.url||!cfg.anonKey){
+ root.innerHTML='<div class="loading">ระบบสมาชิกยังไม่ได้ตั้งค่า Supabase กรุณาติดต่อผู้ดูแลเว็บไซต์</div>';
+}else{
+ supabase=createClient(cfg.url,cfg.anonKey);
+ const {data:{session},error}=await supabase.auth.getSession();
+ if(error||!session?.user){window.location.replace("member.html");}
+ else{
+  user=session.user;
+  await loadData();
+  supabase.auth.onAuthStateChange((event,newSession)=>{
+   if(event==="SIGNED_OUT"||!newSession?.user)window.location.replace("member.html");
+   else if(event==="USER_UPDATED"){user=newSession.user;loadData();}
+  });
+  try{channel=supabase.channel("dashboard-progress-"+user.id).on("postgres_changes",{event:"*",schema:"public",table:"learning_progress",filter:"user_id=eq."+user.id},()=>loadData()).subscribe();}catch{}
+  window.addEventListener("focus",()=>loadData());
+ }
+}
+</script>
+</body></html>

@@ -1,0 +1,97 @@
+/* BIRD CHINESE CLASS AI THAILAND — Per-lesson vocabulary review */
+(function(){
+"use strict";
+const DECKS={
+ "lesson-01":{
+  label:"บทที่ 1: 你好",
+  words:[
+   {h:"你好",p:"nǐ hǎo",m:"สวัสดี"},{h:"你",p:"nǐ",m:"คุณ (เอกพจน์)"},{h:"好",p:"hǎo",m:"ดี / สบายดี"},{h:"吗",p:"ma",m:"คำช่วยท้ายคำถาม"},
+   {h:"我",p:"wǒ",m:"ฉัน"},{h:"很",p:"hěn",m:"มาก"},{h:"也",p:"yě",m:"ก็ / ด้วย"},{h:"你们",p:"nǐmen",m:"พวกคุณ"},
+   {h:"她",p:"tā",m:"เธอ"},{h:"他",p:"tā",m:"เขา"},{h:"他们",p:"tāmen",m:"พวกเขา"},{h:"我们",p:"wǒmen",m:"พวกเรา"},
+   {h:"都",p:"dōu",m:"ทั้งหมด / ล้วน"},{h:"来",p:"lái",m:"มา"},{h:"爸爸",p:"bàba",m:"พ่อ"},{h:"妈妈",p:"māma",m:"แม่"},
+   {h:"大卫",p:"Dàwèi",m:"ชื่อบุคคลในบทสนทนา",kind:"ชื่อเฉพาะ"},{h:"玛丽",p:"Mǎlì",m:"ชื่อบุคคลในบทสนทนา",kind:"ชื่อเฉพาะ"},{h:"王兰",p:"Wáng Lán",m:"ชื่อบุคคลในบทสนทนา",kind:"ชื่อเฉพาะ"},{h:"刘京",p:"Liú Jīng",m:"ชื่อบุคคลในบทสนทนา",kind:"ชื่อเฉพาะ"}
+  ]
+ },
+ "lesson-02":{
+  label:"บทที่ 2: 你身体好吗？",
+  words:[
+   {h:"早",p:"zǎo",m:"เช้า / อรุณสวัสดิ์"},{h:"身体",p:"shēntǐ",m:"ร่างกาย / สุขภาพ"},{h:"谢谢",p:"xièxie",m:"ขอบคุณ"},{h:"再见",p:"zàijiàn",m:"ลาก่อน"},
+   {h:"老师",p:"lǎoshī",m:"คุณครู"},{h:"您",p:"nín",m:"ท่าน / คุณ (รูปสุภาพ)"},{h:"一",p:"yī",m:"หนึ่ง"},{h:"二",p:"èr",m:"สอง"},
+   {h:"三",p:"sān",m:"สาม"},{h:"四",p:"sì",m:"สี่"},{h:"五",p:"wǔ",m:"ห้า"},{h:"六",p:"liù",m:"หก"},
+   {h:"七",p:"qī",m:"เจ็ด"},{h:"八",p:"bā",m:"แปด"},{h:"九",p:"jiǔ",m:"เก้า"},{h:"十",p:"shí",m:"สิบ"},
+   {h:"号（日）",p:"hào (rì)",m:"วันที่ / หมายเลข"},{h:"今天",p:"jīntiān",m:"วันนี้"},
+   {h:"李",p:"Lǐ",m:"ชื่อบุคคลในบทสนทนา",kind:"ชื่อเฉพาะ"},{h:"王",p:"Wáng",m:"ชื่อบุคคลในบทสนทนา",kind:"ชื่อเฉพาะ"},{h:"张",p:"Zhāng",m:"ชื่อบุคคลในบทสนทนา",kind:"ชื่อเฉพาะ"}
+  ]
+ }
+};
+let root=null,userId="",lessonId="lesson-01",filter="all",randomOrder=false,order=[];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const deck=()=>DECKS[lessonId]||DECKS["lesson-01"];
+const storageKey=()=>"bird-vocabulary-review-v1-"+userId;
+function readAll(){try{const x=JSON.parse(localStorage.getItem(storageKey())||"{}");return x&&typeof x==="object"?x:{}}catch{return {}}}
+function statuses(){return readAll()[lessonId]||{}}
+function saveStatus(word,state){
+ const all=readAll();if(!all[lessonId])all[lessonId]={};
+ all[lessonId][word]=state;
+ try{localStorage.setItem(storageKey(),JSON.stringify(all));return true}catch(e){showMessage("บันทึกสถานะไม่สำเร็จ พื้นที่จัดเก็บในเบราว์เซอร์อาจเต็ม");return false}
+}
+function showMessage(s){const n=root?.querySelector("[data-review-message]");if(n)n.textContent=s}
+function countState(state){return Object.values(statuses()).filter(x=>x===state).length}
+function randomize(){
+ order=shuffle(deck().words.map((_,i)=>i));randomOrder=true;filter="all";render();
+}
+function shuffle(a){const x=[...a];for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]];}return x}
+function visibleWords(){
+ const words=deck().words,st=statuses();
+ const indices=order.length===words.length?order:words.map((_,i)=>i);
+ return indices.map(i=>words[i]).filter(w=>filter==="all"||st[w.h]===filter);
+}
+function tabs(){
+ const total=deck().words.length,review=countState("review"),known=countState("known");
+ return '<div class="review-tabs">'+
+ '<button type="button" class="review-filter '+(filter==="all"?"active":"")+'" data-review-filter="all">ทั้งหมด ('+total+')</button>'+
+ '<button type="button" class="review-filter '+(filter==="review"?"active":"")+'" data-review-filter="review">ต้องทบทวน ('+review+')</button>'+
+ '<button type="button" class="review-filter '+(filter==="known"?"active":"")+'" data-review-filter="known">จำได้แล้ว ('+known+')</button>'+
+ '<button type="button" class="review-random" data-review-random>⚒ สุ่มคำศัพท์</button></div>';
+}
+function cardHtml(word,index){
+ const state=statuses()[word.h];
+ return '<article class="review-word-card '+(state==="known"?"is-known":state==="review"?"needs-review":"")+'">'+
+ '<div class="review-word-top"><span class="review-index">'+esc(word.kind||("คำศัพท์ "+String(index+1).padStart(2,"0")))+'</span>'+
+ '<button class="review-sound" type="button" data-say="'+esc(word.h)+'" aria-label="ฟังเสียง '+esc(word.h)+'" title="ฟังเสียง">🔊</button></div>'+
+ '<div class="review-hanzi" lang="zh">'+esc(word.h)+'</div>'+
+ '<div class="review-pinyin">'+esc(word.p)+'</div>'+
+ '<div class="review-meaning">'+esc(word.m)+'</div>'+
+ '<div class="review-card-state">'+(state==="known"?'✓ จำได้แล้ว':state==="review"?'↻ ต้องทบทวน':'ยังไม่ได้ประเมิน')+'</div>'+
+ '<div class="review-card-actions"><button type="button" class="review-known '+(state==="known"?"selected":"")+'" data-review-action="known" data-word="'+esc(word.h)+'">✓ จำได้</button><button type="button" class="review-again '+(state==="review"?"selected":"")+'" data-review-action="review" data-word="'+esc(word.h)+'">↻ ยังจำไม่ได้</button></div>'+
+ '</article>';
+}
+function render(){
+ if(!root)return;
+ const words=visibleWords(),total=deck().words.length,known=countState("known"),review=countState("review");
+ root.innerHTML='<section class="review-head-panel"><div><h1>คลังทบทวนคำศัพท์ — '+esc(deck().label)+'</h1><p>บันทึกคำที่จำได้และคัดกรองคำที่ยังจำไม่ได้กลับมาทบทวนซ้ำ</p></div>'+
+ '<div class="review-head-controls"><label for="reviewLessonSelect">เลือกบทเรียน</label><select id="reviewLessonSelect">'+Object.entries(DECKS).map(([id,x])=>'<option value="'+id+'" '+(id===lessonId?"selected":"")+'>'+esc(x.label)+'</option>').join("")+'</select></div></section>'+
+ '<section class="review-filter-panel">'+tabs()+'</section>'+
+ '<div class="review-summary"><span>คำศัพท์ที่แสดง <b>'+words.length+'</b> / '+total+' คำ</span><span>จำได้แล้ว <b class="known-count">'+known+'</b> · ต้องทบทวน <b class="review-count">'+review+'</b></span></div>'+
+ '<section class="review-word-grid">'+(words.length?words.map(cardHtml).join(""):'<div class="review-empty">ยังไม่มีคำศัพท์ในหมวดนี้<br><small>เลือก “ทั้งหมด” หรือบันทึกสถานะคำศัพท์ก่อน</small></div>')+'</section>'+
+ '<div class="review-message" data-review-message aria-live="polite">'+(randomOrder?"สุ่มลำดับคำศัพท์แล้ว":"สถานะจะถูกบันทึกอัตโนมัติเมื่อกด “จำได้” หรือ “ยังจำไม่ได้”")+'</div>'+
+ '<div class="review-footnote">บันทึกแยกตามบัญชีผู้เรียนและบทเรียนในเบราว์เซอร์เครื่องนี้</div>';
+ root.querySelector("#reviewLessonSelect").addEventListener("change",e=>{
+  lessonId=e.target.value;filter="all";order=[];randomOrder=false;render();
+ });
+ root.querySelectorAll("[data-review-filter]").forEach(b=>b.addEventListener("click",()=>{
+  filter=b.dataset.reviewFilter;render();
+ }));
+ root.querySelector("[data-review-random]").addEventListener("click",randomize);
+ root.querySelectorAll("[data-review-action]").forEach(b=>b.addEventListener("click",()=>{
+  const ok=saveStatus(b.dataset.word,b.dataset.reviewAction);
+  if(ok){render();showMessage(b.dataset.reviewAction==="known"?"บันทึกแล้ว: จำได้":"บันทึกแล้ว: เพิ่มไว้ในรายการต้องทบทวน");}
+ }));
+}
+function mount(target,_lessons,uid){
+ root=target;userId=String(uid||"");
+ filter="all";order=[];randomOrder=false;
+ render();
+}
+window.BirdReview={mount};
+})();
