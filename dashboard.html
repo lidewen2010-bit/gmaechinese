@@ -107,6 +107,43 @@ footer{text-align:center;color:#8a9992;font-size:10px;padding:22px}
 .game-history-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
 .game-history-list span{background:#edf7f3;border-radius:8px;padding:6px 9px;font-size:10px;color:#41695d}
 @media(max-width:720px){.game-center-panel{padding:12px}.game-select-row{align-items:stretch}.game-select-row label{width:100%}.game-select-row select{min-width:100%;width:100%}.game-type-tabs{margin-right:-2px}.game-play-area{padding:11px}.flash-card{min-height:200px}.matching-columns{gap:7px}.match-tile{font-size:11px;padding:7px 4px}.writing-game-layout{grid-template-columns:1fr}.writing-char-list{justify-content:center}.game-mode-head{flex-direction:column}.game-mode-head>span{white-space:normal}}
+
+/* Chapter-based vocabulary review centre */
+.review-head-panel{display:flex;align-items:center;justify-content:space-between;gap:16px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px 20px;box-shadow:var(--shadow)}
+.review-head-panel h1{font-size:20px;margin:0 0 3px}.review-head-panel p{font-size:11px;color:var(--muted);margin:0}
+.review-head-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.review-head-controls label{font-size:11px;font-weight:800;color:#52685f}
+.review-head-controls select{min-width:195px;border:1px solid #d5e9e0;border-radius:10px;padding:9px 11px;background:#fff;color:#234f47;font-weight:750;font-size:12px}
+.review-filter-panel{margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:11px}
+.review-tabs{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.review-filter,.review-random{border:1px solid transparent;border-radius:11px;padding:10px 14px;font-size:11px;font-weight:850;background:#f2f4f5;color:#334155}
+.review-filter.active{background:#119889;color:#fff}
+.review-random{background:#fff4d8;color:#9a6520;border-color:#f5e7bd}
+.review-summary{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 4px 10px;color:#75847d;font-size:11px}
+.review-summary b{color:#126f64;font-size:13px}
+.review-summary .known-count{color:#17865d}.review-summary .review-count{color:#c4525d}
+.review-word-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.review-word-card{min-width:0;min-height:270px;background:#fff;border:1px solid #d8eee5;border-radius:19px;padding:17px 18px 14px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.review-word-card.is-known{border-color:#a4dfc1;background:#fcfffd}
+.review-word-card.needs-review{border-color:#f0c7cc;background:#fffdfd}
+.review-word-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.review-index{font-size:10px;color:#9aa69f;font-weight:750}
+.review-sound{width:43px;height:43px;border:0;border-radius:50%;background:#effbf7;color:#168a7b;font-size:20px;display:grid;place-items:center}
+.review-hanzi{font-family:system-ui,"Noto Sans SC","Microsoft YaHei",sans-serif;font-weight:900;font-size:37px;line-height:1.2;color:#101827;margin:4px 0 1px}
+.review-pinyin{font-size:17px;font-weight:800;color:#28766b}
+.review-meaning{font-size:14px;font-weight:800;color:#1f2937;margin-top:6px}
+.review-card-state{font-size:10px;color:#89958e;margin-top:3px;min-height:16px}
+.review-card-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;border-top:1px solid #edf1ee;margin-top:auto;padding-top:11px}
+.review-card-actions button{border:1px solid transparent;border-radius:10px;padding:10px 5px;font-size:11px;font-weight:850}
+.review-known{background:#ecfbf4;color:#166a4d}.review-known.selected{background:#c9f1dd;border-color:#7ac79f}
+.review-again{background:#fff1f1;color:#a53c54}.review-again.selected{background:#fbdde1;border-color:#eaa3ae}
+.review-empty{grid-column:1/-1;text-align:center;padding:45px 16px;color:#62736b;background:#fff;border:1px dashed #cfe3d9;border-radius:17px;font-weight:800}
+.review-empty small{font-weight:500;color:#9aa69f}
+.review-message{text-align:center;min-height:20px;margin:12px 0 3px;color:#22836e;font-size:11px;font-weight:750}
+.review-footnote{text-align:center;font-size:10px;color:#9aa69f;margin:5px 0 15px}
+@media(max-width:1050px){.review-word-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.review-head-panel{align-items:stretch;flex-direction:column;padding:14px}.review-head-controls{align-items:stretch}.review-head-controls label{width:100%}.review-head-controls select{width:100%;min-width:0}.review-tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.review-filter,.review-random{white-space:nowrap}.review-summary{align-items:flex-start;flex-direction:column;gap:4px}.review-word-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.review-word-card{padding:12px;min-height:245px;border-radius:15px}.review-hanzi{font-size:30px}.review-card-actions button{font-size:10px;padding:9px 3px}}
+@media(max-width:390px){.review-word-grid{grid-template-columns:1fr}.review-word-card{min-height:225px}}
 </style>
 </head>
 <body>
@@ -144,6 +181,7 @@ footer{text-align:center;color:#8a9992;font-size:10px;padding:22px}
 
 <script src="chinese-audio.js"></script>
 <script src="games.js"></script>
+<script src="review.js"></script>
 <script src="supabase-config.js"></script>
 <script type="module">
 import {createClient} from "https://esm.sh/@supabase/supabase-js@2";
@@ -199,7 +237,7 @@ function renderHome(){
 function pageHead(title,desc){return '<div class="page-head"><h1>'+title+'</h1><p>'+desc+'</p></div>';}
 function renderLessons(){return pageHead("บทเรียนภาษาจีน","บทเรียนที่เปิดให้เรียนในระบบขณะนี้")+'<section class="panel">'+lessonCards()+'</section><p class="notice">บทเรียนเพิ่มเติมจะเปิดให้เรียนเมื่อผู้สอนเผยแพร่เนื้อหาและแบบฝึกหัดของบทนั้น</p>';}
 function renderReplay(){return pageHead("วิดีโอเรียนย้อนหลัง","เลือกวิดีโอเพื่อทบทวนเนื้อหาในแต่ละบท")+'<section class="panel replay-panel">'+replayCards()+'</section>';}
-function renderReview(){return pageHead("ทบทวนคำศัพท์","ฝึกอ่านคำศัพท์ พินอิน และความหมายจากบทเรียน")+'<div class="simple-grid"><article class="simple-card"><h3>คลังคำศัพท์ภาษาจีน</h3><p>เปิดดูอักษรจีน พินอิน และคำแปลจากคลังคำศัพท์ของเว็บไซต์</p><a class="simple-link" href="vocabulary.html">เปิดคลังคำศัพท์ →</a></article><article class="simple-card"><h3>ทบทวนจากบทเรียน</h3><p>กลับไปอ่านประโยค บทสนทนา และคำศัพท์ในบทที่เรียน</p><a class="simple-link" href="lessons.html">เลือกบทเรียน →</a></article></div>';}
+function renderReview(){return '<div class="loading">กำลังโหลดคลังทบทวนคำศัพท์…</div>';}
 function renderGames(){return '<div class="loading">กำลังเตรียมเกมตามบทเรียน…</div>';}
 function renderSpeaking(){return pageHead("ฝึกฟังและพูด","ฝึกฟังประโยคและเสียง Pinyin จากบทเรียนที่เปิดให้เรียน")+'<div class="simple-grid">'+lessons.map(l=>'<article class="simple-card"><h3 lang="zh">บทที่ '+Number(l.number)+' · '+l.title+'</h3><p>'+l.description+' · ฝึกฟังประโยค สัทศาสตร์ และบทสนทนาในบทเรียน</p><a class="simple-link" href="'+l.url+'#phonetics">ฝึกสัทศาสตร์และฟังเสียง →</a></article>').join("")+'</div>';}
 function renderTests(){return pageHead("แบบฝึกหัดและการทดสอบ","ทำแบบฝึกหัดตามหนังสือภายในแต่ละบท")+'<div class="notice">แบบฝึกหัดปัจจุบันยึดตาม PDF ของแต่ละบท ระบบจะแสดงเฉพาะกิจกรรมที่มีอยู่จริงในบทเรียน ไม่สร้างคะแนนทดสอบที่ยังไม่ได้บันทึก</div><section class="panel"><div class="lesson-grid">'+lessons.map(l=>'<article class="simple-card"><h3 lang="zh">บทที่ '+Number(l.number)+' · '+l.title+'</h3><p>'+l.description+'</p><a class="simple-link" href="'+l.url+'#exercises">เปิดแบบฝึกหัด →</a></article>').join("")+'</div></section>';}
@@ -219,7 +257,7 @@ function render(view=currentView){
  root.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>render(b.dataset.view)));
  attachVideoButtons();
  if(currentView==="games"){if(window.BirdGames)window.BirdGames.mount(root,lessons,user.id);else root.innerHTML='<div class="loading">โหลดระบบเกมไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
- if(currentView==="games"){if(window.BirdGames)window.BirdGames.mount(root,lessons,user.id);else root.innerHTML='<div class="loading">โหลดระบบเกมไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
+ if(currentView==="review"){if(window.BirdReview)window.BirdReview.mount(root,lessons,user.id);else root.innerHTML='<div class="loading">โหลดคลังคำศัพท์ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
  if(window.innerWidth<=720)closeDrawer();
 }
 function closeDrawer(){document.getElementById("sidebar").classList.remove("open");document.getElementById("overlay").classList.remove("show");}
