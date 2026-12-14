@@ -173,6 +173,7 @@
 <section class="panel"><h2>✍️ ฝึกเขียนอักษรจีนด้วยมือ</h2><p class="sub">ใช้นิ้วมือ เมาส์ หรือปากกาสัมผัสเขียนอักษรบนกระดาน แล้วล้างเพื่อฝึกใหม่ได้</p><div class="writing"><div><canvas id="drawBoard" class="draw" width="340" height="340"></canvas><div class="actions"><button class="btn" id="clearBoard" type="button">ล้างกระดาน</button><button class="btn" id="saveBoard" type="button">บันทึกภาพการเขียน</button></div><div id="drawStatus" class="status"></div></div><div><h3>เลือกตัวอักษรเพื่อฝึกดูลำดับขีด</h3><div id="charPicker" class="char-picker"><button type="button" class="char" data-char="早" aria-pressed="true">早</button><button type="button" class="char" data-char="身" aria-pressed="false">身</button><button type="button" class="char" data-char="体" aria-pressed="false">体</button><button type="button" class="char" data-char="谢" aria-pressed="false">谢</button><button type="button" class="char" data-char="再" aria-pressed="false">再</button><button type="button" class="char" data-char="见" aria-pressed="false">见</button><button type="button" class="char" data-char="老" aria-pressed="false">老</button><button type="button" class="char" data-char="师" aria-pressed="false">师</button><button type="button" class="char" data-char="您" aria-pressed="false">您</button><button type="button" class="char" data-char="一" aria-pressed="false">一</button><button type="button" class="char" data-char="二" aria-pressed="false">二</button><button type="button" class="char" data-char="三" aria-pressed="false">三</button><button type="button" class="char" data-char="四" aria-pressed="false">四</button><button type="button" class="char" data-char="五" aria-pressed="false">五</button><button type="button" class="char" data-char="六" aria-pressed="false">六</button><button type="button" class="char" data-char="七" aria-pressed="false">七</button><button type="button" class="char" data-char="八" aria-pressed="false">八</button><button type="button" class="char" data-char="九" aria-pressed="false">九</button><button type="button" class="char" data-char="十" aria-pressed="false">十</button><button type="button" class="char" data-char="号" aria-pressed="false">号</button><button type="button" class="char" data-char="日" aria-pressed="false">日</button><button type="button" class="char" data-char="今" aria-pressed="false">今</button><button type="button" class="char" data-char="天" aria-pressed="false">天</button></div><div class="actions"><button class="btn" id="showStroke" type="button">▶ ดูลำดับขีด</button><button class="btn" id="quizStroke" type="button">✍️ ฝึกเขียนตามลำดับ</button></div><div class="writerbox"><div id="writer"></div></div><div id="strokeStatus" class="status">เลือกตัวอักษร แล้วกดดูตัวอย่างลำดับขีด</div></div></div><div class="hint">หมายเหตุ: ระบบลำดับขีดใช้ Hanzi Writer ผ่านอินเทอร์เน็ต หากโหลดข้อมูลตัวอักษรไม่สำเร็จ ยังสามารถฝึกเขียนด้วยมือบนกระดานด้านซ้ายได้ตามปกติ</div></section>
 <section class="panel"><a class="btn" href="lessons.html">กลับหน้ารวมบทเรียน</a> <a class="btn" href="lesson-01.html">← กลับบทที่ 1</a></section></main><footer>BIRD CHINESE CLASS AI THAILAND · 学中文 · 快乐学习</footer>
 <script src="chinese-audio.js"></script>
+<script src="pinyin-audio-sequences.js"></script>
 <script>
 (function(){
 
@@ -195,59 +196,5 @@ import {createClient} from "https://esm.sh/@supabase/supabase-js@2";
 const cfg=window.GMAE_SUPABASE_CONFIG||{};
 if(cfg.url&&cfg.anonKey){const db=createClient(cfg.url,cfg.anonKey);window.addEventListener("gmae-lesson-score",async e=>{const {data:{user}}=await db.auth.getUser();const p=document.getElementById("quizScore");if(!user){if(p)p.textContent+=" · เข้าสู่ระบบเพื่อเก็บคะแนนในบัญชี";return;}const {error}=await db.from("learning_progress").upsert({user_id:user.id,lesson_id:e.detail.lesson_id,score:e.detail.score,max_score:e.detail.max_score,completed_at:new Date().toISOString()},{onConflict:"user_id,lesson_id"});if(p)p.textContent+=error?" · บันทึกคะแนนไม่สำเร็จ":" · บันทึกคะแนนในบัญชีสมาชิกแล้ว";});}
 </script>
-<script>
-(function(){
- const audioBase="https://cdn.jsdelivr.net/gh/davinfifield/mp3-chinese-pinyin-sound@aa25ecce7b7fb02757b2c2b8e3c01aa975812edc/mp3/";
- let token=0,currentAudio=null,activeButton=null;
- function resetButton(button){
-  if(!button)return;
-  button.removeAttribute("aria-busy");
-  button.textContent="🔊 ฟังเสียง";
- }
- function stopPlayback(){
-  token++;
-  if(currentAudio){currentAudio.pause();currentAudio.currentTime=0;currentAudio=null;}
-  resetButton(activeButton);activeButton=null;
- }
- function playFile(file,playToken){
-  return new Promise(resolve=>{
-   const audio=new Audio(audioBase+file+".mp3");
-   currentAudio=audio;
-   let finished=false;
-   const finish=ok=>{
-    if(finished)return;finished=true;
-    audio.onended=null;audio.onerror=null;
-    if(currentAudio===audio)currentAudio=null;
-    resolve(ok);
-   };
-   audio.onended=()=>finish(true);
-   audio.onerror=()=>finish(false);
-   const result=audio.play();
-   if(result&&typeof result.catch==="function")result.catch(()=>finish(false));
-   if(playToken!==token){audio.pause();finish(false);}
-  });
- }
- document.querySelectorAll("[data-audio-seq]").forEach(button=>{
-  button.addEventListener("click",async()=>{
-   if(activeButton===button&&button.hasAttribute("aria-busy")){stopPlayback();return;}
-   stopPlayback();
-   activeButton=button;
-   const myToken=token;
-   button.setAttribute("aria-busy","true");
-   button.textContent="กำลังเล่น…";
-   const files=(button.dataset.audioSeq||"").split(",").map(x=>x.trim()).filter(Boolean);
-   let failed=0;
-   for(const file of files){
-    if(myToken!==token)break;
-    const ok=await playFile(file,myToken);
-    if(!ok)failed++;
-   }
-   if(myToken===token){
-    resetButton(button);activeButton=null;
-    if(failed)button.title="มีไฟล์เสียงบางรายการเล่นไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ต";
-   }
-  });
- });
-})();
-</script>
+
 </body></html>
