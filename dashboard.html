@@ -189,6 +189,99 @@ footer{text-align:center;color:#8a9992;font-size:10px;padding:22px}
 .speaking-history-row>strong{font-size:16px;color:#138473;white-space:nowrap}
 .speaking-history-empty{text-align:center;padding:18px;color:#8c9891;font-size:11px}
 @media(max-width:720px){.speaking-head{align-items:stretch;flex-direction:column;padding:14px}.speaking-lesson-select{min-width:0}.speaking-phrase-tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.speaking-phrase-tab{white-space:nowrap}.speaking-practice-card{padding:18px 12px}.speaking-target-hanzi{font-size:38px}.speaking-action-row{gap:8px;margin:18px auto 12px}.speaking-action-row button{min-width:0;width:100%;padding:12px}.own-audio-panel{flex-direction:column;align-items:stretch}.own-audio-panel audio{width:100%}}
+
+/* Chapter-based assessment centre */
+.test-catalog-panel,.test-history-panel,.test-taking-panel,.test-result-panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow)}
+.test-catalog-header{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;margin-bottom:15px}
+.test-chapter-select{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.test-chapter-select label{font-size:12px;font-weight:850;color:#45635a}
+.test-chapter-select select{min-width:230px;padding:10px 13px;border:1px solid #d4e9df;border-radius:11px;background:#fff;color:#224f45;font-weight:800;font-size:13px}
+.test-chapter-summary{display:flex;gap:12px;flex-wrap:wrap;color:#78857f;font-size:11px}
+.test-chapter-summary span:first-child{color:#0f8376;font-weight:850}
+.test-category-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.test-category-card{display:flex;align-items:center;gap:13px;min-width:0;padding:17px;border-radius:17px;border:1px solid #f0e5a9;background:#fffdf3}
+.test-category-icon{width:58px;height:58px;flex:0 0 58px;display:grid;place-items:center;border-radius:17px;background:#119889;color:#fff}
+.test-category-copy{flex:1;min-width:0}
+.test-category-copy h3{font-size:15px;margin:0 0 3px;color:#1f2937}
+.test-category-copy p{font-size:11px;color:#738078;margin:0}
+.test-category-copy small{display:block;font-size:10px;color:#138473;margin-top:4px;font-weight:750}
+.test-start-button{border:0;border-radius:12px;padding:12px 17px;background:#119889;color:#fff;font-size:12px;font-weight:850;white-space:nowrap}
+.test-start-button:hover,.test-primary-button:hover{background:#08786f}
+.test-category-card.tone-sky{background:#f8fcff;border-color:#dcebf8}.test-category-card.tone-rose{background:#fffafa;border-color:#f5dfe4}
+.test-category-card.tone-amber{background:#fffdf3;border-color:#f0e5a9}
+.test-history-panel{margin-top:15px}
+.test-history-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.test-history-heading h2{font-size:16px;margin:0}.test-history-heading span{font-size:11px;color:var(--muted)}
+.test-progress-overview{display:grid;grid-template-columns:1fr;gap:7px;margin:14px 0}
+.test-progress-overview>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.test-progress-overview small{color:var(--muted);font-size:11px}.test-progress-overview b{color:#118d7d;font-size:18px}
+.test-progress-track{height:8px;background:#edf2ef;border-radius:99px;overflow:hidden}
+.test-progress-track span{display:block;height:100%;background:#139989;border-radius:99px}
+.test-history-list{display:grid;gap:8px}
+.test-history-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 13px;border:1px solid #e8efeb;border-radius:12px}
+.test-history-row b{display:block;font-size:12px;color:#2c5148}
+.test-history-row small{display:block;margin-top:2px;font-size:10px;color:#8a9690}
+.test-history-row strong{font-size:15px;color:#118b7c;white-space:nowrap}
+.test-empty-history{text-align:center;color:#9aa59f;font-size:12px;padding:15px 0;margin:0}
+.test-save-note{text-align:center;color:#98a29d;font-size:10px;margin:12px 0 0}
+.test-taking-panel{max-width:900px;margin:0 auto}
+.test-taking-top,.test-taking-meta{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.test-taking-top>span{font-size:12px;color:#108578;font-weight:850}
+.test-back-button{border:0;background:#f1f6f3;color:#46655a;border-radius:10px;padding:9px 12px;font-size:11px;font-weight:800}
+.test-taking-meta{margin-top:18px;font-size:11px;color:#7b8982}
+.test-taking-panel>.test-progress-track{margin:8px 0 20px}
+.test-question-text{font-size:19px;text-align:center;margin:18px 0;color:#1f2937}
+.test-sentence-prompt{display:flex;flex-direction:column;align-items:center;gap:4px;background:#fffdf3;border:1px solid #f0e5a9;border-radius:15px;padding:16px;margin:18px auto 10px;max-width:500px}
+.test-sentence-prompt strong{font-size:32px;color:#17252b}.test-sentence-prompt small{font-size:13px;color:#157e72;font-weight:800}
+.test-audio-box{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px;background:#f2f9ff;border:1px solid #dcebf8;border-radius:15px;margin:18px auto 10px;max-width:500px}
+.test-audio-box p{font-size:11px;color:#647b8b;margin:0}
+.test-audio-button{border:0;border-radius:11px;padding:11px 17px;background:#0789c7;color:#fff;font-size:12px;font-weight:850}
+.test-answer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:720px;margin:16px auto}
+.test-answer-option{display:flex;align-items:center;gap:10px;min-height:54px;text-align:left;border:1px solid #dcebe4;border-radius:13px;background:#fff;padding:11px 13px;color:#304940;font-size:13px;font-weight:750}
+.test-answer-option:hover:not(:disabled){border-color:#13a090;background:#f4fbf8}
+.test-answer-option:disabled{cursor:default;opacity:1}
+.test-answer-letter{width:29px;height:29px;flex:0 0 29px;display:grid;place-items:center;border-radius:9px;background:#eef6f2;color:#477168;font-size:11px;font-weight:900}
+.test-answer-option.is-correct{background:#eaf9f0;border-color:#87d2a5;color:#216a46}
+.test-answer-option.is-correct .test-answer-letter{background:#c5efd5;color:#216a46}
+.test-answer-option.is-wrong{background:#fff0ef;border-color:#e9a2a0;color:#a53d42}
+.test-answer-option.is-wrong .test-answer-letter{background:#f9d7d5;color:#a53d42}
+.test-answer-feedback{min-height:20px;max-width:720px;margin:8px auto 0;padding:10px 13px;border-radius:11px;font-size:12px;text-align:center}
+.test-answer-feedback.correct{background:#eaf9f0;color:#267348}.test-answer-feedback.incorrect{background:#fff0ef;color:#a53d42}
+.test-next-button,.test-primary-button,.test-secondary-button{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:11px;padding:11px 18px;font-size:12px;font-weight:850}
+.test-next-button,.test-primary-button{background:#119889;color:#fff}
+.test-next-button{display:flex;margin:16px auto 0}.test-next-button:disabled{opacity:.4;cursor:not-allowed}
+.test-secondary-button{background:#eff5f1;color:#46675d}
+.test-toast{display:none;position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:80;background:#173b35;color:#fff;border-radius:12px;padding:11px 15px;font-size:12px;box-shadow:0 8px 24px #0002}
+.test-toast.show{display:block}
+.test-result-panel{text-align:center;max-width:850px;margin:auto}
+.test-result-icon{font-size:38px}.test-result-panel h1{font-size:23px;margin:6px 0}.test-result-panel>p{font-size:11px;color:var(--muted);margin:0}
+.test-score-circle{width:150px;height:150px;border-radius:50%;border:9px solid #d6f2e6;background:#f4fcf8;margin:20px auto 12px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.test-score-circle strong{font-size:34px;color:#0f8f83}.test-score-circle span{font-size:11px;color:#5f766d}
+.test-result-status{display:inline-flex;border-radius:10px;padding:9px 13px;font-size:12px;font-weight:850}
+.test-result-status.passed{background:#e9f9ef;color:#28764e}.test-result-status.needs-practice{background:#fff5df;color:#8b682c}
+.test-result-review{text-align:left;max-width:700px;margin:20px auto 0}
+.test-result-review h2{font-size:14px;margin:0 0 8px}
+.test-result-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 11px;border-top:1px solid #edf1ee}
+.test-result-row b{display:block;font-size:11px;color:#66766e}.test-result-row span{display:block;font-size:11px;color:#2e423a}
+.test-result-row strong{font-size:11px}.test-result-row strong.correct{color:#238456}.test-result-row strong.incorrect{color:#bb4d57}
+.test-result-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:18px}
+@media(max-width:720px){
+ .test-catalog-panel,.test-history-panel,.test-taking-panel,.test-result-panel{padding:13px;border-radius:16px}
+ .test-catalog-header{align-items:stretch;flex-direction:column}
+ .test-chapter-select{align-items:stretch;flex-direction:column;gap:5px}
+ .test-chapter-select select{min-width:0;width:100%}
+ .test-category-grid{grid-template-columns:1fr;gap:9px}
+ .test-category-card{padding:12px;gap:9px}
+ .test-category-icon{width:46px;height:46px;flex-basis:46px;border-radius:13px}
+ .test-category-icon svg{width:24px;height:24px}
+ .test-category-copy h3{font-size:13px}.test-category-copy p{font-size:10px}
+ .test-start-button{padding:10px 12px;font-size:11px}
+ .test-history-heading{align-items:flex-start;flex-direction:column;gap:4px}
+ .test-answer-grid{grid-template-columns:1fr}
+ .test-question-text{font-size:17px}
+ .test-taking-top{align-items:flex-start}
+ .test-result-row{align-items:flex-start}
+}
 </style>
 </head>
 <body>
@@ -228,6 +321,7 @@ footer{text-align:center;color:#8a9992;font-size:10px;padding:22px}
 <script src="games.js"></script>
 <script src="review.js"></script>
 <script src="speaking.js"></script>
+<script src="tests.js"></script>
 <script src="supabase-config.js"></script>
 <script type="module">
 import {createClient} from "https://esm.sh/@supabase/supabase-js@2";
@@ -286,7 +380,7 @@ function renderReplay(){return pageHead("วิดีโอเรียนย้
 function renderReview(){return '<div class="loading">กำลังโหลดคลังทบทวนคำศัพท์…</div>';}
 function renderGames(){return '<div class="loading">กำลังเตรียมเกมตามบทเรียน…</div>';}
 function renderSpeaking(){return '<div class="loading">กำลังเตรียมห้องฝึกฟังและพูด…</div>';}
-function renderTests(){return pageHead("แบบฝึกหัดและการทดสอบ","ทำแบบฝึกหัดตามหนังสือภายในแต่ละบท")+'<div class="notice">แบบฝึกหัดปัจจุบันยึดตาม PDF ของแต่ละบท ระบบจะแสดงเฉพาะกิจกรรมที่มีอยู่จริงในบทเรียน ไม่สร้างคะแนนทดสอบที่ยังไม่ได้บันทึก</div><section class="panel"><div class="lesson-grid">'+lessons.map(l=>'<article class="simple-card"><h3 lang="zh">บทที่ '+Number(l.number)+' · '+l.title+'</h3><p>'+l.description+'</p><a class="simple-link" href="'+l.url+'#exercises">เปิดแบบฝึกหัด →</a></article>').join("")+'</div></section>';}
+function renderTests(){return '<div class="loading">กำลังเตรียมแบบทดสอบตามบทเรียน…</div>';}
 function renderProgress(){
  const entries=progress.length?progress.map(row=>{const l=lessons.find(x=>x.id===row.lesson_id),p=percent(row);return '<div class="progress-row"><div class="progress-row-top"><span>'+escapeHTML(l?l.title:row.lesson_id)+'</span><strong>'+p+'%</strong></div><div class="progress-track"><div class="progress-fill" style="width:'+p+'%"></div></div><small>คะแนน '+escapeHTML(row.score)+'/'+escapeHTML(row.max_score)+' · บันทึก '+new Date(row.completed_at).toLocaleDateString("th-TH")+'</small></div>';}).join(""):'<div class="loading">ยังไม่มีผลการเรียนที่บันทึกในบัญชี เริ่มทำกิจกรรมในบทเรียนเพื่อบันทึกความก้าวหน้า</div>';
  return pageHead("รายงานผลการเรียน","ความก้าวหน้าที่บันทึกไว้ในบัญชีสมาชิก")+'<section class="stats">'+statCard("ความก้าวหน้าโดยรวม",overall()+"%","จากแผนการเรียน 20 บท")+statCard("คะแนนเฉลี่ย",avgScore()+"%","จากผลคะแนนที่มี")+statCard("บทเรียนที่มีผลบันทึก",new Set(progress.map(x=>x.lesson_id)).size+" บท","ไม่นับบทที่ยังไม่ส่งคะแนน")+statCard("บทเรียนที่ผ่านเกณฑ์",passedCount()+" บท","คะแนนล่าสุด 80% ขึ้นไป")+'</section><section class="panel"><div class="section-title"><div><h2>ความก้าวหน้ารายบท</h2><p>คะแนนล่าสุดที่ซิงค์จาก Supabase</p></div></div><div class="progress-list">'+entries+'</div></section>';
@@ -305,6 +399,7 @@ function render(view=currentView){
  if(currentView==="games"){if(window.BirdGames)window.BirdGames.mount(root,lessons,user.id);else root.innerHTML='<div class="loading">โหลดระบบเกมไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
  if(currentView==="review"){if(window.BirdReview)window.BirdReview.mount(root,lessons,user.id);else root.innerHTML='<div class="loading">โหลดคลังคำศัพท์ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
  if(currentView==="speaking"){if(window.BirdSpeaking)window.BirdSpeaking.mount(root,lessons,user.id);else root.innerHTML='<div class="loading">โหลดระบบฝึกพูดไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
+ if(currentView==="tests"){if(window.BirdTests)window.BirdTests.mount(root,lessons,user);else root.innerHTML='<div class="loading">โหลดระบบแบบทดสอบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
  if(window.innerWidth<=720)closeDrawer();
 }
 function closeDrawer(){document.getElementById("sidebar").classList.remove("open");document.getElementById("overlay").classList.remove("show");}
