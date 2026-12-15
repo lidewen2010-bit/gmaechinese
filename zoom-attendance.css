@@ -1,0 +1,70 @@
+.za-page{display:grid;gap:14px;color:#294638}
+.za-header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.za-header>div:first-child>span{font-size:10px;font-weight:900;letter-spacing:.8px;color:#347958}
+.za-header h1{font-size:23px;margin:3px 0;color:#244333}
+.za-header p{font-size:11px;color:#788b7e;margin:0}
+.za-header-actions{display:flex;align-items:center;gap:8px}
+.za-role{border-radius:20px;padding:6px 10px;background:#e8f3e8;color:#2d704b;font-size:10px;font-weight:800}
+.za-primary,.za-secondary,.za-link{border:1px solid #d2e4d7;border-radius:10px;padding:9px 13px;font-size:11px;font-weight:850;cursor:pointer}
+.za-primary{background:#28745d;color:#fff;border-color:#28745d}
+.za-secondary{background:#fffefa;color:#416550}
+.za-link{background:transparent;color:#28745d;padding:5px 7px}
+.za-primary:disabled{opacity:.5;cursor:wait}
+.za-tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px}
+.za-tabs button{white-space:nowrap;border:1px solid #dce8de;background:#fffefa;color:#557163;border-radius:999px;padding:8px 13px;font-size:10px;font-weight:800}
+.za-tabs button.active{background:#28745d;border-color:#28745d;color:white}
+.za-panel{background:#fffefa;border:1px solid #dfeade;border-radius:16px;padding:14px;box-shadow:0 4px 14px rgba(39,80,55,.04);min-width:0}
+.za-panel h2{font-size:15px;margin:0;color:#284a37}
+.za-panel h3{font-size:12px;color:#365b44;margin:16px 0 8px}
+.za-panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+.za-panel-head p{font-size:10px;color:#87968b;margin:4px 0 0}
+.za-date-control,.za-panel label,.za-import-form label,.za-homework-create label{display:grid;gap:5px;font-size:10px;font-weight:800;color:#607c68}
+.za-date-control input,.za-import-form input,.za-homework-create input,.za-student-picker select,.za-search,.za-inline-controls select,.za-table-wrap select,.za-note-input{border:1px solid #d9e5db;border-radius:9px;padding:8px 10px;background:white;color:#345641;font-size:11px;max-width:100%}
+.za-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.za-metric{display:flex;align-items:center;gap:10px;padding:12px;background:#f2f8f1;border:1px solid #e0ecdf;border-radius:12px;min-width:0}
+.za-metric>span{width:31px;height:31px;flex:0 0 31px;display:grid;place-items:center;border-radius:10px;background:#e2f0df;color:#357250;font-size:17px}
+.za-metric small,.za-metric em{display:block;font-size:9px;color:#728579;font-style:normal;line-height:1.4}
+.za-metric strong{display:block;font-size:16px;color:#28563b;overflow-wrap:anywhere}
+.za-table-wrap{overflow:auto;max-width:100%;border:1px solid #e5ece4;border-radius:11px;background:#fff}
+.za-table-wrap table{width:100%;border-collapse:collapse;min-width:680px}
+.za-table-wrap th,.za-table-wrap td{padding:9px 10px;border-bottom:1px solid #edf1ec;text-align:left;font-size:10px;vertical-align:middle}
+.za-table-wrap th{background:#f4f8f2;color:#5d7762;white-space:nowrap}
+.za-table-wrap td{color:#425d49}
+.za-table-wrap tr:last-child td{border-bottom:0}
+.za-table-wrap select{min-width:125px;padding:6px}
+.za-empty,.za-loading{padding:22px;text-align:center;color:#8a988e;background:#f7f9f5;border-radius:11px;font-size:11px}
+.za-rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.za-rules>div{padding:12px;text-align:center;background:#f0f7ee;border:1px solid #dfebdc;border-radius:12px}
+.za-rules b{display:block;font-size:18px;color:#2d714b}
+.za-rules small{font-size:9px;color:#738575}
+.za-import-form{display:grid;grid-template-columns:200px minmax(0,1fr);gap:10px;align-items:end}
+.za-import-form .za-help{grid-column:1/-1;margin:0}
+.za-file-label input{padding:7px}
+.za-help{font-size:9px;color:#8a978d;line-height:1.6}
+.za-preview{margin-top:18px}
+.za-preview .za-panel-head{align-items:center}
+.za-error,.za-warning,.za-success{padding:11px 13px;border-radius:10px;font-size:10px;line-height:1.55;margin-bottom:10px}
+.za-error{background:#fff0ed;color:#a04d42;border:1px solid #f0d1c9}
+.za-warning{background:#fff8e9;color:#896c37;border:1px solid #eee2bd}
+.za-warning button{margin-left:8px}
+.za-success{background:#eff8ef;color:#317047;border:1px solid #d9ead9}
+.za-pill{display:inline-flex;padding:4px 8px;border-radius:20px;font-size:9px;font-weight:900;white-space:nowrap}
+.za-pill.pass{background:#e5f5e8;color:#28744c}
+.za-pill.fail{background:#fff0ed;color:#a34c44}
+.za-summary-counts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.za-summary-counts span{padding:8px 11px;border-radius:9px;background:#f0f6ef;color:#5a755f;font-size:10px}
+.za-summary-counts b{color:#286d46}
+.za-inline-controls{display:flex;gap:8px;align-items:center}
+.za-student-picker{min-width:230px}
+.za-student-picker select{width:100%}
+.za-search{min-width:210px}
+.za-steps{padding-left:18px;color:#6c7e70;font-size:10px;line-height:1.9}
+.za-homework-create{display:flex;align-items:end;gap:10px;margin-bottom:12px}
+.za-homework-create label{flex:1}
+.za-check-label{display:flex!important;align-items:center;gap:7px;white-space:nowrap}
+.za-check-label input{accent-color:#28745d;width:16px;height:16px}
+.za-note-input{min-width:140px}
+.za-homework-create .za-primary{white-space:nowrap}
+@media(max-width:850px){.za-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.za-header{flex-direction:column}.za-header-actions{align-self:flex-end}}
+@media(max-width:560px){.za-panel{padding:11px}.za-panel-head{flex-direction:column}.za-metrics{grid-template-columns:1fr 1fr}.za-rules{grid-template-columns:1fr}.za-import-form{grid-template-columns:1fr}.za-import-form .za-help{grid-column:auto}.za-homework-create{align-items:stretch;flex-direction:column}.za-student-picker{min-width:0;width:100%}.za-search{width:100%;min-width:0}.za-header h1{font-size:20px}}
+.za-raw-json{min-width:85px}.za-raw-json summary{font-size:9px;color:#28745d;cursor:pointer;font-weight:800}.za-raw-json pre{max-width:360px;max-height:240px;overflow:auto;white-space:pre-wrap;word-break:break-word;padding:8px;background:#f5f8f3;border-radius:8px;font-size:9px;color:#4c6552}
