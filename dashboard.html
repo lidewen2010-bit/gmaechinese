@@ -586,6 +586,13 @@ footer{text-align:center;color:#8a9992;font-size:10px;padding:22px}
  .report-view .learning-report-grid,.report-view .learning-report-bottom-grid{grid-template-columns:1fr}
 }
 
+
+.test-reading-passage{max-width:720px;margin:16px auto 12px;padding:16px 18px;background:#f4faf4;border:1px solid #d7e9d8;border-radius:15px;box-shadow:0 4px 12px rgba(40,100,65,.04)}
+.test-reading-label{font-size:11px;font-weight:900;color:#28745d;letter-spacing:.3px;margin-bottom:9px}
+.test-reading-passage p{margin:0;color:#243d30;font-size:clamp(17px,2.1vw,22px);line-height:1.9;font-weight:750;letter-spacing:.2px;overflow-wrap:anywhere}
+.test-category-card.tone-green{background:#f2faf3;border-color:#d8ead9}
+.test-category-card.tone-green .test-category-icon{background:#43865c}
+@media(max-width:600px){.test-reading-passage{padding:12px 13px}.test-reading-passage p{font-size:16px;line-height:1.8}}
 </style>
 </head>
 <body>
@@ -711,7 +718,7 @@ function renderGames(){return '<div class="loading">กำลังเตรี�
 function renderSpeaking(){return '<div class="loading">กำลังเตรียมห้องฝึกฟังและพูด…</div>';}
 function renderTests(){return '<div class="loading">กำลังเตรียมแบบทดสอบตามบทเรียน…</div>';}
 const PROGRESS_REVIEW_TOTALS={"lesson-01":20,"lesson-02":21};
-const PROGRESS_CATEGORY_LABELS={vocabulary:"คำศัพท์",sentences:"ประโยค",listening:"การฟัง",conversation:"บทสนทนา"};
+const PROGRESS_CATEGORY_LABELS={vocabulary:"คำศัพท์",sentences:"ประโยค",listening:"การฟัง",conversation:"บทสนทนา",reading:"การอ่าน"};
 function progressStorage(key,fallback){
  try{const value=JSON.parse(localStorage.getItem(key)||"null");return value&&typeof value==="object"?value:fallback;}
  catch{return fallback;}
@@ -735,7 +742,7 @@ function progressLessonData(lessonId){
  const speechRows=(Array.isArray(speech)?speech:[]).filter(x=>x&&x.lesson_id===lessonId&&x.score!==null&&x.score!==undefined&&x.score!==""&&Number.isFinite(Number(x.score)));
  const courseRow=getRow(lessonId);
  const latestTests={};
- ["vocabulary","sentences","listening","conversation"].forEach(category=>{
+ ["vocabulary","sentences","listening","conversation","reading"].forEach(category=>{
   const matches=testRows.filter(x=>x.category===category).sort((a,b)=>new Date(b.completed_at)-new Date(a.completed_at));
   if(matches.length)latestTests[category]=matches[0];
  });
@@ -777,7 +784,7 @@ function progressSkillRows(chapterData){
  return [
   {id:"listening",label:"การฟัง 听力",value:progressAverage([...listeningTests.map(x=>x.percent),...listeningGames],x=>x),note:listeningTests.length+ " แบบทดสอบ และ "+listeningGames.length+" เกมฟังที่มีคะแนน",view:"tests"},
   {id:"speaking",label:"การพูด 口语",value:progressAverage(allSpeech,x=>x.score),note:allSpeech.length?"ค่าเฉลี่ยจาก Speech Recognition "+allSpeech.length+" ครั้ง":"ยังไม่มีประวัติฝึกพูด",view:"speaking"},
-  {id:"reading",label:"การอ่าน 阅读",value:null,note:"ระบบยังไม่มีแบบประเมินทักษะการอ่านแยก",view:"tests"},
+  {id:"reading",label:"การอ่าน 阅读",value:progressAverage(allTests.filter(x=>x.category==="reading"),x=>x.percent),note:allTests.filter(x=>x.category==="reading").length?"คะแนนเฉลี่ยจากแบบทดสอบการอ่านจับใจความ "+allTests.filter(x=>x.category==="reading").length+" ครั้ง":"ยังไม่มีผลแบบทดสอบการอ่าน · สามารถเริ่มสอบได้ในหน้าแบบทดสอบ",view:"tests"},
   {id:"writing",label:"การเขียน 写作",value:progressAverage(writingGames,x=>x),note:writingGames.length?"ผลจากเกมฝึกเขียน "+writingGames.length+" ครั้ง":"ยังไม่มีประวัติเกมฝึกเขียน",view:"games"},
   {id:"vocabulary",label:"คำศัพท์ 词汇",value:vocabulary,note:reviewAssessed?reviewKnown+" จาก "+reviewTotal+" คำที่มีสถานะจำได้":"ยังไม่มีการประเมินสถานะคำศัพท์",view:"review"}
  ];
@@ -805,9 +812,9 @@ function progressRecommendations(chapterData,skills){
   const quantity=chosen.reviewNeeds?chosen.reviewNeeds+" คำที่ต้องทบทวน":chosen.reviewUnassessed+" คำที่ยังไม่ได้ประเมิน";
   items.push({lessonId:chosen.lessonId,view:"review",title:"ทบทวนคำศัพท์",detail:quantity+" ใน "+chosen.lesson.title,button:"ไปที่คลังคำศัพท์"});
  }
- const missingTests=chapterData.find(x=>["vocabulary","sentences","listening","conversation"].some(k=>!x.latestTests[k]));
+ const missingTests=chapterData.find(x=>["vocabulary","sentences","listening","conversation","reading"].some(k=>!x.latestTests[k]));
  if(missingTests){
-  const missing=["vocabulary","sentences","listening","conversation"].filter(k=>!missingTests.latestTests[k]).map(k=>PROGRESS_CATEGORY_LABELS[k]).join(" · ");
+  const missing=["vocabulary","sentences","listening","conversation","reading"].filter(k=>!missingTests.latestTests[k]).map(k=>PROGRESS_CATEGORY_LABELS[k]).join(" · ");
   items.push({lessonId:missingTests.lessonId,view:"tests",title:"ทำแบบทดสอบให้ครบ",detail:"ยังไม่มีผลล่าสุดในหมวด "+missing,button:"ไปที่แบบทดสอบ"});
  }
  const noSpeech=chapterData.find(x=>!x.speechCount);
@@ -879,7 +886,7 @@ function renderProgress(){
  const statIcons=["◷","↔","☑","∿"];
  const statsHtml=statistics.map((x,i)=>'<article class="learning-stat-card stat-'+i+'"><span class="learning-stat-icon" aria-hidden="true">'+statIcons[i]+'</span><div><small>'+x[0]+'</small><strong>'+x[1]+'</strong><span>'+x[2]+'</span></div></article>').join("");
  const skillsHtml=progressSkillRows(chapterData).map(progressBar).join("");
- const allCategoryKeys=["vocabulary","sentences","listening","conversation"];
+ const allCategoryKeys=["vocabulary","sentences","listening","conversation","reading"];
  const latestByCategory={};
  allCategoryKeys.forEach(key=>latestByCategory[key]=progressLatestRow(allTestRows.filter(x=>x.category===key),"completed_at"));
  const latestSpeech=progressLatestRow(allSpeechRows,"created_at");
@@ -888,7 +895,7 @@ function renderProgress(){
  const assessmentRows=[
   {label:"การฟัง 听力",item:latestByCategory.listening,score:latestByCategory.listening?Number(latestByCategory.listening.percent):null,source:"แบบทดสอบการฟัง"},
   {label:"การพูด 口语",item:latestSpeech,score:latestSpeech?Number(latestSpeech.score):null,source:"Speech Recognition · คะแนนความตรงกันของข้อความ"},
-  {label:"การอ่าน 阅读",item:null,score:null,source:"ระบบยังไม่มีแบบทดสอบการอ่านแยก"},
+  {label:"การอ่าน 阅读",item:latestByCategory.reading,score:latestByCategory.reading?Number(latestByCategory.reading.percent):null,source:"แบบทดสอบการอ่านจับใจความ"},
   {label:"การเขียน 写作",item:latestWriting,score:latestWriting?Math.round(Number(latestWriting.score)/Number(latestWriting.max_score)*100):null,source:latestWriting?"เกมฝึกเขียน · ไม่ใช่คะแนนสอบมาตรฐาน":"ยังไม่มีผลเกมฝึกเขียน"},
  ];
  const assessmentHtml=assessmentRows.map(x=>{
@@ -907,7 +914,7 @@ function renderProgress(){
   '<section class="learning-stat-grid">'+statsHtml+'</section>'+
   '<div class="learning-report-grid"><section class="learning-report-panel"><div class="learning-panel-title"><div><h2>ความก้าวหน้าทักษะ (%)</h2><p>แสดงเฉพาะทักษะที่มีผลบันทึกจริง · ไม่มีข้อมูลจะแสดงเป็น “—”</p></div></div><div class="learning-skill-chart">'+skillsHtml+'</div><p class="learning-chart-note">คะแนนการพูดคำนวณจาก Speech Recognition และคะแนนการเขียนมาจากเกมฝึกเขียน ไม่ใช่การประเมินโดยผู้ตรวจข้อสอบ ส่วนทักษะการอ่านยังไม่มีแบบทดสอบแยกในระบบ</p></section>'+
   '<section class="learning-report-panel learning-advice-panel"><div class="learning-panel-title"><div><h2>💡 คำแนะนำการเรียนรู้</h2><p>แนะนำจากข้อมูลคำศัพท์ แบบทดสอบ และกิจกรรมที่บันทึกไว้</p></div></div><div class="learning-recommendations">'+(recommendations.length?recommendations.map(x=>'<article class="learning-recommendation"><div><b>'+escapeHTML(x.title)+'</b><small>'+escapeHTML(x.detail)+'</small></div><button type="button" data-progress-open="'+escapeHTML(x.view)+'" data-lesson-id="'+escapeHTML(x.lessonId)+'">'+escapeHTML(x.button)+'</button></article>').join(""):'<div class="learning-no-recommendation">ยังไม่มีคำแนะนำเฉพาะจากข้อมูลปัจจุบัน ลองทำกิจกรรมในบทเรียนที่เปิดให้เรียน</div>')+'</div></section></div>'+
-  '<div class="learning-report-bottom-grid"><section class="learning-report-panel learning-test-detail"><div class="learning-panel-title"><div><h2>ผลแบบทดสอบและกิจกรรมแยกตามทักษะ</h2><p>คะแนนล่าสุดและแหล่งที่มาของผล · กิจกรรมที่ไม่ใช่ข้อสอบจะแจ้งไว้ชัดเจน</p></div><button type="button" class="learning-text-link" data-progress-open="tests" data-lesson-id="'+escapeHTML(selected==="all"?(lessons[0]?.id||"lesson-01"):selected)+'">ไปหน้าแบบทดสอบ →</button></div><div class="learning-assessment-list">'+assessmentHtml+'</div><p class="learning-chart-note">แบบทดสอบที่มีอยู่ในระบบปัจจุบัน ได้แก่ คำศัพท์ ประโยค การฟัง และบทสนทนา · การอ่านยังไม่มีหมวดประเมินแยก · การเขียนแสดงผลจากเกมฝึกเขียน</p></section>'+
+  '<div class="learning-report-bottom-grid"><section class="learning-report-panel learning-test-detail"><div class="learning-panel-title"><div><h2>ผลแบบทดสอบและกิจกรรมแยกตามทักษะ</h2><p>คะแนนล่าสุดและแหล่งที่มาของผล · กิจกรรมที่ไม่ใช่ข้อสอบจะแจ้งไว้ชัดเจน</p></div><button type="button" class="learning-text-link" data-progress-open="tests" data-lesson-id="'+escapeHTML(selected==="all"?(lessons[0]?.id||"lesson-01"):selected)+'">ไปหน้าแบบทดสอบ →</button></div><div class="learning-assessment-list">'+assessmentHtml+'</div><p class="learning-chart-note">แบบทดสอบที่มีในระบบ ได้แก่ คำศัพท์ ประโยค การฟัง บทสนทนา และการอ่านจับใจความ · การเขียนแสดงผลจากเกมฝึกเขียน</p></section>'+
   '<section class="learning-chapters-section learning-report-panel"><div class="section-title"><div><h2>ความก้าวหน้าแยกตามบทเรียน</h2><p>ดูผลคะแนน คำศัพท์ แบบทดสอบ เกม และฝึกพูด พร้อมเข้าสู่กิจกรรมในแต่ละบท</p></div></div><div class="learning-chapter-grid">'+chapterHtml+'</div></section>'+
   '</div><p class="learning-data-note">ข้อมูลจาก Supabase ใช้เฉพาะบัญชีที่เข้าสู่ระบบ ส่วนประวัติแบบทดสอบ เกม คำศัพท์ และฝึกพูดเก็บในเบราว์เซอร์นี้โดยแยกตามบัญชี จึงคงอยู่เมื่อกลับมาเข้าสู่ระบบบนอุปกรณ์เดิม แต่ยังไม่ซิงค์ข้ามอุปกรณ์ · ระบบยังไม่ได้บันทึกเวลาเรียนเป็นชั่วโมง</p>'+
  '</div>';
