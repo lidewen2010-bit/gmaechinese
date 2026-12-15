@@ -29,30 +29,39 @@
   function parseRosterRows(rows){
     if(!rows?.length)throw new Error("ไฟล์ CSV ไม่มีข้อมูลนักเรียน");
     const headers=Object.keys(rows[0]);
-    const nameKey=findHeader(headers,["ชื่อ-นามสกุล","ชื่อผู้เรียน","ชื่อนักเรียน","full name","student name","name"]);
-    const codeKey=findHeader(headers,["รหัสนักเรียน","รหัสผู้เรียน","student code","student number","student id","code"]);
-    const emailKey=findHeader(headers,["อีเมลนักเรียน","อีเมล","student email","email address","email"]);
-    const phoneKey=findHeader(headers,["เบอร์โทรศัพท์","เบอร์โทร","โทรศัพท์","phone number","mobile","phone"]);
-    const noteKey=findHeader(headers,["หมายเหตุ","note","remark","remarks"]);
-    if(!nameKey)throw new Error("ไม่พบคอลัมน์ชื่อผู้เรียน กรุณาใช้หัวคอลัมน์ ชื่อ หรือ full_name");
+    const keys={
+      full_name:findHeader(headers,["ชื่อ-สกุล","ชื่อ-นามสกุล","ชื่อและนามสกุล","ชื่อผู้เรียน","ชื่อนักเรียน","full name","student name","name"]),
+      nickname:findHeader(headers,["ชื่อเล่น","nickname","nick name"]),
+      age:findHeader(headers,["อายุ","age"]),
+      occupation:findHeader(headers,["อาชีพ","occupation","job"]),
+      phone:findHeader(headers,["หมายเลขโทรศัพท์","เบอร์โทรศัพท์","เบอร์โทร","โทรศัพท์","phone number","mobile","phone"]),
+      line_id:findHeader(headers,["line id","line","ไลน์ไอดี","ไลน์ id"]),
+      email:findHeader(headers,["อีเมล","อีเมลติดต่อ","email address","email"]),
+      address:findHeader(headers,["ที่อยู่","address"]),
+      province:findHeader(headers,["จังหวัดที่พักอาศัย","จังหวัด","province","residential province"]),
+      chinese_level:findHeader(headers,["ระดับความรู้ภาษาจีน","ระดับภาษาจีน","ความรู้ภาษาจีน","chinese level","chinese proficiency"]),
+      learning_reason:findHeader(headers,["เหตุผลที่ต้องการเรียนภาษาจีน","เหตุผลที่เรียนภาษาจีน","เหตุผลที่ต้องการเรียน","เหตุผลในการเรียน","learning reason","reason for learning chinese"])
+    };
+    if(!keys.full_name)throw new Error("ไม่พบคอลัมน์ “ชื่อ-สกุล” กรุณาใช้หัวตารางตามแม่แบบ");
     const seen=new Set();
     return rows.map((raw,index)=>{
-      const full_name=String(raw[nameKey]||"").trim().replace(/\s+/g," ");
-      const student_code=String(codeKey?raw[codeKey]||"":"").trim();
-      const email=String(emailKey?raw[emailKey]||"":"").trim().toLowerCase();
-      const phone=String(phoneKey?raw[phoneKey]||"":"").trim();
-      const note=String(noteKey?raw[noteKey]||"":"").trim();
+      const value=key=>String(keys[key]?raw[keys[key]]??"":"").trim().replace(/\s+/g," ");
+      const full_name=value("full_name"),nickname=value("nickname"),ageRaw=value("age"),occupation=value("occupation");
+      const phone=value("phone"),line_id=value("line_id"),email=value("email").toLowerCase();
+      const address=value("address"),province=value("province"),chinese_level=value("chinese_level"),learning_reason=value("learning_reason");
+      const age=ageRaw?Number(ageRaw):null;
       let error="";
-      if(!full_name)error="ไม่มีชื่อผู้เรียน";
+      if(!full_name)error="ไม่มีชื่อ-สกุล";
+      else if(ageRaw&&(!Number.isInteger(age)||age<1||age>120))error="อายุต้องเป็นตัวเลข 1–120";
       else if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))error="รูปแบบอีเมลไม่ถูกต้อง";
       const emailMatch=email?state.roster.find(x=>norm(x.email)===norm(email)):null;
-      const codeMatch=student_code?state.roster.find(x=>norm(x.student_code)===norm(student_code)):null;
-      const conflict=emailMatch&&codeMatch&&emailMatch.id!==codeMatch.id;
-      const existing=conflict?null:(emailMatch||codeMatch||null);
-      const duplicateKey=email?"email:"+norm(email):student_code?"code:"+norm(student_code):"row:"+[norm(full_name),norm(phone),norm(note)].join("|");
+      const phoneMatch=phone?state.roster.find(x=>norm(x.phone)===norm(phone)):null;
+      const conflict=emailMatch&&phoneMatch&&emailMatch.id!==phoneMatch.id;
+      const existing=conflict?null:(emailMatch||phoneMatch||null);
+      const duplicateKey=email?"email:"+norm(email):phone?"phone:"+norm(phone):"name:"+[norm(full_name),norm(nickname),ageRaw].join("|");
       const duplicateInFile=seen.has(duplicateKey);
       seen.add(duplicateKey);
-      return {row_number:index+2,full_name,student_code,email,phone,note,error,conflict:!!conflict,duplicateInFile,existing_id:existing?.id||null};
+      return {row_number:index+2,full_name,nickname,age,occupation,phone,line_id,email,address,province,chinese_level,learning_reason,error,conflict:!!conflict,duplicateInFile,existing_id:existing?.id||null};
     });
   }
   async function previewRosterFile(file){
@@ -173,7 +182,7 @@
     state.loading=true;draw();try{
       const [students,roster,imports,records,homework]=await Promise.all([
         fetchAll("profiles","id,display_name,email,role,created_at","created_at",true),
-        fetchAll("zoom_attendance_student_roster","id,student_code,full_name,email,phone,note,created_by,created_at,updated_at","created_at",false),
+        fetchAll("zoom_attendance_student_roster","id,student_code,full_name,nickname,age,occupation,phone,line_id,email,address,province,chinese_level,learning_reason,note,created_by,created_at,updated_at","created_at",false),
         fetchAll("zoom_attendance_imports","id,meeting_date,file_name,imported_by,row_count,cutoff_time,pass_threshold_minutes,source_timezone,created_at","created_at",false),
         fetchAll("zoom_attendance_records","id,import_id,row_index,meeting_date,user_id,student_name,student_email,join_at,leave_at,raw_duration_minutes,eligible_seconds,match_method,raw_data,identity_verified,identity_verified_by,identity_verified_at,created_at","created_at",false),
         fetchAll("zoom_attendance_homework","id,meeting_date,user_id,homework_title,status,note,checked_by,checked_at","checked_at",false)
@@ -225,7 +234,7 @@
   function drawMembers(){
     const query=norm($("#za-member-search",root)?.value||"");
     const accounts=state.students.filter(p=>!query||norm(p.display_name).includes(query)||norm(p.email).includes(query));
-    const roster=state.roster.filter(p=>!query||norm(p.full_name).includes(query)||norm(p.email).includes(query)||norm(p.student_code).includes(query)||norm(p.phone).includes(query));
+    const roster=state.roster.filter(p=>!query||[p.full_name,p.nickname,p.age,p.occupation,p.phone,p.line_id,p.email,p.address,p.province,p.chinese_level,p.learning_reason].some(v=>norm(v).includes(query)));
     const preview=state.rosterPreview;
     const valid=preview.filter(x=>!x.error&&!x.conflict&&!x.duplicateInFile);
     const toUpdate=valid.filter(x=>x.existing_id).length,toInsert=valid.length-toUpdate;
@@ -234,18 +243,42 @@
       const total=[...new Set(records.map(x=>x.meeting_date))].reduce((n,date)=>n+mergedSeconds(records.filter(x=>x.meeting_date===date)),0);
       return '<tr><td>'+esc(studentName(p))+'</td><td>'+esc(p.email||"—")+'</td><td>'+dateLabel(p.created_at)+'</td><td>'+durationLabel(total)+'</td><td><button class="za-link" data-za-person="'+p.id+'">ดูรายงาน ('+new Set(records.map(x=>x.meeting_date)).size+' วัน)</button></td></tr>';
     }).join("");
-    const rosterRows=roster.map(p=>{
-      const account=state.students.find(x=>p.email&&norm(x.email)===norm(p.email));
-      return '<tr><td>'+esc(p.full_name)+'</td><td>'+esc(p.student_code||"—")+'</td><td>'+esc(p.email||"—")+'</td><td>'+esc(p.phone||"—")+'</td><td>'+dateLabel(p.created_at)+'</td><td>'+(account?'<span class="za-pill pass">มีบัญชีแล้ว</span>':'<span class="za-pill fail">ยังไม่มีบัญชี Login</span>')+'</td></tr>';
-    }).join("");
-    const previewRows=preview.slice(0,30).map(x=>'<tr><td>'+x.row_number+'</td><td>'+esc(x.full_name||"—")+'</td><td>'+esc(x.student_code||"—")+'</td><td>'+esc(x.email||"—")+'</td><td>'+esc(x.phone||"—")+'</td><td>'+(x.error?'<span class="za-pill fail">'+esc(x.error)+'</span>':x.conflict?'<span class="za-pill fail">รหัสกับอีเมลตรงคนละราย</span>':x.duplicateInFile?'<span class="za-pill fail">ข้อมูลซ้ำในไฟล์</span>':x.existing_id?'<span class="za-pill pass">อัปเดตข้อมูลเดิม</span>':'<span class="za-pill pass">เพิ่มรายชื่อใหม่</span>')+'</td></tr>').join("");
-    return '<section class="za-panel"><div class="za-panel-head"><div><h2>ประวัติผู้สมัครเรียน</h2><p>บัญชี Login '+state.students.length+' คน · ทะเบียนนักเรียนที่นำเข้า '+state.roster.length+' คน</p></div><div class="za-member-actions"><button type="button" class="za-primary" data-za-roster-pick>นำเข้าข้อมูลนักเรียน</button><input type="file" id="za-roster-file" accept=".csv,text/csv" hidden><button type="button" class="za-secondary" data-za-roster-template>ดาวน์โหลดแม่แบบ CSV</button><input id="za-member-search" class="za-search" placeholder="ค้นหาชื่อ รหัส อีเมล หรือโทรศัพท์" value="'+esc(query)+'"></div></div>'+
-      '<p class="za-help">นำเข้าไฟล์ CSV UTF-8 ได้ โดยมีคอลัมน์ชื่อผู้เรียนเป็นอย่างน้อย และมีรหัสนักเรียน อีเมล เบอร์โทรศัพท์ หรือหมายเหตุได้ตามต้องการ</p>'+
+    const rosterRows=roster.map(p=>'<tr>'+
+      '<td>'+esc(p.full_name||"—")+'</td>'+
+      '<td>'+esc(p.nickname||"—")+'</td>'+
+      '<td>'+esc(p.age??"—")+'</td>'+
+      '<td>'+esc(p.occupation||"—")+'</td>'+
+      '<td>'+esc(p.phone||"—")+'</td>'+
+      '<td>'+esc(p.line_id||"—")+'</td>'+
+      '<td>'+esc(p.email||"—")+'</td>'+
+      '<td>'+esc(p.address||"—")+'</td>'+
+      '<td>'+esc(p.province||"—")+'</td>'+
+      '<td>'+esc(p.chinese_level||"—")+'</td>'+
+      '<td>'+esc(p.learning_reason||"—")+'</td>'+
+      '</tr>').join("");
+    const previewRows=preview.slice(0,30).map(x=>'<tr>'+
+      '<td>'+x.row_number+'</td>'+
+      '<td>'+esc(x.full_name||"—")+'</td>'+
+      '<td>'+esc(x.nickname||"—")+'</td>'+
+      '<td>'+esc(x.age??"—")+'</td>'+
+      '<td>'+esc(x.occupation||"—")+'</td>'+
+      '<td>'+esc(x.phone||"—")+'</td>'+
+      '<td>'+esc(x.line_id||"—")+'</td>'+
+      '<td>'+esc(x.email||"—")+'</td>'+
+      '<td>'+esc(x.address||"—")+'</td>'+
+      '<td>'+esc(x.province||"—")+'</td>'+
+      '<td>'+esc(x.chinese_level||"—")+'</td>'+
+      '<td>'+esc(x.learning_reason||"—")+'</td>'+
+      '<td>'+(x.error?'<span class="za-pill fail">'+esc(x.error)+'</span>':x.conflict?'<span class="za-pill fail">อีเมลกับโทรศัพท์ตรงคนละราย</span>':x.duplicateInFile?'<span class="za-pill fail">ข้อมูลซ้ำในไฟล์</span>':x.existing_id?'<span class="za-pill pass">อัปเดตข้อมูลเดิม</span>':'<span class="za-pill pass">เพิ่มรายชื่อใหม่</span>')+'</td>'+
+      '</tr>').join("");
+    const tableHead='<tr><th>ชื่อ-สกุล</th><th>ชื่อเล่น</th><th>อายุ</th><th>อาชีพ</th><th>หมายเลขโทรศัพท์</th><th>Line ID</th><th>อีเมล</th><th>ที่อยู่</th><th>จังหวัดที่พักอาศัย</th><th>ระดับความรู้ภาษาจีน</th><th>เหตุผลที่ต้องการเรียนภาษาจีน</th></tr>';
+    return '<section class="za-panel"><div class="za-panel-head"><div><h2>ประวัติผู้สมัครเรียน</h2><p>บัญชี Login '+state.students.length+' คน · ทะเบียนนักเรียนที่นำเข้า '+state.roster.length+' คน</p></div><div class="za-member-actions"><button type="button" class="za-primary" data-za-roster-pick>นำเข้าข้อมูลนักเรียน</button><input type="file" id="za-roster-file" accept=".csv,text/csv" hidden><button type="button" class="za-secondary" data-za-roster-template>ดาวน์โหลดแม่แบบ CSV</button><input id="za-member-search" class="za-search" placeholder="ค้นหาชื่อเล่น ชื่อ-สกุล โทรศัพท์ อีเมล หรือจังหวัด" value="'+esc(query)+'"></div></div>'+
+      '<p class="za-help">หัวข้อทะเบียนและแม่แบบนำเข้าจัดตามแบบฟอร์มสมัครเรียน 11 รายการ · รองรับ CSV UTF-8</p>'+
       (state.rosterFile?'<div class="za-file-status">ไฟล์ที่เลือก: '+esc(state.rosterFile.name)+'</div>':"")+
       (state.rosterPreviewError?'<div class="za-error">'+esc(state.rosterPreviewError)+'</div>':"")+
-      (preview.length?'<section class="za-roster-preview"><div class="za-panel-head"><div><h3>ตรวจสอบข้อมูลก่อนนำเข้า</h3><p>'+preview.length+' แถว · เพิ่มใหม่ '+toInsert+' · อัปเดต '+toUpdate+' · ข้าม/ตรวจสอบ '+(preview.length-valid.length)+'</p></div><button type="button" class="za-primary" data-za-roster-save '+(state.rosterBusy||!valid.length?"disabled":"")+'>บันทึกข้อมูลนักเรียน</button></div><div class="za-table-wrap"><table><thead><tr><th>แถว</th><th>ชื่อ</th><th>รหัส</th><th>อีเมล</th><th>โทรศัพท์</th><th>สถานะ</th></tr></thead><tbody>'+previewRows+'</tbody></table></div>'+(preview.length>30?'<p class="za-help">แสดงตัวอย่าง 30 แถวแรก ระบบตรวจสอบครบทุกแถวก่อนบันทึก</p>':"")+'</section>':"")+
+      (preview.length?'<section class="za-roster-preview"><div class="za-panel-head"><div><h3>ตรวจสอบข้อมูลก่อนนำเข้า</h3><p>'+preview.length+' แถว · เพิ่มใหม่ '+toInsert+' · อัปเดต '+toUpdate+' · ข้าม/ตรวจสอบ '+(preview.length-valid.length)+'</p></div><button type="button" class="za-primary" data-za-roster-save '+(state.rosterBusy||!valid.length?"disabled":"")+'>บันทึกข้อมูลนักเรียน</button></div><div class="za-table-wrap"><table><thead><tr><th>แถว</th>'+tableHead+'<th>สถานะ</th></tr></thead><tbody>'+previewRows+'</tbody></table></div>'+(preview.length>30?'<p class="za-help">แสดงตัวอย่าง 30 แถวแรก ระบบตรวจสอบครบทุกแถว</p>':"")+'</section>':"")+
       '<h3>บัญชีนักเรียนในระบบ</h3><p class="za-help">รายชื่อนี้เป็นบัญชีที่สมัครเข้าสู่ระบบ BIRD CHINESE AI แล้ว</p><div class="za-table-wrap"><table><thead><tr><th>ชื่อผู้สมัคร</th><th>อีเมล</th><th>สมัครเมื่อ</th><th>เวลาเรียนสะสม</th><th>รายงานรายบุคคล</th></tr></thead><tbody>'+accountRows+'</tbody></table></div>'+(accounts.length?"":'<div class="za-empty">ไม่พบบัญชีผู้เรียนตามคำค้น</div>')+
-      '<h3>ทะเบียนนักเรียนที่นำเข้า</h3><p class="za-help">รายชื่อจากไฟล์ทะเบียนเรียน ไม่ได้สร้างบัญชี Login ให้นักเรียนโดยอัตโนมัติ</p><div class="za-table-wrap"><table><thead><tr><th>ชื่อผู้เรียน</th><th>รหัสนักเรียน</th><th>อีเมล</th><th>โทรศัพท์</th><th>นำเข้าเมื่อ</th><th>สถานะบัญชี</th></tr></thead><tbody>'+rosterRows+'</tbody></table></div>'+(roster.length?"":'<div class="za-empty">ยังไม่มีทะเบียนนักเรียนที่นำเข้า</div>')+'</section>';
+      '<h3>ทะเบียนนักเรียนที่นำเข้า</h3><p class="za-help">เรียงหัวข้อตามข้อมูลสมัครเรียนในภาพ</p><div class="za-table-wrap za-roster-table"><table><thead>'+tableHead+'</thead><tbody>'+rosterRows+'</tbody></table></div>'+(roster.length?"":'<div class="za-empty">ยังไม่มีทะเบียนนักเรียนที่นำเข้า</div>')+'</section>';
   }
   function drawRaw(){
     const rows=state.filterRaw==="all"?state.records:state.records.filter(x=>x.meeting_date===state.selectedDate);
@@ -285,7 +318,7 @@
     root.querySelectorAll("[data-za-save-note]").forEach(x=>x.addEventListener("click",()=>updateHomeworkNote(x.dataset.zaSaveNote)));
   }
   function downloadRosterTemplate(){
-    const content="\uFEFFstudent_code,full_name,email,phone,note\r\nS001,สมชาย ใจดี,somchai@example.com,0812345678,ตัวอย่าง\r\n";
+    const content="\uFEFFชื่อ-สกุล,ชื่อเล่น,อายุ,อาชีพ,หมายเลขโทรศัพท์,Line ID,อีเมล,ที่อยู่,จังหวัดที่พักอาศัย,ระดับความรู้ภาษาจีน,เหตุผลที่ต้องการเรียนภาษาจีน\r\nสมชาย ใจดี,สมชาย,43,ครู,0812345678,somchai.line,somchai@example.com,อำเภอเมือง,กรุงเทพมหานคร,มีพื้นฐานเล็กน้อย,ใช้สื่อสาร\r\n";
     const blob=new Blob([content],{type:"text/csv;charset=utf-8"});
     const url=URL.createObjectURL(blob),a=document.createElement("a");
     a.href=url;a.download="BIRD-CHINESE-Student-Template.csv";
@@ -303,10 +336,18 @@
         const existing=item.existing_id?state.roster.find(x=>x.id===item.existing_id):null;
         const payload={
           full_name:item.full_name,
-          student_code:item.student_code||existing?.student_code||null,
-          email:item.email||existing?.email||null,
+          nickname:item.nickname||existing?.nickname||null,
+          age:item.age??existing?.age??null,
+          occupation:item.occupation||existing?.occupation||null,
           phone:item.phone||existing?.phone||null,
-          note:item.note||existing?.note||"",
+          line_id:item.line_id||existing?.line_id||null,
+          email:item.email||existing?.email||null,
+          address:item.address||existing?.address||null,
+          province:item.province||existing?.province||null,
+          chinese_level:item.chinese_level||existing?.chinese_level||null,
+          learning_reason:item.learning_reason||existing?.learning_reason||null,
+          note:existing?.note||"",
+          student_code:existing?.student_code||null,
           updated_at:new Date().toISOString()
         };
         let result;
@@ -422,7 +463,7 @@
     if(error){flash("บันทึกหมายเหตุไม่สำเร็จ: "+error.message,true);return;}
     await load();state.tab="homework";state.message="บันทึกหมายเหตุแล้ว";draw();
   }
-  function installStyle(){if(document.getElementById("zoom-attendance-style"))return;const link=document.createElement("link");link.id="zoom-attendance-style";link.rel="stylesheet";link.href="zoom-attendance.css?v=20261215-13";document.head.appendChild(link);}
+  function installStyle(){if(document.getElementById("zoom-attendance-style"))return;const link=document.createElement("link");link.id="zoom-attendance-style";link.rel="stylesheet";link.href="zoom-attendance.css?v=20261215-14";document.head.appendChild(link);}
   function mount(target,client,currentUser,currentProfile){
     root=target;db=client;user=currentUser;profile=currentProfile;
     if(!isStaff()){root.innerHTML='<section class="za-panel"><h2>ไม่มีสิทธิ์เข้าถึง</h2><p>เมนูนี้สำหรับบัญชีครูและผู้ดูแลระบบเท่านั้น</p></section>';return;}
