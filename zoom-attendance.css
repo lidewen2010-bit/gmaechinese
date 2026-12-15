@@ -75,3 +75,10 @@
 .za-identity-verify{white-space:normal;min-width:190px;line-height:1.45;margin-bottom:4px}
 .za-table-wrap td .za-help{display:block;margin:0}
 @media(max-width:720px){.za-identity-name{min-width:130px}.za-identity-verify{min-width:150px}}
+
+/* Student roster import */
+.za-member-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.za-member-actions .za-search{min-width:220px}
+.za-roster-preview{margin:14px 0;padding:12px;border:1px solid #dce9dd;border-radius:12px;background:#fbfdf9}
+.za-roster-preview .za-panel-head{align-items:center}
+@media(max-width:720px){.za-member-actions{width:100%;justify-content:stretch}.za-member-actions>*{flex:1 1 100%}.za-member-actions .za-search{min-width:0;width:100%}.za-roster-preview{padding:9px}}
