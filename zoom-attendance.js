@@ -25,7 +25,7 @@
     const headers=rows.shift().map((x,i)=>String(x||"").replace(/^\uFEFF/,"").trim()||("column_"+(i+1)));
     return rows.filter(r=>r.some(x=>String(x||"").trim()!=="")).map(r=>{const obj={};headers.forEach((h,i)=>obj[h]=r[i]??"");return obj;});
   }
-  function findHeader(headers,candidates){const items=headers.map(h=>({raw:h,n:norm(h).replace(/[_-]/g," ")}));for(const c of candidates){const x=items.find(v=>v.n===c);if(x)return x.raw;}for(const c of candidates){const x=items.find(v=>v.n.includes(c));if(x)return x.raw;}return null;}
+  function findHeader(headers,candidates){const items=headers.map(h=>({raw:h,n:norm(h).replace(/[_-]/g," ")})),keys=candidates.map(c=>norm(c).replace(/[_-]/g," "));for(const c of keys){const x=items.find(v=>v.n===c);if(x)return x.raw;}for(const c of keys){const x=items.find(v=>v.n.includes(c));if(x)return x.raw;}return null;}
   function parseRosterRows(rows){
     if(!rows?.length)throw new Error("ไฟล์ CSV ไม่มีข้อมูลนักเรียน");
     const headers=Object.keys(rows[0]);
