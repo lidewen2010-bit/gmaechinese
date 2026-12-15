@@ -600,6 +600,27 @@ footer{text-align:center;color:#8a9992;font-size:10px;padding:22px}
 @media(max-width:720px){.report-view .learning-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 #zoomAttendanceNav[hidden]{display:none!important}
+
+/* Lesson-based homework cards for student home and learning report */
+.student-homework-panel{margin:18px 0 22px;padding:18px;border:1px solid #dcebe2;border-radius:18px;background:#fff;box-shadow:0 8px 22px rgba(40,88,67,.045)}
+.student-homework-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}
+.student-homework-head span{font-size:9px;letter-spacing:.14em;font-weight:900;color:#2c8062}
+.student-homework-head h2{margin:3px 0 2px;color:#244f43;font-size:18px}
+.student-homework-head p{margin:0;color:#82938a;font-size:11px}
+.student-homework-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.student-homework-card{min-width:0;padding:14px;border:1px solid #e1ece4;border-radius:13px;background:#fbfdfb}
+.student-homework-card-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.student-homework-lesson{font-size:10px;font-weight:850;color:#3c765c}
+.student-homework-status{padding:4px 9px;border-radius:20px;font-size:9px;font-weight:850}
+.student-homework-status.is-submitted{background:#e6f5e9;color:#2c7a4b}
+.student-homework-status.is-pending{background:#fff4df;color:#946d24}
+.student-homework-card h3{margin:10px 0 4px;color:#284c40;font-size:15px}
+.student-homework-date{color:#8b9a91;font-size:10px}
+.student-homework-card p{font-size:11px;line-height:1.65;color:#60766a;white-space:pre-wrap;margin:8px 0}
+.student-homework-file{display:inline-block;margin-top:8px;padding:8px 10px;border-radius:9px;background:#eef7f1;color:#267253;font-size:10px;font-weight:800;text-decoration:none}
+.student-homework-image-link{display:block;margin-top:9px;max-width:230px}
+.student-homework-image-link img{display:block;width:100%;height:auto;max-height:190px;object-fit:contain;border:1px solid #e1e9e2;border-radius:10px;background:#fff}
+.student-homework-empty{padding:18px;text-align:center;color:#92a097;background:#f7faf7;border-radius:12px;font-size:11px}
 </style>
 </head>
 <body>
