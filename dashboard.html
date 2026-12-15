@@ -360,6 +360,103 @@ footer{text-align:center;color:#8a9992;font-size:10px;padding:22px}
  .learning-category-row{grid-template-columns:minmax(0,1fr) auto}
  .learning-category-row>span{grid-column:1/-1}
 }
+
+/* Academic Nature — Student Learning Report */
+.report-view .shell{gap:16px}
+.report-view .sidebar{background:#fffefa;border-color:#dce9df;box-shadow:0 6px 22px rgba(37,79,62,.055)}
+.report-view .nav-item.active{background:linear-gradient(100deg,#28745d,#17644e);box-shadow:0 4px 12px rgba(40,116,93,.18)}
+.learning-report-page{display:grid;gap:12px;min-width:0}
+.learning-report-header{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;padding:5px 2px 7px}
+.learning-report-eyebrow{display:inline-block;color:#28745d;font-size:10px;font-weight:900;letter-spacing:.8px}
+.learning-report-header h1{font-size:clamp(19px,2vw,26px);line-height:1.28;margin:4px 0;color:#213b31}
+.learning-report-header p{margin:3px 0 0;color:#76867d;font-size:11px}
+.learning-report-header label{display:grid;gap:5px;min-width:180px;color:#5d7367;font-size:10px;font-weight:800}
+.learning-report-header select{width:100%;padding:9px 11px;background:#fffefa;border:1px solid #dbe8df;border-radius:11px;color:#245c49;font-size:11px;font-weight:800}
+.learning-report-overview,.learning-report-panel{background:#fffefa;border:1px solid #dce9df;border-radius:17px;padding:14px;box-shadow:0 5px 18px rgba(29,72,54,.045);min-width:0}
+.learning-report-section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:11px}
+.learning-report-section-head h2,.learning-panel-title h2{font-size:13px;margin:0;color:#284638}
+.learning-report-section-head p,.learning-panel-title p{font-size:9px;color:#85938a;margin:3px 0 0}
+.learning-metric-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.learning-metric-card{display:flex;flex-direction:column;gap:4px;min-width:0;min-height:85px;padding:10px;border:1px solid #d9e9df;border-radius:13px;background:#eff8f2}
+.learning-metric-card small{font-size:9px;color:#5c7869;font-weight:800;line-height:1.4}
+.learning-metric-card strong{font-size:22px;line-height:1.18;color:#20634b;font-weight:900;overflow-wrap:anywhere}
+.learning-metric-card span{font-size:8px;color:#84958a;line-height:1.45}
+.learning-metric-card.tone-1{background:#fff3f0;border-color:#f0ded8}.learning-metric-card.tone-1 strong{color:#a9534c}
+.learning-metric-card.tone-2{background:#eaf6ef;border-color:#d4e9dc}.learning-metric-card.tone-2 strong{color:#28745d}
+.learning-metric-card.tone-3{background:#fff8e9;border-color:#f0e5c9}.learning-metric-card.tone-3 strong{color:#946d2e}
+.learning-metric-card.tone-4{background:#f1f8f5;border-color:#d8e9e1}.learning-metric-card.tone-4 strong{color:#286d5a}
+.learning-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.learning-stat-card{display:flex;flex-direction:column;gap:3px;min-width:0;padding:10px 12px;border:1px solid #e0e9e2;border-radius:13px;background:#fffefa}
+.learning-stat-card small{color:#849087;font-size:9px;font-weight:750}
+.learning-stat-card strong{color:#28634e;font-size:17px;font-weight:900}
+.learning-stat-card span{color:#9aa39d;font-size:8px;line-height:1.45}
+.learning-report-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);gap:10px;align-items:stretch}
+.learning-report-panel{padding:14px}
+.learning-report-panel .learning-panel-title{margin-bottom:12px}
+.learning-report-panel .learning-skill-chart{gap:11px}
+.learning-report-panel .learning-skill-top{font-size:10px;color:#496456}
+.learning-report-panel .learning-skill-top strong{color:#28745d;font-size:11px}
+.learning-report-panel .learning-skill-track{height:8px;background:#edf2ee}
+.learning-report-panel .learning-skill-track span{background:linear-gradient(90deg,#28745d,#82c9a4)}
+.learning-report-panel .learning-skill-row small{font-size:8px;color:#909c94}
+.learning-report-panel .learning-chart-note{font-size:8px;color:#8b968e;line-height:1.55}
+.learning-report-panel.learning-advice-panel{background:#fffdf4;border-color:#eadfb9}
+.learning-report-panel .learning-recommendation{background:#fffef8;border-color:#eee5c8;border-radius:11px;padding:9px 10px}
+.learning-report-panel .learning-recommendation b{font-size:10px;color:#615a40}
+.learning-report-panel .learning-recommendation small{font-size:8px;color:#8c846e}
+.learning-report-panel .learning-recommendation button{background:#28745d;border-radius:9px;font-size:9px;padding:8px 10px}
+.learning-report-panel .learning-text-link{background:#28745d;font-size:9px;padding:8px 10px}
+.learning-assessment-list{display:grid;gap:6px}
+.learning-assessment-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:9px 11px;border:1px solid #e8eee8;border-radius:11px;background:#fff}
+.learning-assessment-row b{display:block;color:#395a49;font-size:10px}
+.learning-assessment-row small{display:block;color:#929e95;font-size:8px;margin-top:2px;line-height:1.4}
+.learning-assessment-row strong{font-size:14px;color:#28745d;white-space:nowrap}
+.learning-assessment-row strong.no-score{color:#a1aaa3}
+.learning-assessment-row span{font-size:8px;color:#8a968e;white-space:nowrap}
+.learning-chapters-section{margin-top:1px}
+.learning-chapters-section .section-title{margin:4px 2px 9px}
+.learning-chapters-section .section-title h2{font-size:13px;color:#284638}
+.learning-chapters-section .section-title p{font-size:9px}
+.learning-chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.learning-chapter-card{background:#fffefa;border:1px solid #d4e7dc;border-radius:15px;padding:12px;box-shadow:0 4px 14px rgba(29,72,54,.04);min-width:0}
+.learning-chapter-head{padding-bottom:8px}
+.learning-chapter-head span{background:#eaf5ed;color:#28745d}
+.learning-chapter-head h3{font-size:17px;color:#263d31}
+.learning-chapter-head small{font-size:8px}
+.learning-chapter-score{display:grid;justify-items:end;gap:3px}
+.learning-chapter-score strong{font-size:18px;color:#28745d}
+.learning-chapter-score small{font-size:8px;color:#829087}
+.learning-chapter-progress-track{height:6px;background:#edf2ed;border-radius:99px;overflow:hidden;margin:8px 0 2px}
+.learning-chapter-progress-track span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#28745d,#82c9a4)}
+.learning-chapter-list>div{grid-template-columns:110px minmax(0,1fr);padding:7px 0}
+.learning-chapter-list span,.learning-chapter-list b{font-size:8px}
+.learning-chapter-actions{gap:5px;margin-top:9px}
+.learning-chapter-actions button,.learning-chapter-actions a{font-size:8px;padding:6px 7px;border-radius:8px}
+.learning-chapter-actions button{background:#f2f8f3;color:#28745d;border-color:#dbe9df}
+.learning-chapter-actions a{background:#28745d;border-color:#28745d}
+.learning-report-page .learning-data-note{font-size:8px;line-height:1.55;padding:9px 11px;color:#7e8a81;background:#f5f8f3;border:1px solid #e2e9df;border-radius:11px;margin:0}
+@media(max-width:1100px){
+ .learning-metric-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .learning-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .learning-report-grid{grid-template-columns:1fr}
+}
+@media(max-width:720px){
+ .learning-report-header{align-items:stretch;flex-direction:column;gap:10px}
+ .learning-report-header label{min-width:0}
+ .learning-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .learning-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .learning-report-overview,.learning-report-panel{padding:11px;border-radius:14px}
+ .learning-assessment-row{grid-template-columns:minmax(0,1fr) auto;gap:6px}
+ .learning-assessment-row span{grid-column:1/-1}
+ .learning-chapter-grid{grid-template-columns:1fr}
+}
+@media(max-width:420px){
+ .learning-metric-grid,.learning-stat-grid{grid-template-columns:1fr}
+ .learning-metric-card{min-height:68px}
+ .learning-assessment-row{padding:8px}
+ .learning-report-header h1{font-size:19px}
+}
+
 </style>
 </head>
 <body>
@@ -385,7 +482,7 @@ footer{text-align:center;color:#8a9992;font-size:10px;padding:22px}
   <button class="nav-item" data-view="games"><span class="nav-icon">♧</span><span data-th="เกมการเรียนรู้" data-en="Games">เกมการเรียนรู้<small>Games</small></span></button>
   <button class="nav-item" data-view="speaking"><span class="nav-icon">♬</span><span data-th="ฝึกฟังและพูด" data-en="Speaking">ฝึกฟังและพูด<small>Speaking</small></span></button>
   <button class="nav-item" data-view="tests"><span class="nav-icon">▣</span><span data-th="แบบทดสอบ" data-en="Tests">แบบทดสอบ<small>Tests</small></span></button>
-  <button class="nav-item" data-view="progress"><span class="nav-icon">▥</span><span data-th="ผลการเรียน" data-en="My Progress">ผลการเรียน<small>My Progress</small></span></button>
+  <button class="nav-item" data-view="progress"><span class="nav-icon">▥</span><span data-th="รายงานผลการเรียน" data-en="Learning Report">รายงานผลการเรียน<small>Learning Report</small></span></button>
   <button class="nav-item" data-view="profile"><span class="nav-icon">♙</span><span data-th="โปรไฟล์" data-en="Profile">โปรไฟล์<small>Profile</small></span></button>
  </aside>
  <main class="content">
@@ -504,39 +601,48 @@ function progressLessonData(lessonId){
  };
 }
 function progressAverage(rows,selector){
- const values=rows.map(selector).filter(x=>Number.isFinite(Number(x))).map(Number);
+ const values=rows.map(selector).filter(x=>x!==null&&x!==undefined&&x!==""&&Number.isFinite(Number(x))).map(Number);
  return values.length?Math.round(values.reduce((a,b)=>a+b,0)/values.length):null;
+}
+function progressLatestRow(rows,dateField){
+ return rows.filter(x=>x&&x[dateField]&&Number.isFinite(new Date(x[dateField]).getTime())).slice().sort((a,b)=>new Date(b[dateField])-new Date(a[dateField]))[0]||null;
 }
 function progressSkillRows(chapterData){
  const reviewTotal=chapterData.reduce((n,x)=>n+x.reviewTotal,0);
  const reviewKnown=chapterData.reduce((n,x)=>n+x.reviewKnown,0);
- const vocab=reviewTotal?Math.round(reviewKnown/reviewTotal*100):null;
- const categoryScore=category=>progressAverage(chapterData.map(x=>x.latestTests[category]).filter(Boolean),x=>x.percent);
- const listenTests=chapterData.flatMap(x=>x.latestTests.listening?[Number(x.latestTests.listening.percent)]:[]);
- const listenGames=chapterData.flatMap(x=>x.gameRows.filter(g=>g.game_type==="listening"&&Number(g.max_score)>0).map(g=>Number(g.score)/Number(g.max_score)*100));
- const speaking=progressAverage(chapterData.flatMap(x=>x.speechRows),x=>x.score);
- const conversation=categoryScore("conversation");
+ const reviewAssessed=chapterData.reduce((n,x)=>n+x.reviewAssessed,0);
+ const allTests=chapterData.flatMap(x=>x.testRows);
+ const allGames=chapterData.flatMap(x=>x.gameRows);
+ const allSpeech=chapterData.flatMap(x=>x.speechRows);
+ const listeningTests=allTests.filter(x=>x.category==="listening");
+ const listeningGames=allGames.filter(x=>x.game_type==="listening"&&Number(x.max_score)>0&&Number.isFinite(Number(x.score)))
+  .map(x=>Number(x.score)/Number(x.max_score)*100);
+ const writingGames=allGames.filter(x=>x.game_type==="writing"&&Number(x.max_score)>0&&Number.isFinite(Number(x.score)))
+  .map(x=>Number(x.score)/Number(x.max_score)*100);
+ const vocabulary=reviewTotal&&reviewAssessed?Math.round(reviewKnown/reviewTotal*100):null;
  return [
-  {id:"vocabulary",label:"คำศัพท์",value:vocab,note:reviewKnown+" / "+reviewTotal+" คำที่ทำเครื่องหมายว่าจำได้",view:"review"},
-  {id:"sentences",label:"ประโยค",value:categoryScore("sentences"),note:"คะแนนแบบทดสอบประโยคล่าสุด",view:"tests"},
-  {id:"listening",label:"การฟัง",value:progressAverage([...listenTests,...listenGames],x=>x),note:"จากแบบทดสอบและเกมฟังที่มีผล",view:"tests"},
-  {id:"speaking",label:"การพูด",value:speaking,note:"คะแนนความตรงกันของข้อความจาก Speech Recognition",view:"speaking"},
-  {id:"conversation",label:"บทสนทนา",value:conversation,note:"คะแนนแบบทดสอบบทสนทนาล่าสุด",view:"tests"}
+  {id:"listening",label:"การฟัง 听力",value:progressAverage([...listeningTests.map(x=>x.percent),...listeningGames],x=>x),note:listeningTests.length+ " แบบทดสอบ และ "+listeningGames.length+" เกมฟังที่มีคะแนน",view:"tests"},
+  {id:"speaking",label:"การพูด 口语",value:progressAverage(allSpeech,x=>x.score),note:allSpeech.length?"ค่าเฉลี่ยจาก Speech Recognition "+allSpeech.length+" ครั้ง":"ยังไม่มีประวัติฝึกพูด",view:"speaking"},
+  {id:"reading",label:"การอ่าน 阅读",value:null,note:"ระบบยังไม่มีแบบประเมินทักษะการอ่านแยก",view:"tests"},
+  {id:"writing",label:"การเขียน 写作",value:progressAverage(writingGames,x=>x),note:writingGames.length?"ผลจากเกมฝึกเขียน "+writingGames.length+" ครั้ง":"ยังไม่มีประวัติเกมฝึกเขียน",view:"games"},
+  {id:"vocabulary",label:"คำศัพท์ 词汇",value:vocabulary,note:reviewAssessed?reviewKnown+" จาก "+reviewTotal+" คำที่มีสถานะจำได้":"ยังไม่มีการประเมินสถานะคำศัพท์",view:"review"}
  ];
 }
 function progressBar(skill){
- const v=Number.isFinite(Number(skill.value))?Math.max(0,Math.min(100,Math.round(Number(skill.value)))):null;
- return '<div class="learning-skill-row"><div class="learning-skill-top"><span>'+escapeHTML(skill.label)+'</span><strong>'+(v===null?"ยังไม่มีข้อมูล":v+"%")+'</strong></div><div class="learning-skill-track"><span style="width:'+(v===null?0:v)+'%"></span></div><small>'+escapeHTML(skill.note)+'</small></div>';
+ const hasValue=skill.value!==null&&skill.value!==undefined&&skill.value!==""&&Number.isFinite(Number(skill.value));
+ const value=hasValue?Math.max(0,Math.min(100,Math.round(Number(skill.value)))):null;
+ return '<div class="learning-skill-row"><div class="learning-skill-top"><span>'+escapeHTML(skill.label)+'</span><strong>'+(value===null?"ยังไม่มีข้อมูล":value+"%")+'</strong></div><div class="learning-skill-track" role="progressbar" aria-label="'+escapeHTML(skill.label)+'" aria-valuemin="0" aria-valuemax="100" '+(value===null?'aria-valuetext="ยังไม่มีข้อมูล"':'aria-valuenow="'+value+'"')+'><span style="width:'+(value===null?0:value)+'%"></span></div><small>'+escapeHTML(skill.note)+'</small></div>';
 }
 function progressChapterCard(data){
  const l=data.lesson||{number:data.lessonId,title:data.lessonId};
  const testAvg=progressAverage(Object.values(data.latestTests),x=>x.percent);
- const testSummary=data.testCount?data.testCount+" ครั้ง · ผลล่าสุดเฉลี่ย "+testAvg+"%":"ยังไม่มีผลแบบทดสอบ";
+ const testSummary=data.testCount?data.testCount+" ครั้ง · ค่าเฉลี่ยหมวดล่าสุด "+(testAvg===null?"—":testAvg+"%"):"ยังไม่มีผลแบบทดสอบ";
  const gameSummary=data.gameCount?data.gameCount+" ครั้ง":"ยังไม่มีผลเกม";
  const speechSummary=data.speechCount?data.speechCount+" ครั้ง · เฉลี่ย "+data.speechAverage+"/100":"ยังไม่มีประวัติฝึกพูด";
  const courseSummary=data.courseRow?data.courseRow.score+"/"+data.courseRow.max_score+" คะแนน · "+data.coursePercent+"%":"ยังไม่มีคะแนนบทเรียนในระบบ";
- const rows=[["ความก้าวหน้าบทเรียน",courseSummary],["คำศัพท์",data.reviewKnown+"/"+data.reviewTotal+" จำได้ · "+data.reviewNeeds+" คำต้องทบทวน"],["แบบทดสอบ",testSummary],["เกมฝึกทักษะ",gameSummary],["ฝึกฟังและพูด",speechSummary]];
- return '<article class="learning-chapter-card"><div class="learning-chapter-head"><div><span>LESSON '+escapeHTML(l.number)+'</span><h3 lang="zh">'+escapeHTML(l.title)+'</h3><small>'+escapeHTML(l.description||"")+'</small></div><strong>'+(data.coursePercent===null?"—":data.coursePercent+"%")+'</strong></div><div class="learning-chapter-list">'+rows.map(x=>'<div><span>'+x[0]+'</span><b>'+escapeHTML(x[1])+'</b></div>').join("")+'</div><div class="learning-chapter-actions"><button type="button" data-progress-open="review" data-lesson-id="'+data.lessonId+'">ทบทวนคำศัพท์</button><button type="button" data-progress-open="tests" data-lesson-id="'+data.lessonId+'">ทำแบบทดสอบ</button><button type="button" data-progress-open="games" data-lesson-id="'+data.lessonId+'">เล่นเกม</button><button type="button" data-progress-open="speaking" data-lesson-id="'+data.lessonId+'">ฝึกพูด</button><a href="'+escapeHTML(l.url||"")+'">เปิดบทเรียน</a></div></article>';
+ const rows=[["ความก้าวหน้าบทเรียน",courseSummary],["คำศัพท์",data.reviewAssessed?data.reviewKnown+"/"+data.reviewTotal+" จำได้ · "+data.reviewNeeds+" คำต้องทบทวน":"ยังไม่มีข้อมูลการทบทวน"],["แบบทดสอบ",testSummary],["เกมฝึกทักษะ",gameSummary],["ฝึกพูด",speechSummary]];
+ const status=data.coursePercent===null?"ยังไม่มีผล":(data.coursePercent>=80?"ผ่านเกณฑ์":"มีผลการเรียน");
+ return '<article class="learning-chapter-card"><div class="learning-chapter-head"><div><span>LESSON '+escapeHTML(l.number)+'</span><h3 lang="zh">'+escapeHTML(l.title)+'</h3><small>'+escapeHTML(l.description||"")+'</small></div><div class="learning-chapter-score"><strong>'+(data.coursePercent===null?"—":data.coursePercent+"%")+'</strong><small>'+status+'</small></div></div><div class="learning-chapter-progress-track"><span style="width:'+(data.coursePercent===null?0:data.coursePercent)+'%"></span></div><div class="learning-chapter-list">'+rows.map(x=>'<div><span>'+escapeHTML(x[0])+'</span><b>'+escapeHTML(x[1])+'</b></div>').join("")+'</div><div class="learning-chapter-actions"><button type="button" data-progress-open="review" data-lesson-id="'+escapeHTML(data.lessonId)+'">ทบทวนคำศัพท์</button><button type="button" data-progress-open="tests" data-lesson-id="'+escapeHTML(data.lessonId)+'">ทำแบบทดสอบ</button><button type="button" data-progress-open="games" data-lesson-id="'+escapeHTML(data.lessonId)+'">เล่นเกม</button><button type="button" data-progress-open="speaking" data-lesson-id="'+escapeHTML(data.lessonId)+'">ฝึกพูด</button><a href="'+escapeHTML(l.url||"#")+'">เปิดบทเรียน</a></div></article>';
 }
 function progressRecommendations(chapterData,skills){
  const items=[];
@@ -574,44 +680,82 @@ function renderProgress(){
  const allTestRows=chapterData.flatMap(x=>x.testRows);
  const allGameRows=chapterData.flatMap(x=>x.gameRows);
  const allSpeechRows=chapterData.flatMap(x=>x.speechRows);
- const allLatestTests=chapterData.flatMap(x=>Object.values(x.latestTests));
+ const courseRows=selected==="all"
+  ?progress.filter(x=>x&&x.lesson_id&&Number(x.max_score)>0&&Number.isFinite(Number(x.score)))
+  :chapterData.map(x=>x.courseRow).filter(Boolean);
+ const completedIds=new Set(courseRows.map(x=>x.lesson_id));
+ const lessonDenominator=selected==="all"?TOTAL_COURSE_LESSONS:1;
+ const completedLessons=Math.min(lessonDenominator,completedIds.size);
+ const courseProgress=lessonDenominator?Math.min(100,Math.round(completedLessons/lessonDenominator*100)):null;
+ const courseAverage=courseRows.length?progressAverage(courseRows,x=>Number(x.max_score)>0?Number(x.score)/Number(x.max_score)*100:null):null;
+ const latestTest=progressLatestRow(allTestRows,"completed_at");
+ const testAverage=progressAverage(allTestRows,x=>x.percent);
+ const activityCount=allTestRows.length+allGameRows.length+allSpeechRows.length;
+ const dateEvents=[
+  ...courseRows.map(x=>x.completed_at),
+  ...allTestRows.map(x=>x.completed_at),
+  ...allGameRows.map(x=>x.completed_at),
+  ...allSpeechRows.map(x=>x.created_at)
+ ].filter(x=>x&&Number.isFinite(new Date(x).getTime()));
+ const activeDays=new Set(dateEvents.map(x=>{
+  const d=new Date(x);return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+ })).size;
  const totalWords=chapterData.reduce((n,x)=>n+x.reviewTotal,0);
  const knownWords=chapterData.reduce((n,x)=>n+x.reviewKnown,0);
  const reviewWords=chapterData.reduce((n,x)=>n+x.reviewNeeds,0);
- const latestTest=allTestRows.slice().sort((a,b)=>new Date(b.completed_at)-new Date(a.completed_at))[0]||null;
- const bestTest=allTestRows.length?Math.max(...allTestRows.map(x=>Number(x.percent)||0)):null;
- const recordedCourse=chapterData.filter(x=>x.courseRow).length;
  const recommendations=progressRecommendations(chapterData,progressSkillRows(chapterData));
- const summaryCards=[
-  ["คำศัพท์ที่จำได้",knownWords+"/"+totalWords,totalWords?"จากคำศัพท์ที่มีในบทที่เลือก":"ยังไม่มีชุดคำศัพท์"],
-  ["คำศัพท์ที่ต้องทบทวน",String(reviewWords),reviewWords?"กลับไปฝึกในคลังคำศัพท์":"ไม่มีคำที่ทำเครื่องหมายว่าต้องทบทวน"],
-  ["คะแนนสอบล่าสุด",latestTest?Number(latestTest.percent)+"%":"—",latestTest?escapeHTML(latestTest.category_name||"แบบทดสอบ")+" · "+progressDate(latestTest.completed_at):"ยังไม่มีประวัติแบบทดสอบ"],
-  ["คะแนนสอบสูงสุด",bestTest===null?"—":bestTest+"%",allTestRows.length?"จากประวัติแบบทดสอบที่บันทึกไว้":"ยังไม่มีคะแนนสอบ"],
-  ["จำนวนครั้งที่สอบ",String(allTestRows.length),"รวมทุกหมวดและทุกบทที่เลือก"]
+ const metricCards=[
+  ["บทเรียนที่มีผลบันทึก",completedLessons+"/"+lessonDenominator+" บท",selected==="all"?"จากหลักสูตรทั้งหมด "+TOTAL_COURSE_LESSONS+" บท":"บทที่เลือก · ข้อมูลจาก Supabase"],
+  ["คะแนนแบบทดสอบล่าสุด",latestTest?Number(latestTest.percent)+"%":"—",latestTest?escapeHTML(latestTest.category_name||PROGRESS_CATEGORY_LABELS[latestTest.category]||"แบบทดสอบ")+" · "+progressDate(latestTest.completed_at):"ยังไม่มีผลแบบทดสอบ"],
+  ["ความก้าวหน้าโดยรวม",courseProgress===null?"—":courseProgress+"%",completedLessons+" จาก "+lessonDenominator+" บทที่มีผลบันทึก"],
+  ["คะแนนเฉลี่ยบทเรียน",courseAverage===null?"—":Math.round(courseAverage)+"% ",courseRows.length?"คำนวณจากคะแนนบทเรียนใน Supabase":"ยังไม่มีคะแนนบทเรียน"],
+  ["กิจกรรมที่บันทึก",String(activityCount)+" ครั้ง","แบบทดสอบ "+allTestRows.length+" · เกม "+allGameRows.length+" · ฝึกพูด "+allSpeechRows.length]
  ];
- const summaryHtml=summaryCards.map((x,i)=>'<article class="learning-summary-card tone-'+i+'"><small>'+x[0]+'</small><strong>'+x[1]+'</strong><span>'+x[2]+'</span></article>').join("");
- const gameRows=allGameRows.length?allGameRows.length+" ครั้ง":"0 ครั้ง";
- const speechAvg=progressAverage(allSpeechRows,x=>x.score);
- const activityHtml='<div class="learning-activity-strip"><article><small>บทเรียนที่มีคะแนนบนระบบ</small><strong>'+recordedCourse+'/'+chapterData.length+' บท</strong><span>ข้อมูลจาก Supabase · เฉพาะบทที่บันทึกผลแล้ว</span></article><article><small>เกมที่ทำสำเร็จ</small><strong>'+gameRows+'</strong><span>รวมเกมและกิจกรรมเขียน</span></article><article><small>ฝึกฟังและพูด</small><strong>'+allSpeechRows.length+' ครั้ง</strong><span>'+(speechAvg===null?"ยังไม่มีคะแนน":"คะแนนข้อความเฉลี่ย "+speechAvg+"/100")+'</span></article><article><small>กิจกรรมทั้งหมด</small><strong>'+(allTestRows.length+allGameRows.length+allSpeechRows.length)+' ครั้ง</strong><span>แบบทดสอบ + เกม + ฝึกพูด</span></article></div>';
- const skillsHtml=progressSkillRows(chapterData).map(progressBar).join("");
- const categoryRows=["vocabulary","sentences","listening","conversation"].map(category=>{
-  const rows=allTestRows.filter(x=>x.category===category);
-  const latest=rows.slice().sort((a,b)=>new Date(b.completed_at)-new Date(a.completed_at))[0];
-  const avg=progressAverage(rows,x=>x.percent);
-  return '<div class="learning-category-row"><div><b>'+PROGRESS_CATEGORY_LABELS[category]+'</b><small>'+rows.length+' ครั้ง'+(latest?" · ล่าสุด "+progressDate(latest.completed_at):"")+'</small></div><strong>'+(avg===null?"—":avg+"%")+'</strong><span>'+(latest?latest.score+"/"+latest.max_score+" คะแนน":"ยังไม่มีผล")+'</span></div>';
- }).join("");
- const recsHtml=recommendations.length?recommendations.map(x=>'<article class="learning-recommendation"><div><b>'+escapeHTML(x.title)+'</b><small>'+escapeHTML(x.detail)+'</small></div><button type="button" data-progress-open="'+x.view+'" data-lesson-id="'+x.lessonId+'">'+escapeHTML(x.button)+'</button></article>').join(""):'<div class="learning-no-recommendation">ข้อมูลที่บันทึกไว้ยังไม่มีจุดที่ต้องเร่งทบทวน ลองทำกิจกรรมในบทถัดไปได้เลย</div>';
- const chapterHtml=chapterData.map(progressChapterCard).join("");
- const sourceNote=selected==="all"?"ภาพรวมทุกบทที่เปิดใช้งานอยู่ในขณะนี้ · บทที่ยังไม่เปิดเรียนจะยังไม่แสดงคะแนน":"กำลังแสดงข้อมูลเฉพาะบทเรียนที่เลือก";
+ const metricHtml=metricCards.map((x,i)=>'<article class="learning-metric-card tone-'+i+'"><small>'+x[0]+'</small><strong>'+x[1]+'</strong><span>'+x[2]+'</span></article>').join("");
  const filterOptions='<option value="all" '+(selected==="all"?"selected":"")+'>ภาพรวมทุกบท</option>'+lessons.map(l=>'<option value="'+l.id+'" '+(selected===l.id?"selected":"")+'>'+"บทที่ "+Number(l.number)+" · "+escapeHTML(l.title)+'</option>').join("");
- return pageHead("รายงานผลการเรียนของ "+escapeHTML(profile?.display_name||user.email?.split("@")[0]||"ผู้เรียน"),"ภาพรวมทุกบทและผลการเรียนรายบท · เลือกบทเรียนเพื่อดูรายละเอียด")+
- '<section class="learning-progress-top"><div class="learning-progress-title"><div><h2>ความก้าวหน้าการเรียน</h2><p>'+sourceNote+'</p></div><label for="progressChapterFilter">เลือกมุมมอง <select id="progressChapterFilter">'+filterOptions+'</select></label></div><div class="learning-summary-grid">'+summaryHtml+'</div></section>'+
- activityHtml+
- '<div class="learning-progress-grid"><section class="learning-report-panel"><div class="learning-panel-title"><div><h2>กราฟความก้าวหน้ารายทักษะ (%)</h2><p>สรุปจากกิจกรรมที่มีผลบันทึกจริง · “—” หมายถึงยังไม่มีข้อมูล</p></div></div><div class="learning-skill-chart">'+skillsHtml+'</div><p class="learning-chart-note">คะแนนฝึกพูดเป็นการเปรียบเทียบข้อความที่เบราว์เซอร์รู้จำได้ ไม่ใช่การตรวจวรรณยุกต์หรือคุณภาพเสียงโดยผู้เชี่ยวชาญ</p></section>'+
- '<section class="learning-report-panel learning-advice-panel"><div class="learning-panel-title"><div><h2>💡 คำแนะนำการเรียนรู้</h2><p>อิงจากข้อมูลคำศัพท์ แบบทดสอบ และกิจกรรมจริง</p></div></div><div class="learning-recommendations">'+recsHtml+'</div></section></div>'+
- '<section class="learning-report-panel learning-test-detail"><div class="learning-panel-title"><div><h2>ผลแบบทดสอบแยกตามทักษะ</h2><p>คะแนนเฉลี่ยจากทุกครั้งที่ทำ · พร้อมคะแนนล่าสุด</p></div><button type="button" class="learning-text-link" data-progress-open="tests" data-lesson-id="'+(selected==="all"?(lessons[0]?.id||"lesson-01"):selected)+'">ไปหน้าแบบทดสอบ →</button></div><div class="learning-category-list">'+categoryRows+'</div></section>'+
- '<section class="learning-chapters-section"><div class="section-title"><div><h2>ความก้าวหน้าแยกตามบทเรียน</h2><p>เปรียบเทียบข้อมูลบทเรียน คำศัพท์ แบบทดสอบ เกม และการฝึกพูด</p></div></div><div class="learning-chapter-grid">'+chapterHtml+'</div></section>'+
- '<p class="learning-data-note">ความปลอดภัยของข้อมูล: คะแนนบทเรียนมาจาก Supabase ส่วนประวัติแบบทดสอบ เกม คำศัพท์ที่จำได้ และฝึกพูด อ่านจากเบราว์เซอร์เครื่องนี้และแยกตามบัญชีผู้ใช้ ข้อมูลเหล่านี้ยังไม่ซิงค์ข้ามอุปกรณ์</p>';
+ const statistics=[
+  ["เวลาเรียนสะสม","—","ระบบยังไม่มีตัวบันทึกเวลาเรียน"],
+  ["เวลาเรียนวันนี้","—","ระบบยังไม่มีตัวบันทึกเวลาเรียน"],
+  ["จำนวนแบบทดสอบ",allTestRows.length+" ครั้ง","จำนวนครั้งที่มีผลบันทึกในอุปกรณ์นี้"],
+  ["วันที่มีกิจกรรม",activeDays+" วัน","นับจากวันและเวลาของกิจกรรมที่บันทึกได้"]
+ ];
+ const statsHtml=statistics.map((x,i)=>'<article class="learning-stat-card stat-'+i+'"><small>'+x[0]+'</small><strong>'+x[1]+'</strong><span>'+x[2]+'</span></article>').join("");
+ const skillsHtml=progressSkillRows(chapterData).map(progressBar).join("");
+ const allCategoryKeys=["vocabulary","sentences","listening","conversation"];
+ const latestByCategory={};
+ allCategoryKeys.forEach(key=>latestByCategory[key]=progressLatestRow(allTestRows.filter(x=>x.category===key),"completed_at"));
+ const latestSpeech=progressLatestRow(allSpeechRows,"created_at");
+ const writingGames=allGameRows.filter(x=>x.game_type==="writing"&&Number(x.max_score)>0&&Number.isFinite(Number(x.score)));
+ const latestWriting=progressLatestRow(writingGames,"completed_at");
+ const assessmentRows=[
+  {label:"การฟัง 听力",item:latestByCategory.listening,score:latestByCategory.listening?Number(latestByCategory.listening.percent):null,source:"แบบทดสอบการฟัง"},
+  {label:"การพูด 口语",item:latestSpeech,score:latestSpeech?Number(latestSpeech.score):null,source:"Speech Recognition · คะแนนความตรงกันของข้อความ"},
+  {label:"การอ่าน 阅读",item:null,score:null,source:"ระบบยังไม่มีแบบทดสอบการอ่านแยก"},
+  {label:"การเขียน 写作",item:latestWriting,score:latestWriting?Math.round(Number(latestWriting.score)/Number(latestWriting.max_score)*100):null,source:latestWriting?"เกมฝึกเขียน · ไม่ใช่คะแนนสอบมาตรฐาน":"ยังไม่มีผลเกมฝึกเขียน"},
+  {label:"คำศัพท์ 词汇",item:latestByCategory.vocabulary,score:latestByCategory.vocabulary?Number(latestByCategory.vocabulary.percent):null,source:"แบบทดสอบคำศัพท์"},
+  {label:"ประโยค 句子",item:latestByCategory.sentences,score:latestByCategory.sentences?Number(latestByCategory.sentences.percent):null,source:"แบบทดสอบประโยค"},
+  {label:"บทสนทนา 会话",item:latestByCategory.conversation,score:latestByCategory.conversation?Number(latestByCategory.conversation.percent):null,source:"แบบทดสอบบทสนทนา"}
+ ];
+ const assessmentHtml=assessmentRows.map(x=>{
+  const has=x.score!==null&&x.score!==undefined&&x.score!==""&&Number.isFinite(Number(x.score));
+  const score=has?Math.max(0,Math.min(100,Math.round(Number(x.score))))+"%":"—";
+  const when=x.item?progressDate(x.item.completed_at||x.item.created_at):"ยังไม่มีวันที่บันทึก";
+  const state=x.item?(x.label.includes("写作")?"ผลเกม":(x.label.includes("口语")?"ผลฝึกพูด":"มีผลล่าสุด")):"ยังไม่มีข้อมูล";
+  return '<article class="learning-assessment-row"><div><b>'+escapeHTML(x.label)+'</b><small>'+escapeHTML(x.source)+' · '+escapeHTML(when)+'</small></div><strong class="'+(has?"has-score":"no-score")+'">'+score+'</strong><span>'+state+'</span></article>';
+ }).join("");
+ const chapterHtml=chapterData.map(progressChapterCard).join("");
+ const reportName=escapeHTML(profile?.display_name||user.user_metadata?.display_name||user.email?.split("@")[0]||"ผู้เรียน");
+ const filterLabel=selected==="all"?"แสดงข้อมูลทุกบทที่มีในระบบ":"กำลังแสดงข้อมูลเฉพาะบทที่เลือก";
+ return '<div class="learning-report-page">'+
+  '<section class="learning-report-header"><div><span class="learning-report-eyebrow">学习报告 · STUDENT LEARNING REPORT</span><h1>รายงานผลการเรียนของ '+reportName+'</h1><p>รายงานความก้าวหน้าในการเรียนภาษาจีน · '+filterLabel+'</p></div><label for="progressChapterFilter">เลือกรายวิชา / บทเรียน<select id="progressChapterFilter">'+filterOptions+'</select></label></section>'+
+  '<section class="learning-report-overview"><div class="learning-report-section-head"><div><h2>ความก้าวหน้าการเรียน</h2><p>ภาพรวมจากข้อมูลที่บันทึกจริง · '+(selected==="all"?"หลักสูตรภาษาจีน":"บทเรียนที่เลือก")+'</p></div></div><div class="learning-metric-grid">'+metricHtml+'</div></section>'+
+  '<section class="learning-stat-grid">'+statsHtml+'</section>'+
+  '<div class="learning-report-grid"><section class="learning-report-panel"><div class="learning-panel-title"><div><h2>ความก้าวหน้าทักษะ (%)</h2><p>แสดงเฉพาะทักษะที่มีผลบันทึกจริง · ไม่มีข้อมูลจะแสดงเป็น “—”</p></div></div><div class="learning-skill-chart">'+skillsHtml+'</div><p class="learning-chart-note">คะแนนการพูดคำนวณจาก Speech Recognition และคะแนนการเขียนมาจากเกมฝึกเขียน ไม่ใช่การประเมินโดยผู้ตรวจข้อสอบ ส่วนทักษะการอ่านยังไม่มีแบบทดสอบแยกในระบบ</p></section>'+
+  '<section class="learning-report-panel learning-advice-panel"><div class="learning-panel-title"><div><h2>💡 คำแนะนำการเรียนรู้</h2><p>แนะนำจากข้อมูลคำศัพท์ แบบทดสอบ และกิจกรรมที่บันทึกไว้</p></div></div><div class="learning-recommendations">'+(recommendations.length?recommendations.map(x=>'<article class="learning-recommendation"><div><b>'+escapeHTML(x.title)+'</b><small>'+escapeHTML(x.detail)+'</small></div><button type="button" data-progress-open="'+escapeHTML(x.view)+'" data-lesson-id="'+escapeHTML(x.lessonId)+'">'+escapeHTML(x.button)+'</button></article>').join(""):'<div class="learning-no-recommendation">ยังไม่มีคำแนะนำเฉพาะจากข้อมูลปัจจุบัน ลองทำกิจกรรมในบทเรียนที่เปิดให้เรียน</div>')+'</div></section></div>'+
+  '<section class="learning-report-panel learning-test-detail"><div class="learning-panel-title"><div><h2>ผลแบบทดสอบและกิจกรรมแยกตามทักษะ</h2><p>คะแนนล่าสุดและแหล่งที่มาของผล · กิจกรรมที่ไม่ใช่ข้อสอบจะแจ้งไว้ชัดเจน</p></div><button type="button" class="learning-text-link" data-progress-open="tests" data-lesson-id="'+escapeHTML(selected==="all"?(lessons[0]?.id||"lesson-01"):selected)+'">ไปหน้าแบบทดสอบ →</button></div><div class="learning-assessment-list">'+assessmentHtml+'</div><p class="learning-chart-note">แบบทดสอบที่มีอยู่ในระบบปัจจุบัน ได้แก่ คำศัพท์ ประโยค การฟัง และบทสนทนา · การอ่านยังไม่มีหมวดประเมินแยก · การเขียนแสดงผลจากเกมฝึกเขียน</p></section>'+
+  '<section class="learning-chapters-section"><div class="section-title"><div><h2>ความก้าวหน้าแยกตามบทเรียน</h2><p>ดูผลคะแนน คำศัพท์ แบบทดสอบ เกม และฝึกพูด พร้อมเข้าสู่กิจกรรมในแต่ละบท</p></div></div><div class="learning-chapter-grid">'+chapterHtml+'</div></section>'+
+  '<p class="learning-data-note">ข้อมูลจาก Supabase ใช้เฉพาะบัญชีที่เข้าสู่ระบบ ส่วนประวัติแบบทดสอบ เกม คำศัพท์ และฝึกพูดเก็บในเบราว์เซอร์นี้โดยแยกตามบัญชี จึงคงอยู่เมื่อกลับมาเข้าสู่ระบบบนอุปกรณ์เดิม แต่ยังไม่ซิงค์ข้ามอุปกรณ์ · ระบบยังไม่ได้บันทึกเวลาเรียนเป็นชั่วโมง</p>'+
+ '</div>';
 }
 function renderProfile(){
  const name=profile?.display_name||user.user_metadata?.display_name||"ยังไม่ได้ตั้งชื่อ";
@@ -621,6 +765,7 @@ const renderers={home:renderHome,lessons:renderLessons,replay:renderReplay,revie
 function render(view=currentView){
  currentView=renderers[view]?view:"home";
  root.innerHTML=renderers[currentView]();
+ document.body.classList.toggle("report-view",currentView==="progress");
  document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===currentView));
  root.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>render(b.dataset.view)));
  attachVideoButtons();
