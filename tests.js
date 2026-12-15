@@ -29,6 +29,13 @@
           {prompt:"จากบทสนทนา 大卫：玛丽，你好！ 玛丽ควรตอบอย่างไร",choices:["再见！","你好，大卫！","谢谢！","你早！"],answer:1,feedback:"ในบทสนทนา 玛丽 ตอบว่า 你好，大卫！"},
           {prompt:"เติมบทสนทนา: A：你好吗？ B：______。",choices:["我很好。","再见！","你早！","谢谢你。"],answer:0,feedback:"คำตอบตามรูปแบบบทสนทนาในบทที่ 1 คือ 我很好。"},
           {prompt:"เติมบทสนทนา: 玛丽：你好吗？ 王兰：我很好。你好吗？ 玛丽：______。",choices:["他很好。","你们好吗？","我也很好。","大卫来了。"],answer:2,feedback:"ประโยคตอบรับที่อยู่ในบทสนทนาคือ 我也很好。"}
+        ],
+        reading: [
+          {passage:"大卫：玛丽，你好！\n玛丽：你好，大卫！\n王兰：你好吗？\n刘京：我很好。你好吗？\n王兰：我也很好。",prompt:"อ่านข้อความ ใครเป็นคนกล่าว 你好！ เพื่อทักทายเป็นคนแรก",choices:["大卫","玛丽","王兰","刘京"],answer:0,feedback:"บรรทัดแรกระบุว่า 大卫 เป็นผู้ทักทาย 玛丽 ก่อน"},
+          {passage:"大卫：玛丽，你好！\n玛丽：你好，大卫！\n王兰：你好吗？\n刘京：我很好。你好吗？\n王兰：我也很好。",prompt:"玛丽 ตอบ 大卫 ว่าอย่างไร",choices:["再见！","你好，大卫！","我很好。","谢谢！"],answer:1,feedback:"玛丽 ตอบว่า 你好，大卫！ คือ สวัสดี ต้าเว่ย"},
+          {passage:"大卫：玛丽，你好！\n玛丽：你好，大卫！\n王兰：你好吗？\n刘京：我很好。你好吗？\n王兰：我也很好。",prompt:"王兰 ใช้ประโยคใดถามสารทุกข์สุขดิบ",choices:["你好吗？","再见！","谢谢！","你早！"],answer:0,feedback:"王兰 ถามว่า 你好吗？ หมายถึง คุณสบายดีไหม"},
+          {passage:"大卫：玛丽，你好！\n玛丽：你好，大卫！\n王兰：你好吗？\n刘京：我很好。你好吗？\n王兰：我也很好。",prompt:"刘京 บอกความรู้สึกของตนเองว่าอย่างไร",choices:["我也很好。","你好吗？","我很好。","再见！"],answer:2,feedback:"刘京 พูดว่า 我很好。 หมายถึง ฉันสบายดี"},
+          {passage:"大卫：玛丽，你好！\n玛丽：你好，大卫！\n王兰：你好吗？\n刘京：我很好。你好吗？\n王兰：我也很好。",prompt:"ประโยค 我也很好。 เป็นคำตอบของใคร",choices:["大卫","玛丽","刘京","王兰"],answer:3,feedback:"王兰 ตอบว่า 我也很好。 หมายถึง ฉันก็สบายดีเหมือนกัน"}
         ]
       }
     },
@@ -58,6 +65,13 @@
           {prompt:"จากบทสนทนา เมื่อ 王老师 พูดว่า 你早！ 李老师 ถามต่อว่าอย่างไร",choices:["再见！","谢谢！","你身体好吗？","你好吗？"],answer:2,feedback:"บทสนทนาในบทที่ 2 ใช้ประโยค 你身体好吗？ เพื่อถามสารทุกข์สุขดิบ"},
           {prompt:"เติมบทสนทนา: 李老师：你身体好吗？ 王老师：______。谢谢！",choices:["很好","再见","你早","今天"],answer:0,feedback:"คำตอบจากบทสนทนาคือ 很好。谢谢！"},
           {prompt:"เติมบทสนทนา: 张老师：你们好吗？ 王兰：我们都很好。______？",choices:["再见！","您身体好吗？","你早！","谢谢！"],answer:1,feedback:"ในบทสนทนา 王兰 ถามต่อว่า 您身体好吗？"}
+        ],
+        reading: [
+          {passage:"王老师：你早！\n李老师：你身体好吗？\n王老师：很好。谢谢！\n张老师：你们好吗？\n王兰：我们都很好。您身体好吗？\n张老师：也很好。再见！\n刘京：再见！",prompt:"อ่านข้อความ ใครเป็นคนเริ่มทักทายด้วย 你早！",choices:["李老师","王老师","张老师","王兰"],answer:1,feedback:"บทสนทนาเริ่มด้วย 王老师 พูดว่า 你早！"},
+          {passage:"王老师：你早！\n李老师：你身体好吗？\n王老师：很好。谢谢！\n张老师：你们好吗？\n王兰：我们都很好。您身体好吗？\n张老师：也很好。再见！\n刘京：再见！",prompt:"李老师 ถาม 王老师 เกี่ยวกับเรื่องใด",choices:["ถามวันที่","ถามชื่อ","ถามสุขภาพ","ถามเวลา"],answer:2,feedback:"你身体好吗？ เป็นคำถามว่า คุณสบายดีไหม หรือสุขภาพเป็นอย่างไร"},
+          {passage:"王老师：你早！\n李老师：你身体好吗？\n王老师：很好。谢谢！\n张老师：你们好吗？\n王兰：我们都很好。您身体好吗？\n张老师：也很好。再见！\n刘京：再见！",prompt:"王兰 ตอบคำถาม 你们好吗？ ว่าอย่างไร",choices:["我们都很好。","再见！","谢谢！","你早！"],answer:0,feedback:"王兰 ตอบว่า 我们都很好。 หมายถึง พวกเราทุกคนสบายดี"},
+          {passage:"王老师：你早！\n李老师：你身体好吗？\n王老师：很好。谢谢！\n张老师：你们好吗？\n王兰：我们都很好。您身体好吗？\n张老师：也很好。再见！\n刘京：再见！",prompt:"王兰 ใช้คำใดถาม 张老师 อย่างสุภาพ",choices:["你身体好吗？","你们好吗？","您身体好吗？","你早！"],answer:2,feedback:"您 เป็นคำว่า คุณ/ท่าน ในรูปสุภาพ จึงใช้ 您身体好吗？"},
+          {passage:"王老师：你早！\n李老师：你身体好吗？\n王老师：很好。谢谢！\n张老师：你们好吗？\n王兰：我们都很好。您身体好吗？\n张老师：也很好。再见！\n刘京：再见！",prompt:"ช่วงท้าย 张老师 กล่าวคำใดเพื่อบอกลา",choices:["谢谢！","再见！","很好。","你早！"],answer:1,feedback:"再见！ หมายถึง ลาก่อน ใช้กล่าวลา"}
         ]
       }
     }
@@ -67,7 +81,8 @@
     {id:"vocabulary",name:"ทดสอบคำศัพท์",en:"Vocabulary Test",icon:"book",description:"ทบทวนคำศัพท์จากบทเรียน",color:"teal"},
     {id:"sentences",name:"ทดสอบประโยค",en:"Sentence Test",icon:"message",description:"ทำความเข้าใจประโยคหลัก",color:"amber"},
     {id:"listening",name:"ทดสอบการฟัง",en:"Listening Test",icon:"headphones",description:"ฟังเสียงแล้วเลือกความหมาย",color:"sky"},
-    {id:"conversation",name:"ทดสอบบทสนทนา",en:"Conversation Test",icon:"users",description:"ฝึกถาม–ตอบตามบทสนทนา",color:"rose"}
+    {id:"conversation",name:"ทดสอบบทสนทนา",en:"Conversation Test",icon:"users",description:"ฝึกถาม–ตอบตามบทสนทนา",color:"rose"},
+    {id:"reading",name:"ทดสอบการอ่าน 阅读",en:"Reading Comprehension",icon:"reading",description:"อ่านบทสนทนาและจับใจความ",color:"green"}
   ];
 
   let root=null, userId="", availableLessons=[], lessonId="lesson-01";
@@ -115,8 +130,8 @@
       const cat=CATEGORIES.find(c=>c.id===x.category);
       return '<div class="test-history-row"><div><b>'+esc(cat?.name||x.category)+'</b><small>'+esc(x.score)+' / '+esc(x.max_score)+' คะแนน · '+escapeDate(x.completed_at)+'</small></div><strong>'+esc(x.percent)+'%</strong></div>';
     }).join("");
-    return '<section class="test-history-panel"><div class="test-history-heading"><h2>ประวัติการทำแบบทดสอบ ('+s.attempts+' ครั้ง)</h2><span>'+s.completed+'/4 หมวดที่มีผลล่าสุด</span></div>'+
-      '<div class="test-progress-overview"><div><small>คะแนนเฉลี่ยจากผลล่าสุด 4 หมวด</small><b>'+s.avg+'%</b></div><div class="test-progress-track"><span style="width:'+s.avg+'%"></span></div></div>'+
+    return '<section class="test-history-panel"><div class="test-history-heading"><h2>ประวัติการทำแบบทดสอบ ('+s.attempts+' ครั้ง)</h2><span>'+s.completed+'/'+CATEGORIES.length+' หมวดที่มีผลล่าสุด</span></div>'+
+      '<div class="test-progress-overview"><div><small>คะแนนเฉลี่ยจากผลล่าสุด '+CATEGORIES.length+' หมวด</small><b>'+s.avg+'%</b></div><div class="test-progress-track"><span style="width:'+s.avg+'%"></span></div></div>'+
       (rows?'<div class="test-history-list">'+rows+'</div>':'<p class="test-empty-history">ยังไม่มีประวัติการสอบ</p>')+
       '<p class="test-save-note">เก็บประวัติแยกตามบัญชีผู้เรียนในเบราว์เซอร์นี้</p></section>';
   }
@@ -132,7 +147,8 @@
       book:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22.5z"/><path d="M4 5.5v17M8 7h8M8 11h8"/>',
       message:'<path d="M21 11.5a7.5 7.5 0 0 1-7.5 7.5H8l-5 3v-6.5A7.5 7.5 0 0 1 10.5 8H13"/>',
       headphones:'<path d="M3 14v-3a9 9 0 0 1 18 0v3"/><rect x="3" y="13" width="4" height="7" rx="2"/><rect x="17" y="13" width="4" height="7" rx="2"/>',
-      users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>'
+      users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+      reading:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22.5z"/><path d="M4 5.5v17M8 7h8M8 11h8M8 15h5"/>'
     };
     return '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[name]||paths.book)+'</svg>';
   }
@@ -156,10 +172,11 @@
     const options=q.choices.map((choice,index)=>'<button type="button" class="test-answer-option" data-answer="'+index+'"><span class="test-answer-letter">'+String.fromCharCode(65+index)+'</span><span>'+esc(choice)+'</span></button>').join("");
     const audio=q.audio?'<div class="test-audio-box"><p>กดฟังเสียงภาษาจีน แล้วเลือกคำตอบ</p><button type="button" class="test-audio-button" data-test-audio="'+esc(q.audio)+'">🔊 ฟังเสียงตัวอย่าง</button></div>':'';
     const sentence=q.hanzi?'<div class="test-sentence-prompt"><strong lang="zh">'+esc(q.hanzi)+'</strong><small>'+esc(q.pinyin||"")+'</small></div>':'';
+    const readingPassage=q.passage?'<section class="test-reading-passage" aria-label="บทอ่านภาษาจีน"><div class="test-reading-label">阅读材料 · บทอ่าน</div><p lang="zh">'+esc(q.passage).replace(/\r?\n/g,"<br>")+"</p></section>":"";
     root.innerHTML='<section class="test-taking-panel"><div class="test-taking-top"><button class="test-back-button" type="button" data-test-back>← กลับหน้าแบบทดสอบ</button><span>'+esc(CATEGORIES.find(c=>c.id===activeCategory)?.name)+'</span></div>'+
       '<div class="test-taking-meta"><span>ข้อ '+(questionIndex+1)+' / '+questions.length+'</span><span>บทที่ '+(lessonId==="lesson-01"?"1":"2")+'</span></div>'+
       '<div class="test-progress-track"><span style="width:'+Math.max(4,pct)+'%"></span></div>'+
-      sentence+audio+'<h2 class="test-question-text">'+esc(q.prompt)+'</h2>'+
+      sentence+audio+readingPassage+'<h2 class="test-question-text">'+esc(q.prompt)+'</h2>'+
       '<div class="test-answer-grid">'+options+'</div>'+
       '<div class="test-answer-feedback" data-test-feedback aria-live="polite"></div>'+
       '<button type="button" class="test-next-button" data-test-next disabled>'+(questionIndex===questions.length-1?"ส่งคำตอบและดูผล":"ข้อต่อไป →")+'</button></section>';
@@ -221,7 +238,7 @@
       '<div class="test-result-status '+(passed?"passed":"needs-practice")+'">'+(passed?"ผ่านเกณฑ์ 80%":"ยังไม่ถึงเกณฑ์ 80% สามารถสอบซ้ำได้")+'</div>'+
       '<div class="test-result-review"><h2>สรุปคำตอบ</h2>'+detail+'</div>'+
       '<div class="test-result-actions"><button type="button" class="test-secondary-button" data-retry>สอบหมวดนี้อีกครั้ง</button><button type="button" class="test-primary-button" data-to-catalog>กลับหน้ารวมแบบทดสอบ</button></div>'+
-      '<p class="test-save-note">บันทึกประวัติการสอบแล้วในเบราว์เซอร์นี้</p></section>';
+      '<p class="test-save-note">บันทึกประวัติการสอบแยกตามบัญชีผู้เรียนในเบราว์เซอร์นี้ · คะแนนนี้จะปรากฏในรายงานผลการเรียน</p></section>';
     root.querySelector("[data-retry]").addEventListener("click",()=>startTest(row.category));
     root.querySelector("[data-to-catalog]").addEventListener("click",renderCatalog);
   }
