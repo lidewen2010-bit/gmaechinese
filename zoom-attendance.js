@@ -3,7 +3,7 @@
   "use strict";
   const PASS_SECONDS = 30 * 60, ZONE = "Asia/Bangkok";
   let root = null, db = null, user = null, profile = null;
-  let state = {tab:"overview",students:[],imports:[],records:[],homework:[],selectedDate:localDateString(),selectedStudent:"",homeworkTitle:"การบ้านประจำบท",preview:[],previewFile:"",previewError:"",message:"",messageError:false,loading:false,busy:false,filterRaw:"today"};
+  let state = {tab:"overview",students:[],imports:[],records:[],homework:[],selectedDate:localDateString(),selectedStudent:"",homeworkTitle:"การบ้านประจำบท",selectedFile:null,preview:[],previewFile:"",previewError:"",message:"",messageError:false,loading:false,busy:false,filterRaw:"today"};
   const $=(selector,root)=>root?.querySelector(selector)||null;
   const TABS=[["overview","ภาพรวมเข้าเรียน"],["import","นำเข้า Zoom"],["daily","สรุปรายวัน"],["individual","รายงานรายบุคคล"],["members","ประวัติผู้สมัครเรียน"],["raw","รายการดิบ"],["homework","ตรวจการบ้าน"]];
   const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -108,7 +108,7 @@
   }
   function drawImport(){
     const rows=state.preview,matched=rows.filter(x=>x.user_id).length,unmatched=rows.length-matched;
-    return '<section class="za-panel"><div class="za-panel-head"><div><h2>นำเข้ารายงานการเข้าเรียนจาก Zoom</h2><p>รองรับ Zoom Participant Report รูปแบบ CSV</p></div></div><div class="za-rules"><div><b>19:00 น.</b><small>เริ่มนับเวลาเรียน</small></div><div><b>30 นาที</b><small>เวลาเรียนขั้นต่ำเพื่อผ่าน</small></div><div><b>Asia/Bangkok</b><small>เขตเวลาคำนวณ</small></div></div><div class="za-import-form"><label>วันที่เรียน<input type="date" id="za-import-date" value="'+esc(state.selectedDate)+'"></label><label>ไฟล์รายงาน Zoom (CSV)<input type="file" id="za-file" accept=".csv,text/csv"></label><p class="za-file-status" id="za-file-status" aria-live="polite">ยังไม่ได้เลือกไฟล์</p><p class="za-help">ควรมี Name, User Email, Join Time และ Leave Time หรือ Duration · เลือกไฟล์ .csv ที่ดาวน์โหลดจาก Zoom</p><button type="button" class="za-primary" data-za-preview>อ่านไฟล์และตรวจรายชื่อ</button></div>'+
+    return '<section class="za-panel"><div class="za-panel-head"><div><h2>นำเข้ารายงานการเข้าเรียนจาก Zoom</h2><p>รองรับ Zoom Participant Report รูปแบบ CSV</p></div></div><div class="za-rules"><div><b>19:00 น.</b><small>เริ่มนับเวลาเรียน</small></div><div><b>30 นาที</b><small>เวลาเรียนขั้นต่ำเพื่อผ่าน</small></div><div><b>Asia/Bangkok</b><small>เขตเวลาคำนวณ</small></div></div><div class="za-import-form"><label>วันที่เรียน<input type="date" id="za-import-date" value="'+esc(state.selectedDate)+'"></label><label>ไฟล์รายงาน Zoom (CSV)<input type="file" id="za-file"></label><div class="za-drop-zone" data-za-drop-zone tabindex="0" role="group" aria-label="วางไฟล์ CSV ที่นี่"><strong>หรือ ลากไฟล์ CSV มาวางที่นี่</strong><small>สามารถเลือกไฟล์จากเครื่อง หรือวางไฟล์จากโฟลเดอร์ Downloads</small></div><p class="za-file-status" id="za-file-status" aria-live="polite">ยังไม่ได้เลือกไฟล์</p><p class="za-help">ไฟล์ต้องเป็น CSV จาก Zoom Participant Report และควรมี Name, User Email, Join Time และ Leave Time หรือ Duration</p><button type="button" class="za-primary" data-za-preview>อ่านไฟล์และตรวจรายชื่อ</button></div>'+
       (state.previewError?'<div class="za-error">'+esc(state.previewError)+'</div>':"")+
       (rows.length?'<div class="za-preview"><div class="za-panel-head"><div><h3>ตัวอย่างก่อนบันทึก</h3><p>'+rows.length+' แถว · จับคู่ '+matched+' · ยังไม่จับคู่ '+unmatched+'</p></div><button class="za-primary" data-za-import '+(state.busy?"disabled":"")+'>บันทึกเข้าระบบ</button></div><div class="za-table-wrap"><table><thead><tr><th>ชื่อ Zoom</th><th>อีเมล</th><th>เข้า</th><th>ออก</th><th>เวลาหลัง 19:00</th><th>บัญชี</th></tr></thead><tbody>'+rows.slice(0,40).map(x=>'<tr><td>'+esc(x.student_name)+'</td><td>'+esc(x.student_email||"—")+'</td><td>'+hhmm(x.join_at)+'</td><td>'+hhmm(x.leave_at)+'</td><td>'+durationLabel(x.eligible_seconds)+'</td><td>'+(x.user_id?'<span class="za-pill pass">จับคู่ '+esc(x.match_method)+'</span>':'<span class="za-pill fail">ไม่พบ</span>')+'</td></tr>').join("")+'</tbody></table></div>'+(rows.length>40?'<p class="za-help">แสดงตัวอย่าง 40 แถวแรก แต่จะบันทึกครบทุกแถว</p>':"")+'</div>':"")+
       '</section><section class="za-panel"><h3>ขั้นตอน</h3><ol class="za-steps"><li>ส่งออก Participant Report จาก Zoom เป็น CSV</li><li>เลือกวันที่เรียนจริง และอ่านตัวอย่างก่อนนำเข้า</li><li>ระบบตัดช่วงก่อน 19:00 น. และรวมช่วงที่ซ้ำกัน</li><li>แถวที่จับคู่ไม่ได้เก็บไว้ให้ครูตรวจในรายการดิบ</li></ol></section>';
@@ -161,7 +161,7 @@
     root.querySelectorAll("[data-za-tab]").forEach(b=>b.addEventListener("click",()=>{state.tab=b.dataset.zaTab;draw();}));
     root.querySelectorAll("[data-za-goto]").forEach(b=>b.addEventListener("click",()=>{state.tab=b.dataset.zaGoto;draw();}));
     root.querySelectorAll("#za-date").forEach(x=>x.addEventListener("change",()=>{state.selectedDate=x.value;draw();}));
-    $("#za-reload",root)?.addEventListener("click",load);root.querySelector("[data-za-preview]")?.addEventListener("click",previewFile);root.querySelector("[data-za-import]")?.addEventListener("click",saveImport);$("#za-file",root)?.addEventListener("change",e=>{const file=e.target.files?.[0],status=$("#za-file-status",root);if(status)status.textContent=file?("เลือกไฟล์แล้ว: "+file.name+" ("+Math.max(1,Math.round(file.size/1024))+" KB)"):"ยังไม่ได้เลือกไฟล์";state.preview=[];state.previewError="";});
+    $("#za-reload",root)?.addEventListener("click",load);root.querySelector("[data-za-preview]")?.addEventListener("click",previewFile);root.querySelector("[data-za-import]")?.addEventListener("click",saveImport);const fileInput=$("#za-file",root),fileStatus=$("#za-file-status",root),dropZone=root.querySelector("[data-za-drop-zone]");const setSelectedFile=file=>{if(!file)return;state.selectedFile=file;state.preview=[];state.previewError="";if(fileStatus)fileStatus.textContent="เลือกไฟล์แล้ว: "+file.name+" ("+Math.max(1,Math.round(file.size/1024))+" KB)";};fileInput?.addEventListener("change",e=>setSelectedFile(e.target.files?.[0]));dropZone?.addEventListener("dragover",e=>{e.preventDefault();dropZone.classList.add("drag-over");});dropZone?.addEventListener("dragleave",()=>dropZone.classList.remove("drag-over"));dropZone?.addEventListener("drop",e=>{e.preventDefault();dropZone.classList.remove("drag-over");const file=e.dataTransfer?.files?.[0];if(file){try{const transfer=new DataTransfer();transfer.items.add(file);fileInput.files=transfer.files;}catch{}setSelectedFile(file);}});
     $("#za-student",root)?.addEventListener("change",e=>{state.selectedStudent=e.target.value;draw();});
     $("#za-member-search",root)?.addEventListener("input",e=>{const val=e.target.value,pos=e.target.selectionStart,top=window.scrollY;draw();const n=$("#za-member-search",root);if(n){n.value=val;n.focus();n.setSelectionRange(pos,pos);window.scrollTo(0,top);}});
     $("#za-raw-filter",root)?.addEventListener("change",e=>{state.filterRaw=e.target.value;draw();});
@@ -172,7 +172,7 @@
     root.querySelectorAll("[data-za-save-note]").forEach(x=>x.addEventListener("click",()=>updateHomeworkNote(x.dataset.zaSaveNote)));
   }
   async function previewFile(){
-    state.previewError="";const file=$("#za-file",root)?.files?.[0],date=$("#za-import-date",root)?.value||state.selectedDate;
+    state.previewError="";const file=state.selectedFile||$("#za-file",root)?.files?.[0],date=$("#za-import-date",root)?.value||state.selectedDate;
     if(!file){state.previewError="กรุณาเลือกไฟล์ CSV จาก Zoom";draw();return;}if(!date){state.previewError="กรุณาเลือกวันที่เรียน";draw();return;}if(!/\.csv$/i.test(file.name)){state.previewError="ขณะนี้รองรับ CSV เท่านั้น กรุณาส่งออก Participant Report จาก Zoom เป็น CSV";draw();return;}
     try{const rows=parseCSV(await file.text());state.preview=mapZoomRows(rows,date,state.students);state.previewFile=file.name;state.selectedDate=date;state.message="อ่านไฟล์สำเร็จ ตรวจสอบรายชื่อก่อนบันทึก";draw();}
     catch(error){state.preview=[];state.previewError=error.message||String(error);draw();}
@@ -183,7 +183,7 @@
       const {data:batch,error}=await db.from("zoom_attendance_imports").insert({meeting_date:state.selectedDate,file_name:state.previewFile,imported_by:user.id,row_count:count,cutoff_time:"19:00:00",pass_threshold_minutes:30,source_timezone:ZONE}).select("id").single();
       if(error)throw error;batchId=batch.id;
       for(let i=0;i<count;i+=300){const {error:e}=await db.from("zoom_attendance_records").insert(state.preview.slice(i,i+300).map(r=>({...r,import_id:batchId})));if(e)throw e;}
-      state.preview=[];state.previewFile="";state.tab="daily";await load();state.message="นำเข้ารายงาน Zoom สำเร็จ "+count+" แถว";state.messageError=false;draw();
+      state.preview=[];state.previewFile="";state.selectedFile=null;state.tab="daily";await load();state.message="นำเข้ารายงาน Zoom สำเร็จ "+count+" แถว";state.messageError=false;draw();
     }catch(error){if(batchId)try{await db.from("zoom_attendance_imports").delete().eq("id",batchId);}catch{}state.message="นำเข้าไม่สำเร็จ: "+(error.message||String(error));state.messageError=true;state.loading=false;draw();}
     finally{state.busy=false;}
   }
@@ -217,7 +217,7 @@
     if(error){flash("บันทึกหมายเหตุไม่สำเร็จ: "+error.message,true);return;}
     await load();state.tab="homework";state.message="บันทึกหมายเหตุแล้ว";draw();
   }
-  function installStyle(){if(document.getElementById("zoom-attendance-style"))return;const link=document.createElement("link");link.id="zoom-attendance-style";link.rel="stylesheet";link.href="zoom-attendance.css?v=20261215-4";document.head.appendChild(link);}
+  function installStyle(){if(document.getElementById("zoom-attendance-style"))return;const link=document.createElement("link");link.id="zoom-attendance-style";link.rel="stylesheet";link.href="zoom-attendance.css?v=20261215-5";document.head.appendChild(link);}
   function mount(target,client,currentUser,currentProfile){
     root=target;db=client;user=currentUser;profile=currentProfile;
     if(!isStaff()){root.innerHTML='<section class="za-panel"><h2>ไม่มีสิทธิ์เข้าถึง</h2><p>เมนูนี้สำหรับบัญชีครูและผู้ดูแลระบบเท่านั้น</p></section>';return;}
