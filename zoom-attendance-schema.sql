@@ -110,10 +110,19 @@ create table if not exists public.zoom_attendance_records (
   eligible_seconds integer not null default 0 check (eligible_seconds >= 0),
   match_method text not null default 'unmatched'
     check (match_method in ('email', 'name', 'manual', 'unmatched')),
+  identity_verified boolean not null default false,
+  identity_verified_by uuid references auth.users(id) on delete set null,
+  identity_verified_at timestamptz,
   raw_data jsonb not null default '{}'::jsonb,
   created_at timestamptz not null default now(),
   unique (import_id, row_index)
 );
+
+-- Add identity-review fields to existing installations without disturbing imported rows.
+alter table public.zoom_attendance_records
+  add column if not exists identity_verified boolean not null default false,
+  add column if not exists identity_verified_by uuid references auth.users(id) on delete set null,
+  add column if not exists identity_verified_at timestamptz;
 
 create index if not exists zoom_attendance_imports_date_idx
   on public.zoom_attendance_imports (meeting_date desc, created_at desc);
