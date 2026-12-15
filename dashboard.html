@@ -861,7 +861,7 @@ function renderProgress(){
  const reviewWords=chapterData.reduce((n,x)=>n+x.reviewNeeds,0);
  const recommendations=progressRecommendations(chapterData,progressSkillRows(chapterData));
  const metricCards=[
-  ["บทเรียนที่มีผลบันทึก",completedLessons+"/"+lessonDenominator+" บท",selected==="all"?"จากหลักสูตรทั้งหมด "+TOTAL_COURSE_LESSONS+" บท":"บทที่เลือก · ข้อมูลจาก Supabase"],
+  ["บทเรียนที่เรียนแล้ว",completedLessons+"/"+lessonDenominator+" บท",selected==="all"?"จากหลักสูตรทั้งหมด "+TOTAL_COURSE_LESSONS+" บท":"บทที่เลือก · ข้อมูลจาก Supabase"],
   ["คะแนนแบบทดสอบล่าสุด",latestTest?Number(latestTest.percent)+"%":"—",latestTest?escapeHTML(latestTest.category_name||PROGRESS_CATEGORY_LABELS[latestTest.category]||"แบบทดสอบ")+" · "+progressDate(latestTest.completed_at):"ยังไม่มีผลแบบทดสอบ"],
   ["ความก้าวหน้าโดยรวม",courseProgress===null?"—":courseProgress+"%",completedLessons+" จาก "+lessonDenominator+" บทที่มีผลบันทึก"],
   ["คะแนนเฉลี่ยบทเรียน",courseAverage===null?"—":Math.round(courseAverage)+"% ",courseRows.length?"คำนวณจากคะแนนบทเรียนใน Supabase":"ยังไม่มีคะแนนบทเรียน"],
