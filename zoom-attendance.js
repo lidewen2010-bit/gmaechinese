@@ -26,6 +26,54 @@
     return rows.filter(r=>r.some(x=>String(x||"").trim()!=="")).map(r=>{const obj={};headers.forEach((h,i)=>obj[h]=r[i]??"");return obj;});
   }
   function findHeader(headers,candidates){const items=headers.map(h=>({raw:h,n:norm(h).replace(/[_-]/g," ")}));for(const c of candidates){const x=items.find(v=>v.n===c);if(x)return x.raw;}for(const c of candidates){const x=items.find(v=>v.n.includes(c));if(x)return x.raw;}return null;}
+  function parseRosterRows(rows){
+    if(!rows?.length)throw new Error("ไฟล์ CSV ไม่มีข้อมูลนักเรียน");
+    const headers=Object.keys(rows[0]);
+    const nameKey=findHeader(headers,["ชื่อ-นามสกุล","ชื่อผู้เรียน","ชื่อนักเรียน","full name","student name","name"]);
+    const codeKey=findHeader(headers,["รหัสนักเรียน","รหัสผู้เรียน","student code","student number","student id","code"]);
+    const emailKey=findHeader(headers,["อีเมลนักเรียน","อีเมล","student email","email address","email"]);
+    const phoneKey=findHeader(headers,["เบอร์โทรศัพท์","เบอร์โทร","โทรศัพท์","phone number","mobile","phone"]);
+    const noteKey=findHeader(headers,["หมายเหตุ","note","remark","remarks"]);
+    if(!nameKey)throw new Error("ไม่พบคอลัมน์ชื่อผู้เรียน กรุณาใช้หัวคอลัมน์ ชื่อ หรือ full_name");
+    const seen=new Set();
+    return rows.map((raw,index)=>{
+      const full_name=String(raw[nameKey]||"").trim().replace(/\s+/g," ");
+      const student_code=String(codeKey?raw[codeKey]||"":"").trim();
+      const email=String(emailKey?raw[emailKey]||"":"").trim().toLowerCase();
+      const phone=String(phoneKey?raw[phoneKey]||"":"").trim();
+      const note=String(noteKey?raw[noteKey]||"":"").trim();
+      let error="";
+      if(!full_name)error="ไม่มีชื่อผู้เรียน";
+      else if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))error="รูปแบบอีเมลไม่ถูกต้อง";
+      const emailMatch=email?state.roster.find(x=>norm(x.email)===norm(email)):null;
+      const codeMatch=student_code?state.roster.find(x=>norm(x.student_code)===norm(student_code)):null;
+      const conflict=emailMatch&&codeMatch&&emailMatch.id!==codeMatch.id;
+      const existing=conflict?null:(emailMatch||codeMatch||null);
+      const duplicateKey=email?"email:"+norm(email):student_code?"code:"+norm(student_code):"row:"+[norm(full_name),norm(phone),norm(note)].join("|");
+      const duplicateInFile=seen.has(duplicateKey);
+      seen.add(duplicateKey);
+      return {row_number:index+2,full_name,student_code,email,phone,note,error,conflict:!!conflict,duplicateInFile,existing_id:existing?.id||null};
+    });
+  }
+  async function previewRosterFile(file){
+    state.rosterPreviewError="";
+    state.rosterPreview=[];
+    state.rosterFile=file||null;
+    if(!file){draw();return;}
+    if(!/\.csv$/i.test(file.name)){
+      state.rosterPreviewError="ขณะนี้รองรับไฟล์ CSV เท่านั้น กรุณาบันทึก Excel เป็น CSV UTF-8 ก่อนนำเข้า";
+      draw();return;
+    }
+    try{
+      const rows=parseCSV(await file.text());
+      state.rosterPreview=parseRosterRows(rows);
+      if(!state.rosterPreview.length)throw new Error("ไม่พบรายชื่อนักเรียนในไฟล์");
+    }catch(error){
+      state.rosterPreview=[];
+      state.rosterPreviewError=error.message||String(error);
+    }
+    draw();
+  }
   function parseZoomTimestamp(value,fallbackDate){
     const raw=String(value??"").trim();if(!raw)return null;if(/(?:Z|[+-]\d{2}:?\d{2})$/i.test(raw)){const d=new Date(raw);return Number.isNaN(d.getTime())?null:d;}
     let y,m,day,h=0,mi=0,s=0,ampm=null,match;
