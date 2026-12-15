@@ -68,3 +68,10 @@
 @media(max-width:850px){.za-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.za-header{flex-direction:column}.za-header-actions{align-self:flex-end}}
 @media(max-width:560px){.za-panel{padding:11px}.za-panel-head{flex-direction:column}.za-metrics{grid-template-columns:1fr 1fr}.za-rules{grid-template-columns:1fr}.za-import-form{grid-template-columns:1fr}.za-import-form .za-help,.za-file-status,.za-drop-zone{grid-column:auto}.za-homework-create{align-items:stretch;flex-direction:column}.za-student-picker{min-width:0;width:100%}.za-search{width:100%;min-width:0}.za-header h1{font-size:20px}}
 .za-raw-json{min-width:85px}.za-raw-json summary{font-size:9px;color:#28745d;cursor:pointer;font-weight:800}.za-raw-json pre{max-width:360px;max-height:240px;overflow:auto;white-space:pre-wrap;word-break:break-word;padding:8px;background:#f5f8f3;border-radius:8px;font-size:9px;color:#4c6552}
+
+/* Review and restore an unidentified Zoom participant */
+.za-identity-name{width:100%;min-width:150px;max-width:240px;border:1px solid #d8e4da;border-radius:8px;padding:8px 9px;background:#fff;color:#31553d;font:inherit;font-size:11px}
+.za-identity-name:focus{outline:2px solid #8cb99a;outline-offset:1px}
+.za-identity-verify{white-space:normal;min-width:190px;line-height:1.45;margin-bottom:4px}
+.za-table-wrap td .za-help{display:block;margin:0}
+@media(max-width:720px){.za-identity-name{min-width:130px}.za-identity-verify{min-width:150px}}
