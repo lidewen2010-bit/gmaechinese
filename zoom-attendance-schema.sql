@@ -194,6 +194,149 @@ with check (public.is_gmae_teacher());
 
 grant select, insert, update, delete on public.zoom_attendance_student_roster to authenticated;
 
+-- Lesson-based homework assignments and per-student submission status.
+create table if not exists public.zoom_homework_assignments (
+  id uuid primary key default gen_random_uuid(),
+  meeting_date date not null,
+  lesson_number integer not null check (lesson_number between 1 and 20),
+  lesson_title text not null,
+  homework_title text not null,
+  instructions text not null default '',
+  sample_file_path text,
+  sample_file_name text,
+  sample_content_type text,
+  sample_file_size bigint,
+  is_published boolean not null default true,
+  created_by uuid references auth.users(id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists zoom_homework_assignments_date_idx
+  on public.zoom_homework_assignments (meeting_date desc, lesson_number);
+
+create table if not exists public.zoom_homework_submissions (
+  id uuid primary key default gen_random_uuid(),
+  assignment_id uuid not null references public.zoom_homework_assignments(id) on delete cascade,
+  roster_id uuid not null references public.zoom_attendance_student_roster(id) on delete cascade,
+  user_id uuid references public.profiles(id) on delete set null,
+  student_name text not null,
+  student_email text,
+  status text not null default 'pending' check (status in ('pending','submitted')),
+  note text not null default '',
+  submitted_at timestamptz,
+  checked_by uuid references auth.users(id) on delete set null,
+  checked_at timestamptz not null default now(),
+  unique (assignment_id, roster_id)
+);
+
+create index if not exists zoom_homework_submissions_assignment_idx
+  on public.zoom_homework_submissions (assignment_id, status);
+create index if not exists zoom_homework_submissions_user_idx
+  on public.zoom_homework_submissions (user_id, assignment_id);
+create index if not exists zoom_homework_submissions_email_idx
+  on public.zoom_homework_submissions (lower(student_email))
+  where student_email is not null and btrim(student_email) <> '';
+
+alter table public.zoom_homework_assignments enable row level security;
+alter table public.zoom_homework_submissions enable row level security;
+
+drop policy if exists "Homework assignments: staff manage" on public.zoom_homework_assignments;
+create policy "Homework assignments: staff manage"
+on public.zoom_homework_assignments
+for all to authenticated
+using (public.is_gmae_teacher())
+with check (public.is_gmae_teacher());
+
+drop policy if exists "Homework assignments: assigned student read" on public.zoom_homework_assignments;
+create policy "Homework assignments: assigned student read"
+on public.zoom_homework_assignments
+for select to authenticated
+using (
+  is_published
+  and exists (
+    select 1
+    from public.zoom_homework_submissions s
+    where s.assignment_id = zoom_homework_assignments.id
+      and (
+        s.user_id = (select auth.uid())
+        or (
+          nullif(btrim(coalesce(s.student_email,'')), '') is not null
+          and lower(s.student_email) = lower(coalesce((select auth.jwt())->>'email',''))
+        )
+      )
+  )
+);
+
+drop policy if exists "Homework submissions: staff manage" on public.zoom_homework_submissions;
+create policy "Homework submissions: staff manage"
+on public.zoom_homework_submissions
+for all to authenticated
+using (public.is_gmae_teacher())
+with check (public.is_gmae_teacher());
+
+drop policy if exists "Homework submissions: student read own" on public.zoom_homework_submissions;
+create policy "Homework submissions: student read own"
+on public.zoom_homework_submissions
+for select to authenticated
+using (
+  user_id = (select auth.uid())
+  or (
+    nullif(btrim(coalesce(student_email,'')), '') is not null
+    and lower(student_email) = lower(coalesce((select auth.jwt())->>'email',''))
+  )
+);
+
+grant select, insert, update, delete on public.zoom_homework_assignments to authenticated;
+grant select, insert, update, delete on public.zoom_homework_submissions to authenticated;
+
+-- Private file bucket: teachers upload/manage; only assigned students can read samples.
+insert into storage.buckets (id,name,public,file_size_limit,allowed_mime_types)
+values (
+  'homework-samples',
+  'homework-samples',
+  false,
+  10485760,
+  array[
+    'image/jpeg','image/png','image/webp','image/gif',
+    'application/pdf','application/msword',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+  ]
+)
+on conflict (id) do update
+set public=false,
+    file_size_limit=excluded.file_size_limit,
+    allowed_mime_types=excluded.allowed_mime_types;
+
+drop policy if exists "Homework sample files: staff manage" on storage.objects;
+create policy "Homework sample files: staff manage"
+on storage.objects
+for all to authenticated
+using (bucket_id = 'homework-samples' and public.is_gmae_teacher())
+with check (bucket_id = 'homework-samples' and public.is_gmae_teacher());
+
+drop policy if exists "Homework sample files: assigned students read" on storage.objects;
+create policy "Homework sample files: assigned students read"
+on storage.objects
+for select to authenticated
+using (
+  bucket_id = 'homework-samples'
+  and exists (
+    select 1
+    from public.zoom_homework_assignments a
+    join public.zoom_homework_submissions s on s.assignment_id = a.id
+    where a.sample_file_path = storage.objects.name
+      and a.is_published
+      and (
+        s.user_id = (select auth.uid())
+        or (
+          nullif(btrim(coalesce(s.student_email,'')), '') is not null
+          and lower(s.student_email) = lower(coalesce((select auth.jwt())->>'email',''))
+        )
+      )
+  )
+);
+
 -- Teacher/admin checklist for homework by class date and student.
 create table if not exists public.zoom_attendance_homework (
   id uuid primary key default gen_random_uuid(),
