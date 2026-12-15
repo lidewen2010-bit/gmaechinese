@@ -130,7 +130,7 @@
       const cat=CATEGORIES.find(c=>c.id===x.category);
       return '<div class="test-history-row"><div><b>'+esc(cat?.name||x.category)+'</b><small>'+esc(x.score)+' / '+esc(x.max_score)+' คะแนน · '+escapeDate(x.completed_at)+'</small></div><strong>'+esc(x.percent)+'%</strong></div>';
     }).join("");
-    return '<section class="test-history-panel"><div class="test-history-heading"><h2>ประวัติการทำแบบทดสอบ ('+s.attempts+' ครั้ง)</h2><span>'+s.completed+'/4 หมวดที่มีผลล่าสุด</span></div>'+
+    return '<section class="test-history-panel"><div class="test-history-heading"><h2>ประวัติการทำแบบทดสอบ ('+s.attempts+' ครั้ง)</h2><span>'+s.completed+'/'+CATEGORIES.length+' หมวดที่มีผลล่าสุด</span></div>'+
       '<div class="test-progress-overview"><div><small>คะแนนเฉลี่ยจากผลล่าสุด '+CATEGORIES.length+' หมวด</small><b>'+s.avg+'%</b></div><div class="test-progress-track"><span style="width:'+s.avg+'%"></span></div></div>'+
       (rows?'<div class="test-history-list">'+rows+'</div>':'<p class="test-empty-history">ยังไม่มีประวัติการสอบ</p>')+
       '<p class="test-save-note">เก็บประวัติแยกตามบัญชีผู้เรียนในเบราว์เซอร์นี้</p></section>';
