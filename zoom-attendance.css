@@ -90,3 +90,21 @@
 .za-roster-table th:nth-child(1){min-width:170px}
 .za-roster-table th:nth-child(5),.za-roster-table th:nth-child(7){min-width:155px}
 .za-roster-table th:nth-child(8),.za-roster-table th:nth-child(10),.za-roster-table th:nth-child(11){min-width:190px}
+
+/* Lesson-based homework assignment manager */
+.za-homework-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 20px;padding:15px;border:1px solid #dfeae1;border-radius:13px;background:#fbfdf9}
+.za-homework-field{display:grid;gap:5px;min-width:0}
+.za-homework-field label{display:grid;gap:5px;color:#5a7764;font-size:10px;font-weight:800}
+.za-homework-field input,.za-homework-field select,.za-homework-field textarea{width:100%;min-width:0;padding:9px 10px;border:1px solid #d9e5da;border-radius:9px;background:#fff;color:#315744;font:inherit;font-size:11px}
+.za-homework-field textarea{resize:vertical;line-height:1.6}
+.za-homework-field-wide{grid-column:1/-1}
+.za-homework-create-actions{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.za-homework-sample-preview{display:block;max-width:240px;max-height:190px;object-fit:contain;margin-top:9px;border:1px solid #e1e9e2;border-radius:10px;background:#fff}
+.za-homework-manage{margin-top:18px;padding-top:16px;border-top:1px solid #e8eee8}
+.za-homework-selected-head{display:flex;justify-content:space-between;gap:14px;padding:13px;margin-bottom:14px;border:1px solid #dcebe1;background:#f8fcf8;border-radius:12px}
+.za-homework-selected-head h3{margin:8px 0 4px;color:#315a45}
+.za-homework-selected-head p{font-size:11px;line-height:1.6;color:#687d70;white-space:pre-wrap}
+.za-homework-counts{display:grid;grid-template-columns:auto auto;align-content:start;gap:5px 9px;text-align:right;color:#728579;font-size:10px}
+.za-homework-counts strong{color:#277452;font-size:17px}
+.za-homework-file-link{display:inline-block;margin:6px 0;color:#267253;font-size:10px;font-weight:800}
+@media(max-width:720px){.za-homework-form{grid-template-columns:1fr}.za-homework-field-wide,.za-homework-create-actions{grid-column:auto}.za-homework-create-actions{align-items:stretch;flex-direction:column}.za-homework-selected-head{flex-direction:column}.za-homework-counts{display:flex;justify-content:flex-start;align-items:center;text-align:left}}
