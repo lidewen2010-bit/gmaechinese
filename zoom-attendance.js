@@ -272,12 +272,67 @@
     $("#za-reload",root)?.addEventListener("click",load);root.querySelector("[data-za-preview]")?.addEventListener("click",previewFile);root.querySelector("[data-za-import]")?.addEventListener("click",saveImport);const fileInput=$("#za-file",root),fileStatus=$("#za-file-status",root),dropZone=root.querySelector("[data-za-drop-zone]");const setSelectedFile=file=>{if(!file)return;state.selectedFile=file;state.preview=[];state.previewError="";if(fileStatus)fileStatus.textContent="เลือกไฟล์แล้ว: "+file.name+" ("+Math.max(1,Math.round(file.size/1024))+" KB)";};fileInput?.addEventListener("change",e=>setSelectedFile(e.target.files?.[0]));dropZone?.addEventListener("dragover",e=>{e.preventDefault();dropZone.classList.add("drag-over");});dropZone?.addEventListener("dragleave",()=>dropZone.classList.remove("drag-over"));dropZone?.addEventListener("drop",e=>{e.preventDefault();dropZone.classList.remove("drag-over");const file=e.dataTransfer?.files?.[0];if(file){try{const transfer=new DataTransfer();transfer.items.add(file);fileInput.files=transfer.files;}catch{}setSelectedFile(file);}});
     $("#za-student",root)?.addEventListener("change",e=>{state.selectedStudent=e.target.value;draw();});
     $("#za-member-search",root)?.addEventListener("input",e=>{const val=e.target.value,pos=e.target.selectionStart,top=window.scrollY;draw();const n=$("#za-member-search",root);if(n){n.value=val;n.focus();n.setSelectionRange(pos,pos);window.scrollTo(0,top);}});
+    root.querySelector("[data-za-roster-pick]")?.addEventListener("click",()=>$("#za-roster-file",root)?.click());
+    $("#za-roster-file",root)?.addEventListener("change",e=>previewRosterFile(e.target.files?.[0]));
+    root.querySelector("[data-za-roster-save]")?.addEventListener("click",saveRosterImport);
+    root.querySelector("[data-za-roster-template]")?.addEventListener("click",downloadRosterTemplate);
+
     $("#za-raw-filter",root)?.addEventListener("change",e=>{state.filterRaw=e.target.value;draw();});
     root.querySelectorAll("[data-za-person]").forEach(b=>b.addEventListener("click",()=>{state.selectedStudent=b.dataset.zaPerson;state.tab="individual";draw();}));
     root.querySelectorAll("[data-za-rematch]").forEach(b=>b.addEventListener("click",()=>rematch(b.dataset.zaRematch)));root.querySelectorAll("[data-za-edit-identity]").forEach(b=>b.addEventListener("click",()=>editIdentityName(b.dataset.zaEditIdentity,b)));root.querySelectorAll("[data-za-verify-identity]").forEach(b=>b.addEventListener("click",()=>verifyIdentity(b.dataset.zaVerifyIdentity)));
     root.querySelector("[data-za-create-homework]")?.addEventListener("click",createHomework);$("#za-homework-title",root)?.addEventListener("change",e=>{state.homeworkTitle=e.target.value.trim()||"การบ้านประจำบท";});
     root.querySelectorAll("[data-za-homework]").forEach(x=>x.addEventListener("change",()=>updateHomework(x.dataset.zaHomework,x.checked)));
     root.querySelectorAll("[data-za-save-note]").forEach(x=>x.addEventListener("click",()=>updateHomeworkNote(x.dataset.zaSaveNote)));
+  }
+  function downloadRosterTemplate(){
+    const content="\uFEFFstudent_code,full_name,email,phone,note\r\nS001,สมชาย ใจดี,somchai@example.com,0812345678,ตัวอย่าง\r\n";
+    const blob=new Blob([content],{type:"text/csv;charset=utf-8"});
+    const url=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=url;a.download="BIRD-CHINESE-Student-Template.csv";
+    document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+  }
+  async function saveRosterImport(){
+    if(!state.rosterPreview.length||state.rosterBusy)return;
+    const rows=state.rosterPreview.filter(x=>!x.error&&!x.conflict&&!x.duplicateInFile);
+    if(!rows.length){flash("ไม่มีแถวข้อมูลที่พร้อมนำเข้า",true);return;}
+    state.rosterBusy=true;draw();
+    let inserted=0,updated=0,failed=0;
+    const errors=[];
+    try{
+      for(const item of rows){
+        const existing=item.existing_id?state.roster.find(x=>x.id===item.existing_id):null;
+        const payload={
+          full_name:item.full_name,
+          student_code:item.student_code||existing?.student_code||null,
+          email:item.email||existing?.email||null,
+          phone:item.phone||existing?.phone||null,
+          note:item.note||existing?.note||"",
+          updated_at:new Date().toISOString()
+        };
+        let result;
+        if(existing){
+          result=await db.from("zoom_attendance_student_roster").update(payload).eq("id",existing.id).select("id").maybeSingle();
+          if(!result.error&&result.data)updated++;
+          else{failed++;errors.push(item.full_name+": "+(result.error?.message||"ไม่พบรายการเดิม"));}
+        }else{
+          result=await db.from("zoom_attendance_student_roster").insert({...payload,created_by:user.id}).select("id").single();
+          if(!result.error&&result.data)inserted++;
+          else{failed++;errors.push(item.full_name+": "+(result.error?.message||"บันทึกไม่สำเร็จ"));}
+        }
+      }
+      const skipped=state.rosterPreview.length-rows.length;
+      state.rosterPreview=[];state.rosterFile=null;state.rosterPreviewError="";
+      await load();
+      state.message="นำเข้าทะเบียนนักเรียนเสร็จแล้ว · เพิ่มใหม่ "+inserted+" คน · อัปเดต "+updated+" คน · ข้าม "+skipped+" แถว · ผิดพลาด "+failed+" คน";
+      if(errors.length)state.message+=" · "+errors.slice(0,2).join(" / ");
+      state.messageError=failed>0;
+    }catch(error){
+      state.message="นำเข้าทะเบียนนักเรียนไม่สำเร็จ: "+(error.message||String(error));
+      state.messageError=true;
+    }
+    state.rosterBusy=false;
+    state.tab="members";
+    draw();
   }
   async function previewFile(){
     state.previewError="";const file=state.selectedFile||$("#za-file",root)?.files?.[0];let date=$("#za-import-date",root)?.value||state.selectedDate;
