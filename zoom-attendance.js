@@ -353,6 +353,22 @@
     root.querySelector("[data-za-create-homework]")?.addEventListener("click",createHomework);$("#za-homework-title",root)?.addEventListener("change",e=>{state.homeworkTitle=e.target.value.trim()||"การบ้านประจำบท";});
     root.querySelectorAll("[data-za-homework]").forEach(x=>x.addEventListener("change",()=>updateHomework(x.dataset.zaHomework,x.checked)));
     root.querySelectorAll("[data-za-save-note]").forEach(x=>x.addEventListener("click",()=>updateHomeworkNote(x.dataset.zaSaveNote)));
+    $("#za-hw-lesson-number",root)?.addEventListener("change",e=>{state.homeworkLessonNumber=Number(e.target.value);state.homeworkLessonTitle=homeworkLessonTitle(state.homeworkLessonNumber);draw();});
+    $("#za-hw-lesson-title",root)?.addEventListener("input",e=>{state.homeworkLessonTitle=e.target.value;});
+    $("#za-homework-title",root)?.addEventListener("input",e=>{state.homeworkTitle=e.target.value;});
+    $("#za-homework-instructions",root)?.addEventListener("input",e=>{state.homeworkInstructions=e.target.value;});
+    $("#za-homework-sample-file",root)?.addEventListener("change",e=>{
+      const file=e.target.files?.[0]||null;
+      if(state.homeworkSamplePreviewUrl)URL.revokeObjectURL(state.homeworkSamplePreviewUrl);
+      state.homeworkSampleFile=file;
+      state.homeworkSamplePreviewUrl=file&&file.type.startsWith("image/")?URL.createObjectURL(file):"";
+      draw();
+    });
+    root.querySelector("[data-za-create-assignment]")?.addEventListener("click",createLessonAssignment);
+    root.querySelectorAll("[data-za-homework-open]").forEach(b=>b.addEventListener("click",()=>{state.selectedHomeworkAssignment=b.dataset.zaHomeworkOpen;draw();}));
+    root.querySelectorAll("[data-za-homework-submission]").forEach(x=>x.addEventListener("change",()=>updateLessonHomeworkSubmission(x.dataset.zaHomeworkSubmission,x.checked)));
+    $("#za-hw-student-search",root)?.addEventListener("input",e=>{state.homeworkSearch=e.target.value;const val=e.target.value,pos=e.target.selectionStart,top=window.scrollY;draw();const n=$("#za-hw-student-search",root);if(n){n.focus();n.setSelectionRange(pos,pos);window.scrollTo(0,top);}});
+
   }
   function downloadRosterTemplate(){
     const content="\uFEFFชื่อ-สกุล,ชื่อเล่น,อายุ,อาชีพ,หมายเลขโทรศัพท์,Line ID,อีเมล,ที่อยู่,จังหวัดที่พักอาศัย,ระดับความรู้ภาษาจีน,เหตุผลที่ต้องการเรียนภาษาจีน\r\nสมชาย ใจดี,สมชาย,43,ครู,0812345678,somchai.line,somchai@example.com,อำเภอเมือง,กรุงเทพมหานคร,มีพื้นฐานเล็กน้อย,ใช้สื่อสาร\r\n";
@@ -476,6 +492,111 @@
     const {error}=await db.from("zoom_attendance_records").update({user_id:uid,match_method:uid?"manual":"unmatched",student_email:person?.email||record.student_email}).eq("id",id);
     if(error){flash("จับคู่ไม่สำเร็จ: "+error.message,true);return;}
     await load();state.tab="raw";state.message="บันทึกการจับคู่รายชื่อแล้ว";draw();
+  }
+  async function createLessonAssignment(){
+    if(state.homeworkBusy)return;
+    const meetingDate=state.selectedDate;
+    const lessonNumber=Number($("#za-hw-lesson-number",root)?.value||state.homeworkLessonNumber);
+    const lessonTitle=String($("#za-hw-lesson-title",root)?.value||"").trim();
+    const homeworkTitle=String($("#za-homework-title",root)?.value||"").trim();
+    const instructions=String($("#za-homework-instructions",root)?.value||"").trim();
+    const file=state.homeworkSampleFile;
+    if(!meetingDate){flash("กรุณาเลือกวันที่เรียน",true);return;}
+    if(!Number.isInteger(lessonNumber)||lessonNumber<1||lessonNumber>20){flash("กรุณาเลือกบทเรียนที่ 1–20",true);return;}
+    if(!lessonTitle){flash("กรุณากรอกชื่อบทเรียนก่อนสร้างการบ้าน",true);return;}
+    if(!homeworkTitle){flash("กรุณากรอกชื่อการบ้าน",true);return;}
+    if(!state.roster.length){flash("ยังไม่มีทะเบียนนักเรียน กรุณานำเข้าข้อมูลนักเรียนก่อน",true);return;}
+    if(file){
+      const allowed=["image/jpeg","image/png","image/webp","image/gif","application/pdf","application/msword","application/vnd.openxmlformats-officedocument.wordprocessingml.document"];
+      if(file.size>10*1024*1024){flash("ไฟล์ตัวอย่างต้องมีขนาดไม่เกิน 10 MB",true);return;}
+      if(!allowed.includes(file.type)){flash("รองรับเฉพาะไฟล์ภาพ JPG/PNG/WEBP/GIF และเอกสาร PDF/DOC/DOCX",true);return;}
+    }
+    state.homeworkBusy=true;draw();
+    let assignmentId=null,filePath=null;
+    try{
+      const {data:assignment,error:assignmentError}=await db.from("zoom_homework_assignments").insert({
+        meeting_date:meetingDate,
+        lesson_number:lessonNumber,
+        lesson_title:lessonTitle,
+        homework_title:homeworkTitle,
+        instructions,
+        created_by:user.id,
+        is_published:true
+      }).select("id").single();
+      if(assignmentError)throw assignmentError;
+      assignmentId=assignment.id;
+      if(file){
+        const cleanName=file.name.normalize("NFKC").replace(/[^\p{L}\p{N}._-]+/gu,"_").slice(-100)||"sample-file";
+        filePath=meetingDate+"/lesson-"+String(lessonNumber).padStart(2,"0")+"/"+assignmentId+"/"+cleanName;
+        const {error:uploadError}=await db.storage.from("homework-samples").upload(filePath,file,{
+          cacheControl:"3600",
+          upsert:false,
+          contentType:file.type
+        });
+        if(uploadError)throw uploadError;
+        const {error:updateFileError}=await db.from("zoom_homework_assignments").update({
+          sample_file_path:filePath,
+          sample_file_name:file.name,
+          sample_content_type:file.type||null,
+          sample_file_size:file.size,
+          updated_at:new Date().toISOString()
+        }).eq("id",assignmentId);
+        if(updateFileError)throw updateFileError;
+      }
+      const profileByEmail=new Map(state.students.filter(x=>x.email).map(x=>[norm(x.email),x]));
+      const submissionRows=state.roster.map(person=>({
+        assignment_id:assignmentId,
+        roster_id:person.id,
+        user_id:person.email?profileByEmail.get(norm(person.email))?.id||null:null,
+        student_name:person.full_name,
+        student_email:person.email||null,
+        status:"pending",
+        checked_by:user.id
+      }));
+      const {error:submissionError}=await db.from("zoom_homework_submissions").insert(submissionRows);
+      if(submissionError)throw submissionError;
+      state.selectedHomeworkAssignment=assignmentId;
+      state.homeworkTitle=homeworkTitle;
+      state.homeworkInstructions="";
+      state.homeworkSampleFile=null;
+      state.homeworkSearch="";
+      if(state.homeworkSamplePreviewUrl)URL.revokeObjectURL(state.homeworkSamplePreviewUrl);
+      state.homeworkSamplePreviewUrl="";
+      await load();
+      state.selectedHomeworkAssignment=assignmentId;
+      state.tab="homework";
+      state.message="สร้างการบ้านบทที่ "+lessonNumber+" และรายชื่อนักเรียน "+submissionRows.length+" คนแล้ว";
+      state.messageError=false;
+      draw();
+    }catch(error){
+      if(assignmentId){
+        try{await db.from("zoom_homework_assignments").delete().eq("id",assignmentId);}catch{}
+      }
+      if(filePath){
+        try{await db.storage.from("homework-samples").remove([filePath]);}catch{}
+      }
+      state.message="สร้างการบ้านไม่สำเร็จ: "+(error.message||String(error));
+      state.messageError=true;
+      draw();
+    }finally{
+      state.homeworkBusy=false;
+    }
+  }
+  async function updateLessonHomeworkSubmission(id,submitted){
+    const row=state.homeworkSubmissions.find(x=>x.id===id);
+    if(!row)return;
+    const now=new Date().toISOString();
+    const {data,error}=await db.from("zoom_homework_submissions").update({
+      status:submitted?"submitted":"pending",
+      submitted_at:submitted?now:null,
+      checked_by:user.id,
+      checked_at:now
+    }).eq("id",id).select("id").maybeSingle();
+    if(error||!data){flash("บันทึกสถานะการส่งไม่สำเร็จ: "+(error?.message||"ไม่พบข้อมูลรายการ"),true);return;}
+    state.homeworkSubmissions=state.homeworkSubmissions.map(x=>x.id===id?{...x,status:submitted?"submitted":"pending",submitted_at:submitted?now:null,checked_by:user.id,checked_at:now}:x);
+    state.message="บันทึกสถานะ "+row.student_name+" แล้ว";
+    state.messageError=false;
+    draw();
   }
   async function createHomework(){
     const title=$("#za-homework-title",root)?.value.trim()||"การบ้านประจำบท";state.homeworkTitle=title;
