@@ -78,6 +78,12 @@
 
 .template-note{background:#fff7df;border:1px solid #f2e5b9;border-radius:14px;padding:13px;margin:12px 0;font-size:13px}
 .template-placeholder{border:1px dashed #9abdb0;border-radius:12px;background:#f8fcfa;padding:14px;color:#60766e}
+
+.lesson-topic-tabs{display:flex;gap:8px;align-items:center;overflow-x:auto;overscroll-behavior-x:contain;padding:10px;margin:12px 0 18px;background:var(--paper,#fff);border:1px solid var(--line);border-radius:15px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.lesson-topic-tabs a{flex:0 0 auto;display:inline-flex;align-items:center;min-height:38px;padding:7px 12px;border-radius:999px;background:var(--pale,#d8f1e9);color:var(--teal,#0f766e);font-size:13px;font-weight:800;text-decoration:none;white-space:nowrap}
+.lesson-topic-tabs a:hover,.lesson-topic-tabs a:focus-visible{background:var(--teal,#0f766e);color:#fff;outline:none}
+.lesson-topic{scroll-margin-top:84px}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.7.2/dist/hanzi-writer.min.js"></script>
 </head>
@@ -111,8 +117,18 @@
 <li>[เป้าหมายจากบทเรียนข้อ 4]</li>
 </ul>
 </section>
+<nav class="lesson-topic-tabs" aria-label="เลือกหัวข้อในบทเรียน">
+  <a href="#topic-sentences">一 · 句子 ประโยคหลัก</a>
+  <a href="#topic-conversations">二 · 会话 บทสนทนา</a>
+  <a href="#topic-substitution">三 · 替换与扩展 แทนคำ/ขยาย</a>
+  <a href="#topic-vocabulary">四 · 生词 คำศัพท์</a>
+  <a href="#phonetics">五 · 语音 สัทศาสตร์</a>
+  <a href="#exercises">六 · 练习 แบบฝึกหัด</a>
+  <a href="#topic-writing">✍️ ฝึกเขียน</a>
+</nav>
 
-<section class="panel">
+
+<section class="panel lesson-topic" id="topic-sentences">
 <h2>一 · 句子 Sentences | ประโยคหลัก</h2>
 <p class="sub">[หมายเลขประโยคและคำแนะนำตามหนังสือ]</p>
 <div class="grid">
@@ -127,7 +143,7 @@
 </div>
 </section>
 
-<section class="panel">
+<section class="panel lesson-topic" id="topic-conversations">
 <h2>二 · 会话 Conversations | บทสนทนา</h2>
 <p class="sub">[คำชี้แจงบทสนทนาจากหนังสือ]</p>
 <div class="dialogue">
@@ -140,7 +156,7 @@
 </div>
 </section>
 
-<section class="panel">
+<section class="panel lesson-topic" id="topic-substitution">
 <h2>三 · 替换与扩展 | การแทนคำและขยายประโยค</h2>
 <h3>替换 Substitution · การแทนคำ</h3>
 <div class="item">
@@ -156,7 +172,7 @@
 <!-- Repeat .item for each extension example from the PDF. -->
 </section>
 
-<section class="panel">
+<section class="panel lesson-topic" id="topic-vocabulary">
 <h2>四 · 生词 New Words | คำศัพท์ใหม่</h2>
 <p class="sub">แสดงคำศัพท์เฉพาะบทนี้ตามหนังสือ</p>
 <div class="grid">
@@ -174,7 +190,7 @@
 </div>
 </section>
 
-<section class="panel" id="phonetics">
+<section class="panel lesson-topic" id="phonetics">
 <h2>五 · 语音 Phonetics | สัทศาสตร์</h2>
 <p class="sub">ใช้ลำดับและรายละเอียด Pinyin ตาม PDF ของบทนี้เท่านั้น · การ์ดสัทศาสตร์ไม่แสดงอักษรจีน</p>
 
@@ -234,7 +250,7 @@
 <p class="audio-credit">ไฟล์เสียงต้องเป็นเสียงบันทึกภาษาจีนกลางที่ได้รับอนุญาต ตรวจสอบไฟล์และการออกเสียงทุกไฟล์ก่อนเผยแพร่ · ไม่ใช้ TTS อ่าน Pinyin เป็นชื่ออักษรภาษาอังกฤษ</p>
 </section>
 
-<section class="panel">
+<section class="panel lesson-topic" id="exercises">
 <h2>六 · 练习 Exercises | แบบฝึกหัด</h2>
 <p class="sub">คัดลอกแบบฝึกหัดจาก PDF บทนี้ตามลำดับเดิม ไม่เพิ่มข้อสอบใหม่แทนหนังสือ</p>
 <div class="book-exercise">
@@ -247,7 +263,7 @@
 </div>
 </section>
 
-<section class="panel">
+<section class="panel lesson-topic" id="topic-writing">
 <h2>✍️ ฝึกเขียนอักษรจีนด้วยมือ</h2>
 <p class="sub">ใช้นิ้วมือ เมาส์ หรือปากกาสัมผัสเขียนอักษรบนกระดาน แล้วล้างเพื่อฝึกใหม่ได้</p>
 <div class="writing">
