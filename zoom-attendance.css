@@ -38,7 +38,7 @@
 .za-rules b{display:block;font-size:18px;color:#2d714b}
 .za-rules small{font-size:9px;color:#738575}
 .za-import-form{display:grid;grid-template-columns:200px minmax(0,1fr);gap:10px;align-items:end}
-.za-import-form .za-help{grid-column:1/-1;margin:0}.za-file-status{grid-column:2/-1;margin:-3px 0 0;padding:8px 10px;border:1px dashed #bed5c3;border-radius:8px;background:#f5faf5;color:#28745d;font-size:10px;overflow-wrap:anywhere}.za-file-status:empty{display:none}
+.za-import-form .za-help{grid-column:1/-1;margin:0}.za-file-status{grid-column:2/-1;margin:-3px 0 0;padding:8px 10px;border:1px dashed #bed5c3;border-radius:8px;background:#f5faf5;color:#28745d;font-size:10px;overflow-wrap:anywhere}.za-file-status:empty{display:none}.za-drop-zone{grid-column:2/-1;display:grid;gap:3px;padding:10px 12px;border:1px dashed #a9cbb1;border-radius:9px;background:#f7fbf6;color:#3d7251;font-size:10px;line-height:1.5}.za-drop-zone small{color:#829589;font-size:9px}.za-drop-zone.drag-over{border-color:#28745d;background:#eaf6ed}.za-import-form input[type=file]{width:100%;max-width:100%;padding:9px;background:#fff;border:1px solid #d9e5db;border-radius:9px;color:#345641;font-size:11px}
 .za-file-label input{padding:7px}
 .za-help{font-size:9px;color:#8a978d;line-height:1.6}
 .za-preview{margin-top:18px}
@@ -66,5 +66,5 @@
 .za-note-input{min-width:140px}
 .za-homework-create .za-primary{white-space:nowrap}
 @media(max-width:850px){.za-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.za-header{flex-direction:column}.za-header-actions{align-self:flex-end}}
-@media(max-width:560px){.za-panel{padding:11px}.za-panel-head{flex-direction:column}.za-metrics{grid-template-columns:1fr 1fr}.za-rules{grid-template-columns:1fr}.za-import-form{grid-template-columns:1fr}.za-import-form .za-help,.za-file-status{grid-column:auto}.za-homework-create{align-items:stretch;flex-direction:column}.za-student-picker{min-width:0;width:100%}.za-search{width:100%;min-width:0}.za-header h1{font-size:20px}}
+@media(max-width:560px){.za-panel{padding:11px}.za-panel-head{flex-direction:column}.za-metrics{grid-template-columns:1fr 1fr}.za-rules{grid-template-columns:1fr}.za-import-form{grid-template-columns:1fr}.za-import-form .za-help,.za-file-status,.za-drop-zone{grid-column:auto}.za-homework-create{align-items:stretch;flex-direction:column}.za-student-picker{min-width:0;width:100%}.za-search{width:100%;min-width:0}.za-header h1{font-size:20px}}
 .za-raw-json{min-width:85px}.za-raw-json summary{font-size:9px;color:#28745d;cursor:pointer;font-weight:800}.za-raw-json pre{max-width:360px;max-height:240px;overflow:auto;white-space:pre-wrap;word-break:break-word;padding:8px;background:#f5f8f3;border-radius:8px;font-size:9px;color:#4c6552}
