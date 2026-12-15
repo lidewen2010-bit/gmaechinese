@@ -131,7 +131,7 @@
       return '<div class="test-history-row"><div><b>'+esc(cat?.name||x.category)+'</b><small>'+esc(x.score)+' / '+esc(x.max_score)+' คะแนน · '+escapeDate(x.completed_at)+'</small></div><strong>'+esc(x.percent)+'%</strong></div>';
     }).join("");
     return '<section class="test-history-panel"><div class="test-history-heading"><h2>ประวัติการทำแบบทดสอบ ('+s.attempts+' ครั้ง)</h2><span>'+s.completed+'/4 หมวดที่มีผลล่าสุด</span></div>'+
-      '<div class="test-progress-overview"><div><small>คะแนนเฉลี่ยจากผลล่าสุด "+CATEGORIES.length+" หมวด</small><b>'+s.avg+'%</b></div><div class="test-progress-track"><span style="width:'+s.avg+'%"></span></div></div>'+
+      '<div class="test-progress-overview"><div><small>คะแนนเฉลี่ยจากผลล่าสุด '+CATEGORIES.length+' หมวด</small><b>'+s.avg+'%</b></div><div class="test-progress-track"><span style="width:'+s.avg+'%"></span></div></div>'+
       (rows?'<div class="test-history-list">'+rows+'</div>':'<p class="test-empty-history">ยังไม่มีประวัติการสอบ</p>')+
       '<p class="test-save-note">เก็บประวัติแยกตามบัญชีผู้เรียนในเบราว์เซอร์นี้</p></section>';
   }
@@ -172,7 +172,7 @@
     const options=q.choices.map((choice,index)=>'<button type="button" class="test-answer-option" data-answer="'+index+'"><span class="test-answer-letter">'+String.fromCharCode(65+index)+'</span><span>'+esc(choice)+'</span></button>').join("");
     const audio=q.audio?'<div class="test-audio-box"><p>กดฟังเสียงภาษาจีน แล้วเลือกคำตอบ</p><button type="button" class="test-audio-button" data-test-audio="'+esc(q.audio)+'">🔊 ฟังเสียงตัวอย่าง</button></div>':'';
     const sentence=q.hanzi?'<div class="test-sentence-prompt"><strong lang="zh">'+esc(q.hanzi)+'</strong><small>'+esc(q.pinyin||"")+'</small></div>':'';
-    const readingPassage=q.passage?'<section class="test-reading-passage" aria-label="บทอ่านภาษาจีน"><div class="test-reading-label">阅读材料 · บทอ่าน</div><p lang="zh">'+esc(q.passage).replace(/\\n/g,"<br>")+"</p></section>":"";
+    const readingPassage=q.passage?'<section class="test-reading-passage" aria-label="บทอ่านภาษาจีน"><div class="test-reading-label">阅读材料 · บทอ่าน</div><p lang="zh">'+esc(q.passage).replace(/\r?\n/g,"<br>")+"</p></section>":"";
     root.innerHTML='<section class="test-taking-panel"><div class="test-taking-top"><button class="test-back-button" type="button" data-test-back>← กลับหน้าแบบทดสอบ</button><span>'+esc(CATEGORIES.find(c=>c.id===activeCategory)?.name)+'</span></div>'+
       '<div class="test-taking-meta"><span>ข้อ '+(questionIndex+1)+' / '+questions.length+'</span><span>บทที่ '+(lessonId==="lesson-01"?"1":"2")+'</span></div>'+
       '<div class="test-progress-track"><span style="width:'+Math.max(4,pct)+'%"></span></div>'+
