@@ -574,7 +574,7 @@ function progressLessonData(lessonId){
  const reviewNeeds=Object.values(review).filter(x=>x==="review").length;
  const reviewAssessed=reviewKnown+reviewNeeds;
  const tests=progressStorage("bird-assessment-history-v1-"+user.id,[]);
- const testRows=(Array.isArray(tests)?tests:[]).filter(x=>x.lesson_id===lessonId&&Number.isFinite(Number(x.percent)));
+ const testRows=(Array.isArray(tests)?tests:[]).filter(x=>x&&x.lesson_id===lessonId&&x.percent!==null&&x.percent!==undefined&&x.percent!==""&&Number.isFinite(Number(x.percent)));
  const games=progressStorage("bird-game-attempts-"+user.id,[]);
  const gameRows=(Array.isArray(games)?games:[]).filter(x=>x.lesson_id===lessonId);
  const speech=progressStorage("bird-speaking-history-v1-"+user.id,[]);
@@ -687,7 +687,9 @@ function renderProgress(){
  const lessonDenominator=selected==="all"?TOTAL_COURSE_LESSONS:1;
  const completedLessons=Math.min(lessonDenominator,completedIds.size);
  const courseProgress=lessonDenominator?Math.min(100,Math.round(completedLessons/lessonDenominator*100)):null;
- const courseAverage=courseRows.length?progressAverage(courseRows,x=>Number(x.max_score)>0?Number(x.score)/Number(x.max_score)*100:null):null;
+ const courseEarned=courseRows.reduce((n,x)=>n+Math.max(0,Number(x.score)||0),0);
+ const coursePossible=courseRows.reduce((n,x)=>n+Math.max(0,Number(x.max_score)||0),0);
+ const courseAverage=coursePossible?Math.round(courseEarned/coursePossible*100):null;
  const latestTest=progressLatestRow(allTestRows,"completed_at");
  const testAverage=progressAverage(allTestRows,x=>x.percent);
  const activityCount=allTestRows.length+allGameRows.length+allSpeechRows.length;
