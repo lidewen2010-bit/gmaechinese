@@ -108,7 +108,7 @@
         fetchAll("zoom_attendance_records","id,import_id,row_index,meeting_date,user_id,student_name,student_email,join_at,leave_at,raw_duration_minutes,eligible_seconds,match_method,raw_data,created_at","created_at",false),
         fetchAll("zoom_attendance_homework","id,meeting_date,user_id,homework_title,status,note,checked_by,checked_at","checked_at",false)
       ]);
-      state.students=students.filter(x=>x.role==="student");state.imports=imports;state.records=records;state.homework=homework;state.message="";
+      state.students=students.filter(x=>x.role==="student");state.imports=imports;state.records=records;state.homework=homework;if(state.imports.length&&!state.imports.some(x=>x.meeting_date===state.selectedDate))state.selectedDate=state.imports[0].meeting_date;state.message="";
     }catch(error){state.message="ยังโหลดข้อมูลไม่ได้: "+(error.message||String(error))+". ตรวจว่ารัน zoom-attendance-schema.sql ใน Supabase แล้ว";state.messageError=true;}
     finally{state.loading=false;draw();}
   }
@@ -240,7 +240,7 @@
     if(error){flash("บันทึกหมายเหตุไม่สำเร็จ: "+error.message,true);return;}
     await load();state.tab="homework";state.message="บันทึกหมายเหตุแล้ว";draw();
   }
-  function installStyle(){if(document.getElementById("zoom-attendance-style"))return;const link=document.createElement("link");link.id="zoom-attendance-style";link.rel="stylesheet";link.href="zoom-attendance.css?v=20261215-6";document.head.appendChild(link);}
+  function installStyle(){if(document.getElementById("zoom-attendance-style"))return;const link=document.createElement("link");link.id="zoom-attendance-style";link.rel="stylesheet";link.href="zoom-attendance.css?v=20261215-7";document.head.appendChild(link);}
   function mount(target,client,currentUser,currentProfile){
     root=target;db=client;user=currentUser;profile=currentProfile;
     if(!isStaff()){root.innerHTML='<section class="za-panel"><h2>ไม่มีสิทธิ์เข้าถึง</h2><p>เมนูนี้สำหรับบัญชีครูและผู้ดูแลระบบเท่านั้น</p></section>';return;}
