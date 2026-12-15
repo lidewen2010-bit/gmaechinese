@@ -1,0 +1,191 @@
+-- BIRD CHINESE AI — Zoom Attendance & Homework Migration
+-- Run once in Supabase SQL Editor after deploying the matching dashboard code.
+-- Uses the existing profiles table and teacher/admin role; no service_role key is needed in the browser.
+
+begin;
+
+-- Keep a searchable email on the existing profile row so Zoom CSV rows can be matched
+-- to the authenticated student account without exposing auth.users to the browser.
+alter table public.profiles add column if not exists email text;
+
+update public.profiles p
+set email = u.email
+from auth.users u
+where u.id = p.id
+  and (p.email is distinct from u.email);
+
+create index if not exists profiles_email_lower_idx
+  on public.profiles (lower(email))
+  where email is not null;
+
+-- Existing installs only allow student/teacher. Add admin as an explicit staff role.
+alter table public.profiles drop constraint if exists profiles_role_check;
+alter table public.profiles
+  add constraint profiles_role_check
+  check (role in ('student', 'teacher', 'admin'));
+
+create or replace function public.is_gmae_teacher()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1
+    from public.profiles
+    where id = auth.uid()
+      and role in ('teacher', 'admin')
+  );
+$$;
+
+-- Keep the profile email current when a member changes their Auth email.
+create or replace function public.sync_gmae_profile_email()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  update public.profiles
+  set email = new.email
+  where id = new.id;
+  return new;
+end;
+$$;
+
+drop trigger if exists on_gmae_auth_user_email_updated on auth.users;
+create trigger on_gmae_auth_user_email_updated
+after update of email on auth.users
+for each row
+when (old.email is distinct from new.email)
+execute procedure public.sync_gmae_profile_email();
+
+-- Preserve the existing profile creation behavior and include the email.
+create or replace function public.handle_new_gmae_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  insert into public.profiles (id, display_name, email)
+  values (
+    new.id,
+    coalesce(new.raw_user_meta_data ->> 'display_name', ''),
+    new.email
+  )
+  on conflict (id) do update
+    set email = excluded.email;
+  return new;
+end;
+$$;
+
+-- One batch per Zoom CSV file and class date.
+create table if not exists public.zoom_attendance_imports (
+  id uuid primary key default gen_random_uuid(),
+  meeting_date date not null,
+  file_name text not null,
+  imported_by uuid not null references auth.users(id) on delete restrict,
+  row_count integer not null default 0 check (row_count >= 0),
+  cutoff_time time not null default time '19:00',
+  pass_threshold_minutes integer not null default 30 check (pass_threshold_minutes > 0),
+  source_timezone text not null default 'Asia/Bangkok',
+  created_at timestamptz not null default now()
+);
+
+-- Every source row is retained for audit/raw reporting. Attendance summaries
+-- are calculated by merging a student's non-overlapping Zoom join/leave intervals.
+create table if not exists public.zoom_attendance_records (
+  id uuid primary key default gen_random_uuid(),
+  import_id uuid not null references public.zoom_attendance_imports(id) on delete cascade,
+  row_index integer not null check (row_index > 0),
+  meeting_date date not null,
+  user_id uuid references public.profiles(id) on delete set null,
+  student_name text not null default '',
+  student_email text,
+  join_at timestamptz,
+  leave_at timestamptz,
+  raw_duration_minutes numeric(10,2),
+  eligible_seconds integer not null default 0 check (eligible_seconds >= 0),
+  match_method text not null default 'unmatched'
+    check (match_method in ('email', 'name', 'manual', 'unmatched')),
+  raw_data jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now(),
+  unique (import_id, row_index)
+);
+
+create index if not exists zoom_attendance_imports_date_idx
+  on public.zoom_attendance_imports (meeting_date desc, created_at desc);
+
+create index if not exists zoom_attendance_records_date_user_idx
+  on public.zoom_attendance_records (meeting_date desc, user_id);
+
+create index if not exists zoom_attendance_records_import_idx
+  on public.zoom_attendance_records (import_id, row_index);
+
+-- Teacher/admin checklist for homework by class date and student.
+create table if not exists public.zoom_attendance_homework (
+  id uuid primary key default gen_random_uuid(),
+  meeting_date date not null,
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  homework_title text not null default 'การบ้านประจำบท',
+  status text not null default 'pending'
+    check (status in ('pending', 'submitted')),
+  note text not null default '',
+  checked_by uuid references auth.users(id) on delete set null,
+  checked_at timestamptz not null default now(),
+  unique (meeting_date, user_id, homework_title)
+);
+
+create index if not exists zoom_attendance_homework_date_idx
+  on public.zoom_attendance_homework (meeting_date desc, user_id);
+
+alter table public.zoom_attendance_imports enable row level security;
+alter table public.zoom_attendance_records enable row level security;
+alter table public.zoom_attendance_homework enable row level security;
+
+drop policy if exists "Zoom attendance imports: teacher admin only" on public.zoom_attendance_imports;
+create policy "Zoom attendance imports: teacher admin only"
+on public.zoom_attendance_imports
+for all to authenticated
+using (public.is_gmae_teacher())
+with check (public.is_gmae_teacher());
+
+drop policy if exists "Zoom attendance records: teacher admin only" on public.zoom_attendance_records;
+create policy "Zoom attendance records: teacher admin only"
+on public.zoom_attendance_records
+for all to authenticated
+using (public.is_gmae_teacher())
+with check (public.is_gmae_teacher());
+
+-- Students may read only their own attendance rows for the Learning Report.
+-- Insert/update/delete remain staff-only through the policy above.
+drop policy if exists "Zoom attendance records: student reads own" on public.zoom_attendance_records;
+create policy "Zoom attendance records: student reads own"
+on public.zoom_attendance_records
+for select to authenticated
+using (user_id = auth.uid());
+
+drop policy if exists "Zoom attendance homework: teacher admin only" on public.zoom_attendance_homework;
+create policy "Zoom attendance homework: teacher admin only"
+on public.zoom_attendance_homework
+for all to authenticated
+using (public.is_gmae_teacher())
+with check (public.is_gmae_teacher());
+
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.zoom_attendance_imports to authenticated;
+grant select, insert, update, delete on public.zoom_attendance_records to authenticated;
+grant select, insert, update, delete on public.zoom_attendance_homework to authenticated;
+grant select on public.profiles to authenticated;
+
+-- Keep student profile edits limited to display_name; email is used for Zoom identity matching.
+revoke update on public.profiles from authenticated;
+grant update (display_name) on public.profiles to authenticated;
+
+-- Promote only trusted staff manually in SQL Editor. Never expose role selection to students.
+-- update public.profiles set role = 'teacher' where email = 'teacher@example.com';
+-- update public.profiles set role = 'admin' where email = 'admin@example.com';
+
+commit;
