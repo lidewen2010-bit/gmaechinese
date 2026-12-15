@@ -154,7 +154,7 @@
   function drawDaily(){
     const imported=hasImport(state.selectedDate),d=summarize(state.selectedDate);
     const makeRow=x=>'<tr><td>'+esc(x.student?.display_name||x.student_name)+'</td><td>'+esc(x.student?.email||x.student_email||"—")+'</td><td>'+hhmm(x.rows.map(r=>r.join_at).filter(Boolean).sort()[0])+'</td><td>'+hhmm(x.latest?.leave_at)+'</td><td>'+durationLabel(x.seconds)+'</td><td>'+statusPill(x.passed)+'</td><td>'+(x.user_id?'<span class="za-pill pass">จับคู่แล้ว</span>':'<span class="za-pill fail">ยังไม่จับคู่</span>')+'</td></tr>';
-    const makeUnidentifiedRow=x=>{const key=x.rows[0]?.id||"";return '<tr><td><input class="za-identity-name" data-za-identity-name="'+esc(key)+'" value="'+esc(x.student_name||"")+'" aria-label="แก้ไขชื่อผู้เข้าร่วม"></td><td>'+esc(x.identityReason)+'</td><td>'+hhmm(x.rows.map(r=>r.join_at).filter(Boolean).sort()[0])+'</td><td>'+hhmm(x.latest?.leave_at)+'</td><td>'+durationLabel(x.seconds)+'</td><td>'+x.rows.length+'</td><td><button type="button" class="za-primary za-identity-verify" data-za-verify-identity="'+esc(key)+'">ยืนยันชื่อและคืนเข้ากลุ่มผ่าน/ไม่ผ่าน</button><small class="za-help">ระบบคำนวณผลตามเวลาเรียนจริง</small></td></tr>';};
+    const makeUnidentifiedRow=x=>{const key=x.rows[0]?.id||"";return '<tr><td><input class="za-identity-name" data-za-identity-name="'+esc(key)+'" value="'+esc(x.student_name||"")+'" readonly aria-label="ชื่อผู้เข้าร่วมที่ตรวจสอบแล้ว"></td><td>'+esc(x.identityReason)+'</td><td>'+hhmm(x.rows.map(r=>r.join_at).filter(Boolean).sort()[0])+'</td><td>'+hhmm(x.latest?.leave_at)+'</td><td>'+durationLabel(x.seconds)+'</td><td>'+x.rows.length+'</td><td><button type="button" class="za-link za-identity-edit" data-za-edit-identity="'+esc(key)+'">แก้ไขชื่อ</button><button type="button" class="za-primary za-identity-verify" data-za-verify-identity="'+esc(key)+'">ยืนยันชื่อและคืนเข้ากลุ่มผ่าน/ไม่ผ่าน</button><small class="za-help">ระบบคำนวณผลตามเวลาเรียนจริง</small></td></tr>';};
     return '<section class="za-panel"><div class="za-panel-head"><div><h2>สรุปรายวัน · '+dateLabel(state.selectedDate)+'</h2><p>แยกผู้เรียนที่ระบุชื่อได้ ผู้ไม่ผ่าน และผู้เข้าร่วมที่ไม่สามารถระบุตัวตนได้</p></div>'+dateControl()+'</div>'+
       (!imported?'<div class="za-warning">ยังไม่ได้นำเข้ารายงาน Zoom ของวันที่เลือก <button class="za-primary" data-za-goto="import">นำเข้าไฟล์</button></div>':"")+
       (imported&&!state.students.length?'<div class="za-warning">ยังไม่มีบัญชีนักเรียน (role = student) ในระบบ รายงานจะแสดงผู้เข้าร่วมจาก Zoom ตามชื่อและเวลา แต่ยังเชื่อมบัญชีหรือสรุปผู้ขาดเรียนตามทะเบียนไม่ได้</div>':"")+
@@ -207,7 +207,7 @@
     $("#za-member-search",root)?.addEventListener("input",e=>{const val=e.target.value,pos=e.target.selectionStart,top=window.scrollY;draw();const n=$("#za-member-search",root);if(n){n.value=val;n.focus();n.setSelectionRange(pos,pos);window.scrollTo(0,top);}});
     $("#za-raw-filter",root)?.addEventListener("change",e=>{state.filterRaw=e.target.value;draw();});
     root.querySelectorAll("[data-za-person]").forEach(b=>b.addEventListener("click",()=>{state.selectedStudent=b.dataset.zaPerson;state.tab="individual";draw();}));
-    root.querySelectorAll("[data-za-rematch]").forEach(b=>b.addEventListener("click",()=>rematch(b.dataset.zaRematch)));root.querySelectorAll("[data-za-verify-identity]").forEach(b=>b.addEventListener("click",()=>verifyIdentity(b.dataset.zaVerifyIdentity)));
+    root.querySelectorAll("[data-za-rematch]").forEach(b=>b.addEventListener("click",()=>rematch(b.dataset.zaRematch)));root.querySelectorAll("[data-za-edit-identity]").forEach(b=>b.addEventListener("click",()=>editIdentityName(b.dataset.zaEditIdentity,b)));root.querySelectorAll("[data-za-verify-identity]").forEach(b=>b.addEventListener("click",()=>verifyIdentity(b.dataset.zaVerifyIdentity)));
     root.querySelector("[data-za-create-homework]")?.addEventListener("click",createHomework);$("#za-homework-title",root)?.addEventListener("change",e=>{state.homeworkTitle=e.target.value.trim()||"การบ้านประจำบท";});
     root.querySelectorAll("[data-za-homework]").forEach(x=>x.addEventListener("change",()=>updateHomework(x.dataset.zaHomework,x.checked)));
     root.querySelectorAll("[data-za-save-note]").forEach(x=>x.addEventListener("click",()=>updateHomeworkNote(x.dataset.zaSaveNote)));
@@ -232,6 +232,15 @@
       state.preview=[];state.previewFile="";state.selectedFile=null;state.tab="daily";await load();state.message="นำเข้ารายงาน Zoom สำเร็จ "+count+" แถว";state.messageError=false;draw();
     }catch(error){if(batchId)try{await db.from("zoom_attendance_imports").delete().eq("id",batchId);}catch{}state.message="นำเข้าไม่สำเร็จ: "+(error.message||String(error));state.messageError=true;state.loading=false;draw();}
     finally{state.busy=false;}
+  }
+  function editIdentityName(recordId,button){
+    const input=root.querySelector('[data-za-identity-name="'+CSS.escape(recordId)+'"]');
+    if(!input)return;
+    input.readOnly=false;
+    input.focus();
+    input.select();
+    button.disabled=true;
+    button.textContent="กำลังแก้ไขชื่อ";
   }
   async function verifyIdentity(recordId){
     const record=state.records.find(x=>x.id===recordId);
@@ -291,7 +300,7 @@
     if(error){flash("บันทึกหมายเหตุไม่สำเร็จ: "+error.message,true);return;}
     await load();state.tab="homework";state.message="บันทึกหมายเหตุแล้ว";draw();
   }
-  function installStyle(){if(document.getElementById("zoom-attendance-style"))return;const link=document.createElement("link");link.id="zoom-attendance-style";link.rel="stylesheet";link.href="zoom-attendance.css?v=20261215-11";document.head.appendChild(link);}
+  function installStyle(){if(document.getElementById("zoom-attendance-style"))return;const link=document.createElement("link");link.id="zoom-attendance-style";link.rel="stylesheet";link.href="zoom-attendance.css?v=20261215-12";document.head.appendChild(link);}
   function mount(target,client,currentUser,currentProfile){
     root=target;db=client;user=currentUser;profile=currentProfile;
     if(!isStaff()){root.innerHTML='<section class="za-panel"><h2>ไม่มีสิทธิ์เข้าถึง</h2><p>เมนูนี้สำหรับบัญชีครูและผู้ดูแลระบบเท่านั้น</p></section>';return;}
