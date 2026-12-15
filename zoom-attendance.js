@@ -4,6 +4,7 @@
   const PASS_SECONDS = 30 * 60, ZONE = "Asia/Bangkok";
   let root = null, db = null, user = null, profile = null;
   let state = {tab:"overview",students:[],imports:[],records:[],homework:[],selectedDate:localDateString(),selectedStudent:"",homeworkTitle:"การบ้านประจำบท",preview:[],previewFile:"",previewError:"",message:"",messageError:false,loading:false,busy:false,filterRaw:"today"};
+  const $=(root,selector)=>root?.querySelector(selector)||null;
   const TABS=[["overview","ภาพรวมเข้าเรียน"],["import","นำเข้า Zoom"],["daily","สรุปรายวัน"],["individual","รายงานรายบุคคล"],["members","ประวัติผู้สมัครเรียน"],["raw","รายการดิบ"],["homework","ตรวจการบ้าน"]];
   const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const norm=v=>String(v??"").normalize("NFKC").trim().toLocaleLowerCase("th-TH").replace(/\s+/g," ");
