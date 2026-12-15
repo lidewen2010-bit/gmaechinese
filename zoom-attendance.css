@@ -82,3 +82,11 @@
 .za-roster-preview{margin:14px 0;padding:12px;border:1px solid #dce9dd;border-radius:12px;background:#fbfdf9}
 .za-roster-preview .za-panel-head{align-items:center}
 @media(max-width:720px){.za-member-actions{width:100%;justify-content:stretch}.za-member-actions>*{flex:1 1 100%}.za-member-actions .za-search{min-width:0;width:100%}.za-roster-preview{padding:9px}}
+
+/* Match the 11-column student application form */
+.za-roster-table table{min-width:1580px}
+.za-roster-preview .za-table-wrap table{min-width:1840px}
+.za-roster-table th,.za-roster-table td{white-space:normal;min-width:100px}
+.za-roster-table th:nth-child(1){min-width:170px}
+.za-roster-table th:nth-child(5),.za-roster-table th:nth-child(7){min-width:155px}
+.za-roster-table th:nth-child(8),.za-roster-table th:nth-child(10),.za-roster-table th:nth-child(11){min-width:190px}
