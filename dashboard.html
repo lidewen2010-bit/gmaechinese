@@ -457,6 +457,96 @@ footer{text-align:center;color:#8a9992;font-size:10px;padding:22px}
  .learning-report-header h1{font-size:19px}
 }
 
+
+/* Reference-matched compact Academic Nature report layout */
+.report-view{background:#fbf8ed}
+.report-view .shell{width:min(1480px,98%);grid-template-columns:190px minmax(0,1fr);gap:10px;margin:10px auto 24px}
+.report-view .sidebar{top:12px;border-radius:16px;padding:10px 8px;background:#fffdf5}
+.report-view .content{min-width:0}
+.report-view .learning-report-page{gap:8px}
+.report-view .learning-report-header{align-items:center;padding:2px 3px 4px}
+.report-view .learning-report-header h1{font-size:clamp(18px,1.65vw,23px);margin:1px 0 2px}
+.report-view .learning-report-header p{font-size:10px}
+.report-view .learning-report-header label{min-width:170px}
+.report-view .learning-report-overview{padding:10px 11px;border-radius:15px}
+.report-view .learning-report-section-head{margin-bottom:7px}
+.report-view .learning-report-section-head h2,.report-view .learning-panel-title h2{font-size:12px}
+.report-view .learning-metric-grid{gap:6px}
+.report-view .learning-metric-card{position:relative;display:flex;flex-direction:row;align-items:center;gap:8px;min-height:64px;padding:8px;border-radius:12px}
+.report-view .learning-metric-icon{display:grid;place-items:center;flex:0 0 25px;width:25px;height:25px;border-radius:8px;background:rgba(255,255,255,.72);font-size:17px;color:#28745d}
+.report-view .learning-metric-copy{display:grid;gap:2px;min-width:0}
+.report-view .learning-metric-card small{font-size:8px}
+.report-view .learning-metric-card strong{font-size:18px}
+.report-view .learning-metric-card .learning-metric-copy>span{font-size:7px}
+.report-view .learning-stat-grid{gap:6px}
+.report-view .learning-stat-card{display:flex;flex-direction:row;align-items:center;gap:8px;padding:7px 9px;border-radius:12px}
+.report-view .learning-stat-icon{flex:0 0 23px;width:23px;height:23px;display:grid;place-items:center;border-radius:50%;background:#edf7ef;color:#28745d;font-size:17px}
+.report-view .learning-stat-card>div{display:grid;gap:1px;min-width:0}
+.report-view .learning-stat-card small{font-size:8px}
+.report-view .learning-stat-card strong{font-size:15px;line-height:1.15}
+.report-view .learning-stat-card span{font-size:7px}
+.report-view .learning-report-grid{grid-template-columns:minmax(0,1fr) minmax(0,.92fr);gap:8px}
+.report-view .learning-report-panel{padding:10px 11px;border-radius:15px}
+.report-view .learning-report-panel .learning-panel-title{margin-bottom:7px}
+.report-view .learning-report-panel .learning-skill-chart{gap:7px}
+.report-view .learning-report-panel .learning-skill-top{font-size:9px}
+.report-view .learning-report-panel .learning-skill-track{height:7px}
+.report-view .learning-report-panel .learning-skill-row small{font-size:7px;line-height:1.3}
+.report-view .learning-report-panel .learning-chart-note{font-size:7px;line-height:1.4;margin:6px 0 0}
+.report-view .learning-report-panel .learning-recommendation{padding:7px 8px}
+.report-view .learning-report-panel .learning-recommendation b{font-size:9px}
+.report-view .learning-report-panel .learning-recommendation small{font-size:7px}
+.report-view .learning-report-panel .learning-recommendation button{font-size:8px;padding:6px 8px}
+.report-view .learning-report-bottom-grid{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:8px;align-items:stretch}
+.report-view .learning-assessment-list{gap:3px}
+.report-view .learning-assessment-row{grid-template-columns:minmax(0,1fr) auto auto;gap:6px;padding:6px 7px;border-radius:9px}
+.report-view .learning-assessment-row b{font-size:9px}
+.report-view .learning-assessment-row small{font-size:7px}
+.report-view .learning-assessment-row strong{font-size:12px}
+.report-view .learning-assessment-row span{font-size:7px}
+.report-view .learning-chapters-section{margin:0}
+.report-view .learning-chapters-section .section-title{margin:0 0 6px}
+.report-view .learning-chapters-section .section-title h2{font-size:12px}
+.report-view .learning-chapters-section .section-title p{font-size:7px}
+.report-view .learning-chapter-grid{grid-template-columns:1fr;gap:5px}
+.report-view .learning-chapter-card{padding:7px 8px;border-radius:10px;box-shadow:none}
+.report-view .learning-chapter-head{padding-bottom:5px;gap:5px}
+.report-view .learning-chapter-head span{font-size:7px;padding:2px 5px}
+.report-view .learning-chapter-head h3{font-size:13px;margin:2px 0 0}
+.report-view .learning-chapter-head small{font-size:7px;margin-top:1px}
+.report-view .learning-chapter-score strong{font-size:14px}
+.report-view .learning-chapter-score small{font-size:7px}
+.report-view .learning-chapter-progress-track{height:4px;margin:4px 0 0}
+.report-view .learning-chapter-list>div{grid-template-columns:85px minmax(0,1fr);gap:5px;padding:3px 0}
+.report-view .learning-chapter-list span,.report-view .learning-chapter-list b{font-size:7px}
+.report-view .learning-chapter-actions{gap:4px;margin-top:5px}
+.report-view .learning-chapter-actions button,.report-view .learning-chapter-actions a{font-size:7px;padding:4px 6px}
+.report-view .learning-data-note{font-size:7px;padding:7px 9px}
+@media(max-width:1100px){
+ .report-view .shell{grid-template-columns:170px minmax(0,1fr);gap:8px}
+ .report-view .learning-report-grid,.report-view .learning-report-bottom-grid{grid-template-columns:1fr 1fr}
+ .report-view .learning-metric-card{min-height:60px}
+}
+@media(max-width:820px){
+ .report-view .shell{grid-template-columns:145px minmax(0,1fr);width:99%;gap:7px}
+ .report-view .learning-metric-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .report-view .learning-report-grid,.report-view .learning-report-bottom-grid{grid-template-columns:1fr}
+}
+@media(max-width:720px){
+ .report-view .shell{display:block;width:100%;margin:0 auto 20px;padding:0 10px}
+ .report-view .sidebar{top:0}
+ .report-view .learning-report-header{align-items:stretch;flex-direction:column;gap:7px}
+ .report-view .learning-report-header label{min-width:0}
+ .report-view .learning-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .report-view .learning-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .report-view .learning-report-grid,.report-view .learning-report-bottom-grid{grid-template-columns:1fr}
+ .report-view .learning-chapter-grid{grid-template-columns:1fr}
+}
+@media(max-width:420px){
+ .report-view .learning-metric-grid,.report-view .learning-stat-grid{grid-template-columns:1fr 1fr}
+ .report-view .learning-metric-card strong{font-size:16px}
+}
+
 </style>
 </head>
 <body>
@@ -713,7 +803,8 @@ function renderProgress(){
   ["คะแนนเฉลี่ยบทเรียน",courseAverage===null?"—":Math.round(courseAverage)+"% ",courseRows.length?"คำนวณจากคะแนนบทเรียนใน Supabase":"ยังไม่มีคะแนนบทเรียน"],
   ["กิจกรรมที่บันทึก",String(activityCount)+" ครั้ง","แบบทดสอบ "+allTestRows.length+" · เกม "+allGameRows.length+" · ฝึกพูด "+allSpeechRows.length]
  ];
- const metricHtml=metricCards.map((x,i)=>'<article class="learning-metric-card tone-'+i+'"><small>'+x[0]+'</small><strong>'+x[1]+'</strong><span>'+x[2]+'</span></article>').join("");
+ const metricIcons=["▣","🏆","▥","★","▦"];
+ const metricHtml=metricCards.map((x,i)=>'<article class="learning-metric-card tone-'+i+'"><span class="learning-metric-icon" aria-hidden="true">'+metricIcons[i]+'</span><div class="learning-metric-copy"><small>'+x[0]+'</small><strong>'+x[1]+'</strong><span>'+x[2]+'</span></div></article>').join("");
  const filterOptions='<option value="all" '+(selected==="all"?"selected":"")+'>ภาพรวมทุกบท</option>'+lessons.map(l=>'<option value="'+l.id+'" '+(selected===l.id?"selected":"")+'>'+"บทที่ "+Number(l.number)+" · "+escapeHTML(l.title)+'</option>').join("");
  const statistics=[
   ["เวลาเรียนสะสม","—","ระบบยังไม่มีตัวบันทึกเวลาเรียน"],
@@ -721,7 +812,8 @@ function renderProgress(){
   ["จำนวนแบบทดสอบ",allTestRows.length+" ครั้ง","จำนวนครั้งที่มีผลบันทึกในอุปกรณ์นี้"],
   ["วันที่มีกิจกรรม",activeDays+" วัน","นับจากวันและเวลาของกิจกรรมที่บันทึกได้"]
  ];
- const statsHtml=statistics.map((x,i)=>'<article class="learning-stat-card stat-'+i+'"><small>'+x[0]+'</small><strong>'+x[1]+'</strong><span>'+x[2]+'</span></article>').join("");
+ const statIcons=["◷","↔","☑","∿"];
+ const statsHtml=statistics.map((x,i)=>'<article class="learning-stat-card stat-'+i+'"><span class="learning-stat-icon" aria-hidden="true">'+statIcons[i]+'</span><div><small>'+x[0]+'</small><strong>'+x[1]+'</strong><span>'+x[2]+'</span></div></article>').join("");
  const skillsHtml=progressSkillRows(chapterData).map(progressBar).join("");
  const allCategoryKeys=["vocabulary","sentences","listening","conversation"];
  const latestByCategory={};
@@ -734,9 +826,6 @@ function renderProgress(){
   {label:"การพูด 口语",item:latestSpeech,score:latestSpeech?Number(latestSpeech.score):null,source:"Speech Recognition · คะแนนความตรงกันของข้อความ"},
   {label:"การอ่าน 阅读",item:null,score:null,source:"ระบบยังไม่มีแบบทดสอบการอ่านแยก"},
   {label:"การเขียน 写作",item:latestWriting,score:latestWriting?Math.round(Number(latestWriting.score)/Number(latestWriting.max_score)*100):null,source:latestWriting?"เกมฝึกเขียน · ไม่ใช่คะแนนสอบมาตรฐาน":"ยังไม่มีผลเกมฝึกเขียน"},
-  {label:"คำศัพท์ 词汇",item:latestByCategory.vocabulary,score:latestByCategory.vocabulary?Number(latestByCategory.vocabulary.percent):null,source:"แบบทดสอบคำศัพท์"},
-  {label:"ประโยค 句子",item:latestByCategory.sentences,score:latestByCategory.sentences?Number(latestByCategory.sentences.percent):null,source:"แบบทดสอบประโยค"},
-  {label:"บทสนทนา 会话",item:latestByCategory.conversation,score:latestByCategory.conversation?Number(latestByCategory.conversation.percent):null,source:"แบบทดสอบบทสนทนา"}
  ];
  const assessmentHtml=assessmentRows.map(x=>{
   const has=x.score!==null&&x.score!==undefined&&x.score!==""&&Number.isFinite(Number(x.score));
@@ -754,9 +843,9 @@ function renderProgress(){
   '<section class="learning-stat-grid">'+statsHtml+'</section>'+
   '<div class="learning-report-grid"><section class="learning-report-panel"><div class="learning-panel-title"><div><h2>ความก้าวหน้าทักษะ (%)</h2><p>แสดงเฉพาะทักษะที่มีผลบันทึกจริง · ไม่มีข้อมูลจะแสดงเป็น “—”</p></div></div><div class="learning-skill-chart">'+skillsHtml+'</div><p class="learning-chart-note">คะแนนการพูดคำนวณจาก Speech Recognition และคะแนนการเขียนมาจากเกมฝึกเขียน ไม่ใช่การประเมินโดยผู้ตรวจข้อสอบ ส่วนทักษะการอ่านยังไม่มีแบบทดสอบแยกในระบบ</p></section>'+
   '<section class="learning-report-panel learning-advice-panel"><div class="learning-panel-title"><div><h2>💡 คำแนะนำการเรียนรู้</h2><p>แนะนำจากข้อมูลคำศัพท์ แบบทดสอบ และกิจกรรมที่บันทึกไว้</p></div></div><div class="learning-recommendations">'+(recommendations.length?recommendations.map(x=>'<article class="learning-recommendation"><div><b>'+escapeHTML(x.title)+'</b><small>'+escapeHTML(x.detail)+'</small></div><button type="button" data-progress-open="'+escapeHTML(x.view)+'" data-lesson-id="'+escapeHTML(x.lessonId)+'">'+escapeHTML(x.button)+'</button></article>').join(""):'<div class="learning-no-recommendation">ยังไม่มีคำแนะนำเฉพาะจากข้อมูลปัจจุบัน ลองทำกิจกรรมในบทเรียนที่เปิดให้เรียน</div>')+'</div></section></div>'+
-  '<section class="learning-report-panel learning-test-detail"><div class="learning-panel-title"><div><h2>ผลแบบทดสอบและกิจกรรมแยกตามทักษะ</h2><p>คะแนนล่าสุดและแหล่งที่มาของผล · กิจกรรมที่ไม่ใช่ข้อสอบจะแจ้งไว้ชัดเจน</p></div><button type="button" class="learning-text-link" data-progress-open="tests" data-lesson-id="'+escapeHTML(selected==="all"?(lessons[0]?.id||"lesson-01"):selected)+'">ไปหน้าแบบทดสอบ →</button></div><div class="learning-assessment-list">'+assessmentHtml+'</div><p class="learning-chart-note">แบบทดสอบที่มีอยู่ในระบบปัจจุบัน ได้แก่ คำศัพท์ ประโยค การฟัง และบทสนทนา · การอ่านยังไม่มีหมวดประเมินแยก · การเขียนแสดงผลจากเกมฝึกเขียน</p></section>'+
-  '<section class="learning-chapters-section"><div class="section-title"><div><h2>ความก้าวหน้าแยกตามบทเรียน</h2><p>ดูผลคะแนน คำศัพท์ แบบทดสอบ เกม และฝึกพูด พร้อมเข้าสู่กิจกรรมในแต่ละบท</p></div></div><div class="learning-chapter-grid">'+chapterHtml+'</div></section>'+
-  '<p class="learning-data-note">ข้อมูลจาก Supabase ใช้เฉพาะบัญชีที่เข้าสู่ระบบ ส่วนประวัติแบบทดสอบ เกม คำศัพท์ และฝึกพูดเก็บในเบราว์เซอร์นี้โดยแยกตามบัญชี จึงคงอยู่เมื่อกลับมาเข้าสู่ระบบบนอุปกรณ์เดิม แต่ยังไม่ซิงค์ข้ามอุปกรณ์ · ระบบยังไม่ได้บันทึกเวลาเรียนเป็นชั่วโมง</p>'+
+  '<div class="learning-report-bottom-grid"><section class="learning-report-panel learning-test-detail"><div class="learning-panel-title"><div><h2>ผลแบบทดสอบและกิจกรรมแยกตามทักษะ</h2><p>คะแนนล่าสุดและแหล่งที่มาของผล · กิจกรรมที่ไม่ใช่ข้อสอบจะแจ้งไว้ชัดเจน</p></div><button type="button" class="learning-text-link" data-progress-open="tests" data-lesson-id="'+escapeHTML(selected==="all"?(lessons[0]?.id||"lesson-01"):selected)+'">ไปหน้าแบบทดสอบ →</button></div><div class="learning-assessment-list">'+assessmentHtml+'</div><p class="learning-chart-note">แบบทดสอบที่มีอยู่ในระบบปัจจุบัน ได้แก่ คำศัพท์ ประโยค การฟัง และบทสนทนา · การอ่านยังไม่มีหมวดประเมินแยก · การเขียนแสดงผลจากเกมฝึกเขียน</p></section>'+
+  '<section class="learning-chapters-section learning-report-panel"><div class="section-title"><div><h2>ความก้าวหน้าแยกตามบทเรียน</h2><p>ดูผลคะแนน คำศัพท์ แบบทดสอบ เกม และฝึกพูด พร้อมเข้าสู่กิจกรรมในแต่ละบท</p></div></div><div class="learning-chapter-grid">'+chapterHtml+'</div></section>'+
+  '</div><p class="learning-data-note">ข้อมูลจาก Supabase ใช้เฉพาะบัญชีที่เข้าสู่ระบบ ส่วนประวัติแบบทดสอบ เกม คำศัพท์ และฝึกพูดเก็บในเบราว์เซอร์นี้โดยแยกตามบัญชี จึงคงอยู่เมื่อกลับมาเข้าสู่ระบบบนอุปกรณ์เดิม แต่ยังไม่ซิงค์ข้ามอุปกรณ์ · ระบบยังไม่ได้บันทึกเวลาเรียนเป็นชั่วโมง</p>'+
  '</div>';
 }
 function renderProfile(){
