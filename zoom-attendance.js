@@ -88,8 +88,8 @@
       return {row_index:i+1,meeting_date:date,user_id:student?.id||null,student_name:name||studentName(student),student_email:email||student?.email||null,join_at:join?.toISOString()||null,leave_at:leave?.toISOString()||null,raw_duration_minutes:rawDuration===null?null:Number(rawDuration.toFixed(2)),eligible_seconds:eligible,match_method:method,raw_data:raw};
     });
   }
-  function classifyZoomIdentity(name,email,userId){
-    if(userId || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email||"").trim()))return {unidentifiable:false,identityReason:""};
+  function classifyZoomIdentity(name,email,userId,identityVerified){
+    if(userId || identityVerified || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email||"").trim()))return {unidentifiable:false,identityReason:""};
     const value=String(name||"").normalize("NFKC").replace(/[\u200B-\u200D\uFEFF]/g,"").trim();
     const n=value.toLocaleLowerCase("en-US").replace(/\s+/g," ");
     if(!n)return {unidentifiable:true,identityReason:"ไม่ได้ระบุชื่อ"};
@@ -111,8 +111,8 @@
   function mergedSeconds(rows){const a=rows.map(intervalOf).filter(Boolean).sort((x,y)=>x[0]-y[0]);if(!a.length)return 0;let s=a[0][0],e=a[0][1],total=0;for(let i=1;i<a.length;i++){if(a[i][0]<=e)e=Math.max(e,a[i][1]);else{total+=e-s;s=a[i][0];e=a[i][1];}}total+=e-s;return Math.max(0,Math.floor(total/1000));}
   function summarize(date){
     const rows=state.records.filter(r=>r.meeting_date===date),groups=new Map();
-    rows.forEach(r=>{const identity=norm(r.student_name)||norm(r.student_email)||r.id;const k=r.user_id||"unmatched:"+identity;if(!groups.has(k))groups.set(k,{key:k,user_id:r.user_id||null,student_name:r.student_name,student_email:r.student_email,rows:[]});groups.get(k).rows.push(r);});
-    const summaries=[...groups.values()].map(g=>{const seconds=mergedSeconds(g.rows),latest=g.rows.slice().sort((a,b)=>new Date(b.leave_at||b.join_at||0)-new Date(a.leave_at||a.join_at||0))[0],identity=classifyZoomIdentity(g.student_name,g.student_email,g.user_id);return {...g,student:state.students.find(p=>p.id===g.user_id)||null,seconds,minutes:Math.floor(seconds/60),passed:seconds>=PASS_SECONDS,latest,unmatched:!g.user_id,...identity};});
+    rows.forEach(r=>{const identity=norm(r.student_name)||norm(r.student_email)||r.id;const k=r.user_id||"unmatched:"+String(r.import_id||"")+":"+identity;if(!groups.has(k))groups.set(k,{key:k,user_id:r.user_id||null,student_name:r.student_name,student_email:r.student_email,identity_verified:!!r.identity_verified,rows:[]});const group=groups.get(k);group.identity_verified=group.identity_verified||!!r.identity_verified;group.rows.push(r);});
+    const summaries=[...groups.values()].map(g=>{const seconds=mergedSeconds(g.rows),latest=g.rows.slice().sort((a,b)=>new Date(b.leave_at||b.join_at||0)-new Date(a.leave_at||a.join_at||0))[0],identity=classifyZoomIdentity(g.student_name,g.student_email,g.user_id,g.identity_verified);return {...g,student:state.students.find(p=>p.id===g.user_id)||null,seconds,minutes:Math.floor(seconds/60),passed:seconds>=PASS_SECONDS,latest,unmatched:!g.user_id,...identity};});
     const matched=new Set(summaries.filter(x=>x.user_id).map(x=>x.user_id));
     const unidentifiable=summaries.filter(x=>x.unidentifiable);
     const identifiable=summaries.filter(x=>!x.unidentifiable);
@@ -126,7 +126,7 @@
       const [students,imports,records,homework]=await Promise.all([
         fetchAll("profiles","id,display_name,email,role,created_at","created_at",true),
         fetchAll("zoom_attendance_imports","id,meeting_date,file_name,imported_by,row_count,cutoff_time,pass_threshold_minutes,source_timezone,created_at","created_at",false),
-        fetchAll("zoom_attendance_records","id,import_id,row_index,meeting_date,user_id,student_name,student_email,join_at,leave_at,raw_duration_minutes,eligible_seconds,match_method,raw_data,created_at","created_at",false),
+        fetchAll("zoom_attendance_records","id,import_id,row_index,meeting_date,user_id,student_name,student_email,join_at,leave_at,raw_duration_minutes,eligible_seconds,match_method,raw_data,identity_verified,identity_verified_by,identity_verified_at,created_at","created_at",false),
         fetchAll("zoom_attendance_homework","id,meeting_date,user_id,homework_title,status,note,checked_by,checked_at","checked_at",false)
       ]);
       state.students=students.filter(x=>x.role==="student");state.imports=imports;state.records=records;state.homework=homework;if(state.imports.length&&!state.imports.some(x=>x.meeting_date===state.selectedDate))state.selectedDate=state.imports[0].meeting_date;state.message="";
@@ -154,14 +154,14 @@
   function drawDaily(){
     const imported=hasImport(state.selectedDate),d=summarize(state.selectedDate);
     const makeRow=x=>'<tr><td>'+esc(x.student?.display_name||x.student_name)+'</td><td>'+esc(x.student?.email||x.student_email||"—")+'</td><td>'+hhmm(x.rows.map(r=>r.join_at).filter(Boolean).sort()[0])+'</td><td>'+hhmm(x.latest?.leave_at)+'</td><td>'+durationLabel(x.seconds)+'</td><td>'+statusPill(x.passed)+'</td><td>'+(x.user_id?'<span class="za-pill pass">จับคู่แล้ว</span>':'<span class="za-pill fail">ยังไม่จับคู่</span>')+'</td></tr>';
-    const makeUnidentifiedRow=x=>'<tr><td>'+esc(x.student_name||"ไม่ระบุชื่อ")+'</td><td>'+esc(x.identityReason)+'</td><td>'+hhmm(x.rows.map(r=>r.join_at).filter(Boolean).sort()[0])+'</td><td>'+hhmm(x.latest?.leave_at)+'</td><td>'+durationLabel(x.seconds)+'</td><td>'+x.rows.length+'</td></tr>';
+    const makeUnidentifiedRow=x=>{const key=x.rows[0]?.id||"";return '<tr><td><input class="za-identity-name" data-za-identity-name="'+esc(key)+'" value="'+esc(x.student_name||"")+'" aria-label="แก้ไขชื่อผู้เข้าร่วม"></td><td>'+esc(x.identityReason)+'</td><td>'+hhmm(x.rows.map(r=>r.join_at).filter(Boolean).sort()[0])+'</td><td>'+hhmm(x.latest?.leave_at)+'</td><td>'+durationLabel(x.seconds)+'</td><td>'+x.rows.length+'</td><td><button type="button" class="za-primary za-identity-verify" data-za-verify-identity="'+esc(key)+'">ยืนยันชื่อและคืนเข้ากลุ่มผ่าน/ไม่ผ่าน</button><small class="za-help">ระบบคำนวณผลตามเวลาเรียนจริง</small></td></tr>';};
     return '<section class="za-panel"><div class="za-panel-head"><div><h2>สรุปรายวัน · '+dateLabel(state.selectedDate)+'</h2><p>แยกผู้เรียนที่ระบุชื่อได้ ผู้ไม่ผ่าน และผู้เข้าร่วมที่ไม่สามารถระบุตัวตนได้</p></div>'+dateControl()+'</div>'+
       (!imported?'<div class="za-warning">ยังไม่ได้นำเข้ารายงาน Zoom ของวันที่เลือก <button class="za-primary" data-za-goto="import">นำเข้าไฟล์</button></div>':"")+
       (imported&&!state.students.length?'<div class="za-warning">ยังไม่มีบัญชีนักเรียน (role = student) ในระบบ รายงานจะแสดงผู้เข้าร่วมจาก Zoom ตามชื่อและเวลา แต่ยังเชื่อมบัญชีหรือสรุปผู้ขาดเรียนตามทะเบียนไม่ได้</div>':"")+
       '<div class="za-summary-counts"><span>ผ่านเกณฑ์เวลา <b>'+d.passed.length+'</b></span><span>เวลาไม่ถึงเกณฑ์ <b>'+d.notPassed.length+'</b></span><span>ไม่แสดงตน <b>'+(imported?(state.students.length?d.absent.length:"—"):"—")+'</b></span><span>ระบุตัวตนไม่ได้ <b>'+d.unidentifiable.length+'</b></span></div>'+
       '<h3 id="za-passed-list">รายชื่อผู้เข้าร่วมที่ระบุชื่อได้และมีเวลาเรียนตั้งแต่ 30 นาที</h3>'+(d.passed.length?'<div class="za-table-wrap"><table><thead><tr><th>ชื่อ</th><th>อีเมล</th><th>เข้าแรก</th><th>ออกล่าสุด</th><th>เวลาเรียน</th><th>ผลเวลา</th><th>บัญชี</th></tr></thead><tbody>'+d.passed.map(makeRow).join("")+'</tbody></table></div>':'<div class="za-empty">ยังไม่มีผู้เข้าร่วมที่ผ่านเกณฑ์เวลา</div>')+
       '<h3 id="za-not-passed-list">รายชื่อผู้เข้าร่วมที่ระบุชื่อได้แต่เวลาเรียนไม่ถึง 30 นาที</h3>'+(d.notPassed.length?'<div class="za-table-wrap"><table><thead><tr><th>ชื่อ</th><th>อีเมล</th><th>เข้าแรก</th><th>ออกล่าสุด</th><th>เวลาเรียน</th><th>ผลเวลา</th><th>บัญชี</th></tr></thead><tbody>'+d.notPassed.map(makeRow).join("")+'</tbody></table></div>':'<div class="za-empty">ไม่มีรายชื่อในกลุ่มนี้</div>')+
-      '<h3 id="za-unidentifiable-list">รายชื่อผู้เข้าร่วมที่ไม่สามารถระบุตัวตนได้</h3><p class="za-help">เช่น ใช้ตัวเลข ชื่ออุปกรณ์/รุ่นโทรศัพท์ หรือชื่อทั่วไปอย่าง user ระบบแยกไว้ต่างหากและไม่นับเป็นผู้เรียนผ่านหรือไม่ผ่าน</p>'+(d.unidentifiable.length?'<div class="za-table-wrap"><table><thead><tr><th>ชื่อที่แสดงใน Zoom</th><th>เหตุผลที่จัดกลุ่ม</th><th>เข้าแรก</th><th>ออกล่าสุด</th><th>เวลาใน Zoom หลัง 19:00</th><th>จำนวนแถว</th></tr></thead><tbody>'+d.unidentifiable.map(makeUnidentifiedRow).join("")+'</tbody></table></div>':'<div class="za-empty">ไม่มีผู้เข้าร่วมที่ถูกจัดอยู่ในกลุ่มนี้</div>')+
+      '<h3 id="za-unidentifiable-list">รายชื่อผู้เข้าร่วมที่ไม่สามารถระบุตัวตนได้</h3><p class="za-help">เช่น ใช้ตัวเลข ชื่ออุปกรณ์/รุ่นโทรศัพท์ หรือชื่อทั่วไปอย่าง user ระบบแยกไว้ต่างหากและไม่นับเป็นผู้เรียนผ่านหรือไม่ผ่าน</p>'+(d.unidentifiable.length?'<div class="za-table-wrap"><table><thead><tr><th>ชื่อที่แสดงใน Zoom</th><th>เหตุผลที่จัดกลุ่ม</th><th>เข้าแรก</th><th>ออกล่าสุด</th><th>เวลาใน Zoom หลัง 19:00</th><th>จำนวนแถว</th><th>แก้ไขและยืนยัน</th></tr></thead><tbody>'+d.unidentifiable.map(makeUnidentifiedRow).join("")+'</tbody></table></div>':'<div class="za-empty">ไม่มีผู้เข้าร่วมที่ถูกจัดอยู่ในกลุ่มนี้</div>')+
       '<h3>รายชื่อนักเรียนที่ไม่แสดงตน (ตรวจจากทะเบียนนักเรียน)</h3>'+(imported&&state.students.length?(d.absent.length?'<div class="za-table-wrap"><table><thead><tr><th>ชื่อผู้สมัครเรียน</th><th>อีเมล</th><th>สถานะ</th></tr></thead><tbody>'+d.absent.map(p=>'<tr><td>'+esc(studentName(p))+'</td><td>'+esc(p.email||"—")+'</td><td><span class="za-pill fail">ไม่พบใน Zoom</span></td></tr>').join("")+'</tbody></table></div>':'<div class="za-empty">ไม่มีผู้ขาดเรียน</div>'):'<div class="za-empty">'+(imported?"ยังไม่มีบัญชีนักเรียนให้ตรวจการขาดเรียน":"รอนำเข้ารายงาน")+'</div>')+'</section>';
   }
   function drawIndividual(){
@@ -207,7 +207,7 @@
     $("#za-member-search",root)?.addEventListener("input",e=>{const val=e.target.value,pos=e.target.selectionStart,top=window.scrollY;draw();const n=$("#za-member-search",root);if(n){n.value=val;n.focus();n.setSelectionRange(pos,pos);window.scrollTo(0,top);}});
     $("#za-raw-filter",root)?.addEventListener("change",e=>{state.filterRaw=e.target.value;draw();});
     root.querySelectorAll("[data-za-person]").forEach(b=>b.addEventListener("click",()=>{state.selectedStudent=b.dataset.zaPerson;state.tab="individual";draw();}));
-    root.querySelectorAll("[data-za-rematch]").forEach(b=>b.addEventListener("click",()=>rematch(b.dataset.zaRematch)));
+    root.querySelectorAll("[data-za-rematch]").forEach(b=>b.addEventListener("click",()=>rematch(b.dataset.zaRematch)));root.querySelectorAll("[data-za-verify-identity]").forEach(b=>b.addEventListener("click",()=>verifyIdentity(b.dataset.zaVerifyIdentity)));
     root.querySelector("[data-za-create-homework]")?.addEventListener("click",createHomework);$("#za-homework-title",root)?.addEventListener("change",e=>{state.homeworkTitle=e.target.value.trim()||"การบ้านประจำบท";});
     root.querySelectorAll("[data-za-homework]").forEach(x=>x.addEventListener("change",()=>updateHomework(x.dataset.zaHomework,x.checked)));
     root.querySelectorAll("[data-za-save-note]").forEach(x=>x.addEventListener("click",()=>updateHomeworkNote(x.dataset.zaSaveNote)));
@@ -232,6 +232,34 @@
       state.preview=[];state.previewFile="";state.selectedFile=null;state.tab="daily";await load();state.message="นำเข้ารายงาน Zoom สำเร็จ "+count+" แถว";state.messageError=false;draw();
     }catch(error){if(batchId)try{await db.from("zoom_attendance_imports").delete().eq("id",batchId);}catch{}state.message="นำเข้าไม่สำเร็จ: "+(error.message||String(error));state.messageError=true;state.loading=false;draw();}
     finally{state.busy=false;}
+  }
+  async function verifyIdentity(recordId){
+    const record=state.records.find(x=>x.id===recordId);
+    if(!record){flash("ไม่พบรายการที่ต้องการแก้ไข กรุณารีเฟรชข้อมูล",true);return;}
+    const input=root.querySelector('[data-za-identity-name="'+CSS.escape(recordId)+'"]');
+    const correctedName=String(input?.value||"").trim();
+    if(!correctedName){flash("กรุณากรอกชื่อผู้เรียนที่ตรวจสอบได้ก่อนยืนยัน",true);return;}
+    const related=state.records.filter(x=>x.import_id===record.import_id&&x.meeting_date===record.meeting_date&&norm(x.student_name)===norm(record.student_name));
+    const ids=related.map(x=>x.id);
+    if(!ids.length){flash("ไม่พบแถวข้อมูล Zoom ที่เกี่ยวข้อง",true);return;}
+    const verifiedAt=new Date().toISOString();
+    const {data,error}=await db.from("zoom_attendance_records").update({
+      student_name:correctedName,
+      identity_verified:true,
+      identity_verified_by:user.id,
+      identity_verified_at:verifiedAt
+    }).in("id",ids).select("id");
+    if(error){flash("บันทึกชื่อและยืนยันตัวตนไม่สำเร็จ: "+error.message,true);return;}
+    if(!data||data.length!==ids.length){flash("บันทึกได้ไม่ครบทุกแถว กรุณารีเฟรชและตรวจสิทธิ์ครู/admin",true);return;}
+    const idSet=new Set(ids);
+    state.records=state.records.map(x=>idSet.has(x.id)?{...x,student_name:correctedName,identity_verified:true,identity_verified_by:user.id,identity_verified_at:verifiedAt}:x);
+    const seconds=mergedSeconds(related),passed=seconds>=PASS_SECONDS;
+    state.tab="daily";
+    state.message="ยืนยันชื่อ “"+correctedName+"” แล้ว และนำกลับเข้ากลุ่ม "+(passed?"ผ่านเกณฑ์":"ไม่ผ่านเกณฑ์")+" ("+durationLabel(seconds)+")";
+    state.messageError=false;
+    draw();
+    const target=passed?"#za-passed-list":"#za-not-passed-list";
+    $(target,root)?.scrollIntoView({behavior:"smooth",block:"start"});
   }
   async function rematch(id){
     const select=root.querySelector('[data-za-match="'+CSS.escape(id)+'"]'),uid=select?.value||null,record=state.records.find(x=>x.id===id);if(!record)return;
@@ -263,7 +291,7 @@
     if(error){flash("บันทึกหมายเหตุไม่สำเร็จ: "+error.message,true);return;}
     await load();state.tab="homework";state.message="บันทึกหมายเหตุแล้ว";draw();
   }
-  function installStyle(){if(document.getElementById("zoom-attendance-style"))return;const link=document.createElement("link");link.id="zoom-attendance-style";link.rel="stylesheet";link.href="zoom-attendance.css?v=20261215-10";document.head.appendChild(link);}
+  function installStyle(){if(document.getElementById("zoom-attendance-style"))return;const link=document.createElement("link");link.id="zoom-attendance-style";link.rel="stylesheet";link.href="zoom-attendance.css?v=20261215-11";document.head.appendChild(link);}
   function mount(target,client,currentUser,currentProfile){
     root=target;db=client;user=currentUser;profile=currentProfile;
     if(!isStaff()){root.innerHTML='<section class="za-panel"><h2>ไม่มีสิทธิ์เข้าถึง</h2><p>เมนูนี้สำหรับบัญชีครูและผู้ดูแลระบบเท่านั้น</p></section>';return;}
