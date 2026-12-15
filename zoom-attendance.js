@@ -92,7 +92,7 @@
   function mergedSeconds(rows){const a=rows.map(intervalOf).filter(Boolean).sort((x,y)=>x[0]-y[0]);if(!a.length)return 0;let s=a[0][0],e=a[0][1],total=0;for(let i=1;i<a.length;i++){if(a[i][0]<=e)e=Math.max(e,a[i][1]);else{total+=e-s;s=a[i][0];e=a[i][1];}}total+=e-s;return Math.max(0,Math.floor(total/1000));}
   function summarize(date){
     const rows=state.records.filter(r=>r.meeting_date===date),groups=new Map();
-    rows.forEach(r=>{const k=r.user_id||"unmatched:"+norm(r.student_email||r.student_name||r.id);if(!groups.has(k))groups.set(k,{key:k,user_id:r.user_id||null,student_name:r.student_name,student_email:r.student_email,rows:[]});groups.get(k).rows.push(r);});
+    rows.forEach(r=>{const identity=norm(r.student_name)||norm(r.student_email)||r.id;const k=r.user_id||"unmatched:"+identity;if(!groups.has(k))groups.set(k,{key:k,user_id:r.user_id||null,student_name:r.student_name,student_email:r.student_email,rows:[]});groups.get(k).rows.push(r);});
     const summaries=[...groups.values()].map(g=>{const seconds=mergedSeconds(g.rows),latest=g.rows.slice().sort((a,b)=>new Date(b.leave_at||b.join_at||0)-new Date(a.leave_at||a.join_at||0))[0];return {...g,student:state.students.find(p=>p.id===g.user_id)||null,seconds,minutes:Math.floor(seconds/60),passed:seconds>=PASS_SECONDS,latest,unmatched:!g.user_id};});
     const matched=new Set(summaries.filter(x=>x.user_id).map(x=>x.user_id));
     return {rows,summaries,passed:summaries.filter(x=>x.passed),notPassed:summaries.filter(x=>!x.passed),absent:state.students.filter(x=>!matched.has(x.id)),unmatched:summaries.filter(x=>x.unmatched)};
