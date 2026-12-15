@@ -133,6 +133,38 @@ create index if not exists zoom_attendance_records_date_user_idx
 create index if not exists zoom_attendance_records_import_idx
   on public.zoom_attendance_records (import_id, row_index);
 
+-- Imported class roster (separate from Auth login accounts).
+create table if not exists public.zoom_attendance_student_roster (
+  id uuid primary key default gen_random_uuid(),
+  student_code text,
+  full_name text not null check (length(btrim(full_name)) > 0),
+  email text,
+  phone text,
+  note text not null default '',
+  created_by uuid references auth.users(id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists zoom_attendance_student_roster_name_idx
+  on public.zoom_attendance_student_roster (lower(full_name));
+create index if not exists zoom_attendance_student_roster_email_idx
+  on public.zoom_attendance_student_roster (lower(email))
+  where email is not null and btrim(email) <> '';
+create index if not exists zoom_attendance_student_roster_code_idx
+  on public.zoom_attendance_student_roster (lower(student_code))
+  where student_code is not null and btrim(student_code) <> '';
+
+alter table public.zoom_attendance_student_roster enable row level security;
+drop policy if exists "Zoom student roster: teacher admin only" on public.zoom_attendance_student_roster;
+create policy "Zoom student roster: teacher admin only"
+on public.zoom_attendance_student_roster
+for all to authenticated
+using (public.is_gmae_teacher())
+with check (public.is_gmae_teacher());
+
+grant select, insert, update, delete on public.zoom_attendance_student_roster to authenticated;
+
 -- Teacher/admin checklist for homework by class date and student.
 create table if not exists public.zoom_attendance_homework (
   id uuid primary key default gen_random_uuid(),
