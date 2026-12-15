@@ -44,6 +44,23 @@
     if(!y||!m||!day||m>12||day>31||h>23||mi>59||s>59)return null;
     const d=new Date(Date.UTC(y,m-1,day,h-7,mi,s));return Number.isNaN(d.getTime())?null:d;
   }
+  function detectReportDates(rows,fallbackDate){
+    if(!rows?.length)return [];
+    const headers=Object.keys(rows[0]);
+    const joinKey=findHeader(headers,["first join","join time","join"]);
+    const leaveKey=findHeader(headers,["last leave","leave time","leave"]);
+    const explicitDate=/(?:\d{4}-\d{1,2}-\d{1,2}|\d{1,2}\/\d{1,2}\/\d{4}|[A-Za-z]{3,9}\s+\d{1,2},?\s+\d{4})/;
+    const found=new Set();
+    rows.forEach(raw=>{
+      [joinKey,leaveKey].forEach(key=>{
+        const value=String(key ? raw[key] ?? "" : "").trim();
+        if(!value||!explicitDate.test(value))return;
+        const parsed=parseZoomTimestamp(value,fallbackDate);
+        if(parsed)found.add(localDateString(parsed));
+      });
+    });
+    return [...found].sort();
+  }
   function parseMinutes(value){
     const raw=String(value??"").trim().replace(/,/g,"");if(!raw)return null;let m=raw.match(/^(\d{1,3}):(\d{1,2})(?::(\d{1,2}))?$/);
     if(m){if(m[3]!==undefined)return +m[1]*60 + +m[2] + (+m[3]/60);return +m[1]+(+m[2]/60);}
@@ -78,7 +95,7 @@
     rows.forEach(r=>{const k=r.user_id||"unmatched:"+norm(r.student_email||r.student_name||r.id);if(!groups.has(k))groups.set(k,{key:k,user_id:r.user_id||null,student_name:r.student_name,student_email:r.student_email,rows:[]});groups.get(k).rows.push(r);});
     const summaries=[...groups.values()].map(g=>{const seconds=mergedSeconds(g.rows),latest=g.rows.slice().sort((a,b)=>new Date(b.leave_at||b.join_at||0)-new Date(a.leave_at||a.join_at||0))[0];return {...g,student:state.students.find(p=>p.id===g.user_id)||null,seconds,minutes:Math.floor(seconds/60),passed:seconds>=PASS_SECONDS,latest,unmatched:!g.user_id};});
     const matched=new Set(summaries.filter(x=>x.user_id).map(x=>x.user_id));
-    return {rows,summaries,passed:summaries.filter(x=>x.user_id&&x.passed),notPassed:summaries.filter(x=>x.user_id&&!x.passed),absent:state.students.filter(x=>!matched.has(x.id)),unmatched:summaries.filter(x=>x.unmatched)};
+    return {rows,summaries,passed:summaries.filter(x=>x.passed),notPassed:summaries.filter(x=>!x.passed),absent:state.students.filter(x=>!matched.has(x.id)),unmatched:summaries.filter(x=>x.unmatched)};
   }
   async function fetchAll(table,columns,orderColumn,ascending=false){
     const out=[];let from=0;while(true){const {data,error}=await db.from(table).select(columns).order(orderColumn,{ascending}).range(from,from+999);if(error)throw error;out.push(...(data||[]));if(!data||data.length<1000)break;from+=1000;if(from>=10000)break;}return out;
@@ -91,7 +108,7 @@
         fetchAll("zoom_attendance_records","id,import_id,row_index,meeting_date,user_id,student_name,student_email,join_at,leave_at,raw_duration_minutes,eligible_seconds,match_method,raw_data,created_at","created_at",false),
         fetchAll("zoom_attendance_homework","id,meeting_date,user_id,homework_title,status,note,checked_by,checked_at","checked_at",false)
       ]);
-      state.students=students.filter(x=>x.role==="student");state.imports=imports;state.records=records;state.homework=homework;state.message="";
+      state.students=students.filter(x=>x.role==="student");state.imports=imports;state.records=records;state.homework=homework;if(state.imports.length&&!state.imports.some(x=>x.meeting_date===state.selectedDate))state.selectedDate=state.imports[0].meeting_date;state.message="";
     }catch(error){state.message="ยังโหลดข้อมูลไม่ได้: "+(error.message||String(error))+". ตรวจว่ารัน zoom-attendance-schema.sql ใน Supabase แล้ว";state.messageError=true;}
     finally{state.loading=false;draw();}
   }
@@ -101,8 +118,8 @@
   function dateControl(){return '<label class="za-date-control">วันที่เรียน<input type="date" id="za-date" value="'+esc(state.selectedDate)+'"></label>';}
   function statusPill(pass){return '<span class="za-pill '+(pass?"pass":"fail")+'">'+(pass?"ผ่าน":"ไม่ผ่าน")+'</span>';}
   function drawOverview(){
-    const d=summarize(state.selectedDate),imported=hasImport(state.selectedDate),pass=d.passed.length,fail=d.notPassed.length,absent=imported?d.absent.length:"—",seconds=d.summaries.filter(x=>!x.unmatched).reduce((n,x)=>n+x.seconds,0);
-    return '<section class="za-panel"><div class="za-panel-head"><div><h2>ภาพรวมการเข้าเรียน</h2><p>เริ่มนับเวลา 19:00 น. · เรียนตั้งแต่ 30 นาทีขึ้นไปถือว่าผ่าน</p></div>'+dateControl()+'</div><div class="za-metrics">'+metric("นักเรียนลงทะเบียน",imported?state.students.length+" คน":"—",imported?"รายชื่อในระบบ":"ยังไม่มีรายงาน Zoom ของวันนี้","♙")+metric("ผ่านเกณฑ์",pass+" คน","เวลาเรียนตั้งแต่ 30 นาที","✓")+metric("เข้าเรียนแต่ไม่ผ่าน",fail+" คน","เวลาเรียนน้อยกว่า 30 นาที","◷")+metric("ไม่แสดงตน",absent+" คน",imported?"ไม่พบในรายงาน Zoom":"รอนำเข้ารายงาน","—")+metric("เวลารวมหลัง 19:00",durationLabel(seconds),"รวมช่วงไม่ซ้ำ","⌚")+metric("ยังจับคู่ไม่ได้",d.unmatched.length+" แถว","ตรวจสอบได้ในรายการดิบ","!")+'</div></section>'+
+    const d=summarize(state.selectedDate),imported=hasImport(state.selectedDate),pass=d.passed.length,fail=d.notPassed.length,absent=imported?(state.students.length?d.absent.length+" คน":"—"):"—",seconds=d.summaries.reduce((n,x)=>n+x.seconds,0);
+    return '<section class="za-panel"><div class="za-panel-head"><div><h2>ภาพรวมการเข้าเรียน</h2><p>เริ่มนับเวลา 19:00 น. · เรียนตั้งแต่ 30 นาทีขึ้นไปถือว่าผ่าน</p></div>'+dateControl()+'</div><div class="za-metrics">'+metric("ผู้เข้าร่วมจาก Zoom",imported?d.summaries.length+" คน":"—",imported?"รวมชื่อที่ซ้ำกันแล้ว":"ยังไม่มีรายงาน Zoom ของวันที่เลือก","♙")+metric("ผ่านเกณฑ์เวลา",pass+" คน","เวลาเรียนตั้งแต่ 30 นาที รวมผู้ที่ยังไม่จับคู่","✓")+metric("เวลาไม่ถึงเกณฑ์",fail+" คน","เวลาเรียนน้อยกว่า 30 นาที","◷")+metric("ไม่แสดงตน",absent,imported?(state.students.length?"รายชื่อบัญชีนักเรียนที่ไม่พบใน Zoom":"ยังไม่มีบัญชีนักเรียนในระบบ"):"รอนำเข้ารายงาน","—")+metric("เวลารวมหลัง 19:00",durationLabel(seconds),"รวมผู้เข้าร่วมทุกคนแบบไม่บวกเวลาซ้ำ","⌚")+metric("ยังจับคู่ไม่ได้",d.unmatched.length+" คน","ยังไม่เชื่อมกับบัญชีนักเรียน","!")+'</div></section>'+
       '<section class="za-panel"><div class="za-panel-head"><div><h2>นำเข้าล่าสุด</h2><p>ประวัติไฟล์รายงาน Zoom ที่บันทึกไว้</p></div><button class="za-primary" data-za-goto="import">นำเข้า Zoom</button></div>'+
       (state.imports.length?'<div class="za-table-wrap"><table><thead><tr><th>วันที่เรียน</th><th>ชื่อไฟล์</th><th>จำนวนแถว</th><th>นำเข้าเมื่อ</th></tr></thead><tbody>'+state.imports.slice(0,6).map(x=>'<tr><td>'+dateLabel(x.meeting_date)+'</td><td>'+esc(x.file_name)+'</td><td>'+x.row_count+'</td><td>'+dateTimeLabel(x.created_at)+'</td></tr>').join("")+'</tbody></table></div>':'<div class="za-empty">ยังไม่มีการนำเข้า Zoom</div>')+'</section>';
   }
@@ -115,13 +132,14 @@
   }
   function drawDaily(){
     const imported=hasImport(state.selectedDate),d=summarize(state.selectedDate);
-    const makeRow=x=>'<tr><td>'+esc(x.student?.display_name||x.student_name)+'</td><td>'+esc(x.student?.email||x.student_email||"—")+'</td><td>'+hhmm(x.rows.map(r=>r.join_at).filter(Boolean).sort()[0])+'</td><td>'+hhmm(x.latest?.leave_at)+'</td><td>'+durationLabel(x.seconds)+'</td><td>'+statusPill(x.passed)+'</td></tr>';
-    return '<section class="za-panel"><div class="za-panel-head"><div><h2>สรุปรายวัน · '+dateLabel(state.selectedDate)+'</h2><p>รายชื่อผ่าน · ไม่ผ่าน · ไม่แสดงตน</p></div>'+dateControl()+'</div>'+
-      (!imported?'<div class="za-warning">ยังไม่ได้นำเข้ารายงาน Zoom ของวันนี้ จึงยังไม่สรุปรายชื่อขาดเรียน <button class="za-primary" data-za-goto="import">นำเข้าไฟล์</button></div>':"")+
-      '<div class="za-summary-counts"><span>ผ่าน <b>'+d.passed.length+'</b></span><span>ไม่ผ่าน <b>'+d.notPassed.length+'</b></span><span>ไม่แสดงตน <b>'+(imported?d.absent.length:"—")+'</b></span><span>จับคู่ไม่ได้ <b>'+d.unmatched.length+'</b></span></div>'+
-      '<h3>รายชื่อผู้เรียนที่ผ่าน</h3>'+(d.passed.length?'<div class="za-table-wrap"><table><thead><tr><th>ชื่อ</th><th>อีเมล</th><th>เข้าแรก</th><th>ออกล่าสุด</th><th>เวลาเรียน</th><th>สถานะ</th></tr></thead><tbody>'+d.passed.map(makeRow).join("")+'</tbody></table></div>':'<div class="za-empty">ยังไม่มีผู้เรียนที่ผ่านเกณฑ์</div>')+
-      '<h3>รายชื่อเข้าเรียนแต่ไม่ผ่าน</h3>'+(d.notPassed.length?'<div class="za-table-wrap"><table><thead><tr><th>ชื่อ</th><th>อีเมล</th><th>เข้าแรก</th><th>ออกล่าสุด</th><th>เวลาเรียน</th><th>สถานะ</th></tr></thead><tbody>'+d.notPassed.map(makeRow).join("")+'</tbody></table></div>':'<div class="za-empty">ไม่มีรายชื่อในกลุ่มนี้</div>')+
-      '<h3>รายชื่อไม่แสดงตน</h3>'+(imported&&d.absent.length?'<div class="za-table-wrap"><table><thead><tr><th>ชื่อผู้สมัครเรียน</th><th>อีเมล</th><th>สถานะ</th></tr></thead><tbody>'+d.absent.map(p=>'<tr><td>'+esc(studentName(p))+'</td><td>'+esc(p.email||"—")+'</td><td><span class="za-pill fail">ไม่พบใน Zoom</span></td></tr>').join("")+'</tbody></table></div>':'<div class="za-empty">'+(imported?"ไม่มีผู้ขาดเรียน":"รอนำเข้ารายงาน")+'</div>')+'</section>';
+    const makeRow=x=>'<tr><td>'+esc(x.student?.display_name||x.student_name)+'</td><td>'+esc(x.student?.email||x.student_email||"—")+'</td><td>'+hhmm(x.rows.map(r=>r.join_at).filter(Boolean).sort()[0])+'</td><td>'+hhmm(x.latest?.leave_at)+'</td><td>'+durationLabel(x.seconds)+'</td><td>'+statusPill(x.passed)+'</td><td>'+(x.user_id?'<span class="za-pill pass">จับคู่แล้ว</span>':'<span class="za-pill fail">ยังไม่จับคู่</span>')+'</td></tr>';
+    return '<section class="za-panel"><div class="za-panel-head"><div><h2>สรุปรายวัน · '+dateLabel(state.selectedDate)+'</h2><p>แสดงผู้เข้าร่วมจาก Zoom ทุกคน พร้อมเวลาเรียนและสถานะการจับคู่บัญชี</p></div>'+dateControl()+'</div>'+
+      (!imported?'<div class="za-warning">ยังไม่ได้นำเข้ารายงาน Zoom ของวันที่เลือก จึงยังไม่สรุปรายชื่อขาดเรียน <button class="za-primary" data-za-goto="import">นำเข้าไฟล์</button></div>':"")+
+      (imported&&!state.students.length?'<div class="za-warning">ยังไม่มีบัญชีนักเรียน (role = student) ในระบบ รายชื่อด้านล่างจะแสดงเวลาเรียนจาก Zoom ได้ แต่ยังเชื่อมกับรายงานรายบุคคลหรือการขาดเรียนไม่ได้</div>':"")+
+      '<div class="za-summary-counts"><span>ผ่านเกณฑ์เวลา <b>'+d.passed.length+'</b></span><span>เวลาไม่ถึงเกณฑ์ <b>'+d.notPassed.length+'</b></span><span>ไม่แสดงตน <b>'+(imported?(state.students.length?d.absent.length:"—"):"—")+'</b></span><span>ยังไม่จับคู่ <b>'+d.unmatched.length+'</b></span></div>'+
+      '<h3>รายชื่อผู้เข้าร่วมที่มีเวลาเรียนตั้งแต่ 30 นาที</h3>'+(d.passed.length?'<div class="za-table-wrap"><table><thead><tr><th>ชื่อ</th><th>อีเมล</th><th>เข้าแรก</th><th>ออกล่าสุด</th><th>เวลาเรียน</th><th>ผลเวลา</th><th>บัญชี</th></tr></thead><tbody>'+d.passed.map(makeRow).join("")+'</tbody></table></div>':'<div class="za-empty">ยังไม่มีผู้เข้าร่วมที่ผ่านเกณฑ์เวลา</div>')+
+      '<h3>รายชื่อผู้เข้าร่วมที่เวลาเรียนไม่ถึง 30 นาที</h3>'+(d.notPassed.length?'<div class="za-table-wrap"><table><thead><tr><th>ชื่อ</th><th>อีเมล</th><th>เข้าแรก</th><th>ออกล่าสุด</th><th>เวลาเรียน</th><th>ผลเวลา</th><th>บัญชี</th></tr></thead><tbody>'+d.notPassed.map(makeRow).join("")+'</tbody></table></div>':'<div class="za-empty">ไม่มีรายชื่อในกลุ่มนี้</div>')+
+      '<h3>รายชื่อไม่แสดงตน (เฉพาะบัญชีนักเรียนที่ลงทะเบียน)</h3>'+(imported&&state.students.length?(d.absent.length?'<div class="za-table-wrap"><table><thead><tr><th>ชื่อผู้สมัครเรียน</th><th>อีเมล</th><th>สถานะ</th></tr></thead><tbody>'+d.absent.map(p=>'<tr><td>'+esc(studentName(p))+'</td><td>'+esc(p.email||"—")+'</td><td><span class="za-pill fail">ไม่พบใน Zoom</span></td></tr>').join("")+'</tbody></table></div>':'<div class="za-empty">ไม่มีผู้ขาดเรียน</div>'):'<div class="za-empty">'+(imported?"ยังไม่มีบัญชีนักเรียนให้ตรวจการขาดเรียน":"รอนำเข้ารายงาน")+'</div>')+'</section>';
   }
   function drawIndividual(){
     const options=state.students.map(p=>'<option value="'+p.id+'" '+(p.id===state.selectedStudent?"selected":"")+'>'+esc(studentName(p))+' · '+esc(p.email||"")+'</option>').join("");
@@ -172,9 +190,14 @@
     root.querySelectorAll("[data-za-save-note]").forEach(x=>x.addEventListener("click",()=>updateHomeworkNote(x.dataset.zaSaveNote)));
   }
   async function previewFile(){
-    state.previewError="";const file=state.selectedFile||$("#za-file",root)?.files?.[0],date=$("#za-import-date",root)?.value||state.selectedDate;
+    state.previewError="";const file=state.selectedFile||$("#za-file",root)?.files?.[0];let date=$("#za-import-date",root)?.value||state.selectedDate;
     if(!file){state.previewError="กรุณาเลือกไฟล์ CSV จาก Zoom";draw();return;}if(!date){state.previewError="กรุณาเลือกวันที่เรียน";draw();return;}if(!/\.csv$/i.test(file.name)){state.previewError="ขณะนี้รองรับ CSV เท่านั้น กรุณาส่งออก Participant Report จาก Zoom เป็น CSV";draw();return;}
-    try{const rows=parseCSV(await file.text());state.preview=mapZoomRows(rows,date,state.students);state.previewFile=file.name;state.selectedDate=date;state.message="อ่านไฟล์สำเร็จ ตรวจสอบรายชื่อก่อนบันทึก";draw();}
+    try{
+      const rows=parseCSV(await file.text()),detectedDates=detectReportDates(rows,date);
+      if(detectedDates.length>1)throw new Error("ไฟล์นี้มีข้อมูลมากกว่าหนึ่งวันที่ ("+detectedDates.map(dateLabel).join(", ")+") กรุณาแยกไฟล์ตามวันที่เรียนก่อนนำเข้า");
+      if(detectedDates.length===1&&detectedDates[0]!==date){date=detectedDates[0];state.selectedDate=date;state.message="ตรวจพบวันที่จริงจากเวลาในไฟล์ Zoom ระบบปรับวันที่เรียนเป็น "+dateLabel(date)+" ให้อัตโนมัติ";state.messageError=false;}
+      state.preview=mapZoomRows(rows,date,state.students);state.previewFile=file.name;state.selectedDate=date;draw();
+    }
     catch(error){state.preview=[];state.previewError=error.message||String(error);draw();}
   }
   async function saveImport(){
@@ -217,7 +240,7 @@
     if(error){flash("บันทึกหมายเหตุไม่สำเร็จ: "+error.message,true);return;}
     await load();state.tab="homework";state.message="บันทึกหมายเหตุแล้ว";draw();
   }
-  function installStyle(){if(document.getElementById("zoom-attendance-style"))return;const link=document.createElement("link");link.id="zoom-attendance-style";link.rel="stylesheet";link.href="zoom-attendance.css?v=20261215-5";document.head.appendChild(link);}
+  function installStyle(){if(document.getElementById("zoom-attendance-style"))return;const link=document.createElement("link");link.id="zoom-attendance-style";link.rel="stylesheet";link.href="zoom-attendance.css?v=20261215-7";document.head.appendChild(link);}
   function mount(target,client,currentUser,currentProfile){
     root=target;db=client;user=currentUser;profile=currentProfile;
     if(!isStaff()){root.innerHTML='<section class="za-panel"><h2>ไม่มีสิทธิ์เข้าถึง</h2><p>เมนูนี้สำหรับบัญชีครูและผู้ดูแลระบบเท่านั้น</p></section>';return;}
