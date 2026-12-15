@@ -578,7 +578,7 @@ function progressLessonData(lessonId){
  const games=progressStorage("bird-game-attempts-"+user.id,[]);
  const gameRows=(Array.isArray(games)?games:[]).filter(x=>x.lesson_id===lessonId);
  const speech=progressStorage("bird-speaking-history-v1-"+user.id,[]);
- const speechRows=(Array.isArray(speech)?speech:[]).filter(x=>x.lesson_id===lessonId&&Number.isFinite(Number(x.score)));
+ const speechRows=(Array.isArray(speech)?speech:[]).filter(x=>x&&x.lesson_id===lessonId&&x.score!==null&&x.score!==undefined&&x.score!==""&&Number.isFinite(Number(x.score)));
  const courseRow=getRow(lessonId);
  const latestTests={};
  ["vocabulary","sentences","listening","conversation"].forEach(category=>{
@@ -591,7 +591,7 @@ function progressLessonData(lessonId){
  const dates=[courseRow?.completed_at,latestTest?.completed_at,lastSpeech?.created_at,lastGame?.completed_at].filter(Boolean).map(x=>new Date(x).getTime()).filter(Number.isFinite);
  const lastActivity=dates.length?new Date(Math.max(...dates)).toISOString():null;
  return {
-  lessonId,lesson:lessons.find(x=>x.id===lessonId),courseRow,coursePercent:courseRow?percent(courseRow):null,
+  lessonId,lesson:lessons.find(x=>x.id===lessonId),courseRow,coursePercent:courseRow&&Number(courseRow.max_score)>0?percent(courseRow):null,
   reviewTotal,reviewKnown,reviewNeeds,reviewAssessed,reviewUnassessed:Math.max(0,reviewTotal-reviewAssessed),
   testRows,latestTests,latestTest,testCount:testRows.length,
   gameRows,gameCount:gameRows.length,
@@ -615,9 +615,9 @@ function progressSkillRows(chapterData){
  const allGames=chapterData.flatMap(x=>x.gameRows);
  const allSpeech=chapterData.flatMap(x=>x.speechRows);
  const listeningTests=allTests.filter(x=>x.category==="listening");
- const listeningGames=allGames.filter(x=>x.game_type==="listening"&&Number(x.max_score)>0&&Number.isFinite(Number(x.score)))
+ const listeningGames=allGames.filter(x=>x&&x.game_type==="listening"&&Number(x.max_score)>0&&x.score!==null&&x.score!==undefined&&x.score!==""&&Number.isFinite(Number(x.score)))
   .map(x=>Number(x.score)/Number(x.max_score)*100);
- const writingGames=allGames.filter(x=>x.game_type==="writing"&&Number(x.max_score)>0&&Number.isFinite(Number(x.score)))
+ const writingGames=allGames.filter(x=>x&&x.game_type==="writing"&&Number(x.max_score)>0&&x.score!==null&&x.score!==undefined&&x.score!==""&&Number.isFinite(Number(x.score)))
   .map(x=>Number(x.score)/Number(x.max_score)*100);
  const vocabulary=reviewTotal&&reviewAssessed?Math.round(reviewKnown/reviewTotal*100):null;
  return [
@@ -639,7 +639,7 @@ function progressChapterCard(data){
  const testSummary=data.testCount?data.testCount+" ครั้ง · ค่าเฉลี่ยหมวดล่าสุด "+(testAvg===null?"—":testAvg+"%"):"ยังไม่มีผลแบบทดสอบ";
  const gameSummary=data.gameCount?data.gameCount+" ครั้ง":"ยังไม่มีผลเกม";
  const speechSummary=data.speechCount?data.speechCount+" ครั้ง · เฉลี่ย "+data.speechAverage+"/100":"ยังไม่มีประวัติฝึกพูด";
- const courseSummary=data.courseRow?data.courseRow.score+"/"+data.courseRow.max_score+" คะแนน · "+data.coursePercent+"%":"ยังไม่มีคะแนนบทเรียนในระบบ";
+ const courseSummary=data.coursePercent!==null?data.courseRow.score+"/"+data.courseRow.max_score+" คะแนน · "+data.coursePercent+"%":"ยังไม่มีคะแนนบทเรียนในระบบ";
  const rows=[["ความก้าวหน้าบทเรียน",courseSummary],["คำศัพท์",data.reviewAssessed?data.reviewKnown+"/"+data.reviewTotal+" จำได้ · "+data.reviewNeeds+" คำต้องทบทวน":"ยังไม่มีข้อมูลการทบทวน"],["แบบทดสอบ",testSummary],["เกมฝึกทักษะ",gameSummary],["ฝึกพูด",speechSummary]];
  const status=data.coursePercent===null?"ยังไม่มีผล":(data.coursePercent>=80?"ผ่านเกณฑ์":"มีผลการเรียน");
  return '<article class="learning-chapter-card"><div class="learning-chapter-head"><div><span>LESSON '+escapeHTML(l.number)+'</span><h3 lang="zh">'+escapeHTML(l.title)+'</h3><small>'+escapeHTML(l.description||"")+'</small></div><div class="learning-chapter-score"><strong>'+(data.coursePercent===null?"—":data.coursePercent+"%")+'</strong><small>'+status+'</small></div></div><div class="learning-chapter-progress-track"><span style="width:'+(data.coursePercent===null?0:data.coursePercent)+'%"></span></div><div class="learning-chapter-list">'+rows.map(x=>'<div><span>'+escapeHTML(x[0])+'</span><b>'+escapeHTML(x[1])+'</b></div>').join("")+'</div><div class="learning-chapter-actions"><button type="button" data-progress-open="review" data-lesson-id="'+escapeHTML(data.lessonId)+'">ทบทวนคำศัพท์</button><button type="button" data-progress-open="tests" data-lesson-id="'+escapeHTML(data.lessonId)+'">ทำแบบทดสอบ</button><button type="button" data-progress-open="games" data-lesson-id="'+escapeHTML(data.lessonId)+'">เล่นเกม</button><button type="button" data-progress-open="speaking" data-lesson-id="'+escapeHTML(data.lessonId)+'">ฝึกพูด</button><a href="'+escapeHTML(l.url||"#")+'">เปิดบทเรียน</a></div></article>';
@@ -727,7 +727,7 @@ function renderProgress(){
  const latestByCategory={};
  allCategoryKeys.forEach(key=>latestByCategory[key]=progressLatestRow(allTestRows.filter(x=>x.category===key),"completed_at"));
  const latestSpeech=progressLatestRow(allSpeechRows,"created_at");
- const writingGames=allGameRows.filter(x=>x.game_type==="writing"&&Number(x.max_score)>0&&Number.isFinite(Number(x.score)));
+ const writingGames=allGameRows.filter(x=>x&&x.game_type==="writing"&&Number(x.max_score)>0&&x.score!==null&&x.score!==undefined&&x.score!==""&&Number.isFinite(Number(x.score)));
  const latestWriting=progressLatestRow(writingGames,"completed_at");
  const assessmentRows=[
   {label:"การฟัง 听力",item:latestByCategory.listening,score:latestByCategory.listening?Number(latestByCategory.listening.percent):null,source:"แบบทดสอบการฟัง"},
