@@ -159,6 +159,14 @@ for all to authenticated
 using (public.is_gmae_teacher())
 with check (public.is_gmae_teacher());
 
+-- Students may read only their own attendance rows for the Learning Report.
+-- Insert/update/delete remain staff-only through the policy above.
+drop policy if exists "Zoom attendance records: student reads own" on public.zoom_attendance_records;
+create policy "Zoom attendance records: student reads own"
+on public.zoom_attendance_records
+for select to authenticated
+using (user_id = auth.uid());
+
 drop policy if exists "Zoom attendance homework: teacher admin only" on public.zoom_attendance_homework;
 create policy "Zoom attendance homework: teacher admin only"
 on public.zoom_attendance_homework
