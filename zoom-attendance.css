@@ -67,3 +67,4 @@
 .za-homework-create .za-primary{white-space:nowrap}
 @media(max-width:850px){.za-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.za-header{flex-direction:column}.za-header-actions{align-self:flex-end}}
 @media(max-width:560px){.za-panel{padding:11px}.za-panel-head{flex-direction:column}.za-metrics{grid-template-columns:1fr 1fr}.za-rules{grid-template-columns:1fr}.za-import-form{grid-template-columns:1fr}.za-import-form .za-help{grid-column:auto}.za-homework-create{align-items:stretch;flex-direction:column}.za-student-picker{min-width:0;width:100%}.za-search{width:100%;min-width:0}.za-header h1{font-size:20px}}
+.za-raw-json{min-width:85px}.za-raw-json summary{font-size:9px;color:#28745d;cursor:pointer;font-weight:800}.za-raw-json pre{max-width:360px;max-height:240px;overflow:auto;white-space:pre-wrap;word-break:break-word;padding:8px;background:#f5f8f3;border-radius:8px;font-size:9px;color:#4c6552}
