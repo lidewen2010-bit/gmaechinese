@@ -682,7 +682,7 @@ function renderProgress(){
  const allSpeechRows=chapterData.flatMap(x=>x.speechRows);
  const courseRows=selected==="all"
   ?progress.filter(x=>x&&x.lesson_id&&Number(x.max_score)>0&&Number.isFinite(Number(x.score)))
-  :chapterData.map(x=>x.courseRow).filter(Boolean);
+  :chapterData.map(x=>x.courseRow).filter(x=>x&&Number(x.max_score)>0&&Number.isFinite(Number(x.score)));
  const completedIds=new Set(courseRows.map(x=>x.lesson_id));
  const lessonDenominator=selected==="all"?TOTAL_COURSE_LESSONS:1;
  const completedLessons=Math.min(lessonDenominator,completedIds.size);
