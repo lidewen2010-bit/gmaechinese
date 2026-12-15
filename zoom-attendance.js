@@ -3,7 +3,7 @@
   "use strict";
   const PASS_SECONDS = 30 * 60, ZONE = "Asia/Bangkok";
   let root = null, db = null, user = null, profile = null;
-  let state = {tab:"overview",students:[],imports:[],records:[],homework:[],selectedDate:localDateString(),selectedStudent:"",homeworkTitle:"การบ้านประจำบท",selectedFile:null,preview:[],previewFile:"",previewError:"",message:"",messageError:false,loading:false,busy:false,filterRaw:"today"};
+  let state = {tab:"overview",students:[],roster:[],rosterFile:null,rosterPreview:[],rosterPreviewError:"",rosterBusy:false,imports:[],records:[],homework:[],selectedDate:localDateString(),selectedStudent:"",homeworkTitle:"การบ้านประจำบท",selectedFile:null,preview:[],previewFile:"",previewError:"",message:"",messageError:false,loading:false,busy:false,filterRaw:"today"};
   const $=(selector,root)=>root?.querySelector(selector)||null;
   const TABS=[["overview","ภาพรวมเข้าเรียน"],["import","นำเข้า Zoom"],["daily","สรุปรายวัน"],["individual","รายงานรายบุคคล"],["members","ประวัติผู้สมัครเรียน"],["raw","รายการดิบ"],["homework","ตรวจการบ้าน"]];
   const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -25,7 +25,55 @@
     const headers=rows.shift().map((x,i)=>String(x||"").replace(/^\uFEFF/,"").trim()||("column_"+(i+1)));
     return rows.filter(r=>r.some(x=>String(x||"").trim()!=="")).map(r=>{const obj={};headers.forEach((h,i)=>obj[h]=r[i]??"");return obj;});
   }
-  function findHeader(headers,candidates){const items=headers.map(h=>({raw:h,n:norm(h).replace(/[_-]/g," ")}));for(const c of candidates){const x=items.find(v=>v.n===c);if(x)return x.raw;}for(const c of candidates){const x=items.find(v=>v.n.includes(c));if(x)return x.raw;}return null;}
+  function findHeader(headers,candidates){const items=headers.map(h=>({raw:h,n:norm(h).replace(/[_-]/g," ")})),keys=candidates.map(c=>norm(c).replace(/[_-]/g," "));for(const c of keys){const x=items.find(v=>v.n===c);if(x)return x.raw;}for(const c of keys){const x=items.find(v=>v.n.includes(c));if(x)return x.raw;}return null;}
+  function parseRosterRows(rows){
+    if(!rows?.length)throw new Error("ไฟล์ CSV ไม่มีข้อมูลนักเรียน");
+    const headers=Object.keys(rows[0]);
+    const nameKey=findHeader(headers,["ชื่อ-นามสกุล","ชื่อผู้เรียน","ชื่อนักเรียน","full name","student name","name"]);
+    const codeKey=findHeader(headers,["รหัสนักเรียน","รหัสผู้เรียน","student code","student number","student id","code"]);
+    const emailKey=findHeader(headers,["อีเมลนักเรียน","อีเมล","student email","email address","email"]);
+    const phoneKey=findHeader(headers,["เบอร์โทรศัพท์","เบอร์โทร","โทรศัพท์","phone number","mobile","phone"]);
+    const noteKey=findHeader(headers,["หมายเหตุ","note","remark","remarks"]);
+    if(!nameKey)throw new Error("ไม่พบคอลัมน์ชื่อผู้เรียน กรุณาใช้หัวคอลัมน์ ชื่อ หรือ full_name");
+    const seen=new Set();
+    return rows.map((raw,index)=>{
+      const full_name=String(raw[nameKey]||"").trim().replace(/\s+/g," ");
+      const student_code=String(codeKey?raw[codeKey]||"":"").trim();
+      const email=String(emailKey?raw[emailKey]||"":"").trim().toLowerCase();
+      const phone=String(phoneKey?raw[phoneKey]||"":"").trim();
+      const note=String(noteKey?raw[noteKey]||"":"").trim();
+      let error="";
+      if(!full_name)error="ไม่มีชื่อผู้เรียน";
+      else if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))error="รูปแบบอีเมลไม่ถูกต้อง";
+      const emailMatch=email?state.roster.find(x=>norm(x.email)===norm(email)):null;
+      const codeMatch=student_code?state.roster.find(x=>norm(x.student_code)===norm(student_code)):null;
+      const conflict=emailMatch&&codeMatch&&emailMatch.id!==codeMatch.id;
+      const existing=conflict?null:(emailMatch||codeMatch||null);
+      const duplicateKey=email?"email:"+norm(email):student_code?"code:"+norm(student_code):"row:"+[norm(full_name),norm(phone),norm(note)].join("|");
+      const duplicateInFile=seen.has(duplicateKey);
+      seen.add(duplicateKey);
+      return {row_number:index+2,full_name,student_code,email,phone,note,error,conflict:!!conflict,duplicateInFile,existing_id:existing?.id||null};
+    });
+  }
+  async function previewRosterFile(file){
+    state.rosterPreviewError="";
+    state.rosterPreview=[];
+    state.rosterFile=file||null;
+    if(!file){draw();return;}
+    if(!/\.csv$/i.test(file.name)){
+      state.rosterPreviewError="ขณะนี้รองรับไฟล์ CSV เท่านั้น กรุณาบันทึก Excel เป็น CSV UTF-8 ก่อนนำเข้า";
+      draw();return;
+    }
+    try{
+      const rows=parseCSV(await file.text());
+      state.rosterPreview=parseRosterRows(rows);
+      if(!state.rosterPreview.length)throw new Error("ไม่พบรายชื่อนักเรียนในไฟล์");
+    }catch(error){
+      state.rosterPreview=[];
+      state.rosterPreviewError=error.message||String(error);
+    }
+    draw();
+  }
   function parseZoomTimestamp(value,fallbackDate){
     const raw=String(value??"").trim();if(!raw)return null;if(/(?:Z|[+-]\d{2}:?\d{2})$/i.test(raw)){const d=new Date(raw);return Number.isNaN(d.getTime())?null:d;}
     let y,m,day,h=0,mi=0,s=0,ampm=null,match;
@@ -123,13 +171,14 @@
   }
   async function load(){
     state.loading=true;draw();try{
-      const [students,imports,records,homework]=await Promise.all([
+      const [students,roster,imports,records,homework]=await Promise.all([
         fetchAll("profiles","id,display_name,email,role,created_at","created_at",true),
+        fetchAll("zoom_attendance_student_roster","id,student_code,full_name,email,phone,note,created_by,created_at,updated_at","created_at",false),
         fetchAll("zoom_attendance_imports","id,meeting_date,file_name,imported_by,row_count,cutoff_time,pass_threshold_minutes,source_timezone,created_at","created_at",false),
         fetchAll("zoom_attendance_records","id,import_id,row_index,meeting_date,user_id,student_name,student_email,join_at,leave_at,raw_duration_minutes,eligible_seconds,match_method,raw_data,identity_verified,identity_verified_by,identity_verified_at,created_at","created_at",false),
         fetchAll("zoom_attendance_homework","id,meeting_date,user_id,homework_title,status,note,checked_by,checked_at","checked_at",false)
       ]);
-      state.students=students.filter(x=>x.role==="student");state.imports=imports;state.records=records;state.homework=homework;if(state.imports.length&&!state.imports.some(x=>x.meeting_date===state.selectedDate))state.selectedDate=state.imports[0].meeting_date;state.message="";
+      state.students=students.filter(x=>x.role==="student");state.roster=roster;state.imports=imports;state.records=records;state.homework=homework;if(state.imports.length&&!state.imports.some(x=>x.meeting_date===state.selectedDate))state.selectedDate=state.imports[0].meeting_date;state.message="";
     }catch(error){state.message="ยังโหลดข้อมูลไม่ได้: "+(error.message||String(error))+". ตรวจว่ารัน zoom-attendance-schema.sql ใน Supabase แล้ว";state.messageError=true;}
     finally{state.loading=false;draw();}
   }
@@ -175,10 +224,28 @@
   }
   function drawMembers(){
     const query=norm($("#za-member-search",root)?.value||"");
-    const members=state.students.filter(p=>!query||norm(p.display_name).includes(query)||norm(p.email).includes(query));
-    return '<section class="za-panel"><div class="za-panel-head"><div><h2>ประวัติผู้สมัครเรียน</h2><p>บัญชีนักเรียนในระบบ '+state.students.length+' คน</p></div><input id="za-member-search" class="za-search" placeholder="ค้นหาชื่อหรืออีเมล" value="'+esc(query)+'"></div><div class="za-table-wrap"><table><thead><tr><th>ชื่อผู้สมัคร</th><th>อีเมล</th><th>สมัครเมื่อ</th><th>เวลาเรียนสะสม</th><th>รายงานรายบุคคล</th></tr></thead><tbody>'+
-      members.map(p=>{const records=state.records.filter(x=>x.user_id===p.id);const total=[...new Set(records.map(x=>x.meeting_date))].reduce((n,date)=>n+mergedSeconds(records.filter(x=>x.meeting_date===date)),0);return '<tr><td>'+esc(studentName(p))+'</td><td>'+esc(p.email||"—")+'</td><td>'+dateLabel(p.created_at)+'</td><td>'+durationLabel(total)+'</td><td><button class="za-link" data-za-person="'+p.id+'">ดูรายงาน ('+new Set(records.map(x=>x.meeting_date)).size+' วัน)</button></td></tr>';}).join("")+
-      '</tbody></table></div>'+(members.length?"":'<div class="za-empty">ไม่พบรายชื่อตามคำค้น</div>')+'</section>';
+    const accounts=state.students.filter(p=>!query||norm(p.display_name).includes(query)||norm(p.email).includes(query));
+    const roster=state.roster.filter(p=>!query||norm(p.full_name).includes(query)||norm(p.email).includes(query)||norm(p.student_code).includes(query)||norm(p.phone).includes(query));
+    const preview=state.rosterPreview;
+    const valid=preview.filter(x=>!x.error&&!x.conflict&&!x.duplicateInFile);
+    const toUpdate=valid.filter(x=>x.existing_id).length,toInsert=valid.length-toUpdate;
+    const accountRows=accounts.map(p=>{
+      const records=state.records.filter(x=>x.user_id===p.id);
+      const total=[...new Set(records.map(x=>x.meeting_date))].reduce((n,date)=>n+mergedSeconds(records.filter(x=>x.meeting_date===date)),0);
+      return '<tr><td>'+esc(studentName(p))+'</td><td>'+esc(p.email||"—")+'</td><td>'+dateLabel(p.created_at)+'</td><td>'+durationLabel(total)+'</td><td><button class="za-link" data-za-person="'+p.id+'">ดูรายงาน ('+new Set(records.map(x=>x.meeting_date)).size+' วัน)</button></td></tr>';
+    }).join("");
+    const rosterRows=roster.map(p=>{
+      const account=state.students.find(x=>p.email&&norm(x.email)===norm(p.email));
+      return '<tr><td>'+esc(p.full_name)+'</td><td>'+esc(p.student_code||"—")+'</td><td>'+esc(p.email||"—")+'</td><td>'+esc(p.phone||"—")+'</td><td>'+dateLabel(p.created_at)+'</td><td>'+(account?'<span class="za-pill pass">มีบัญชีแล้ว</span>':'<span class="za-pill fail">ยังไม่มีบัญชี Login</span>')+'</td></tr>';
+    }).join("");
+    const previewRows=preview.slice(0,30).map(x=>'<tr><td>'+x.row_number+'</td><td>'+esc(x.full_name||"—")+'</td><td>'+esc(x.student_code||"—")+'</td><td>'+esc(x.email||"—")+'</td><td>'+esc(x.phone||"—")+'</td><td>'+(x.error?'<span class="za-pill fail">'+esc(x.error)+'</span>':x.conflict?'<span class="za-pill fail">รหัสกับอีเมลตรงคนละราย</span>':x.duplicateInFile?'<span class="za-pill fail">ข้อมูลซ้ำในไฟล์</span>':x.existing_id?'<span class="za-pill pass">อัปเดตข้อมูลเดิม</span>':'<span class="za-pill pass">เพิ่มรายชื่อใหม่</span>')+'</td></tr>').join("");
+    return '<section class="za-panel"><div class="za-panel-head"><div><h2>ประวัติผู้สมัครเรียน</h2><p>บัญชี Login '+state.students.length+' คน · ทะเบียนนักเรียนที่นำเข้า '+state.roster.length+' คน</p></div><div class="za-member-actions"><button type="button" class="za-primary" data-za-roster-pick>นำเข้าข้อมูลนักเรียน</button><input type="file" id="za-roster-file" accept=".csv,text/csv" hidden><button type="button" class="za-secondary" data-za-roster-template>ดาวน์โหลดแม่แบบ CSV</button><input id="za-member-search" class="za-search" placeholder="ค้นหาชื่อ รหัส อีเมล หรือโทรศัพท์" value="'+esc(query)+'"></div></div>'+
+      '<p class="za-help">นำเข้าไฟล์ CSV UTF-8 ได้ โดยมีคอลัมน์ชื่อผู้เรียนเป็นอย่างน้อย และมีรหัสนักเรียน อีเมล เบอร์โทรศัพท์ หรือหมายเหตุได้ตามต้องการ</p>'+
+      (state.rosterFile?'<div class="za-file-status">ไฟล์ที่เลือก: '+esc(state.rosterFile.name)+'</div>':"")+
+      (state.rosterPreviewError?'<div class="za-error">'+esc(state.rosterPreviewError)+'</div>':"")+
+      (preview.length?'<section class="za-roster-preview"><div class="za-panel-head"><div><h3>ตรวจสอบข้อมูลก่อนนำเข้า</h3><p>'+preview.length+' แถว · เพิ่มใหม่ '+toInsert+' · อัปเดต '+toUpdate+' · ข้าม/ตรวจสอบ '+(preview.length-valid.length)+'</p></div><button type="button" class="za-primary" data-za-roster-save '+(state.rosterBusy||!valid.length?"disabled":"")+'>บันทึกข้อมูลนักเรียน</button></div><div class="za-table-wrap"><table><thead><tr><th>แถว</th><th>ชื่อ</th><th>รหัส</th><th>อีเมล</th><th>โทรศัพท์</th><th>สถานะ</th></tr></thead><tbody>'+previewRows+'</tbody></table></div>'+(preview.length>30?'<p class="za-help">แสดงตัวอย่าง 30 แถวแรก ระบบตรวจสอบครบทุกแถวก่อนบันทึก</p>':"")+'</section>':"")+
+      '<h3>บัญชีนักเรียนในระบบ</h3><p class="za-help">รายชื่อนี้เป็นบัญชีที่สมัครเข้าสู่ระบบ BIRD CHINESE AI แล้ว</p><div class="za-table-wrap"><table><thead><tr><th>ชื่อผู้สมัคร</th><th>อีเมล</th><th>สมัครเมื่อ</th><th>เวลาเรียนสะสม</th><th>รายงานรายบุคคล</th></tr></thead><tbody>'+accountRows+'</tbody></table></div>'+(accounts.length?"":'<div class="za-empty">ไม่พบบัญชีผู้เรียนตามคำค้น</div>')+
+      '<h3>ทะเบียนนักเรียนที่นำเข้า</h3><p class="za-help">รายชื่อจากไฟล์ทะเบียนเรียน ไม่ได้สร้างบัญชี Login ให้นักเรียนโดยอัตโนมัติ</p><div class="za-table-wrap"><table><thead><tr><th>ชื่อผู้เรียน</th><th>รหัสนักเรียน</th><th>อีเมล</th><th>โทรศัพท์</th><th>นำเข้าเมื่อ</th><th>สถานะบัญชี</th></tr></thead><tbody>'+rosterRows+'</tbody></table></div>'+(roster.length?"":'<div class="za-empty">ยังไม่มีทะเบียนนักเรียนที่นำเข้า</div>')+'</section>';
   }
   function drawRaw(){
     const rows=state.filterRaw==="all"?state.records:state.records.filter(x=>x.meeting_date===state.selectedDate);
@@ -205,12 +272,67 @@
     $("#za-reload",root)?.addEventListener("click",load);root.querySelector("[data-za-preview]")?.addEventListener("click",previewFile);root.querySelector("[data-za-import]")?.addEventListener("click",saveImport);const fileInput=$("#za-file",root),fileStatus=$("#za-file-status",root),dropZone=root.querySelector("[data-za-drop-zone]");const setSelectedFile=file=>{if(!file)return;state.selectedFile=file;state.preview=[];state.previewError="";if(fileStatus)fileStatus.textContent="เลือกไฟล์แล้ว: "+file.name+" ("+Math.max(1,Math.round(file.size/1024))+" KB)";};fileInput?.addEventListener("change",e=>setSelectedFile(e.target.files?.[0]));dropZone?.addEventListener("dragover",e=>{e.preventDefault();dropZone.classList.add("drag-over");});dropZone?.addEventListener("dragleave",()=>dropZone.classList.remove("drag-over"));dropZone?.addEventListener("drop",e=>{e.preventDefault();dropZone.classList.remove("drag-over");const file=e.dataTransfer?.files?.[0];if(file){try{const transfer=new DataTransfer();transfer.items.add(file);fileInput.files=transfer.files;}catch{}setSelectedFile(file);}});
     $("#za-student",root)?.addEventListener("change",e=>{state.selectedStudent=e.target.value;draw();});
     $("#za-member-search",root)?.addEventListener("input",e=>{const val=e.target.value,pos=e.target.selectionStart,top=window.scrollY;draw();const n=$("#za-member-search",root);if(n){n.value=val;n.focus();n.setSelectionRange(pos,pos);window.scrollTo(0,top);}});
+    root.querySelector("[data-za-roster-pick]")?.addEventListener("click",()=>$("#za-roster-file",root)?.click());
+    $("#za-roster-file",root)?.addEventListener("change",e=>previewRosterFile(e.target.files?.[0]));
+    root.querySelector("[data-za-roster-save]")?.addEventListener("click",saveRosterImport);
+    root.querySelector("[data-za-roster-template]")?.addEventListener("click",downloadRosterTemplate);
+
     $("#za-raw-filter",root)?.addEventListener("change",e=>{state.filterRaw=e.target.value;draw();});
     root.querySelectorAll("[data-za-person]").forEach(b=>b.addEventListener("click",()=>{state.selectedStudent=b.dataset.zaPerson;state.tab="individual";draw();}));
     root.querySelectorAll("[data-za-rematch]").forEach(b=>b.addEventListener("click",()=>rematch(b.dataset.zaRematch)));root.querySelectorAll("[data-za-edit-identity]").forEach(b=>b.addEventListener("click",()=>editIdentityName(b.dataset.zaEditIdentity,b)));root.querySelectorAll("[data-za-verify-identity]").forEach(b=>b.addEventListener("click",()=>verifyIdentity(b.dataset.zaVerifyIdentity)));
     root.querySelector("[data-za-create-homework]")?.addEventListener("click",createHomework);$("#za-homework-title",root)?.addEventListener("change",e=>{state.homeworkTitle=e.target.value.trim()||"การบ้านประจำบท";});
     root.querySelectorAll("[data-za-homework]").forEach(x=>x.addEventListener("change",()=>updateHomework(x.dataset.zaHomework,x.checked)));
     root.querySelectorAll("[data-za-save-note]").forEach(x=>x.addEventListener("click",()=>updateHomeworkNote(x.dataset.zaSaveNote)));
+  }
+  function downloadRosterTemplate(){
+    const content="\uFEFFstudent_code,full_name,email,phone,note\r\nS001,สมชาย ใจดี,somchai@example.com,0812345678,ตัวอย่าง\r\n";
+    const blob=new Blob([content],{type:"text/csv;charset=utf-8"});
+    const url=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=url;a.download="BIRD-CHINESE-Student-Template.csv";
+    document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+  }
+  async function saveRosterImport(){
+    if(!state.rosterPreview.length||state.rosterBusy)return;
+    const rows=state.rosterPreview.filter(x=>!x.error&&!x.conflict&&!x.duplicateInFile);
+    if(!rows.length){flash("ไม่มีแถวข้อมูลที่พร้อมนำเข้า",true);return;}
+    state.rosterBusy=true;draw();
+    let inserted=0,updated=0,failed=0;
+    const errors=[];
+    try{
+      for(const item of rows){
+        const existing=item.existing_id?state.roster.find(x=>x.id===item.existing_id):null;
+        const payload={
+          full_name:item.full_name,
+          student_code:item.student_code||existing?.student_code||null,
+          email:item.email||existing?.email||null,
+          phone:item.phone||existing?.phone||null,
+          note:item.note||existing?.note||"",
+          updated_at:new Date().toISOString()
+        };
+        let result;
+        if(existing){
+          result=await db.from("zoom_attendance_student_roster").update(payload).eq("id",existing.id).select("id").maybeSingle();
+          if(!result.error&&result.data)updated++;
+          else{failed++;errors.push(item.full_name+": "+(result.error?.message||"ไม่พบรายการเดิม"));}
+        }else{
+          result=await db.from("zoom_attendance_student_roster").insert({...payload,created_by:user.id}).select("id").single();
+          if(!result.error&&result.data)inserted++;
+          else{failed++;errors.push(item.full_name+": "+(result.error?.message||"บันทึกไม่สำเร็จ"));}
+        }
+      }
+      const skipped=state.rosterPreview.length-rows.length;
+      state.rosterPreview=[];state.rosterFile=null;state.rosterPreviewError="";
+      await load();
+      state.message="นำเข้าทะเบียนนักเรียนเสร็จแล้ว · เพิ่มใหม่ "+inserted+" คน · อัปเดต "+updated+" คน · ข้าม "+skipped+" แถว · ผิดพลาด "+failed+" คน";
+      if(errors.length)state.message+=" · "+errors.slice(0,2).join(" / ");
+      state.messageError=failed>0;
+    }catch(error){
+      state.message="นำเข้าทะเบียนนักเรียนไม่สำเร็จ: "+(error.message||String(error));
+      state.messageError=true;
+    }
+    state.rosterBusy=false;
+    state.tab="members";
+    draw();
   }
   async function previewFile(){
     state.previewError="";const file=state.selectedFile||$("#za-file",root)?.files?.[0];let date=$("#za-import-date",root)?.value||state.selectedDate;
@@ -300,7 +422,7 @@
     if(error){flash("บันทึกหมายเหตุไม่สำเร็จ: "+error.message,true);return;}
     await load();state.tab="homework";state.message="บันทึกหมายเหตุแล้ว";draw();
   }
-  function installStyle(){if(document.getElementById("zoom-attendance-style"))return;const link=document.createElement("link");link.id="zoom-attendance-style";link.rel="stylesheet";link.href="zoom-attendance.css?v=20261215-12";document.head.appendChild(link);}
+  function installStyle(){if(document.getElementById("zoom-attendance-style"))return;const link=document.createElement("link");link.id="zoom-attendance-style";link.rel="stylesheet";link.href="zoom-attendance.css?v=20261215-13";document.head.appendChild(link);}
   function mount(target,client,currentUser,currentProfile){
     root=target;db=client;user=currentUser;profile=currentProfile;
     if(!isStaff()){root.innerHTML='<section class="za-panel"><h2>ไม่มีสิทธิ์เข้าถึง</h2><p>เมนูนี้สำหรับบัญชีครูและผู้ดูแลระบบเท่านั้น</p></section>';return;}
