@@ -138,13 +138,42 @@ create table if not exists public.zoom_attendance_student_roster (
   id uuid primary key default gen_random_uuid(),
   student_code text,
   full_name text not null check (length(btrim(full_name)) > 0),
-  email text,
+  nickname text,
+  age integer,
+  occupation text,
   phone text,
+  line_id text,
+  email text,
+  address text,
+  province text,
+  chinese_level text,
+  learning_reason text,
   note text not null default '',
   created_by uuid references auth.users(id) on delete set null,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+-- Add the 11 fields from the student application form to existing installations.
+alter table public.zoom_attendance_student_roster
+  add column if not exists nickname text,
+  add column if not exists age integer,
+  add column if not exists occupation text,
+  add column if not exists line_id text,
+  add column if not exists address text,
+  add column if not exists province text,
+  add column if not exists chinese_level text,
+  add column if not exists learning_reason text;
+
+comment on column public.zoom_attendance_student_roster.nickname is 'ชื่อเล่นจากแบบสมัครเรียน';
+comment on column public.zoom_attendance_student_roster.age is 'อายุจากแบบสมัครเรียน';
+comment on column public.zoom_attendance_student_roster.occupation is 'อาชีพจากแบบสมัครเรียน';
+comment on column public.zoom_attendance_student_roster.line_id is 'LINE ID จากแบบสมัครเรียน';
+comment on column public.zoom_attendance_student_roster.address is 'ที่อยู่จากแบบสมัครเรียน';
+comment on column public.zoom_attendance_student_roster.province is 'จังหวัดที่พักอาศัยจากแบบสมัครเรียน';
+comment on column public.zoom_attendance_student_roster.chinese_level is 'ระดับความรู้ภาษาจีนจากแบบสมัครเรียน';
+comment on column public.zoom_attendance_student_roster.learning_reason is 'เหตุผลที่ต้องการเรียนภาษาจีนจากแบบสมัครเรียน';
+
 
 create index if not exists zoom_attendance_student_roster_name_idx
   on public.zoom_attendance_student_roster (lower(full_name));
