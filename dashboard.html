@@ -887,7 +887,8 @@ function renderProgress(){
  const courseAverage=coursePossible?Math.round(courseEarned/coursePossible*100):null;
  const latestTest=progressLatestRow(allTestRows,"completed_at");
  const testAverage=progressAverage(allTestRows,x=>x.percent);
- const activityCount=allTestRows.length+allGameRows.length+allSpeechRows.length;
+ const attendance=attendanceSummary();
+ const activityCount=allTestRows.length+allGameRows.length+allSpeechRows.length+attendance.attendedDays;
  const dateEvents=[
   ...courseRows.map(x=>x.completed_at),
   ...allTestRows.map(x=>x.completed_at),
@@ -906,12 +907,11 @@ function renderProgress(){
   ["คะแนนแบบทดสอบล่าสุด",latestTest?Number(latestTest.percent)+"%":"—",latestTest?escapeHTML(latestTest.category_name||PROGRESS_CATEGORY_LABELS[latestTest.category]||"แบบทดสอบ")+" · "+progressDate(latestTest.completed_at):"ยังไม่มีผลแบบทดสอบ"],
   ["ความก้าวหน้าโดยรวม",courseProgress===null?"—":courseProgress+"%",completedLessons+" จาก "+lessonDenominator+" บทที่มีผลบันทึก"],
   ["คะแนนเฉลี่ยบทเรียน",courseAverage===null?"—":Math.round(courseAverage)+"% ",courseRows.length?"คำนวณจากคะแนนบทเรียนใน Supabase":"ยังไม่มีคะแนนบทเรียน"],
-  ["กิจกรรมที่บันทึก",String(activityCount)+" ครั้ง","แบบทดสอบ "+allTestRows.length+" · เกม "+allGameRows.length+" · ฝึกพูด "+allSpeechRows.length]
+  ["กิจกรรมที่บันทึก",String(activityCount)+" ครั้ง","แบบทดสอบ "+allTestRows.length+" · เกม "+allGameRows.length+" · ฝึกพูด "+allSpeechRows.length+" · Zoom "+(attendanceTrackingAvailable?attendance.attendedDays+" วัน":"—")]
  ];
  const metricIcons=["▣","🏆","▥","★","▦"];
  const metricHtml=metricCards.map((x,i)=>'<article class="learning-metric-card tone-'+i+'"><span class="learning-metric-icon" aria-hidden="true">'+metricIcons[i]+'</span><div class="learning-metric-copy"><small>'+x[0]+'</small><strong>'+x[1]+'</strong><span>'+x[2]+'</span></div></article>').join("");
  const filterOptions='<option value="all" '+(selected==="all"?"selected":"")+'>ภาพรวมทุกบท</option>'+lessons.map(l=>'<option value="'+l.id+'" '+(selected===l.id?"selected":"")+'>'+"บทที่ "+Number(l.number)+" · "+escapeHTML(l.title)+'</option>').join("");
- const attendance=attendanceSummary();
  const attendanceUnavailable=!attendanceTrackingAvailable;
  const statistics=[
   ["เวลาเรียนสะสม",attendanceUnavailable?"—":durationThai(attendance.totalSeconds),attendanceUnavailable?"รอติดตั้งระบบรายงาน Zoom":"รวมเวลาหลัง 19:00 น. ทุกวันที่นำเข้า"],
