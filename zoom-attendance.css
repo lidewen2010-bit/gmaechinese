@@ -24,7 +24,7 @@
 .za-metric{display:flex;align-items:center;gap:10px;padding:12px;background:#f2f8f1;border:1px solid #e0ecdf;border-radius:12px;min-width:0}
 .za-metric>span{width:31px;height:31px;flex:0 0 31px;display:grid;place-items:center;border-radius:10px;background:#e2f0df;color:#357250;font-size:17px}
 .za-metric small,.za-metric em{display:block;font-size:9px;color:#728579;font-style:normal;line-height:1.4}
-.za-metric strong{display:block;font-size:16px;color:#28563b;overflow-wrap:anywhere}
+.za-metric strong{display:block;font-size:16px;color:#28563b;overflow-wrap:anywhere}.za-metric-action{appearance:none;width:100%;font:inherit;text-align:left;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s}.za-metric-action:hover{border-color:#9bc4a1;box-shadow:0 4px 14px rgba(45,101,67,.10);transform:translateY(-1px)}.za-metric-action:focus-visible{outline:3px solid #71a982;outline-offset:2px}
 .za-table-wrap{overflow:auto;max-width:100%;border:1px solid #e5ece4;border-radius:11px;background:#fff}
 .za-table-wrap table{width:100%;border-collapse:collapse;min-width:680px}
 .za-table-wrap th,.za-table-wrap td{padding:9px 10px;border-bottom:1px solid #edf1ec;text-align:left;font-size:10px;vertical-align:middle}
