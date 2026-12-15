@@ -46,7 +46,7 @@
   function parseMinutes(value){
     const raw=String(value??"").trim().replace(/,/g,"");if(!raw)return null;let m=raw.match(/^(\d{1,3}):(\d{1,2})(?::(\d{1,2}))?$/);
     if(m){if(m[3]!==undefined)return +m[1]*60 + +m[2] + (+m[3]/60);return +m[1]+(+m[2]/60);}
-    m=raw.match(/^\s*(?:(\d+(?:\.\d+)?)\s*h)?\s*(?:(\d+(?:\.\d+)?)\s*m)?\s*(?:(\d+(?:\.\d+)?)\s*s)?\s*$/i);
+    m=raw.match(/^\s*(?:(\d+(?:\.\d+)?)\s*(?:h|hr|hrs|hour|hours))?\s*(?:(\d+(?:\.\d+)?)\s*(?:m|min|mins|minute|minutes))?\s*(?:(\d+(?:\.\d+)?)\s*(?:s|sec|secs|second|seconds))?\s*$/i);
     if(m&&(m[1]||m[2]||m[3]))return (+m[1]||0)*60+(+m[2]||0)+(+m[3]||0)/60;
     const n=Number(raw);return Number.isFinite(n)&&n>=0?n:null;
   }
@@ -216,7 +216,7 @@
     if(error){flash("บันทึกหมายเหตุไม่สำเร็จ: "+error.message,true);return;}
     await load();state.tab="homework";state.message="บันทึกหมายเหตุแล้ว";draw();
   }
-  function installStyle(){if(document.getElementById("zoom-attendance-style"))return;const link=document.createElement("link");link.id="zoom-attendance-style";link.rel="stylesheet";link.href="zoom-attendance.css?v=20261215-1";document.head.appendChild(link);}
+  function installStyle(){if(document.getElementById("zoom-attendance-style"))return;const link=document.createElement("link");link.id="zoom-attendance-style";link.rel="stylesheet";link.href="zoom-attendance.css?v=20261215-2";document.head.appendChild(link);}
   function mount(target,client,currentUser,currentProfile){
     root=target;db=client;user=currentUser;profile=currentProfile;
     if(!isStaff()){root.innerHTML='<section class="za-panel"><h2>ไม่มีสิทธิ์เข้าถึง</h2><p>เมนูนี้สำหรับบัญชีครูและผู้ดูแลระบบเท่านั้น</p></section>';return;}
