@@ -38,7 +38,7 @@
 .za-rules b{display:block;font-size:18px;color:#2d714b}
 .za-rules small{font-size:9px;color:#738575}
 .za-import-form{display:grid;grid-template-columns:200px minmax(0,1fr);gap:10px;align-items:end}
-.za-import-form .za-help{grid-column:1/-1;margin:0}
+.za-import-form .za-help{grid-column:1/-1;margin:0}.za-file-status{grid-column:2/-1;margin:-3px 0 0;padding:8px 10px;border:1px dashed #bed5c3;border-radius:8px;background:#f5faf5;color:#28745d;font-size:10px;overflow-wrap:anywhere}.za-file-status:empty{display:none}
 .za-file-label input{padding:7px}
 .za-help{font-size:9px;color:#8a978d;line-height:1.6}
 .za-preview{margin-top:18px}
@@ -66,5 +66,5 @@
 .za-note-input{min-width:140px}
 .za-homework-create .za-primary{white-space:nowrap}
 @media(max-width:850px){.za-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.za-header{flex-direction:column}.za-header-actions{align-self:flex-end}}
-@media(max-width:560px){.za-panel{padding:11px}.za-panel-head{flex-direction:column}.za-metrics{grid-template-columns:1fr 1fr}.za-rules{grid-template-columns:1fr}.za-import-form{grid-template-columns:1fr}.za-import-form .za-help{grid-column:auto}.za-homework-create{align-items:stretch;flex-direction:column}.za-student-picker{min-width:0;width:100%}.za-search{width:100%;min-width:0}.za-header h1{font-size:20px}}
+@media(max-width:560px){.za-panel{padding:11px}.za-panel-head{flex-direction:column}.za-metrics{grid-template-columns:1fr 1fr}.za-rules{grid-template-columns:1fr}.za-import-form{grid-template-columns:1fr}.za-import-form .za-help,.za-file-status{grid-column:auto}.za-homework-create{align-items:stretch;flex-direction:column}.za-student-picker{min-width:0;width:100%}.za-search{width:100%;min-width:0}.za-header h1{font-size:20px}}
 .za-raw-json{min-width:85px}.za-raw-json summary{font-size:9px;color:#28745d;cursor:pointer;font-weight:800}.za-raw-json pre{max-width:360px;max-height:240px;overflow:auto;white-space:pre-wrap;word-break:break-word;padding:8px;background:#f5f8f3;border-radius:8px;font-size:9px;color:#4c6552}
