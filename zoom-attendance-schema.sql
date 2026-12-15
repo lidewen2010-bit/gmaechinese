@@ -178,7 +178,11 @@ grant usage on schema public to authenticated;
 grant select, insert, update, delete on public.zoom_attendance_imports to authenticated;
 grant select, insert, update, delete on public.zoom_attendance_records to authenticated;
 grant select, insert, update, delete on public.zoom_attendance_homework to authenticated;
-grant select, update on public.profiles to authenticated;
+grant select on public.profiles to authenticated;
+
+-- Keep student profile edits limited to display_name; email is used for Zoom identity matching.
+revoke update on public.profiles from authenticated;
+grant update (display_name) on public.profiles to authenticated;
 
 -- Promote only trusted staff manually in SQL Editor. Never expose role selection to students.
 -- update public.profiles set role = 'teacher' where email = 'teacher@example.com';
