@@ -593,6 +593,11 @@ footer{text-align:center;color:#8a9992;font-size:10px;padding:22px}
 .test-category-card.tone-green{background:#f2faf3;border-color:#d8ead9}
 .test-category-card.tone-green .test-category-icon{background:#43865c}
 @media(max-width:600px){.test-reading-passage{padding:12px 13px}.test-reading-passage p{font-size:16px;line-height:1.8}}
+
+/* Zoom attendance figures in learner report */
+.report-view .learning-stat-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:1100px){.report-view .learning-stat-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:720px){.report-view .learning-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -671,7 +676,7 @@ const lessons=[
  {id:"lesson-02",number:"02",title:"你身体好吗？",pinyin:"Nǐ shēntǐ hǎo ma · สบายดีไหม",en:"How are you?",description:"ถามสารทุกข์สุขดิบ · ประโยค 005–008",date:"9 ธันวาคม 2569",url:"lesson-02.html",video:"eZSlEIONnCQ"}
 ];
 const TOTAL_COURSE_LESSONS=20;
-let supabase,user,profile,progress=[],currentView="home",language="th",channel=null,progressFilter="all";
+let supabase,user,profile,progress=[],attendanceRecords=[],attendanceTrackingAvailable=false,attendanceLoadError=null,currentView="home",language="th",channel=null,progressFilter="all";
 const escapeHTML=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(message){toastEl.textContent=message;toastEl.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>toastEl.classList.remove("show"),3200);}
 function percent(row){return row&&Number(row.max_score)>0?Math.max(0,Math.min(100,Math.round(Number(row.score)/Number(row.max_score)*100))):0;}
@@ -725,6 +730,31 @@ function progressStorage(key,fallback){
  try{const value=JSON.parse(localStorage.getItem(key)||"null");return value&&typeof value==="object"?value:fallback;}
  catch{return fallback;}
 }
+function bangkokToday(){return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Bangkok",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());}
+function attendanceCutoffUtc(date){const [y,m,d]=String(date).split("-").map(Number);return Date.UTC(y,m-1,d,12,0,0);}
+function attendanceMergeSeconds(rows){
+ const intervals=rows.map(r=>{
+  if(!r.join_at||!r.leave_at)return null;
+  const start=new Date(r.join_at).getTime(),end=new Date(r.leave_at).getTime();
+  if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start)return null;
+  const clipped=Math.max(start,attendanceCutoffUtc(r.meeting_date));
+  return end>clipped?[clipped,end]:null;
+ }).filter(Boolean).sort((a,b)=>a[0]-b[0]);
+ if(!intervals.length)return 0;
+ let start=intervals[0][0],end=intervals[0][1],total=0;
+ for(let i=1;i<intervals.length;i++){const x=intervals[i];if(x[0]<=end)end=Math.max(end,x[1]);else{total+=end-start;start=x[0];end=x[1];}}
+ return Math.max(0,Math.floor((total+end-start)/1000));
+}
+function attendanceSummary(){
+ const byDate=new Map();
+ attendanceRecords.forEach(row=>{if(!row.meeting_date)return;if(!byDate.has(row.meeting_date))byDate.set(row.meeting_date,[]);byDate.get(row.meeting_date).push(row);});
+ const daily=[...byDate.entries()].map(([date,rows])=>({date,seconds:attendanceMergeSeconds(rows)}));
+ return {days:daily.length,totalSeconds:daily.reduce((n,x)=>n+x.seconds,0),
+  todaySeconds:daily.find(x=>x.date===bangkokToday())?.seconds||0,
+  passedDays:daily.filter(x=>x.seconds>=30*60).length,
+  attendedDays:daily.filter(x=>x.seconds>0).length};
+}
+function durationThai(seconds){const mins=Math.max(0,Math.floor(Number(seconds||0)/60)),hrs=Math.floor(mins/60);return hrs?hrs+" ชม. "+(mins%60)+" นาที":mins+" นาที";}
 function progressDate(value){
  const date=new Date(value);
  return Number.isNaN(date.getTime())?"-":date.toLocaleString("th-TH",{day:"numeric",month:"short",year:"2-digit",hour:"2-digit",minute:"2-digit"});
@@ -879,11 +909,14 @@ function renderProgress(){
  const metricIcons=["▣","🏆","▥","★","▦"];
  const metricHtml=metricCards.map((x,i)=>'<article class="learning-metric-card tone-'+i+'"><span class="learning-metric-icon" aria-hidden="true">'+metricIcons[i]+'</span><div class="learning-metric-copy"><small>'+x[0]+'</small><strong>'+x[1]+'</strong><span>'+x[2]+'</span></div></article>').join("");
  const filterOptions='<option value="all" '+(selected==="all"?"selected":"")+'>ภาพรวมทุกบท</option>'+lessons.map(l=>'<option value="'+l.id+'" '+(selected===l.id?"selected":"")+'>'+"บทที่ "+Number(l.number)+" · "+escapeHTML(l.title)+'</option>').join("");
+ const attendance=attendanceSummary();
+ const attendanceUnavailable=!attendanceTrackingAvailable;
  const statistics=[
-  ["เวลาเรียนสะสม","—","ระบบยังไม่มีตัวบันทึกเวลาเรียน"],
-  ["เวลาเรียนวันนี้","—","ระบบยังไม่มีตัวบันทึกเวลาเรียน"],
-  ["จำนวนแบบทดสอบ",allTestRows.length+" ครั้ง","จำนวนครั้งที่มีผลบันทึกในอุปกรณ์นี้"],
-  ["จำนวนวันที่มีกิจกรรม",activeDays+" วัน","นับจากวันที่มีการบันทึกกิจกรรมจริง"]
+  ["เวลาเรียนสะสม",attendanceUnavailable?"—":durationThai(attendance.totalSeconds),attendanceUnavailable?"รอติดตั้งระบบรายงาน Zoom":"รวมเวลาหลัง 19:00 น. ทุกวันที่นำเข้า"],
+  ["เวลาเรียนวันนี้",attendanceUnavailable?"—":durationThai(attendance.todaySeconds),attendanceUnavailable?"รอติดตั้งระบบรายงาน Zoom":"คำนวณจากรายงาน Zoom ของวันนี้"],
+  ["จำนวนครั้งเข้าเรียน",attendanceUnavailable?"—":attendance.attendedDays+" วัน",attendanceUnavailable?"ยังไม่มีข้อมูลเวลาเรียน":"วันที่มีเวลาเรียนหลัง 19:00 น."],
+  ["วันที่ผ่านเกณฑ์",attendanceUnavailable?"—":attendance.passedDays+" วัน","เวลาเรียนตั้งแต่ 30 นาทีขึ้นไป"],
+  ["จำนวนแบบทดสอบ",allTestRows.length+" ครั้ง","จำนวนครั้งที่มีผลบันทึกในอุปกรณ์นี้"]
  ];
  const statIcons=["◷","↔","☑","∿"];
  const statsHtml=statistics.map((x,i)=>'<article class="learning-stat-card stat-'+i+'"><span class="learning-stat-icon" aria-hidden="true">'+statIcons[i]+'</span><div><small>'+x[0]+'</small><strong>'+x[1]+'</strong><span>'+x[2]+'</span></div></article>').join("");
@@ -918,7 +951,7 @@ function renderProgress(){
   '<section class="learning-report-panel learning-advice-panel"><div class="learning-panel-title"><div><h2>💡 คำแนะนำการเรียนรู้</h2><p>แนะนำจากข้อมูลคำศัพท์ แบบทดสอบ และกิจกรรมที่บันทึกไว้</p></div></div><div class="learning-recommendations">'+(recommendations.length?recommendations.map(x=>'<article class="learning-recommendation"><div><b>'+escapeHTML(x.title)+'</b><small>'+escapeHTML(x.detail)+'</small></div><button type="button" data-progress-open="'+escapeHTML(x.view)+'" data-lesson-id="'+escapeHTML(x.lessonId)+'">'+escapeHTML(x.button)+'</button></article>').join(""):'<div class="learning-no-recommendation">ยังไม่มีคำแนะนำเฉพาะจากข้อมูลปัจจุบัน ลองทำกิจกรรมในบทเรียนที่เปิดให้เรียน</div>')+'</div></section></div>'+
   '<div class="learning-report-bottom-grid"><section class="learning-report-panel learning-test-detail"><div class="learning-panel-title"><div><h2>ผลแบบทดสอบและกิจกรรมแยกตามทักษะ</h2><p>คะแนนล่าสุดและแหล่งที่มาของผล · กิจกรรมที่ไม่ใช่ข้อสอบจะแจ้งไว้ชัดเจน</p></div><button type="button" class="learning-text-link" data-progress-open="tests" data-lesson-id="'+escapeHTML(selected==="all"?(lessons[0]?.id||"lesson-01"):selected)+'">ไปหน้าแบบทดสอบ →</button></div><div class="learning-assessment-list">'+assessmentHtml+'</div><p class="learning-chart-note">แบบทดสอบที่มีในระบบ ได้แก่ คำศัพท์ ประโยค การฟัง บทสนทนา และการอ่านจับใจความ · การเขียนแสดงผลจากเกมฝึกเขียน</p></section>'+
   '<section class="learning-chapters-section learning-report-panel"><div class="section-title"><div><h2>ความก้าวหน้าแยกตามบทเรียน</h2><p>ดูผลคะแนน คำศัพท์ แบบทดสอบ เกม และฝึกพูด พร้อมเข้าสู่กิจกรรมในแต่ละบท</p></div></div><div class="learning-chapter-grid">'+chapterHtml+'</div></section>'+
-  '</div><p class="learning-data-note">ข้อมูลจาก Supabase ใช้เฉพาะบัญชีที่เข้าสู่ระบบ ส่วนประวัติแบบทดสอบ เกม คำศัพท์ และฝึกพูดเก็บในเบราว์เซอร์นี้โดยแยกตามบัญชี จึงคงอยู่เมื่อกลับมาเข้าสู่ระบบบนอุปกรณ์เดิม แต่ยังไม่ซิงค์ข้ามอุปกรณ์ · ระบบยังไม่ได้บันทึกเวลาเรียนเป็นชั่วโมง</p>'+
+  '</div><p class="learning-data-note">ข้อมูลจาก Supabase ใช้เฉพาะบัญชีที่เข้าสู่ระบบ ส่วนประวัติแบบทดสอบ เกม คำศัพท์ และฝึกพูดเก็บในเบราว์เซอร์นี้โดยแยกตามบัญชี จึงคงอยู่เมื่อกลับมาเข้าสู่ระบบบนอุปกรณ์เดิม แต่ยังไม่ซิงค์ข้ามอุปกรณ์ · เวลาเรียนคำนวณจากรายงาน Zoom ที่ครูนำเข้า เริ่มนับหลัง 19:00 น. และนับเป็นวันที่ผ่านเมื่อเวลาเรียนตั้งแต่ 30 นาทีขึ้นไป</p>'+
  '</div>';
 }
 function renderProfile(){
@@ -959,12 +992,16 @@ document.getElementById("logoutBtn").addEventListener("click",async()=>{
 });
 
 async function loadData(){
- const [pRes,progressRes]=await Promise.all([
+ const [pRes,progressRes,attendanceRes]=await Promise.all([
   supabase.from("profiles").select("display_name,role,created_at").eq("id",user.id).maybeSingle(),
-  supabase.from("learning_progress").select("lesson_id,score,max_score,completed_at").eq("user_id",user.id).order("completed_at",{ascending:false})
+  supabase.from("learning_progress").select("lesson_id,score,max_score,completed_at").eq("user_id",user.id).order("completed_at",{ascending:false}),
+  supabase.from("zoom_attendance_records").select("meeting_date,join_at,leave_at,eligible_seconds").eq("user_id",user.id).order("meeting_date",{ascending:false})
  ]);
  profile=pRes.data||{display_name:user.user_metadata?.display_name||"",role:"student",created_at:user.created_at};
  progress=progressRes.data||[];
+ attendanceRecords=attendanceRes.data||[];
+ attendanceTrackingAvailable=!attendanceRes.error;
+ attendanceLoadError=attendanceRes.error||null;
  if(pRes.error)toast("อ่านโปรไฟล์ไม่สำเร็จ ระบบจะแสดงชื่อจากบัญชีอีเมลแทน");
  if(progressRes.error)toast("อ่านความก้าวหน้าไม่สำเร็จ โปรดลองโหลดหน้าใหม่");
  const displayName=profile.display_name||user.user_metadata?.display_name||user.email?.split("@")[0]||"ผู้เรียน";
@@ -989,7 +1026,7 @@ if(!cfg.url||!cfg.anonKey){
    if(event==="SIGNED_OUT"||!newSession?.user)window.location.replace("member.html");
    else if(event==="USER_UPDATED"){user=newSession.user;loadData();}
   });
-  try{channel=supabase.channel("dashboard-progress-"+user.id).on("postgres_changes",{event:"*",schema:"public",table:"learning_progress",filter:"user_id=eq."+user.id},()=>loadData()).subscribe();}catch{}
+  try{channel=supabase.channel("dashboard-progress-"+user.id).on("postgres_changes",{event:"*",schema:"public",table:"learning_progress",filter:"user_id=eq."+user.id},()=>loadData()).on("postgres_changes",{event:"*",schema:"public",table:"zoom_attendance_records",filter:"user_id=eq."+user.id},()=>loadData()).subscribe();}catch{}
   window.addEventListener("focus",()=>loadData());
  }
 }
