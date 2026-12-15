@@ -7,7 +7,7 @@
   const TABS=[["overview","ภาพรวมเข้าเรียน"],["import","นำเข้า Zoom"],["daily","สรุปรายวัน"],["individual","รายงานรายบุคคล"],["members","ประวัติผู้สมัครเรียน"],["raw","รายการดิบ"],["homework","ตรวจการบ้าน"]];
   const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const norm=v=>String(v??"").normalize("NFKC").trim().toLocaleLowerCase("th-TH").replace(/\s+/g," ");
-  const localDateString=(date=new Date())=>{const a=new Intl.DateTimeFormat("en-CA",{timeZone:ZONE,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(date);const p=Object.fromEntries(a.map(x=>[x.type,x.value]));return p.year+"-"+p.month+"-"+p.day;};
+  function localDateString(date=new Date()){const a=new Intl.DateTimeFormat("en-CA",{timeZone:ZONE,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(date);const p=Object.fromEntries(a.map(x=>[x.type,x.value]));return p.year+"-"+p.month+"-"+p.day;}
   const dateLabel=value=>{if(!value)return "—";const [y,m,d]=String(value).slice(0,10).split("-").map(Number);if(!y||!m||!d)return "—";return new Intl.DateTimeFormat("th-TH",{timeZone:ZONE,day:"numeric",month:"short",year:"numeric"}).format(new Date(Date.UTC(y,m-1,d,12)));};
   const dateTimeLabel=value=>{if(!value)return "—";const d=new Date(value);return Number.isNaN(d.getTime())?"—":new Intl.DateTimeFormat("th-TH",{timeZone:ZONE,day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}).format(d);};
   const hhmm=value=>{if(!value)return "—";const d=new Date(value);return Number.isNaN(d.getTime())?"—":new Intl.DateTimeFormat("th-TH",{timeZone:ZONE,hour:"2-digit",minute:"2-digit"}).format(d);};
