@@ -146,9 +146,9 @@
   }
   function drawHomework(){
     const rows=state.homework.filter(x=>x.meeting_date===state.selectedDate&&x.homework_title===state.homeworkTitle),map=new Map(rows.map(x=>[x.user_id,x]));
-    const attendance=summarize(state.selectedDate).summaries.filter(x=>x.user_id),list=(attendance.length?attendance.map(x=>x.student).filter(Boolean):state.students);
+    const attendance=summarize(state.selectedDate).summaries.filter(x=>x.user_id),list=state.students;
     return '<section class="za-panel"><div class="za-panel-head"><div><h2>ตรวจการบ้าน</h2><p>สร้างรายการตรวจตามวันที่เรียน แล้วบันทึกสถานะรายบุคคล</p></div>'+dateControl()+'</div><div class="za-homework-create"><label>หัวข้อการบ้าน<input id="za-homework-title" value="'+esc(state.homeworkTitle)+'" placeholder="เช่น เขียนอักษรจีน 5–10 ตัว"></label><button class="za-primary" data-za-create-homework>สร้างรายการตรวจสำหรับ '+list.length+' คน</button></div><div class="za-table-wrap"><table><thead><tr><th>นักเรียน</th><th>เวลาเรียน</th><th>หมายเหตุ</th><th>สถานะ</th></tr></thead><tbody>'+
-      list.map(p=>{const row=map.get(p.id),att=attendance.find(x=>x.user_id===p.id);return '<tr><td>'+esc(studentName(p))+'</td><td>'+(att?durationLabel(att.seconds):"ไม่พบเวลาเรียน")+'</td><td><input class="za-note-input" data-za-note="'+p.id+'" value="'+esc(row?.note||"")+'" placeholder="หมายเหตุ"></td><td><label class="za-check-label"><input type="checkbox" data-za-homework="'+p.id+'" '+(row?.status==="submitted"?"checked":"")+' '+(!row?"disabled":"")+'> ส่งแล้ว</label></td></tr>';}).join("")+
+      list.map(p=>{const row=map.get(p.id),att=attendance.find(x=>x.user_id===p.id);return '<tr><td>'+esc(studentName(p))+'</td><td>'+(att?durationLabel(att.seconds):"ไม่พบเวลาเรียน")+'</td><td><input class="za-note-input" data-za-note="'+p.id+'" value="'+esc(row?.note||"")+'" placeholder="หมายเหตุ">'+(row?'<button class="za-link" type="button" data-za-save-note="'+p.id+'">บันทึกหมายเหตุ</button>':"")+'</td><td><label class="za-check-label"><input type="checkbox" data-za-homework="'+p.id+'" '+(row?.status==="submitted"?"checked":"")+' '+(!row?"disabled":"")+'> ส่งแล้ว</label></td></tr>';}).join("")+
       '</tbody></table></div><p class="za-help">สร้างรายการตรวจก่อน แล้วครูจึงติ๊กสถานะส่งแล้วได้</p></section>';
   }
   function draw(){
@@ -168,6 +168,7 @@
     root.querySelectorAll("[data-za-rematch]").forEach(b=>b.addEventListener("click",()=>rematch(b.dataset.zaRematch)));
     root.querySelector("[data-za-create-homework]")?.addEventListener("click",createHomework);$("#za-homework-title",root)?.addEventListener("change",e=>{state.homeworkTitle=e.target.value.trim()||"การบ้านประจำบท";});
     root.querySelectorAll("[data-za-homework]").forEach(x=>x.addEventListener("change",()=>updateHomework(x.dataset.zaHomework,x.checked)));
+    root.querySelectorAll("[data-za-save-note]").forEach(x=>x.addEventListener("click",()=>updateHomeworkNote(x.dataset.zaSaveNote)));
   }
   async function previewFile(){
     state.previewError="";const file=$("#za-file",root)?.files?.[0],date=$("#za-import-date",root)?.value||state.selectedDate;
@@ -194,18 +195,26 @@
   }
   async function createHomework(){
     const title=$("#za-homework-title",root)?.value.trim()||"การบ้านประจำบท";state.homeworkTitle=title;
-    const attendance=summarize(state.selectedDate).summaries.filter(x=>x.user_id).map(x=>x.user_id),target=attendance.length?attendance:state.students.map(x=>x.id);
+    const target=state.students.map(x=>x.id);
     if(!target.length){flash("ยังไม่มีรายชื่อนักเรียนในระบบ",true);return;}
-    const payload=target.map(id=>({meeting_date:state.selectedDate,user_id:id,homework_title:title,status:"pending",checked_by:user.id}));
-    const {error}=await db.from("zoom_attendance_homework").upsert(payload,{onConflict:"meeting_date,user_id,homework_title"});
-    if(error){flash("สร้างรายการตรวจไม่สำเร็จ: "+error.message,true);return;}
-    await load();state.tab="homework";state.message="สร้างรายการตรวจการบ้านสำหรับ "+target.length+" คนแล้ว";draw();
+    const existing=new Set(state.homework.filter(x=>x.meeting_date===state.selectedDate&&x.homework_title===title).map(x=>x.user_id));
+    const payload=target.filter(id=>!existing.has(id)).map(id=>({meeting_date:state.selectedDate,user_id:id,homework_title:title,status:"pending",checked_by:user.id}));
+    if(payload.length){const {error}=await db.from("zoom_attendance_homework").insert(payload);if(error){flash("สร้างรายการตรวจไม่สำเร็จ: "+error.message,true);return;}}
+    await load();state.tab="homework";state.message=payload.length?"สร้างรายการตรวจการบ้านสำหรับ "+payload.length+" คนแล้ว":"มีรายการตรวจการบ้านครบทุกคนแล้ว";draw();
   }
   async function updateHomework(studentId,submitted){
     const note=root.querySelector('[data-za-note="'+CSS.escape(studentId)+'"]')?.value||"",title=state.homeworkTitle||"การบ้านประจำบท";
     const {error}=await db.from("zoom_attendance_homework").upsert({meeting_date:state.selectedDate,user_id:studentId,homework_title:title,status:submitted?"submitted":"pending",note,checked_by:user.id,checked_at:new Date().toISOString()},{onConflict:"meeting_date,user_id,homework_title"});
     if(error){flash("บันทึกสถานะการบ้านไม่สำเร็จ: "+error.message,true);return;}
     await load();state.tab="homework";state.message="บันทึกสถานะการบ้านแล้ว";draw();
+  }
+  async function updateHomeworkNote(studentId){
+    const note=root.querySelector('[data-za-note="'+CSS.escape(studentId)+'"]')?.value||"",title=state.homeworkTitle||"การบ้านประจำบท";
+    const row=state.homework.find(x=>x.meeting_date===state.selectedDate&&x.user_id===studentId&&x.homework_title===title);
+    if(!row){flash("กรุณาสร้างรายการตรวจการบ้านก่อน",true);return;}
+    const {error}=await db.from("zoom_attendance_homework").update({note,checked_by:user.id,checked_at:new Date().toISOString()}).eq("id",row.id);
+    if(error){flash("บันทึกหมายเหตุไม่สำเร็จ: "+error.message,true);return;}
+    await load();state.tab="homework";state.message="บันทึกหมายเหตุแล้ว";draw();
   }
   function installStyle(){if(document.getElementById("zoom-attendance-style"))return;const link=document.createElement("link");link.id="zoom-attendance-style";link.rel="stylesheet";link.href="zoom-attendance.css?v=20261215-1";document.head.appendChild(link);}
   function mount(target,client,currentUser,currentProfile){
