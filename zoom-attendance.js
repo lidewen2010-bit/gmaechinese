@@ -3,7 +3,7 @@
   "use strict";
   const PASS_SECONDS = 30 * 60, ZONE = "Asia/Bangkok";
   let root = null, db = null, user = null, profile = null;
-  let state = {tab:"overview",students:[],imports:[],records:[],homework:[],selectedDate:localDateString(),selectedStudent:"",homeworkTitle:"การบ้านประจำบท",selectedFile:null,preview:[],previewFile:"",previewError:"",message:"",messageError:false,loading:false,busy:false,filterRaw:"today"};
+  let state = {tab:"overview",students:[],roster:[],rosterFile:null,rosterPreview:[],rosterPreviewError:"",rosterBusy:false,imports:[],records:[],homework:[],selectedDate:localDateString(),selectedStudent:"",homeworkTitle:"การบ้านประจำบท",selectedFile:null,preview:[],previewFile:"",previewError:"",message:"",messageError:false,loading:false,busy:false,filterRaw:"today"};
   const $=(selector,root)=>root?.querySelector(selector)||null;
   const TABS=[["overview","ภาพรวมเข้าเรียน"],["import","นำเข้า Zoom"],["daily","สรุปรายวัน"],["individual","รายงานรายบุคคล"],["members","ประวัติผู้สมัครเรียน"],["raw","รายการดิบ"],["homework","ตรวจการบ้าน"]];
   const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -123,13 +123,14 @@
   }
   async function load(){
     state.loading=true;draw();try{
-      const [students,imports,records,homework]=await Promise.all([
+      const [students,roster,imports,records,homework]=await Promise.all([
         fetchAll("profiles","id,display_name,email,role,created_at","created_at",true),
+        fetchAll("zoom_attendance_student_roster","id,student_code,full_name,email,phone,note,created_by,created_at,updated_at","created_at",false),
         fetchAll("zoom_attendance_imports","id,meeting_date,file_name,imported_by,row_count,cutoff_time,pass_threshold_minutes,source_timezone,created_at","created_at",false),
         fetchAll("zoom_attendance_records","id,import_id,row_index,meeting_date,user_id,student_name,student_email,join_at,leave_at,raw_duration_minutes,eligible_seconds,match_method,raw_data,identity_verified,identity_verified_by,identity_verified_at,created_at","created_at",false),
         fetchAll("zoom_attendance_homework","id,meeting_date,user_id,homework_title,status,note,checked_by,checked_at","checked_at",false)
       ]);
-      state.students=students.filter(x=>x.role==="student");state.imports=imports;state.records=records;state.homework=homework;if(state.imports.length&&!state.imports.some(x=>x.meeting_date===state.selectedDate))state.selectedDate=state.imports[0].meeting_date;state.message="";
+      state.students=students.filter(x=>x.role==="student");state.roster=roster;state.imports=imports;state.records=records;state.homework=homework;if(state.imports.length&&!state.imports.some(x=>x.meeting_date===state.selectedDate))state.selectedDate=state.imports[0].meeting_date;state.message="";
     }catch(error){state.message="ยังโหลดข้อมูลไม่ได้: "+(error.message||String(error))+". ตรวจว่ารัน zoom-attendance-schema.sql ใน Supabase แล้ว";state.messageError=true;}
     finally{state.loading=false;draw();}
   }
