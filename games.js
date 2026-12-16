@@ -99,7 +99,7 @@
   function historyHtml() {
     const rows=attempts().filter(x=>x.lesson_id===lessonId).slice(0,5);
     return '<div class="game-history"><b>ผลการเล่นล่าสุดของบทนี้</b>'+
-      (rows.length?'<div class="game-history-list">'+rows.map(x=>'<span>'+esc(TYPES.find(t=>t[0]===x.game_type)?.[2]||x.game_type)+' · '+x.score+'/'+x.max_score+'</span>').join("")+'</div>':'<p>ยังไม่มีประวัติการเล่นเกมในอุปกรณ์นี้</p>')+
+      (rows.length?'<div class="game-history-list">'+rows.map(x=>'<span>'+esc(TYPES.find(t=>t[0]===x.game_type)?.[2]||x.game_type)+' · '+x.score+'/'+x.max_score+'</span>').join("")+'</div>':'<p>ยังไม่มีประวัติการเล่นเกมในบทนี้</p>')+
       '<small>ผลเกมบันทึกในฐานข้อมูลกลางตามบัญชีผู้เรียนและบทเรียน'+(activitySyncWarning?' · '+esc(activitySyncWarning):'')+'</small></div>';
   }
   function tabsHtml() {
