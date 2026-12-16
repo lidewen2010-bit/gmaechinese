@@ -406,7 +406,7 @@
       state.homeworkSamplePreviewUrl=file&&file.type.startsWith("image/")?URL.createObjectURL(file):"";
       draw();
     });
-    root.querySelector("[data-za-save-homework]")?.addEventListener("click",saveLessonHomework);
+    // Homework save click is handled by the delegated listener installed once in mount().
     root.querySelectorAll("[data-za-homework-student]").forEach(x=>x.addEventListener("change",()=>{
       state.homeworkDraft[x.dataset.zaHomeworkStudent]=x.checked;
       draw();
@@ -550,12 +550,15 @@
   }
   async function saveLessonHomework(){
     if(state.homeworkBusy)return;
-    const meetingDate=state.selectedDate;
+
+    const meetingDate=state.selectedDate||$("#za-date",root)?.value||"";
     const lessonNumber=Number($("#za-hw-lesson-number",root)?.value||state.homeworkLessonNumber);
     const homeworkTitle=String($("#za-homework-title",root)?.value||state.homeworkTitle||"").trim()||"การบ้านบทที่ "+lessonNumber;
     const instructions=String($("#za-homework-instructions",root)?.value||state.homeworkInstructions||"").trim();
     const file=state.homeworkSampleFile;
-    if(!meetingDate){flash("กรุณาเลือกวันที่เรียน",true);return;}
+
+    if(!meetingDate){flash("กรุณาเลือกวันที่เรียนก่อนบันทึก",true);return;}
+    if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(meetingDate)){flash("วันที่เรียนไม่ถูกต้อง กรุณาเลือกวันที่ใหม่",true);return;}
     if(!Number.isInteger(lessonNumber)||lessonNumber<1||lessonNumber>20){flash("กรุณาเลือกบทเรียนที่ 1–20",true);return;}
     if(!state.roster.length){flash("ไม่พบรายชื่อนักเรียนในทะเบียนเดิม",true);return;}
     if(file){
@@ -563,11 +566,16 @@
       if(file.size>10*1024*1024){flash("ไฟล์ตัวอย่างต้องมีขนาดไม่เกิน 10 MB",true);return;}
       if(!allowed.includes(file.type)){flash("รองรับเฉพาะไฟล์ภาพ JPG/PNG/WEBP/GIF และเอกสาร PDF/DOC/DOCX",true);return;}
     }
+
     state.homeworkBusy=true;
+    state.message="กำลังบันทึกผลตรวจการบ้าน…";
+    state.messageError=false;
     draw();
+
     let assignmentId=null;
+    let sampleFileWarning="";
     try{
-      let assignment=state.homeworkAssignments.find(x=>x.meeting_date===meetingDate&&Number(x.lesson_number)===lessonNumber)||null;
+      const assignment=state.homeworkAssignments.find(x=>x.meeting_date===meetingDate&&Number(x.lesson_number)===lessonNumber)||null;
       const assignmentPayload={
         meeting_date:meetingDate,
         lesson_number:lessonNumber,
@@ -577,60 +585,35 @@
         is_published:true,
         updated_at:new Date().toISOString()
       };
+
       if(assignment){
         assignmentId=assignment.id;
         const {error}=await db.from("zoom_homework_assignments").update(assignmentPayload).eq("id",assignmentId);
-        if(error)throw error;
+        if(error)throw new Error("อัปเดตหัวข้องานไม่สำเร็จ: "+error.message);
       }else{
         const {data,error}=await db.from("zoom_homework_assignments").insert({...assignmentPayload,created_by:user.id}).select("id").single();
         if(error){
           if(error.code==="23505"){
-            const retry=await db.from("zoom_homework_assignments").select("id").eq("meeting_date",meetingDate).eq("lesson_number",lessonNumber).single();
-            if(retry.error)throw error;
+            const retry=await db.from("zoom_homework_assignments").select("id").eq("meeting_date",meetingDate).eq("lesson_number",lessonNumber).maybeSingle();
+            if(retry.error||!retry.data?.id)throw new Error("พบรายการวันที่และบทเรียนซ้ำ แต่เปิดรายการเดิมไม่สำเร็จ: "+(retry.error?.message||error.message));
             assignmentId=retry.data.id;
             const update=await db.from("zoom_homework_assignments").update(assignmentPayload).eq("id",assignmentId);
-            if(update.error)throw update.error;
-          }else throw error;
+            if(update.error)throw new Error("อัปเดตรายการเดิมไม่สำเร็จ: "+update.error.message);
+          }else{
+            throw new Error("สร้างหัวข้องานไม่สำเร็จ: "+error.message);
+          }
         }else assignmentId=data.id;
       }
-      let sampleFileWarning="";
-      if(file){
-        // Storage object keys use ASCII-safe names; keep the original (possibly Thai) filename as metadata.
-        const extensionByType={
-          "image/jpeg":"jpg",
-          "image/png":"png",
-          "image/webp":"webp",
-          "image/gif":"gif",
-          "application/pdf":"pdf",
-          "application/msword":"doc",
-          "application/vnd.openxmlformats-officedocument.wordprocessingml.document":"docx"
-        };
-        const originalExtension=String(file.name.match(/\.([a-z0-9]{1,8})$/i)?.[1]||"").toLowerCase();
-        const safeExtension=extensionByType[file.type]||(["jpg","jpeg","png","webp","gif","pdf","doc","docx"].includes(originalExtension)?originalExtension:"bin");
-        const randomSuffix=window.crypto?.randomUUID?.()||Math.random().toString(36).slice(2,12);
-        const filePath=meetingDate+"/lesson-"+String(lessonNumber).padStart(2,"0")+"/"+assignmentId+"/sample-"+Date.now()+"-"+randomSuffix+"."+safeExtension;
-        let uploaded=false;
-        try{
-          const {error:uploadError}=await db.storage.from("homework-samples").upload(filePath,file,{cacheControl:"3600",upsert:false,contentType:file.type});
-          if(uploadError)throw uploadError;
-          uploaded=true;
-          const {error:updateFileError}=await db.from("zoom_homework_assignments").update({
-            sample_file_path:filePath,sample_file_name:file.name,sample_content_type:file.type||null,sample_file_size:file.size,updated_at:new Date().toISOString()
-          }).eq("id",assignmentId);
-          if(updateFileError)throw updateFileError;
-        }catch(fileError){
-          if(uploaded){
-            try{await db.storage.from("homework-samples").remove([filePath]);}catch{}
-          }
-          sampleFileWarning="ไฟล์ตัวอย่างอัปโหลดไม่สำเร็จ ("+(fileError.message||String(fileError))+") แต่ระบบยังดำเนินการบันทึกผลตรวจรายชื่อนักเรียนต่อ กรุณาอัปโหลดไฟล์ตัวอย่างอีกครั้ง";
-        }
-      }
+
+      // Persist every roster student first. File uploads must never block saving the checklist.
       const profileByEmail=new Map(state.students.filter(x=>x.email).map(x=>[norm(x.email),x]));
       const previousByRoster=new Map(state.homeworkSubmissions.filter(x=>x.assignment_id===assignmentId).map(x=>[x.roster_id,x]));
       const now=new Date().toISOString();
       const submissionRows=state.roster.map(person=>{
         const previous=previousByRoster.get(person.id);
-        const submitted=Object.prototype.hasOwnProperty.call(state.homeworkDraft,person.id)?!!state.homeworkDraft[person.id]:previous?.status==="submitted";
+        const submitted=Object.prototype.hasOwnProperty.call(state.homeworkDraft,person.id)
+          ?!!state.homeworkDraft[person.id]
+          :previous?.status==="submitted";
         return {
           assignment_id:assignmentId,
           roster_id:person.id,
@@ -644,13 +627,66 @@
           checked_at:now
         };
       });
+
       let savedCount=0;
-      for(let i=0;i<submissionRows.length;i+=300){
-        const {data,error}=await db.from("zoom_homework_submissions").upsert(submissionRows.slice(i,i+300),{onConflict:"assignment_id,roster_id"}).select("id");
-        if(error)throw error;
+      for(let i=0;i<submissionRows.length;i+=100){
+        const batch=submissionRows.slice(i,i+100);
+        const {data,error}=await db.from("zoom_homework_submissions")
+          .upsert(batch,{onConflict:"assignment_id,roster_id"})
+          .select("id,roster_id");
+        if(error)throw new Error("บันทึกผลรายชื่อนักเรียนไม่สำเร็จ: "+error.message);
         savedCount+=(data||[]).length;
+        if((data||[]).length!==batch.length){
+          throw new Error("ฐานข้อมูลตอบกลับว่าบันทึกได้ "+(data||[]).length+" จาก "+batch.length+" รายการในชุดนี้");
+        }
       }
-      if(savedCount!==state.roster.length)throw new Error("บันทึกสถานะได้ "+savedCount+" จาก "+state.roster.length+" คน");
+
+      // Read the rows back from Supabase and verify all 124 roster IDs exist exactly once.
+      const {data:verifiedRows,error:verifyError}=await db.from("zoom_homework_submissions")
+        .select("id,roster_id,status")
+        .eq("assignment_id",assignmentId);
+      if(verifyError)throw new Error("บันทึกแล้วแต่ตรวจอ่านกลับไม่สำเร็จ: "+verifyError.message);
+      const verifiedIds=new Set((verifiedRows||[]).map(x=>x.roster_id));
+      const missing=state.roster.filter(x=>!verifiedIds.has(x.id));
+      if(verifiedIds.size!==state.roster.length||missing.length){
+        throw new Error("ตรวจสอบหลังบันทึกพบข้อมูลไม่ครบ: มี "+verifiedIds.size+" จาก "+state.roster.length+" คน");
+      }
+      savedCount=verifiedIds.size;
+
+      // Upload the optional sample file only after the student statuses are safely stored.
+      if(file){
+        const extensionByType={
+          "image/jpeg":"jpg",
+          "image/png":"png",
+          "image/webp":"webp",
+          "image/gif":"gif",
+          "application/pdf":"pdf",
+          "application/msword":"doc",
+          "application/vnd.openxmlformats-officedocument.wordprocessingml.document":"docx"
+        };
+        const originalExtension=String(file.name.match(/\\.([a-z0-9]{1,8})$/i)?.[1]||"").toLowerCase();
+        const safeExtension=extensionByType[file.type]||(["jpg","jpeg","png","webp","gif","pdf","doc","docx"].includes(originalExtension)?originalExtension:"bin");
+        const randomSuffix=window.crypto?.randomUUID?.()||Math.random().toString(36).slice(2,12);
+        const filePath=meetingDate+"/lesson-"+String(lessonNumber).padStart(2,"0")+"/"+assignmentId+"/sample-"+Date.now()+"-"+randomSuffix+"."+safeExtension;
+        let uploaded=false;
+        try{
+          const {error:uploadError}=await db.storage.from("homework-samples").upload(filePath,file,{cacheControl:"3600",upsert:false,contentType:file.type});
+          if(uploadError)throw uploadError;
+          uploaded=true;
+          const {error:updateFileError}=await db.from("zoom_homework_assignments").update({
+            sample_file_path:filePath,
+            sample_file_name:file.name,
+            sample_content_type:file.type||null,
+            sample_file_size:file.size,
+            updated_at:new Date().toISOString()
+          }).eq("id",assignmentId);
+          if(updateFileError)throw updateFileError;
+        }catch(fileError){
+          if(uploaded){try{await db.storage.from("homework-samples").remove([filePath]);}catch{}}
+          sampleFileWarning="ผลตรวจนักเรียนบันทึกครบแล้ว แต่ไฟล์ตัวอย่างอัปโหลดไม่สำเร็จ: "+(fileError.message||String(fileError));
+        }
+      }
+
       state.selectedHomeworkAssignment=assignmentId;
       state.selectedDate=meetingDate;
       state.homeworkLessonNumber=lessonNumber;
@@ -662,18 +698,20 @@
       state.homeworkDraft={};
       await load();
       state.selectedHomeworkAssignment=assignmentId;
+      state.selectedDate=meetingDate;
+      state.homeworkLessonNumber=lessonNumber;
       state.homeworkMode="check";
       state.tab="homework";
-      state.message="บันทึกผลการตรวจการบ้านแล้ว "+savedCount+" คน · บทที่ "+lessonNumber+" · "+dateLabel(meetingDate)+(sampleFileWarning?" · "+sampleFileWarning:"");
+      state.message="บันทึกและตรวจอ่านข้อมูลกลับจากฐานข้อมูลสำเร็จ "+savedCount+" คน · บทที่ "+lessonNumber+" · "+dateLabel(meetingDate)+(sampleFileWarning?" · "+sampleFileWarning:"");
       state.messageError=!!sampleFileWarning;
       window.dispatchEvent(new Event("bird-homework-updated"));
-      draw();
     }catch(error){
-      state.message="บันทึกการส่งการบ้านไม่สำเร็จ: "+(error.message||String(error));
+      state.message="บันทึกไม่สำเร็จ: "+(error.message||String(error));
       state.messageError=true;
-      draw();
     }finally{
+      // Always unlock and redraw after the final async operation. Otherwise the rendered button stays disabled.
       state.homeworkBusy=false;
+      draw();
     }
   }
   async function updateHomeworkHistorySubmission(id){
@@ -697,6 +735,16 @@
   function installStyle(){if(document.getElementById("zoom-attendance-style"))return;const link=document.createElement("link");link.id="zoom-attendance-style";link.rel="stylesheet";link.href="zoom-attendance.css?v=20261216-homework-fix-2";document.head.appendChild(link);}
   function mount(target,client,currentUser,currentProfile){
     root=target;db=client;user=currentUser;profile=currentProfile;
+    if(!root.dataset.zaHomeworkSaveDelegated){
+      root.addEventListener("click",event=>{
+        const button=event.target?.closest?.("[data-za-save-homework]");
+        if(button&&root.contains(button)){
+          event.preventDefault();
+          if(!button.disabled)saveLessonHomework();
+        }
+      });
+      root.dataset.zaHomeworkSaveDelegated="1";
+    }
     if(!isStaff()){root.innerHTML='<section class="za-panel"><h2>ไม่มีสิทธิ์เข้าถึง</h2><p>เมนูนี้สำหรับบัญชีครูและผู้ดูแลระบบเท่านั้น</p></section>';return;}
     installStyle();load();
   }
