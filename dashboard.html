@@ -687,7 +687,7 @@ footer{text-align:center;color:#8a9992;font-size:10px;padding:22px}
 <script src="review.js"></script>
 <script src="speaking.js"></script>
 <script src="tests.js?v=reading-assessment-20261215"></script>
-<script src="zoom-attendance.js?v=20261216-roster-accounts-1"></script>
+<script src="zoom-attendance.js?v=20261216-roster-accounts-2"></script>
 <script src="supabase-config.js"></script>
 <script type="module">
 import {createClient} from "https://esm.sh/@supabase/supabase-js@2";
@@ -699,7 +699,7 @@ const lessons=[
  {id:"lesson-02",number:"02",title:"你身体好吗？",pinyin:"Nǐ shēntǐ hǎo ma · สบายดีไหม",en:"How are you?",description:"ถามสารทุกข์สุขดิบ · ประโยค 005–008",date:"9 ธันวาคม 2569",url:"lesson-02.html",video:"eZSlEIONnCQ"}
 ];
 const TOTAL_COURSE_LESSONS=20;
-let supabase,user,profile,progress=[],attendanceRecords=[],homeworkItems=[],attendanceTrackingAvailable=false,attendanceLoadError=null,currentView="home",language="th",channel=null,progressFilter="all";
+let supabase,user,profile,progress=[],attendanceRecords=[],homeworkItems=[],homeworkRosterCount=0,attendanceTrackingAvailable=false,attendanceLoadError=null,currentView="home",language="th",channel=null,progressFilter="all";
 const escapeHTML=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(message){toastEl.textContent=message;toastEl.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>toastEl.classList.remove("show"),3200);}
 function percent(row){return row&&Number(row.max_score)>0?Math.max(0,Math.min(100,Math.round(Number(row.score)/Number(row.max_score)*100))):0;}
@@ -737,10 +737,10 @@ function studentHomeworkSection(selected="all"){
   });
   const summaries=[...groups.values()].sort((a,b)=>String(b.assignment.meeting_date).localeCompare(String(a.assignment.meeting_date))||Number(b.assignment.lesson_number)-Number(a.assignment.lesson_number));
   const rows=summaries.map(group=>{
-   const a=group.assignment,done=group.rows.filter(x=>x.status==="submitted").length,total=group.rows.length;
+   const a=group.assignment,done=group.rows.filter(x=>x.status==="submitted").length,total=Math.max(homeworkRosterCount,group.rows.length);
    return '<tr><td>'+escapeHTML(progressDate(a.meeting_date))+'</td><td>บทที่ '+Number(a.lesson_number)+'</td><td>'+escapeHTML(a.homework_title||"การบ้าน")+'</td><td>'+done+'/'+total+' คน</td><td>'+Math.max(0,total-done)+' คน</td></tr>';
   }).join("");
-  return '<section class="student-homework-panel"><div class="student-homework-head"><div><span>📚 HOMEWORK · TEACHER VIEW</span><h2>สรุปผลการส่งการบ้าน</h2><p>สรุปตามวันที่เรียนและบทเรียน จากรายชื่อนักเรียนในทะเบียนเดิม</p></div><button type="button" class="learning-text-link" data-view="zoom">ตรวจการส่งการบ้าน →</button></div>'+
+  return '<section class="student-homework-panel"><div class="student-homework-head"><div><span>📚 HOMEWORK · TEACHER VIEW</span><h2>สรุปผลการส่งการบ้าน</h2><p>สรุปจากทะเบียนนักเรียนและบัญชีสมาชิกที่สมัครใหม่แล้ว</p></div><button type="button" class="learning-text-link" data-view="zoom">ตรวจการส่งการบ้าน →</button></div>'+
    (rows?'<div class="student-homework-table-wrap"><table><thead><tr><th>วันที่เรียน</th><th>บทเรียน</th><th>การบ้าน</th><th>ส่งแล้ว</th><th>ยังไม่ส่ง</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<div class="student-homework-empty">ยังไม่มีข้อมูลการตรวจการบ้านในบทเรียนที่เลือก</div>')+
    '</section>';
  }
@@ -1043,13 +1043,15 @@ document.getElementById("logoutBtn").addEventListener("click",async()=>{
 });
 
 async function loadData(){
- const [pRes,progressRes,attendanceRes,homeworkRes]=await Promise.all([
+ const [pRes,progressRes,attendanceRes,homeworkRes,homeworkRosterRes]=await Promise.all([
   supabase.from("profiles").select("display_name,role,created_at").eq("id",user.id).maybeSingle(),
   supabase.from("learning_progress").select("lesson_id,score,max_score,completed_at").eq("user_id",user.id).order("completed_at",{ascending:false}),
   supabase.from("zoom_attendance_records").select("meeting_date,join_at,leave_at,eligible_seconds").eq("user_id",user.id).order("meeting_date",{ascending:false}),
-  supabase.from("zoom_homework_submissions").select("id,assignment_id,roster_id,student_name,student_email,status,note,submitted_at,checked_at,assignment:zoom_homework_assignments!inner(id,meeting_date,lesson_number,lesson_title,homework_title,instructions,sample_file_path,sample_file_name,sample_content_type,is_published,created_at)").order("checked_at",{ascending:false})
+  supabase.from("zoom_homework_submissions").select("id,assignment_id,roster_id,student_name,student_email,status,note,submitted_at,checked_at,assignment:zoom_homework_assignments!inner(id,meeting_date,lesson_number,lesson_title,homework_title,instructions,sample_file_path,sample_file_name,sample_content_type,is_published,created_at)").order("checked_at",{ascending:false}),
+  supabase.from("zoom_attendance_student_roster").select("id",{count:"exact",head:true})
  ]);
  profile=pRes.data||{display_name:user.user_metadata?.display_name||"",role:"student",created_at:user.created_at};
+ homeworkRosterCount=homeworkRosterRes.error?0:Number(homeworkRosterRes.count||0);
  progress=progressRes.data||[];
  attendanceRecords=attendanceRes.data||[];
  attendanceTrackingAvailable=!attendanceRes.error;
