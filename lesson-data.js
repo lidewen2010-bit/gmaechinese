@@ -21,8 +21,7 @@ words:[["早","zǎo","เช้า / อรุณสวัสดิ์"],["身�
 phon:"พยัญชนะต้นชุดที่ 2: j, q, x, z, c, s, zh, ch, sh, r · สระ: an, en, ang, eng, ong, ia, iao, ie, iou (iu), ian, in, iang, ing, iong, -i, er",
 notes:["你早！ เป็นคำทักทายเมื่อพบกันในตอนเช้า","您 เป็นรูปสุภาพของ 你 มักใช้กับผู้สูงอายุหรือผู้ที่ต้องการแสดงความเคารพ","i และ u เมื่อเป็นพยางค์เดี่ยวเขียนเป็น yi และ wu","เสียง -i หลัง z, c, s และ zh, ch, sh, r ออกเสียงต่างจาก i ทั่วไป","เมื่อ iou ตามหลังพยัญชนะต้น ให้เขียนย่อเป็น iu เช่น jiǔ"],
 drills:["nǐ zǎo","nǐ shēntǐ hǎo ma","xièxie","zàijiàn","nín shēntǐ hǎo ma"],
-quiz:[["你早！ ใช้ทักทายในเวลาใด",["ตอนเช้า","ตอนกลางคืน","ทุกเวลา"],0],["您 เป็นคำสรรพนามแบบใด",["ไม่สุภาพ","สุภาพ","พหูพจน์"],1],["谢谢 หมายถึงอะไร",["ลาก่อน","สวัสดี","ขอบคุณ"],2],["再见 หมายถึงอะไร",["ลาก่อน","วันนี้","คุณครู"],0]}}
-};
+quiz:[["你早！ ใช้ทักทายในเวลาใด",["ตอนเช้า","ตอนกลางคืน","ทุกเวลา"],0],["您 เป็นคำสรรพนามแบบใด",["ไม่สุภาพ","สุภาพ","พหูพจน์"],1],["谢谢 หมายถึงอะไร",["ลาก่อน","สวัสดี","ขอบคุณ"],2],["再见 หมายถึงอะไร",["ลาก่อน","วันนี้","คุณครู"],0]]}};
 const id=Number(document.body.dataset.lesson||1),L=D[id],$=s=>document.querySelector(s);
 function speak(t){if(!("speechSynthesis"in window)){ $("#audioStatus").textContent="อุปกรณ์นี้ไม่รองรับเสียงอ่าน";return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang="zh-CN";u.rate=.82;speechSynthesis.speak(u)}
 function cards(rows,mode){return rows.map((w,i)=>'<article class="word"><small>'+(mode==="sentence"?"句子 "+String(i+1).padStart(3,"0"):"")+'</small><div class="hanzi">'+w[0]+'</div><div class="pinyin">'+w[1]+'</div><div class="meaning">'+w[2]+'</div><button class="sound" data-say="'+w[0]+'">🔊 ฟังเสียง</button></article>').join("")}
