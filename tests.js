@@ -229,6 +229,7 @@
     localRows.unshift(row);
     try{localStorage.setItem(storageKey(),JSON.stringify(localRows.slice(0,200)));}
     catch(e){toast("บันทึกสำรองในอุปกรณ์ไม่สำเร็จ");}
+    remoteHistory=localRows;
     const store=window.BirdActivityStore;
     if(store?.isConfigured()){
       const result=await store.save("assessment",row);
