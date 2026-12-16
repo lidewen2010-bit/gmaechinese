@@ -1051,7 +1051,7 @@ function render(view=currentView){
  if(currentView==="speaking"){if(window.BirdSpeaking)window.BirdSpeaking.mount(root,lessons,user.id);else root.innerHTML='<div class="loading">โหลดระบบฝึกพูดไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
  if(currentView==="tests"){if(window.BirdTests)window.BirdTests.mount(root,lessons,user);else root.innerHTML='<div class="loading">โหลดระบบแบบทดสอบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
  if(currentView==="zoom"){if(window.BirdZoomAttendance)window.BirdZoomAttendance.mount(root,supabase,user,profile);else root.innerHTML='<div class="loading">โหลดระบบจัดการเวลาเรียนไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
- if(currentView==="courseAdmin"){if(window.BirdCourseAdmin)window.BirdCourseAdmin.mount(root,supabase,user,profile,async()=>{if(window.BirdCourseStore){await window.BirdCourseStore.reload();courseLessonRows=window.BirdCourseStore.list({includeDrafts:true});lessons=window.BirdCourseStore.dashboardLessons();}});else root.innerHTML='<div class="loading">โหลดตัวจัดการบทเรียนไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
+ if(currentView==="courseAdmin"){if(window.BirdCourseAdmin)window.BirdCourseAdmin.mount(root,supabase,user,profile,async()=>{if(window.BirdCourseStore){await window.BirdCourseStore.reload();courseLessonRows=window.BirdCourseStore.list({includeDrafts:true});lessons=window.BirdCourseStore.dashboardLessons({includeDrafts:["teacher","admin"].includes(profile?.role)});}});else root.innerHTML='<div class="loading">โหลดตัวจัดการบทเรียนไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
  if(window.innerWidth<=720)closeDrawer();
 }
 function closeDrawer(){document.getElementById("sidebar").classList.remove("open");document.getElementById("overlay").classList.remove("show");}
