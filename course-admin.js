@@ -2,6 +2,7 @@
 (function(){
 "use strict";
 let root=null,supabase=null,user=null,profile=null,rows=[],selectedId="lesson-01",search="",busy=false,onSaved=null;
+const UNIT_TITLES={1:"ชุดที่ 1 · เริ่มต้นสื่อสาร",2:"ชุดที่ 2 · ครอบครัวและชีวิตประจำวัน",3:"ชุดที่ 3 · ซื้อของและใช้บริการ",4:"ชุดที่ 4 · ประสบการณ์และสังคม"};
 const CATEGORIES=[
  ["vocabulary","คำศัพท์"],["sentences","ประโยค"],["listening","การฟัง"],["conversation","บทสนทนา"],["reading","การอ่าน"]
 ];
@@ -108,18 +109,24 @@ function render(){
  '<div class="ca-workspace"><aside class="ca-sidebar">'+listHtml()+'</aside><section class="ca-main">'+editorHtml()+'</section></div></div>';
  bind();
 }
-function bind(){
+function bindLessonList(){
  root.querySelectorAll("[data-ca-lesson]").forEach(b=>b.addEventListener("click",()=>{selectedId=b.dataset.caLesson;render();}));
  root.querySelector("#caSearch")?.addEventListener("input",e=>{search=e.target.value;const pos=e.target.selectionStart;renderListOnly(pos);});
+}
+function bind(){
+ bindLessonList();
  root.querySelector("[data-ca-save]")?.addEventListener("click",()=>save("keep"));
  root.querySelector("[data-ca-draft]")?.addEventListener("click",()=>save("draft"));
  root.querySelector("[data-ca-publish]")?.addEventListener("click",()=>save("published"));
 }
 function renderListOnly(position){
  const input=root.querySelector("#caSearch");const start=input?.selectionStart??position;
- const html=listHtml();const old=root.querySelector(".ca-list-head")?.parentElement;
  const holder=root.querySelector(".ca-sidebar");
- if(holder){holder.innerHTML=html;bind();const next=root.querySelector("#caSearch");next?.focus();next?.setSelectionRange(start,start);}
+ if(holder){
+  holder.innerHTML=listHtml();
+  bindLessonList();
+  const next=root.querySelector("#caSearch");next?.focus();next?.setSelectionRange(start,start);
+ }
 }
 function feedback(message,type){
  const n=root.querySelector("[data-ca-feedback]");if(!n)return;
@@ -132,7 +139,7 @@ function collectContent(row){
  const learning={
   ...oldLearning,
   title:val("#caTitleZh"),en:val("#caTitleEn"),thai:val("#caTitleTh"),
-  date:row.lesson_date||oldLearning.date||"",
+  date:val("#caDate")?new Date(val("#caDate")+"T00:00:00").toLocaleDateString("th-TH",{day:"numeric",month:"long",year:"numeric"}):(oldLearning.date||""),
   video:val("#caVideo"),
   goals,
   words,
@@ -184,7 +191,7 @@ async function save(action){
    subtitle_pinyin:val("#caPinyin").trim()||null,
    description:val("#caDescription").trim(),
    unit_number:Number(val("#caUnit")),
-   unit_title:row.unit_title||("ชุดที่ "+val("#caUnit")),
+   unit_title:UNIT_TITLES[Number(val("#caUnit"))]||row.unit_title,
    lesson_date:val("#caDate")||null,
    video_id:val("#caVideo").trim()||null,
    content,
