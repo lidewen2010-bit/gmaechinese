@@ -43,38 +43,24 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
   // Shared Pinyin sound library: every sample is Mandarin tone 1.
   // Audio names resolve to the pinned mp3-chinese-pinyin-sound collection.
   const INITIAL_AUDIO = {
-    b:{sample:"bā",audio:"ba1"}, p:{sample:"pō",audio:"po1"},
-    m:{sample:"mā",audio:"ma1"}, f:{sample:"fēi",audio:"fei1"},
-    d:{sample:"dā",audio:"da1"}, t:{sample:"tā",audio:"ta1"},
-    n:{sample:"nī",audio:"ni1"}, l:{sample:"lā",audio:"la1"},
-    g:{sample:"gē",audio:"ge1"}, k:{sample:"kē",audio:"ke1"},
-    h:{sample:"hē",audio:"he1"}, j:{sample:"jī",audio:"ji1"},
-    q:{sample:"qī",audio:"qi1"}, x:{sample:"xī",audio:"xi1"},
-    z:{sample:"zī",audio:"zi1"}, c:{sample:"cā",audio:"ca1"},
-    s:{sample:"sī",audio:"si1"}, zh:{sample:"zhōu",audio:"zhou1"},
-    ch:{sample:"chī",audio:"chi1"}, sh:{sample:"shī",audio:"shi1"},
-    r:null
+    b:{audio:"ba1"}, p:{audio:"po1"}, m:{audio:"ma1"}, f:{audio:"fei1"},
+    d:{audio:"da1"}, t:{audio:"ta1"}, n:{audio:"ni1"}, l:{audio:"la1"},
+    g:{audio:"ge1"}, k:{audio:"ke1"}, h:{audio:"he1"}, j:{audio:"ji1"},
+    q:{audio:"qi1"}, x:{audio:"xi1"}, z:{audio:"zi1"}, c:{audio:"ca1"},
+    s:{audio:"si1"}, zh:{audio:"zhou1"}, ch:{audio:"chi1"}, sh:{audio:"shi1"},
+    r:{audio:"ri1"}
   };
   const FINAL_AUDIO = {
-    a:{sample:"ā",audio:"a1"}, o:{sample:"bō",audio:"bo1"},
-    e:{sample:"ē",audio:"e1"}, i:{sample:"yī",audio:"yi1"},
-    u:{sample:"wū",audio:"wu1"}, ü:{sample:"yū",audio:"yu1"},
-    ai:{sample:"āi",audio:"ai1"}, ei:{sample:"ēi",audio:"ei1"},
-    ao:{sample:"āo",audio:"ao1"}, ou:{sample:"ōu",audio:"ou1"},
-    an:{sample:"ān",audio:"an1"}, en:{sample:"ēn",audio:"en1"},
-    ang:{sample:"āng",audio:"ang1"}, eng:{sample:"dēng",audio:"deng1"},
-    ing:{sample:"yīng",audio:"ying1"}, iou:{sample:"yōu",audio:"you1"},
-    ong:{sample:"dōng",audio:"dong1"}, ia:{sample:"yā",audio:"ya1"},
-    iao:{sample:"yāo",audio:"yao1"}, ie:{sample:"yē",audio:"ye1"},
-    ian:{sample:"yān",audio:"yan1"}, in:{sample:"yīn",audio:"yin1"},
-    iang:{sample:"yāng",audio:"yang1"}, iong:{sample:"yōng",audio:"yong1"},
-    "-i":{sample:"zī",audio:"zi1"}, er:{sample:"ēr",audio:"er1"},
-    ua:{sample:"guā",audio:"gua1"}, uo:{sample:"duō",audio:"duo1"},
-    uai:{sample:"guāi",audio:"guai1"}, uei:{sample:"duī",audio:"dui1"},
-    uan:{sample:"guān",audio:"guan1"}, uen:{sample:"dūn",audio:"dun1"},
-    uang:{sample:"guāng",audio:"guang1"}, ueng:{sample:"wēng",audio:"weng1"},
-    üe:{sample:"xuē",audio:"xue1"}, üan:{sample:"juān",audio:"juan1"},
-    ün:{sample:"jūn",audio:"jun1"}
+    a:{audio:"a1"}, o:{audio:"bo1"}, e:{audio:"e1"}, i:{audio:"yi1"},
+    u:{audio:"wu1"}, ü:{audio:"yu1"}, ai:{audio:"ai1"}, ei:{audio:"ei1"},
+    ao:{audio:"ao1"}, ou:{audio:"ou1"}, an:{audio:"an1"}, en:{audio:"en1"},
+    ang:{audio:"ang1"}, eng:{audio:"deng1"}, ing:{audio:"ying1"}, iou:{audio:"you1"},
+    ong:{audio:"dong1"}, ia:{audio:"ya1"}, iao:{audio:"yao1"}, ie:{audio:"ye1"},
+    ian:{audio:"yan1"}, in:{audio:"yin1"}, iang:{audio:"yang1"}, iong:{audio:"yong1"},
+    "-i":{audio:"zi1"}, er:{audio:"er1"}, ua:{audio:"gua1"}, uo:{audio:"duo1"},
+    uai:{audio:"guai1"}, uei:{audio:"dui1"}, uan:{audio:"guan1"}, uen:{audio:"dun1"},
+    uang:{audio:"guang1"}, ueng:{audio:"weng1"}, üe:{audio:"xue1"},
+    üan:{audio:"juan1"}, ün:{audio:"jun1"}
   };
   const DEFAULT_INITIALS = ["b","p","m","f","d","t","n","l","g","k","h","j","q","x","z","c","s","zh","ch","sh"];
   const DEFAULT_FINALS = ["a","o","e","i","u","ü","ai","ei","ao","ou","an","en","ang","eng","ing","iou"];
@@ -106,12 +92,10 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
   }
 
   function phoneticCard(label, item) {
-    if(!item) return '<article class="sound-chip phonetic-audio-card unavailable"><div class="sound-symbol">'+esc(label)+'</div><p class="phonetic-unavailable">ไม่มีตัวอย่างพยางค์เสียง 1 ที่เหมาะสำหรับรายการนี้</p></article>';
+    if(!item) return '<article class="sound-chip phonetic-audio-card unavailable"><div class="sound-symbol">'+esc(label)+'</div></article>';
     return '<article class="sound-chip phonetic-audio-card">'+
-      '<div class="sound-symbol">'+esc(label)+'</div>'+
-      '<div class="sample-syllable">'+esc(item.sample)+'</div>'+
-      '<div class="tone-label">เสียงที่ 1 · สูงระดับ</div>'+
-      '<button class="sound-mini" type="button" data-audio-seq="'+esc(item.audio)+'">🔊 ฟังเสียง</button>'+
+      '<div class="sound-symbol pinyin-only">'+esc(label)+'</div>'+
+      '<button class="sound-mini" type="button" aria-label="ฟังเสียงตัวอย่างวรรณยุกต์ที่ 1 ของ '+esc(label)+'" data-audio-seq="'+esc(item.audio)+'">🔊 ฟังเสียง</button>'+
       '</article>';
   }
 
@@ -122,13 +106,13 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     const initialsHtml=playableInitials.map(key=>phoneticCard(key,INITIAL_AUDIO[key])).join("");
     const finalsHtml=inventory.finals.map(key=>phoneticCard(key,FINAL_AUDIO[key])).join("");
     const note=inventory.isReview
-      ? '<p class="sound-intro">บทนี้ยังไม่มีรายการพินอินเฉพาะบทในฐานข้อมูล จึงแสดงชุดเสียงพื้นฐานสำหรับทบทวน โดยใช้ตัวอย่างเสียงที่ 1 เท่านั้น</p>'
-      : '<p class="sound-intro">ตัวอย่างเสียงภาษาจีนกลางมาตรฐาน · ทุกปุ่มใช้วรรณยุกต์ที่ 1 (ˉ) · แสดงพินอินเท่านั้น ไม่มีอักษรจีน</p>';
+      ? '<p class="sound-intro">แสดงเฉพาะหน่วยพินอิน พร้อมปุ่มเสียงตัวอย่างวรรณยุกต์ที่ 1</p>'
+      : '<p class="sound-intro">แสดงเฉพาะหน่วยพินอิน ไม่มีพยางค์ตัวอย่างเต็มหรืออักษรจีน · ปุ่มเสียงใช้ตัวอย่างวรรณยุกต์ที่ 1 (ˉ) ตามมาตรฐาน Hanyu Pinyin</p>';
     return note+
       '<div class="phonetic-audio-group"><h3>พยัญชนะต้น · Initials</h3><div class="sound-grid phonetic-audio-grid">'+initialsHtml+'</div></div>'+
       '<div class="phonetic-audio-group"><h3>สระท้าย · Finals</h3><div class="sound-grid phonetic-audio-grid">'+finalsHtml+'</div></div>'+
       (unsupportedInitials.length?'<p class="sound-note">พยัญชนะต้น '+unsupportedInitials.map(esc).join(", ")+' ไม่มีตัวอย่างพยางค์เสียงที่ 1 ในชุดเสียงนี้ จึงไม่แสดงปุ่มเสียงที่ไม่ตรงมาตรฐาน</p>':'')+
-      '<p class="sound-note" data-audio-status aria-live="polite">กดปุ่มฟังเสียงทีละพยางค์เพื่อฝึกเสียงสูงระดับของวรรณยุกต์ที่ 1</p>';
+      '<p class="sound-note" data-audio-status aria-live="polite">เลือกหน่วยพินอิน แล้วกดฟังเสียงตัวอย่างวรรณยุกต์ที่ 1</p>';
   }
 
   function wordCard(item, label, extraClass) {
