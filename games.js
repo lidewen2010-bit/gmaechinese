@@ -82,9 +82,11 @@
     remoteAttempts=localRows;
     const store=window.BirdActivityStore;
     if(store?.isConfigured()){
-      const result=await store.save("game",row);
-      if(result.ok){remoteAttempts=await store.list("game");activitySyncWarning="";}
-      else activitySyncWarning="บันทึกสำรองในเครื่องแล้ว · กำลังรอซิงค์ฐานข้อมูล";
+      try{
+        const result=await store.save("game",row);
+        if(result.ok){try{remoteAttempts=await store.list("game");}catch{activitySyncWarning="บันทึกแล้ว แต่โหลดประวัติกลับมาไม่สำเร็จ";} }
+        else activitySyncWarning="บันทึกสำรองในเครื่องแล้ว · กำลังรอซิงค์ฐานข้อมูล";
+      }catch(error){activitySyncWarning="บันทึกสำรองในเครื่องแล้ว · "+(error.message||"รอซิงค์ฐานข้อมูล");}
     }else activitySyncWarning="ยังไม่ได้เชื่อมฐานข้อมูลกลาง";
     render();
   }
