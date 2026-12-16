@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f5ed">
+<title>บทเรียน | BIRD CHINESE CLASS AI THAILAND</title>
+<style>
+:root{--ink:#203d31;--muted:#7b8a80;--green:#28745d;--pale:#eaf3eb;--cream:#f7f5ed;--paper:#fffefa;--line:#dce8df;--gold:#f0bf61}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;line-height:1.65}
+.wrap{width:min(1080px,92%);margin:auto}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+.nav{min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-weight:900;text-decoration:none;color:var(--ink)}
+.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.9px}
+.nav a.back{color:var(--green);font-size:12px;font-weight:800;text-decoration:none}
+main{padding:22px 0 50px}
+.lesson-hero{padding:23px 25px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(125deg,#eef6f0,#fffefa);display:grid;gap:7px}
+.eyebrow{font-size:10px;letter-spacing:1px;color:var(--green);font-weight:900}
+.lesson-hero h1{font-size:clamp(28px,5vw,42px);margin:0;line-height:1.2}
+.lesson-hero .sub{color:#496b58;font-size:15px;font-weight:700}
+.lesson-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:7px}
+.lesson-meta span{background:#fff;border:1px solid #dce8df;border-radius:30px;padding:5px 10px;font-size:10px;color:#718178}
+.action-links{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.action-links a{display:inline-flex;align-items:center;gap:6px;background:var(--green);color:white;text-decoration:none;border-radius:11px;padding:9px 12px;font-size:11px;font-weight:850}
+.action-links a.secondary{background:#e9f1ea;color:#2c674f}
+.section{margin-top:14px;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:17px;box-shadow:0 4px 15px rgba(29,72,54,.035)}
+.section h2{font-size:17px;margin:0 0 12px}
+.goals{margin:0;padding-left:21px;color:#526e5d}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:9px}
+.word-card,.sentence-card,.dialogue-card{border:1px solid #e3ece5;border-radius:13px;padding:12px;background:#fff}
+.chinese{font-size:26px;font-weight:850;text-align:center;color:#214c38;line-height:1.35}
+.pinyin{text-align:center;font-size:12px;color:#398266}
+.meaning{text-align:center;font-size:12px;color:#687c70;margin-top:4px}
+.sound{display:block;margin:9px auto 0;border:0;border-radius:20px;background:#edf5ef;color:#28745d;padding:6px 11px;font-size:10px;font-weight:850;cursor:pointer}
+.dialogue-card .chinese{text-align:left;font-size:19px}
+.dialogue-card .pinyin,.dialogue-card .meaning{text-align:left}
+.notes{margin:0;padding-left:20px;color:#64796d}
+.drills{display:flex;gap:8px;flex-wrap:wrap}
+.drill{border:1px solid var(--line);border-radius:30px;background:#f2f7f2;color:#286047;padding:8px 11px;cursor:pointer;font-size:12px}
+.stroke-wrap{display:grid;grid-template-columns:1fr 260px;gap:15px;align-items:start}
+.char-list{display:flex;gap:7px;flex-wrap:wrap}
+.char-btn{width:42px;height:42px;border:1px solid var(--line);border-radius:10px;background:white;color:#28513d;font-size:20px;cursor:pointer}
+.char-btn.active{background:#e5f2e8;border-color:#78a989}
+.stroke-stage{text-align:center}
+#strokeWriter{width:240px;height:240px;max-width:100%;margin:0 auto}
+.stroke-controls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.stroke-controls button{border:0;border-radius:10px;padding:8px 11px;background:#28745d;color:white;font-weight:800;font-size:11px;cursor:pointer}
+#strokeStatus{font-size:10px;color:var(--muted);margin:8px 0}
+.empty{background:#fff6e7;border:1px solid #f0e0bc;border-radius:12px;padding:15px;color:#856b39;font-size:12px}
+.loading,.error{padding:40px 15px;text-align:center;color:#7b8a80;background:#fffefa;border:1px solid var(--line);border-radius:16px}
+footer{padding:24px 0;border-top:1px solid var(--line);font-size:11px;color:#8b9890}
+@media(max-width:680px){.stroke-wrap{grid-template-columns:1fr}.lesson-hero{padding:19px}.section{padding:13px}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav"><a class="brand" href="dashboard.html">🐼 BIRD CHINESE CLASS AI THAILAND<small>LESSON CENTER · 学习中心</small></a><a class="back" href="dashboard.html?view=lessons">← กลับรายการบทเรียน</a></div></header>
+<main class="wrap"><div id="lessonRoot" class="loading">กำลังโหลดบทเรียนจากฐานข้อมูลกลาง…</div></main>
+<footer><div class="wrap">BIRD CHINESE CLASS AI THAILAND · เนื้อหาบทเรียนจาก Supabase กลาง</div></footer>
+<script src="chinese-audio.js"></script>
+<script src="course-lessons.js?v=20261216-2"></script>
+<script src="supabase-config.js"></script>
+<script type="module">
+import {createClient} from "https://esm.sh/@supabase/supabase-js@2";
+const root=document.getElementById("lessonRoot");
+const cfg=window.GMAE_SUPABASE_CONFIG||{};
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const speak=text=>{if(window.BirdChineseAudio?.speak)window.BirdChineseAudio.speak(text);else if("speechSynthesis"in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="zh-CN";u.rate=.85;speechSynthesis.speak(u);}};
+function tripleCard(item,kind,index){
+ const h=Array.isArray(item)?item[0]:(item.hanzi||item.h||"");
+ const p=Array.isArray(item)?item[1]:(item.pinyin||item.p||"");
+ const m=Array.isArray(item)?item[2]:(item.meaning||item.m||"");
+ return '<article class="'+kind+'"><div class="chinese" lang="zh">'+esc(h)+'</div><div class="pinyin">'+esc(p)+'</div><div class="meaning">'+esc(m)+'</div><button class="sound" type="button" data-speak="'+esc(h)+'">🔊 ฟังเสียง</button></article>';
+}
+function render(row){
+ const L=row.content?.learning||{};
+ const words=L.words||[];
+ const sentences=L.sentences||[];
+ const dialogues=L.dialogues||[];
+ const goals=L.goals||[];
+ const id=encodeURIComponent(row.id);
+ root.className="";
+ root.innerHTML=
+ '<section class="lesson-hero"><span class="eyebrow">LESSON '+String(row.lesson_number).padStart(2,"0")+' · '+esc(row.unit_title||"BIRD CHINESE")+'</span><h1 lang="zh">'+esc(row.title_zh)+'</h1><div class="sub">'+esc(row.title_th)+(row.title_en?" · "+esc(row.title_en):"")+'</div><div class="lesson-meta"><span>'+esc(row.subtitle_pinyin||"")+'</span><span>'+esc(row.description||"")+'</span></div></section>'+
+ '<div class="action-links"><a href="dashboard.html?view=tests&lesson='+id+'">▣ แบบทดสอบ</a><a class="secondary" href="dashboard.html?view=games&lesson='+id+'">♧ เกมการเรียนรู้</a><a class="secondary" href="dashboard.html?view=speaking&lesson='+id+'">♬ ฝึกพูด</a><a class="secondary" href="dashboard.html?view=review&lesson='+id+'">◌ ทบทวนคำศัพท์</a></div>'+
+ (goals.length?'<section class="section"><h2>🎯 จุดประสงค์การเรียนรู้</h2><ul class="goals">'+goals.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></section>':'')+
+ (sentences.length?'<section class="section"><h2>💬 ประโยคสำคัญ</h2><div class="card-grid">'+sentences.map((x,i)=>tripleCard(x,"sentence-card",i)).join("")+'</div></section>':'')+
+ (dialogues.length?'<section class="section"><h2>🗣️ บทสนทนา</h2><div class="card-grid">'+dialogues.map((x,i)=>tripleCard(x,"dialogue-card",i)).join("")+'</div></section>':'')+
+ (words.length?'<section class="section"><h2>📚 คำศัพท์</h2><div class="card-grid">'+words.map((x,i)=>tripleCard(x,"word-card",i)).join("")+'</div></section>':'<section class="section"><div class="empty">บทเรียนนี้ยังไม่มีคำศัพท์ในระบบ</div></section>')+
+ (L.phon?'<section class="section"><h2>🔤 พินอินและการออกเสียง</h2><p>'+esc(L.phon)+'</p></section>':'')+
+ ((L.notes||[]).length?'<section class="section"><h2>📝 ข้อควรจำ</h2><ul class="notes">'+L.notes.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></section>':'')+
+ ((L.drills||[]).length?'<section class="section"><h2>🎧 ฝึกออกเสียง</h2><div class="drills">'+L.drills.map(x=>'<button class="drill" data-speak="'+esc(x)+'">'+esc(x)+' 🔊</button>').join("")+'</div></section>':'')+
+ '<section class="section"><h2>✍️ ฝึกเขียนอักษรจีนและลำดับขีด</h2><div class="stroke-wrap"><div><p>เลือกตัวอักษรจากคำศัพท์ในบทเรียน</p><div class="char-list" id="strokeChars">'+[...new Set(words.flatMap(x=>[...(Array.isArray(x)?x[0]:(x.hanzi||x.h||""))]))].filter(ch=>/[\u3400-\u9fff]/.test(ch)).map((ch,i)=>'<button type="button" class="char-btn '+(i===0?"active":"")+'" data-char="'+esc(ch)+'">'+esc(ch)+'</button>').join("")+'</div></div><div class="stroke-stage"><div id="strokeWriter"></div><div class="stroke-controls"><button type="button" id="strokeAnimate">▶ ดูลำดับขีด</button><button type="button" id="strokeQuiz">✍️ ลองเขียน</button></div><p id="strokeStatus">เลือกตัวอักษรแล้วกดดูตัวอย่างลำดับขีด</p></div></div></section>';
+ root.querySelectorAll("[data-speak]").forEach(b=>b.addEventListener("click",()=>speak(b.dataset.speak)));
+ let currentChar=root.querySelector("[data-char]")?.dataset.char||"你";
+ async function loadStroke(){
+  const status=root.querySelector("#strokeStatus"),stage=root.querySelector("#strokeWriter");
+  if(!stage||!status)return;
+  status.textContent="กำลังโหลดระบบลำดับขีด…";
+  if(!window.HanziWriter){
+   await new Promise(resolve=>{
+    const script=document.createElement("script");
+    script.src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.7.2/dist/hanzi-writer.min.js";
+    script.onload=resolve;script.onerror=resolve;document.head.appendChild(script);
+   });
+  }
+  if(!window.HanziWriter){status.textContent="โหลดระบบลำดับขีดไม่สำเร็จ";return;}
+  stage.innerHTML="";
+  try{
+   const writer=HanziWriter.create(stage,currentChar,{width:240,height:240,padding:12,showOutline:true,showCharacter:false});
+   writer.animateCharacter({onComplete:()=>status.textContent="แสดงลำดับขีดครบแล้ว"});
+  }catch(e){status.textContent="ไม่พบข้อมูลลำดับขีดของอักษรนี้";}
+ }
+ root.querySelectorAll("[data-char]").forEach(b=>b.addEventListener("click",()=>{
+  currentChar=b.dataset.char;
+  root.querySelectorAll("[data-char]").forEach(x=>x.classList.toggle("active",x===b));
+  loadStroke();
+ }));
+ root.querySelector("#strokeAnimate")?.addEventListener("click",loadStroke);
+ root.querySelector("#strokeQuiz")?.addEventListener("click",async()=>{
+  await loadStroke();
+  if(window.HanziWriter){const stage=root.querySelector("#strokeWriter");stage.innerHTML="";try{window.HanziWriter.create(stage,currentChar,{width:240,height:240,padding:12,showOutline:true,showCharacter:false}).quiz({onComplete:()=>root.querySelector("#strokeStatus").textContent="เขียนครบทุกขีดแล้ว!"});}catch{}}
+ });
+ if(currentChar)loadStroke();
+}
+async function start(){
+ if(!cfg.url||!cfg.anonKey){root.innerHTML='<div class="error">ระบบเชื่อมต่อฐานข้อมูลยังไม่พร้อม</div>';return;}
+ const db=createClient(cfg.url,cfg.anonKey);
+ const {data:{session},error}=await db.auth.getSession();
+ if(error||!session?.user){window.location.replace("member.html");return;}
+ if(!window.BirdCourseStore){root.innerHTML='<div class="error">ไม่พบระบบโหลดหลักสูตรกลาง</div>';return;}
+ const course=await window.BirdCourseStore.configure(db,session.user);
+ if(!course.ok){root.innerHTML='<div class="error">โหลดหลักสูตรไม่สำเร็จ: '+esc(course.error?.message||"")+'</div>';return;}
+ const lessonId=new URLSearchParams(location.search).get("lesson")||"lesson-01";
+ const row=window.BirdCourseStore.get(lessonId);
+ if(!row||row.status!=="published"){root.innerHTML='<div class="error">บทเรียนนี้ยังไม่เปิดให้เรียน กรุณาติดต่อครูผู้สอน</div>';return;}
+ document.title="บทที่ "+row.lesson_number+" "+row.title_zh+" | BIRD CHINESE CLASS AI";
+ render(row);
+}
+start();
+</script>
+</body></html>
