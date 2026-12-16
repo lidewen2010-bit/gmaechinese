@@ -132,3 +132,24 @@
  .za-homework-savebar{align-items:stretch;flex-direction:column}
  .za-homework-savebar .za-primary{width:100%}
 }
+
+
+/* Delete an incorrectly created homework assignment from history */
+.za-homework-row-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.za-homework-delete{border:1px solid #f0cbc5;border-radius:9px;padding:5px 8px;background:#fff8f6;color:#b84c43;font:inherit;font-size:10px;font-weight:850;cursor:pointer}
+.za-homework-delete:hover{background:#ffefec;border-color:#e4a49b}
+.za-homework-delete-backdrop{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:18px;background:rgba(22,45,32,.48);backdrop-filter:blur(3px)}
+.za-homework-delete-dialog{width:min(100%,460px);max-height:calc(100vh - 36px);overflow:auto;border:1px solid #e3e9df;border-radius:18px;background:#fffefa;padding:22px;box-shadow:0 18px 60px rgba(17,40,25,.24);color:#294638}
+.za-homework-delete-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:#fff0ed;color:#bd4e43;font-size:22px;font-weight:900}
+.za-homework-delete-dialog h2{margin:12px 0 5px;font-size:17px;color:#294638}
+.za-homework-delete-dialog p{margin:6px 0 12px;font-size:11px;line-height:1.65;color:#718276}
+.za-homework-delete-details{display:grid;gap:8px;margin:12px 0;padding:12px;border:1px solid #e5ece3;border-radius:12px;background:#f8fbf6}
+.za-homework-delete-details>div{display:flex;justify-content:space-between;gap:12px;font-size:11px}
+.za-homework-delete-details span{color:#7b8b7f}
+.za-homework-delete-details b{text-align:right;color:#345b43}
+.za-homework-delete-dialog .za-homework-delete-warning{padding:10px 11px;border-radius:10px;background:#fff5f1;color:#a75b4e}
+.za-homework-delete-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.za-homework-delete-actions button{min-width:112px}
+.za-homework-delete-confirm{border:1px solid #b94c43;border-radius:10px;padding:9px 13px;background:#b94c43;color:#fff;font:inherit;font-size:11px;font-weight:850;cursor:pointer}
+.za-homework-delete-confirm:disabled,.za-homework-delete-actions button:disabled{opacity:.55;cursor:wait}
+@media(max-width:560px){.za-homework-delete-dialog{padding:17px}.za-homework-delete-actions{flex-direction:column-reverse}.za-homework-delete-actions button{width:100%}}
