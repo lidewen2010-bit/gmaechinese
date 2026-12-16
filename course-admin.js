@@ -156,7 +156,13 @@ function collectContent(row){
  const assessment={...(old.assessment||{}),title:val("#caTitleZh"),pinyin:val("#caPinyin"),tests:parseTestRows(val("#caQuestions"))};
  CATEGORIES.forEach(([key])=>{if(!assessment.tests[key])assessment.tests[key]=[];});
  const fill=parseFill(val("#caFill"));
- const game={...(old.game||{}),label:"บทที่ "+String(row.lesson_number)+" · "+val("#caTitleZh"),vocab:words,sentences,fill};
+ const gameWords=words.map(([h,p,m])=>({h,p,m}));
+ const gameSentences=sentences.map(([h,p,m])=>{
+  const existing=(old.game?.sentences||[]).find(x=>x&&x.h===h);
+  const tokens=Array.isArray(existing?.tokens)&&existing.tokens.length?existing.tokens:[...h];
+  return {h,p,m,tokens};
+ });
+ const game={...(old.game||{}),label:"บทที่ "+String(row.lesson_number)+" · "+val("#caTitleZh"),vocab:gameWords,sentences:gameSentences,fill};
  const speak={...(old.speaking||{}),label:"บทที่ "+String(row.lesson_number)+" · "+val("#caTitleZh"),phrases:sentences.map((x,i)=>({h:x[0],p:x[1],m:x[2],n:"ประโยค "+String(i+1).padStart(3,"0")}))};
  const rev={...(old.review||{}),label:"บทที่ "+String(row.lesson_number)+" · "+val("#caTitleZh"),words:words.map(x=>({h:x[0],p:x[1],m:x[2]}))};
  return {learning,assessment,game,speaking:speak,review:rev};
