@@ -24,16 +24,32 @@ const DECKS={
   ]
  }
 };
-let root=null,userId="",lessonId="lesson-01",filter="all",randomOrder=false,order=[];
+let root=null,userId="",lessonId="lesson-01",filter="all",randomOrder=false,order=[],remoteStatuses=null;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const deck=()=>DECKS[lessonId]||DECKS["lesson-01"];
 const storageKey=()=>"bird-vocabulary-review-v1-"+userId;
 function readAll(){try{const x=JSON.parse(localStorage.getItem(storageKey())||"{}");return x&&typeof x==="object"?x:{}}catch{return {}}}
-function statuses(){return readAll()[lessonId]||{}}
-function saveStatus(word,state){
+function statuses(){return remoteStatuses&&remoteStatuses[lessonId]?remoteStatuses[lessonId]:(readAll()[lessonId]||{})}
+async function saveStatus(word,state){
  const all=readAll();if(!all[lessonId])all[lessonId]={};
  all[lessonId][word]=state;
- try{localStorage.setItem(storageKey(),JSON.stringify(all));return true}catch(e){showMessage("บันทึกสถานะไม่สำเร็จ พื้นที่จัดเก็บในเบราว์เซอร์อาจเต็ม");return false}
+ try{localStorage.setItem(storageKey(),JSON.stringify(all));}catch(e){showMessage("บันทึกสำรองในอุปกรณ์ไม่สำเร็จ");return false;}
+ if(remoteStatuses){
+  if(!remoteStatuses[lessonId])remoteStatuses[lessonId]={};
+  remoteStatuses[lessonId][word]=state;
+ }
+ const store=window.BirdActivityStore;
+ if(store?.isConfigured()){
+  const result=await store.save("vocabulary_review",{lesson_id:lessonId,activity_key:"word:"+word,activity_name:word,category:"vocabulary",word,status:state,occurred_at:new Date().toISOString(),details:{word,status:state}});
+  if(!result.ok){
+   showMessage("บันทึกสำรองในอุปกรณ์แล้ว · กำลังรอซิงค์ฐานข้อมูลกลาง");
+   return true;
+  }
+  showMessage(state==="known"?"บันทึกลงฐานข้อมูลกลางแล้ว: จำได้":"บันทึกลงฐานข้อมูลกลางแล้ว: ต้องทบทวน");
+  return true;
+ }
+ showMessage("บันทึกในอุปกรณ์แล้ว · ยังไม่ได้เชื่อมฐานข้อมูลกลาง");
+ return true;
 }
 function showMessage(s){const n=root?.querySelector("[data-review-message]");if(n)n.textContent=s}
 function countState(state){return Object.values(statuses()).filter(x=>x===state).length}
@@ -75,7 +91,7 @@ function render(){
  '<div class="review-summary"><span>คำศัพท์ที่แสดง <b>'+words.length+'</b> / '+total+' คำ</span><span>จำได้แล้ว <b class="known-count">'+known+'</b> · ต้องทบทวน <b class="review-count">'+review+'</b></span></div>'+
  '<section class="review-word-grid">'+(words.length?words.map(cardHtml).join(""):'<div class="review-empty">ยังไม่มีคำศัพท์ในหมวดนี้<br><small>เลือก “ทั้งหมด” หรือบันทึกสถานะคำศัพท์ก่อน</small></div>')+'</section>'+
  '<div class="review-message" data-review-message aria-live="polite">'+(randomOrder?"สุ่มลำดับคำศัพท์แล้ว":"สถานะจะถูกบันทึกอัตโนมัติเมื่อกด “จำได้” หรือ “ยังจำไม่ได้”")+'</div>'+
- '<div class="review-footnote">บันทึกแยกตามบัญชีผู้เรียนและบทเรียนในเบราว์เซอร์เครื่องนี้</div>';
+ '<div class="review-footnote">บันทึกสถานะทบทวนในฐานข้อมูลกลางตามบัญชีผู้เรียนและบทเรียน</div>';
  root.querySelector("#reviewLessonSelect").addEventListener("change",e=>{
   lessonId=e.target.value;filter="all";order=[];randomOrder=false;render();
  });
@@ -83,14 +99,24 @@ function render(){
   filter=b.dataset.reviewFilter;render();
  }));
  root.querySelector("[data-review-random]").addEventListener("click",randomize);
- root.querySelectorAll("[data-review-action]").forEach(b=>b.addEventListener("click",()=>{
-  const ok=saveStatus(b.dataset.word,b.dataset.reviewAction);
-  if(ok){render();showMessage(b.dataset.reviewAction==="known"?"บันทึกแล้ว: จำได้":"บันทึกแล้ว: เพิ่มไว้ในรายการต้องทบทวน");}
+ root.querySelectorAll("[data-review-action]").forEach(b=>b.addEventListener("click",async()=>{
+  const ok=await saveStatus(b.dataset.word,b.dataset.reviewAction);
+  if(ok)render();
  }));
 }
-function mount(target,_lessons,uid){
- root=target;userId=String(uid||"");
+async function mount(target,_lessons,uid){
+ root=target;userId=String(uid||"");remoteStatuses=null;
  filter="all";order=[];randomOrder=false;
+ try{
+  if(window.BirdActivityStore?.isConfigured()){
+   const rows=await window.BirdActivityStore.list("vocabulary_review");
+   remoteStatuses={};
+   rows.forEach(row=>{
+    if(!remoteStatuses[row.lesson_id])remoteStatuses[row.lesson_id]={};
+    remoteStatuses[row.lesson_id][row.word]=row.status;
+   });
+  }
+ }catch(error){showMessage("อ่านสถานะคำศัพท์จากฐานข้อมูลไม่ได้: "+(error.message||String(error)));}
  render();
 }
 window.BirdReview={mount};
