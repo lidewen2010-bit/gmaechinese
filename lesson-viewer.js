@@ -45,25 +45,32 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
   // Restored pre-Lesson-03 pronunciation library:
   // each Pinyin initial/final has its own recorded Mandarin tone-1 example.
   // The example syllable is played but never displayed on the card.
+  // Verified native Mandarin recordings from Audio-CMN 64k syllable library.
+  // Each audio file is a complete natural syllable used to demonstrate the unit.
+  // The sample syllable is never printed in the phonetics card.
   const INITIAL_AUDIO = {
     b:{audio:"ba1"}, p:{audio:"pa1"}, m:{audio:"ma1"}, f:{audio:"fa1"},
     d:{audio:"da1"}, t:{audio:"ta1"}, n:{audio:"na1"}, l:{audio:"la1"},
     g:{audio:"ge1"}, k:{audio:"ke1"}, h:{audio:"he1"}, j:{audio:"ji1"},
     q:{audio:"qi1"}, x:{audio:"xi1"}, z:{audio:"zi1"}, c:{audio:"ci1"},
     s:{audio:"si1"}, zh:{audio:"zhi1"}, ch:{audio:"chi1"}, sh:{audio:"shi1"},
-    r:{audio:"ri1"}
+    // Mandarin has no ordinary standard ri1 syllable; ri4 is the natural reference.
+    r:{audio:"ri4"}
   };
   const FINAL_AUDIO = {
-    a:{audio:"a1"}, o:{audio:"bo1"}, e:{audio:"e1"}, i:{audio:"yi1"},
-    u:{audio:"wu1"}, ü:{audio:"yu1"}, ai:{audio:"ai1"}, ei:{audio:"ei1"},
-    ao:{audio:"ao1"}, ou:{audio:"ou1"}, an:{audio:"an1"}, en:{audio:"en1"},
-    ang:{audio:"ang1"}, eng:{audio:"deng1"}, ing:{audio:"ying1"}, iou:{audio:"you1"},
-    ong:{audio:"dong1"}, ia:{audio:"ya1"}, iao:{audio:"yao1"}, ie:{audio:"ye1"},
+    a:{audio:"a1"}, o:{audio:"o1"}, e:{audio:"e1"},
+    i:{audio:"yi1"}, u:{audio:"wu1"}, ü:{audio:"yu1"},
+    ai:{audio:"ai1"}, ei:{audio:"ei1"}, ao:{audio:"ao1"}, ou:{audio:"ou1"},
+    an:{audio:"an1"}, en:{audio:"en1"}, ang:{audio:"ang1"}, eng:{audio:"eng1"},
+    ing:{audio:"ying1"}, iou:{audio:"you1"}, ong:{audio:"dong1"},
+    ia:{audio:"ya1"}, iao:{audio:"yao1"}, ie:{audio:"ye1"},
     ian:{audio:"yan1"}, in:{audio:"yin1"}, iang:{audio:"yang1"}, iong:{audio:"yong1"},
-    "-i":{audio:"zi1"}, er:{audio:"er1"}, ua:{audio:"gua1"}, uo:{audio:"duo1"},
-    uai:{audio:"guai1"}, uei:{audio:"dui1"}, uan:{audio:"guan1"}, uen:{audio:"dun1"},
-    uang:{audio:"guang1"}, ueng:{audio:"weng1"}, üe:{audio:"xue1"},
-    üan:{audio:"juan1"}, ün:{audio:"jun1"}
+    "-i·z/c/s":{audio:"zi1,ci1,si1"},
+    "-i·zh/ch/sh/r":{audio:"zhi1,chi1,shi1,ri4"},
+    er:{audio:"er1"},
+    ua:{audio:"wa1"}, uo:{audio:"wo1"}, uai:{audio:"wai1"}, uei:{audio:"wei1"},
+    uan:{audio:"wan1"}, uen:{audio:"wen1"}, uang:{audio:"wang1"}, ueng:{audio:"weng1"},
+    üe:{audio:"yue1"}, üan:{audio:"yuan1"}, ün:{audio:"yun1"}
   };
   const DEFAULT_INITIALS = ["b","p","m","f","d","t","n","l","g","k","h","j","q","x","zh","ch","sh","r","z","c","s"];
   const DEFAULT_FINALS = ["a","o","e","i","u","ü","ai","ei","ao","ou","an","en","ang","eng","ing","iou"];
@@ -115,13 +122,15 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
           phoneticCard("-i · zh / ch / sh / r",{audio:"zhi1,chi1,shi1,ri1"})
         : "");
     const note=inventory.isReview
-      ? '<p class="sound-intro">เลือกหน่วยพินอินเพื่อฟังเสียงบันทึกภาษาจีนกลาง โดยใช้เสียงวรรณยุกต์ที่ 1 เป็นตัวอย่าง</p>'
-      : '<p class="sound-intro">ปุ่มแต่ละตัวเล่นเสียงบันทึกภาษาจีนกลางของหน่วยพยัญชนะหรือสระนั้น โดยใช้เสียงตัวอย่างวรรณยุกต์ที่ 1 (ˉ) ตามมาตรฐาน Hanyu Pinyin · บนการ์ดแสดงเฉพาะสัญลักษณ์พินอิน</p>';
+      ? '<p class="sound-intro">เลือกหน่วยพินอินเพื่อฟังเสียงบันทึกภาษาจีนกลางจากเจ้าของภาษา</p>'
+      : '<p class="sound-intro">ใช้เสียงบันทึกพยางค์ภาษาจีนกลางมาตรฐานจากเจ้าของภาษาเพื่อแสดงเสียงของแต่ละหน่วยพินอิน · การ์ดแสดงเฉพาะสัญลักษณ์พินอิน ไม่แสดงพยางค์ตัวอย่าง</p>';
     return note+
       '<div class="phonetic-audio-group"><h3>พยัญชนะต้น · Initials</h3><div class="sound-grid phonetic-audio-grid">'+initialsHtml+'</div></div>'+
       '<div class="phonetic-audio-group"><h3>สระท้าย · Finals</h3><div class="sound-grid phonetic-audio-grid">'+finalsHtml+'</div></div>'+
       (unsupportedInitials.length?'<p class="sound-note">พยัญชนะต้น '+unsupportedInitials.map(esc).join(", ")+' ไม่มีตัวอย่างพยางค์เสียงที่ 1 ในชุดเสียงนี้ จึงไม่แสดงปุ่มเสียงที่ไม่ตรงมาตรฐาน</p>':'')+
-      '<p class="sound-note" data-audio-status aria-live="polite">เลือกหน่วยพินอิน แล้วกดฟังเสียงตัวอย่างวรรณยุกต์ที่ 1</p>';
+      '<p class="sound-note">หมายเหตุ: พยัญชนะต้นต้องฟังผ่านพยางค์ตัวอย่างจริง ส่วนพยัญชนะ r ใช้เสียงธรรมชาติของพยางค์ตัวอย่างที่มีวรรณยุกต์ 4 เพราะไม่มีพยางค์เสียง 1 ที่เป็นมาตรฐาน</p>'+
+      '<p class="sound-note" data-audio-status aria-live="polite">กดปุ่มเพื่อฟังเสียงบันทึกจากเจ้าของภาษา</p>'+
+      '<p class="audio-credit">เสียงบันทึก: Audio-CMN · Chen Wang · CC BY-SA 4.0 · <a href="https://github.com/hugolpz/audio-cmn" target="_blank" rel="noopener">แหล่งที่มาและใบอนุญาต</a></p>';
   }
 
   function wordCard(item, label, extraClass) {
