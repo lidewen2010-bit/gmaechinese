@@ -233,8 +233,10 @@
     const store=window.BirdActivityStore;
     if(store?.isConfigured()){
       const result=await store.save("assessment",row);
-      if(result.ok)remoteHistory=await store.list("assessment");
-      else toast("บันทึกคะแนนในเครื่องแล้ว แต่ซิงค์ฐานข้อมูลไม่สำเร็จ ระบบจะลองอีกครั้งเมื่อกลับเข้าเว็บไซต์");
+      if(result.ok){
+        try{remoteHistory=await store.list("assessment");}
+        catch(error){remoteHistory=localRows;toast("บันทึกคะแนนแล้ว แต่โหลดประวัติกลับมาไม่สำเร็จ");}
+      }else toast("บันทึกคะแนนในเครื่องแล้ว แต่ซิงค์ฐานข้อมูลไม่สำเร็จ ระบบจะลองอีกครั้งเมื่อกลับเข้าเว็บไซต์");
     }
     renderResult(row);
   }
