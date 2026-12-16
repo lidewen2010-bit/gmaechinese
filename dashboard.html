@@ -1090,6 +1090,11 @@ async function loadData(){
  const profileRows=profilesRes.data||[];
  profile=profileRows.find(x=>x.id===user.id)||{id:user.id,display_name:user.user_metadata?.display_name||"",role:"student",created_at:user.created_at};
  studentProfiles=profileRows.filter(x=>x.role==="student");
+ if(window.BirdCourseStore){
+  const staffCanReviewDrafts=["teacher","admin"].includes(profile.role);
+  lessons=window.BirdCourseStore.dashboardLessons({includeDrafts:staffCanReviewDrafts});
+  if(requestedLessonId&&lessons.some(x=>x.id===requestedLessonId))window.BirdCourseDefaultLessonId=requestedLessonId;
+ }
  if(["teacher","admin"].includes(profile.role)&&!studentProfiles.some(x=>x.id===progressStudentId))progressStudentId=studentProfiles[0]?.id||"";
  else if(!["teacher","admin"].includes(profile.role))progressStudentId=user.id;
  homeworkRosterCount=homeworkRosterRes.error?0:Number(homeworkRosterRes.count||0);
