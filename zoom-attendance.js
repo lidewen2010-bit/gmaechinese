@@ -593,15 +593,37 @@
           }else throw error;
         }else assignmentId=data.id;
       }
+      let sampleFileWarning="";
       if(file){
-        const cleanName=file.name.normalize("NFKC").replace(/[^\p{L}\p{N}._-]+/gu,"_").slice(-100)||"sample-file";
-        const filePath=meetingDate+"/lesson-"+String(lessonNumber).padStart(2,"0")+"/"+assignmentId+"/"+Date.now()+"-"+cleanName;
-        const {error:uploadError}=await db.storage.from("homework-samples").upload(filePath,file,{cacheControl:"3600",upsert:false,contentType:file.type});
-        if(uploadError)throw uploadError;
-        const {error:updateFileError}=await db.from("zoom_homework_assignments").update({
-          sample_file_path:filePath,sample_file_name:file.name,sample_content_type:file.type||null,sample_file_size:file.size,updated_at:new Date().toISOString()
-        }).eq("id",assignmentId);
-        if(updateFileError)throw updateFileError;
+        // Storage object keys use ASCII-safe names; keep the original (possibly Thai) filename as metadata.
+        const extensionByType={
+          "image/jpeg":"jpg",
+          "image/png":"png",
+          "image/webp":"webp",
+          "image/gif":"gif",
+          "application/pdf":"pdf",
+          "application/msword":"doc",
+          "application/vnd.openxmlformats-officedocument.wordprocessingml.document":"docx"
+        };
+        const originalExtension=String(file.name.match(/\.([a-z0-9]{1,8})$/i)?.[1]||"").toLowerCase();
+        const safeExtension=extensionByType[file.type]||(["jpg","jpeg","png","webp","gif","pdf","doc","docx"].includes(originalExtension)?originalExtension:"bin");
+        const randomSuffix=window.crypto?.randomUUID?.()||Math.random().toString(36).slice(2,12);
+        const filePath=meetingDate+"/lesson-"+String(lessonNumber).padStart(2,"0")+"/"+assignmentId+"/sample-"+Date.now()+"-"+randomSuffix+"."+safeExtension;
+        let uploaded=false;
+        try{
+          const {error:uploadError}=await db.storage.from("homework-samples").upload(filePath,file,{cacheControl:"3600",upsert:false,contentType:file.type});
+          if(uploadError)throw uploadError;
+          uploaded=true;
+          const {error:updateFileError}=await db.from("zoom_homework_assignments").update({
+            sample_file_path:filePath,sample_file_name:file.name,sample_content_type:file.type||null,sample_file_size:file.size,updated_at:new Date().toISOString()
+          }).eq("id",assignmentId);
+          if(updateFileError)throw updateFileError;
+        }catch(fileError){
+          if(uploaded){
+            try{await db.storage.from("homework-samples").remove([filePath]);}catch{}
+          }
+          sampleFileWarning="ไฟล์ตัวอย่างอัปโหลดไม่สำเร็จ ("+(fileError.message||String(fileError))+") แต่ระบบยังดำเนินการบันทึกผลตรวจรายชื่อนักเรียนต่อ กรุณาอัปโหลดไฟล์ตัวอย่างอีกครั้ง";
+        }
       }
       const profileByEmail=new Map(state.students.filter(x=>x.email).map(x=>[norm(x.email),x]));
       const previousByRoster=new Map(state.homeworkSubmissions.filter(x=>x.assignment_id===assignmentId).map(x=>[x.roster_id,x]));
@@ -642,8 +664,8 @@
       state.selectedHomeworkAssignment=assignmentId;
       state.homeworkMode="check";
       state.tab="homework";
-      state.message="บันทึกผลการตรวจการบ้านแล้ว "+savedCount+" คน · บทที่ "+lessonNumber+" · "+dateLabel(meetingDate);
-      state.messageError=false;
+      state.message="บันทึกผลการตรวจการบ้านแล้ว "+savedCount+" คน · บทที่ "+lessonNumber+" · "+dateLabel(meetingDate)+(sampleFileWarning?" · "+sampleFileWarning:"");
+      state.messageError=!!sampleFileWarning;
       window.dispatchEvent(new Event("bird-homework-updated"));
       draw();
     }catch(error){
@@ -672,7 +694,7 @@
     window.dispatchEvent(new Event("bird-homework-updated"));
     draw();
   }
-  function installStyle(){if(document.getElementById("zoom-attendance-style"))return;const link=document.createElement("link");link.id="zoom-attendance-style";link.rel="stylesheet";link.href="zoom-attendance.css?v=20261216-homework-1";document.head.appendChild(link);}
+  function installStyle(){if(document.getElementById("zoom-attendance-style"))return;const link=document.createElement("link");link.id="zoom-attendance-style";link.rel="stylesheet";link.href="zoom-attendance.css?v=20261216-homework-fix-2";document.head.appendChild(link);}
   function mount(target,client,currentUser,currentProfile){
     root=target;db=client;user=currentUser;profile=currentProfile;
     if(!isStaff()){root.innerHTML='<section class="za-panel"><h2>ไม่มีสิทธิ์เข้าถึง</h2><p>เมนูนี้สำหรับบัญชีครูและผู้ดูแลระบบเท่านั้น</p></section>';return;}
