@@ -5,7 +5,7 @@
 */
 (function(){
   "use strict";
-  const AUDIO_BASE="https://cdn.jsdelivr.net/gh/davinfifield/mp3-chinese-pinyin-sound@aa25ecce7b7fb02757b2c2b8e3c01aa975812edc/mp3/";
+  const AUDIO_BASE="https://raw.githubusercontent.com/hugolpz/audio-cmn/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/64k/syllabs/cmn-";
   let token=0;
   let currentAudio=null;
   let activeButton=null;
