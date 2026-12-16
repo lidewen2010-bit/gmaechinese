@@ -21,7 +21,7 @@ function testRowsToText(assessment){
  const tests=assessment?.tests||{};
  return CATEGORIES.flatMap(([category])=>(tests[category]||[]).map(q=>[
   category,q.prompt||"",...(q.choices||[]),...Array(Math.max(0,4-(q.choices||[]).length)).fill(""),
-  q.answer??0,q.feedback||"",q.audio||""
+  q.answer??0,q.feedback||"",q.audio||"",q.passage||""
  ].join(" | "))).join("\n");
 }
 function parseTestRows(text){
@@ -37,6 +37,7 @@ function parseTestRows(text){
   if(!p[1]||choices.length<2||!Number.isInteger(answer)||answer<0||answer>=choices.length)throw new Error("ตรวจคำถาม ตัวเลือก หรือเฉลยในแถวที่ "+(i+1));
   const q={prompt:p[1],choices,answer,feedback:p[7]||"ลองทบทวนเนื้อหาบทเรียนอีกครั้ง"};
   if(category==="listening"&&p[8])q.audio=p[8];
+  if(category==="reading"&&p[9])q.passage=p[9];
   result[category].push(q);
  });
  return result;
