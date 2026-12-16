@@ -99,7 +99,7 @@ function editorHtml(){
  '<details class="ca-section"><summary>3. เกมเติมคำ</summary><div class="ca-section-body">'+
  textarea("โจทย์เกมเติมคำ (หนึ่งข้อ ต่อหนึ่งบรรทัด)","caFill",displayFill(game.fill),"你 ____！ | 好 | 好 | 早 | 谢 | เป็นคำทักทาย","รูปแบบ: ประโยค | คำตอบ | ตัวเลือก1 | ตัวเลือก2 | ตัวเลือก3 | คำใบ้")+
  '</div></details>'+
- '<div class="ca-editor-actions"><a class="ca-button ca-secondary" href="lesson.html?lesson='%2Brow.id%2B'&preview=1" target="_blank" rel="noopener">ดูตัวอย่างบทเรียน ↗</a><button type="button" class="ca-button ca-secondary" data-ca-draft>บันทึกเป็นฉบับร่าง</button><button type="button" class="ca-button ca-primary" data-ca-save>บันทึกการแก้ไข</button><button type="button" class="ca-button ca-publish" data-ca-publish>บันทึกและเผยแพร่</button></div>'+
+ '<div class="ca-editor-actions"><a class="ca-button ca-secondary" href="lesson.html?lesson='+encodeURIComponent(row.id)+'&preview=1" target="_blank" rel="noopener">ดูตัวอย่างบทเรียน ↗</a><button type="button" class="ca-button ca-secondary" data-ca-draft>บันทึกเป็นฉบับร่าง</button><button type="button" class="ca-button ca-primary" data-ca-save>บันทึกการแก้ไข</button><button type="button" class="ca-button ca-publish" data-ca-publish>บันทึกและเผยแพร่</button></div>'+
  '<div class="ca-feedback" data-ca-feedback role="status" aria-live="polite"></div>';
 }
 function render(){
