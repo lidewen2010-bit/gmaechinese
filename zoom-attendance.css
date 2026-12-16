@@ -108,3 +108,26 @@
 .za-homework-counts strong{color:#277452;font-size:17px}
 .za-homework-file-link{display:inline-block;margin:6px 0;color:#267253;font-size:10px;font-weight:800}
 @media(max-width:720px){.za-homework-form{grid-template-columns:1fr}.za-homework-field-wide,.za-homework-create-actions{grid-column:auto}.za-homework-create-actions{align-items:stretch;flex-direction:column}.za-homework-selected-head{flex-direction:column}.za-homework-counts{display:flex;justify-content:flex-start;align-items:center;text-align:left}}
+
+
+/* Homework checking: batch save and history views */
+.za-homework-mode{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
+.za-homework-history-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 14px}
+.za-homework-history-filters label{display:grid;gap:5px;color:#5a7764;font-size:10px;font-weight:800}
+.za-homework-history-filters select{width:100%;min-width:0;padding:9px 10px;border:1px solid #d9e5da;border-radius:9px;background:#fff;color:#315744;font:inherit;font-size:11px}
+.za-homework-savebar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 0 16px;padding:13px 14px;border:1px solid #dcebe1;border-radius:12px;background:#f6fbf6}
+.za-homework-savebar>div{display:grid;gap:3px;min-width:0}
+.za-homework-savebar strong{font-size:12px;color:#2b6547}
+.za-homework-savebar small{font-size:10px;color:#74877a;line-height:1.5}
+.za-homework-savebar .za-primary{white-space:nowrap}
+.za-homework-mode button{font-size:10px}
+.za-homework-history-filters+.za-table-wrap table{min-width:760px}
+.student-homework-table-wrap{overflow:auto;max-width:100%;border:1px solid #e5ece4;border-radius:11px;background:#fff}
+.student-homework-table-wrap table{width:100%;border-collapse:collapse;min-width:650px}
+.student-homework-table-wrap th,.student-homework-table-wrap td{padding:9px 10px;border-bottom:1px solid #edf1ec;text-align:left;font-size:10px;color:#425d49}
+.student-homework-table-wrap th{background:#f4f8f2;color:#5d7762;white-space:nowrap}
+@media(max-width:720px){
+ .za-homework-history-filters{grid-template-columns:1fr}
+ .za-homework-savebar{align-items:stretch;flex-direction:column}
+ .za-homework-savebar .za-primary{width:100%}
+}
