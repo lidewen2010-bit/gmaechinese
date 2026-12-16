@@ -195,7 +195,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     const notes = Array.isArray(L.notes) ? L.notes : [];
     const drills = Array.isArray(L.drills) ? L.drills : [];
     const lessonNumber = Number(row.lesson_number) || 1;
-    const sentenceStart = (lessonNumber - 1) * 4 + 1;
+    const sentenceStart = Number(L.sentence_start) || (lessonNumber - 1) * 4 + 1;
     const sentenceEnd = sentenceStart + Math.max(0, sentences.length - 1);
     const sentenceRange = sentences.length
       ? String(sentenceStart).padStart(3,"0") + (sentences.length > 1 ? "–" + String(sentenceEnd).padStart(3,"0") : "")
