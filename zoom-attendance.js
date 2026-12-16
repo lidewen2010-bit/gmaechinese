@@ -551,14 +551,20 @@
   async function saveLessonHomework(){
     if(state.homeworkBusy)return;
 
-    const meetingDate=state.selectedDate||$("#za-date",root)?.value||"";
+    // Date input.value is ISO YYYY-MM-DD even when the browser displays a localized date.
+    const dateInputValue=$("#za-date",root)?.value||"";
+    const meetingDate=dateInputValue||state.selectedDate||"";
     const lessonNumber=Number($("#za-hw-lesson-number",root)?.value||state.homeworkLessonNumber);
     const homeworkTitle=String($("#za-homework-title",root)?.value||state.homeworkTitle||"").trim()||"การบ้านบทที่ "+lessonNumber;
     const instructions=String($("#za-homework-instructions",root)?.value||state.homeworkInstructions||"").trim();
     const file=state.homeworkSampleFile;
 
     if(!meetingDate){flash("กรุณาเลือกวันที่เรียนก่อนบันทึก",true);return;}
-    if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(meetingDate)){flash("วันที่เรียนไม่ถูกต้อง กรุณาเลือกวันที่ใหม่",true);return;}
+    const parsedMeetingDate=new Date(meetingDate+"T00:00:00.000Z");
+    if(!Number.isFinite(parsedMeetingDate.getTime())||parsedMeetingDate.toISOString().slice(0,10)!==meetingDate){
+      flash("วันที่เรียนไม่ถูกต้อง กรุณาเลือกวันที่ใหม่",true);
+      return;
+    }
     if(!Number.isInteger(lessonNumber)||lessonNumber<1||lessonNumber>20){flash("กรุณาเลือกบทเรียนที่ 1–20",true);return;}
     if(!state.roster.length){flash("ไม่พบรายชื่อนักเรียนในทะเบียนเดิม",true);return;}
     if(file){
@@ -664,7 +670,8 @@
           "application/msword":"doc",
           "application/vnd.openxmlformats-officedocument.wordprocessingml.document":"docx"
         };
-        const originalExtension=String(file.name.match(/\\.([a-z0-9]{1,8})$/i)?.[1]||"").toLowerCase();
+        const fileDot=file.name.lastIndexOf(".");
+        const originalExtension=fileDot>=0?file.name.slice(fileDot+1).toLowerCase():"";
         const safeExtension=extensionByType[file.type]||(["jpg","jpeg","png","webp","gif","pdf","doc","docx"].includes(originalExtension)?originalExtension:"bin");
         const randomSuffix=window.crypto?.randomUUID?.()||Math.random().toString(36).slice(2,12);
         const filePath=meetingDate+"/lesson-"+String(lessonNumber).padStart(2,"0")+"/"+assignmentId+"/sample-"+Date.now()+"-"+randomSuffix+"."+safeExtension;
