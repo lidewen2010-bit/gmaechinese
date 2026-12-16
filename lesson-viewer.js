@@ -40,6 +40,97 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
   };
   const dash = value => String(value || "").replace(/\s+/g, " ").trim();
 
+  // Shared Pinyin sound library: every sample is Mandarin tone 1.
+  // Audio names resolve to the pinned mp3-chinese-pinyin-sound collection.
+  const INITIAL_AUDIO = {
+    b:{sample:"bā",audio:"ba1"}, p:{sample:"pō",audio:"po1"},
+    m:{sample:"mā",audio:"ma1"}, f:{sample:"fēi",audio:"fei1"},
+    d:{sample:"dā",audio:"da1"}, t:{sample:"tā",audio:"ta1"},
+    n:{sample:"nī",audio:"ni1"}, l:{sample:"lā",audio:"la1"},
+    g:{sample:"gē",audio:"ge1"}, k:{sample:"kē",audio:"ke1"},
+    h:{sample:"hē",audio:"he1"}, j:{sample:"jī",audio:"ji1"},
+    q:{sample:"qī",audio:"qi1"}, x:{sample:"xī",audio:"xi1"},
+    z:{sample:"zī",audio:"zi1"}, c:{sample:"cā",audio:"ca1"},
+    s:{sample:"sī",audio:"si1"}, zh:{sample:"zhōu",audio:"zhou1"},
+    ch:{sample:"chī",audio:"chi1"}, sh:{sample:"shī",audio:"shi1"},
+    r:null
+  };
+  const FINAL_AUDIO = {
+    a:{sample:"ā",audio:"a1"}, o:{sample:"bō",audio:"bo1"},
+    e:{sample:"ē",audio:"e1"}, i:{sample:"yī",audio:"yi1"},
+    u:{sample:"wū",audio:"wu1"}, ü:{sample:"yū",audio:"yu1"},
+    ai:{sample:"āi",audio:"ai1"}, ei:{sample:"ēi",audio:"ei1"},
+    ao:{sample:"āo",audio:"ao1"}, ou:{sample:"ōu",audio:"ou1"},
+    an:{sample:"ān",audio:"an1"}, en:{sample:"ēn",audio:"en1"},
+    ang:{sample:"āng",audio:"ang1"}, eng:{sample:"dēng",audio:"deng1"},
+    ing:{sample:"yīng",audio:"ying1"}, iou:{sample:"yōu",audio:"you1"},
+    ong:{sample:"dōng",audio:"dong1"}, ia:{sample:"yā",audio:"ya1"},
+    iao:{sample:"yāo",audio:"yao1"}, ie:{sample:"yē",audio:"ye1"},
+    ian:{sample:"yān",audio:"yan1"}, in:{sample:"yīn",audio:"yin1"},
+    iang:{sample:"yāng",audio:"yang1"}, iong:{sample:"yōng",audio:"yong1"},
+    "-i":{sample:"zī",audio:"zi1"}, er:{sample:"ēr",audio:"er1"},
+    ua:{sample:"guā",audio:"gua1"}, uo:{sample:"duō",audio:"duo1"},
+    uai:{sample:"guāi",audio:"guai1"}, uei:{sample:"duī",audio:"dui1"},
+    uan:{sample:"guān",audio:"guan1"}, uen:{sample:"dūn",audio:"dun1"},
+    uang:{sample:"guāng",audio:"guang1"}, ueng:{sample:"wēng",audio:"weng1"},
+    üe:{sample:"xuē",audio:"xue1"}, üan:{sample:"juān",audio:"juan1"},
+    ün:{sample:"jūn",audio:"jun1"}
+  };
+  const DEFAULT_INITIALS = ["b","p","m","f","d","t","n","l","g","k","h","j","q","x","z","c","s","zh","ch","sh"];
+  const DEFAULT_FINALS = ["a","o","e","i","u","ü","ai","ei","ao","ou","an","en","ang","eng","ing","iou"];
+
+  function hasPinyinToken(source, token) {
+    const escaped=token.replace(/[.*+?^${}()|[\]\\]/g,"\\  const dash = value => String(value || "").replace(/\s+/g, " ").trim();
+
+  function wordCard(item, label, extraClass) {");
+    return new RegExp("(^|[^a-zü])"+escaped+"(?=$|[^a-zü])","i").test(source);
+  }
+
+  function phoneticInventory(phonText, lessonNumber) {
+    const source=String(phonText||"").toLowerCase()
+      .replace(/[，、；;]/g," ")
+      .replace(/[（]/g,"(").replace(/[）]/g,")");
+    if(!source.trim()) return {initials:DEFAULT_INITIALS.slice(),finals:DEFAULT_FINALS.slice(),isReview:true};
+
+    let initials=Object.keys(INITIAL_AUDIO)
+      .filter(token=>hasPinyinToken(source,token))
+      .sort((a,b)=>b.length-a.length);
+    const finalsMatch=source.match(/(?:สระ|韵母)[^:：]*[:：]\s*([\s\S]+)/i);
+    const finalSource=finalsMatch?finalsMatch[1]:source;
+    let finals=Object.keys(FINAL_AUDIO)
+      .filter(token=>hasPinyinToken(finalSource,token))
+      .sort((a,b)=>b.length-a.length);
+
+    if(!initials.length) initials=DEFAULT_INITIALS.slice();
+    if(!finals.length) finals=DEFAULT_FINALS.slice();
+
+    return {initials,finals,isReview:false};
+  }
+
+  function phoneticCard(label, item) {
+    if(!item) return '<article class="sound-chip phonetic-audio-card unavailable"><div class="sound-symbol">'+esc(label)+'</div><p class="phonetic-unavailable">ไม่มีตัวอย่างพยางค์เสียง 1 ที่เหมาะสำหรับรายการนี้</p></article>';
+    return '<article class="sound-chip phonetic-audio-card">'+
+      '<div class="sound-symbol">'+esc(label)+'</div>'+
+      '<div class="sample-syllable">'+esc(item.sample)+'</div>'+
+      '<div class="tone-label">เสียงที่ 1 · สูงระดับ</div>'+
+      '<button class="sound-mini" type="button" data-audio-seq="'+esc(item.audio)+'">🔊 ฟังเสียง</button>'+
+      '</article>';
+  }
+
+  function renderPhonetics(phonText, lessonNumber) {
+    const inventory=phoneticInventory(phonText,lessonNumber);
+    const initialsHtml=inventory.initials.map(key=>phoneticCard(key,INITIAL_AUDIO[key])).join("");
+    const finalsHtml=inventory.finals.map(key=>phoneticCard(key,FINAL_AUDIO[key])).join("");
+    const note=inventory.isReview
+      ? '<p class="sound-intro">บทนี้ยังไม่มีรายการพินอินเฉพาะบทในฐานข้อมูล จึงแสดงชุดเสียงพื้นฐานสำหรับทบทวน โดยใช้ตัวอย่างเสียงที่ 1 เท่านั้น</p>'
+      : '<p class="sound-intro">ตัวอย่างเสียงภาษาจีนกลางมาตรฐาน · ทุกปุ่มใช้วรรณยุกต์ที่ 1 (ˉ) · แสดงพินอินเท่านั้น ไม่มีอักษรจีน</p>';
+    return note+
+      '<div class="phonetic-audio-group"><h3>พยัญชนะต้น · Initials</h3><div class="sound-grid phonetic-audio-grid">'+initialsHtml+'</div></div>'+
+      '<div class="phonetic-audio-group"><h3>สระท้าย · Finals</h3><div class="sound-grid phonetic-audio-grid">'+finalsHtml+'</div></div>'+
+      (inventory.initials.includes("r")?'<p class="sound-note">หมายเหตุ: r อยู่ในรายการพยัญชนะของบทเรียน แต่ชุดตัวอย่างเสียงที่ 1 นี้ไม่สร้างพยางค์ r ที่ไม่มีตัวอย่างมาตรฐานรองรับ</p>':'')+
+      '<p class="sound-note" data-audio-status aria-live="polite">กดปุ่มฟังเสียงทีละพยางค์เพื่อฝึกเสียงสูงระดับของวรรณยุกต์ที่ 1</p>';
+  }
+
   function wordCard(item, label, extraClass) {
     const x = asTriple(item);
     return '<article class="word '+(extraClass || "")+'">'+
@@ -84,7 +175,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       '<a href="#topic-conversations">二 · 会话 บทสนทนา</a>'+
       '<a href="#topic-substitution">三 · 替换与扩展 แทนคำ/ขยาย</a>'+
       '<a href="#topic-vocabulary">四 · 生词 คำศัพท์</a>'+
-      '<a href="#phonetics">五 · 语音 สัทศาสตร์</a>'+
+      '<a href="#phonetics">5 · พินอิน</a>'+
       '<a href="#exercises">六 · 练习 แบบฝึกหัด</a>'+
       '<a href="#topic-writing">✍️ ฝึกเขียน</a>'+
       '</nav>';
@@ -175,11 +266,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       : '';
 
     const phonText = String(L.phon || "");
-    const phonHtml = phonText
-      ? '<div class="phon"><b>拼音 Pinyin · พินอินและการออกเสียง</b>'+
-          '<p class="sound-intro">เนื้อหาการออกเสียงตามบทเรียนนี้</p>'+
-          '<div class="phon-lines"><div class="phon-line"><p>'+esc(phonText).replace(/\n/g,"<br>")+'</p></div></div></div>'
-      : '<div class="empty-note">ยังไม่มีข้อมูลสัทศาสตร์ในบทนี้</div>';
+    const phonHtml = '<div class="phon"><b>PINYIN · พินอินและการออกเสียง</b>'+
+      renderPhonetics(phonText,lessonNumber)+'</div>';
 
     const notesHtml = notes.length
       ? '<div class="hint-box"><b>ข้อควรจำ</b><ul>'+notes.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></div>'
@@ -243,7 +331,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
         '<h3>扩展 Extension · การขยายประโยค</h3>'+extensionHtml+'</section>'+
       '<section class="panel lesson-topic" id="topic-vocabulary"><h2>四 · 生词 New Words | คำศัพท์ใหม่</h2>'+
         '<p class="sub">แตะฟังเสียงเพื่อฝึกออกเสียงคำศัพท์ในบทนี้</p><div class="grid">'+vocabHtml+'</div>'+nameHtml+'</section>'+
-      '<section class="panel lesson-topic" id="phonetics"><h2>五 · 语音 Phonetics | สัทศาสตร์</h2>'+phonHtml+notesHtml+'</section>'+
+      '<section class="panel lesson-topic" id="phonetics"><h2>5 · PINYIN | สัทศาสตร์</h2>'+phonHtml+notesHtml+'</section>'+
       '<section class="panel lesson-topic" id="exercises"><h2>六 · 练习 Exercises | แบบฝึกหัด</h2>'+
         '<p class="sub">แบบฝึกหัดและกิจกรรมสำหรับทบทวนบทนี้</p>'+
         '<div class="book-exercise"><h3>แบบทดสอบท้ายบท · Chapter assessment</h3>'+categoryHtml+'</div>'+
