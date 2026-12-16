@@ -24,9 +24,9 @@ const DECKS={
   ]
  }
 };
-let root=null,userId="",lessonId="lesson-01",filter="all",randomOrder=false,order=[],remoteStatuses=null;
+let root=null,userId="",lessonId="lesson-01",filter="all",randomOrder=false,order=[],remoteStatuses=null,availableLessons=[];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const deck=()=>DECKS[lessonId]||DECKS["lesson-01"];
+const deck=()=>window.BirdCourseStore?.moduleData(lessonId,"review")||DECKS[lessonId]||DECKS["lesson-01"];
 const storageKey=()=>"bird-vocabulary-review-v1-"+userId;
 function readAll(){try{const x=JSON.parse(localStorage.getItem(storageKey())||"{}");return x&&typeof x==="object"?x:{}}catch{return {}}}
 function statuses(){return remoteStatuses&&remoteStatuses[lessonId]?remoteStatuses[lessonId]:(readAll()[lessonId]||{})}
@@ -83,7 +83,7 @@ function render(){
  if(!root)return;
  const words=visibleWords(),total=deck().words.length,known=countState("known"),review=countState("review");
  root.innerHTML='<section class="review-head-panel"><div><h1>คลังทบทวนคำศัพท์ — '+esc(deck().label)+'</h1><p>บันทึกคำที่จำได้และคัดกรองคำที่ยังจำไม่ได้กลับมาทบทวนซ้ำ</p></div>'+
- '<div class="review-head-controls"><label for="reviewLessonSelect">เลือกบทเรียน</label><select id="reviewLessonSelect">'+Object.entries(DECKS).map(([id,x])=>'<option value="'+id+'" '+(id===lessonId?"selected":"")+'>'+esc(x.label)+'</option>').join("")+'</select></div></section>'+
+ '<div class="review-head-controls"><label for="reviewLessonSelect">เลือกบทเรียน</label><select id="reviewLessonSelect">'+availableLessons.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===lessonId?"selected":"")+'>'+esc('บทที่ '+(x.number||'')+' · '+(x.title||''))+'</option>').join("")+'</select></div></section>'+
  '<section class="review-filter-panel">'+tabs()+'</section>'+
  '<div class="review-summary"><span>คำศัพท์ที่แสดง <b>'+words.length+'</b> / '+total+' คำ</span><span>จำได้แล้ว <b class="known-count">'+known+'</b> · ต้องทบทวน <b class="review-count">'+review+'</b></span></div>'+
  '<section class="review-word-grid">'+(words.length?words.map(cardHtml).join(""):'<div class="review-empty">ยังไม่มีคำศัพท์ในหมวดนี้<br><small>เลือก “ทั้งหมด” หรือบันทึกสถานะคำศัพท์ก่อน</small></div>')+'</section>'+
@@ -105,7 +105,8 @@ function render(){
  }));
 }
 async function mount(target,_lessons,uid){
- root=target;userId=String(uid||"");remoteStatuses=null;
+ root=target;userId=String(uid||"");availableLessons=Array.isArray(_lessons)?_lessons:[];remoteStatuses=null;
+ if(!availableLessons.some(x=>x.id===lessonId))lessonId=availableLessons[0]?.id||"lesson-01";
  filter="all";order=[];randomOrder=false;
  try{
   if(window.BirdActivityStore?.isConfigured()){
