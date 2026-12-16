@@ -51,6 +51,7 @@
 .za-pill{display:inline-flex;padding:4px 8px;border-radius:20px;font-size:9px;font-weight:900;white-space:nowrap}
 .za-pill.pass{background:#e5f5e8;color:#28744c}
 .za-pill.fail{background:#fff0ed;color:#a34c44}
+.za-account-badge{display:inline-flex;align-items:center;margin:3px 0 0 6px;padding:2px 7px;border-radius:20px;background:#e7f3ec;color:#28745d;font-size:9px;font-weight:800;white-space:nowrap;vertical-align:middle}
 .za-summary-counts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .za-summary-counts span{padding:8px 11px;border-radius:9px;background:#f0f6ef;color:#5a755f;font-size:10px}
 .za-summary-counts b{color:#286d46}
