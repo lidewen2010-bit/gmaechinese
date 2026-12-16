@@ -73,7 +73,7 @@ function tripleCard(item,kind,index){
  const m=Array.isArray(item)?item[2]:(item.meaning||item.m||"");
  return '<article class="'+kind+'"><div class="chinese" lang="zh">'+esc(h)+'</div><div class="pinyin">'+esc(p)+'</div><div class="meaning">'+esc(m)+'</div><button class="sound" type="button" data-speak="'+esc(h)+'">🔊 ฟังเสียง</button></article>';
 }
-function render(row){
+function render(row,showDraftPreview=false){
  const L=row.content?.learning||{};
  const words=L.words||[];
  const sentences=L.sentences||[];
@@ -83,6 +83,7 @@ function render(row){
  root.className="";
  root.innerHTML=
  '<section class="lesson-hero"><span class="eyebrow">LESSON '+String(row.lesson_number).padStart(2,"0")+' · '+esc(row.unit_title||"BIRD CHINESE")+'</span><h1 lang="zh">'+esc(row.title_zh)+'</h1><div class="sub">'+esc(row.title_th)+(row.title_en?" · "+esc(row.title_en):"")+'</div><div class="lesson-meta"><span>'+esc(row.subtitle_pinyin||"")+'</span><span>'+esc(row.description||"")+'</span></div></section>'+
+ (showDraftPreview?'<div class="section" role="status" style="margin:12px 0;border:1px solid #e8d59a;background:#fff9e8;color:#755f27;border-radius:14px;padding:12px 16px;font-weight:750">โหมดตรวจสอบบทเรียนฉบับร่าง · แสดงเฉพาะครูและผู้ดูแลระบบ · นักเรียนยังไม่สามารถเข้าถึงบทนี้ได้</div>':'')+
  '<div class="action-links"><a href="dashboard.html?view=tests&lesson='+id+'">▣ แบบทดสอบ</a><a class="secondary" href="dashboard.html?view=games&lesson='+id+'">♧ เกมการเรียนรู้</a><a class="secondary" href="dashboard.html?view=speaking&lesson='+id+'">♬ ฝึกพูด</a><a class="secondary" href="dashboard.html?view=review&lesson='+id+'">◌ ทบทวนคำศัพท์</a></div>'+
  (goals.length?'<section class="section"><h2>🎯 จุดประสงค์การเรียนรู้</h2><ul class="goals">'+goals.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></section>':'')+
  (sentences.length?'<section class="section"><h2>💬 ประโยคสำคัญ</h2><div class="card-grid">'+sentences.map((x,i)=>tripleCard(x,"sentence-card",i)).join("")+'</div></section>':'')+
@@ -132,11 +133,15 @@ async function start(){
  if(!window.BirdCourseStore){root.innerHTML='<div class="error">ไม่พบระบบโหลดหลักสูตรกลาง</div>';return;}
  const course=await window.BirdCourseStore.configure(db,session.user);
  if(!course.ok){root.innerHTML='<div class="error">โหลดหลักสูตรไม่สำเร็จ: '+esc(course.error?.message||"")+'</div>';return;}
- const lessonId=new URLSearchParams(location.search).get("lesson")||"lesson-01";
+ const params=new URLSearchParams(location.search);
+ const lessonId=params.get("lesson")||"lesson-01";
  const row=window.BirdCourseStore.get(lessonId);
- if(!row||row.status!=="published"){root.innerHTML='<div class="error">บทเรียนนี้ยังไม่เปิดให้เรียน กรุณาติดต่อครูผู้สอน</div>';return;}
- document.title="บทที่ "+row.lesson_number+" "+row.title_zh+" | BIRD CHINESE CLASS AI";
- render(row);
+ const {data:profileRow,error:profileError}=await db.from("profiles").select("role").eq("id",session.user.id).maybeSingle();
+ const canReviewDraft=!profileError&&["teacher","admin"].includes(profileRow?.role);
+ const showDraftPreview=!!row&&row.status!=="published"&&canReviewDraft;
+ if(!row||(row.status!=="published"&&!canReviewDraft)){root.innerHTML='<div class="error">บทเรียนนี้ยังไม่เปิดให้เรียน กรุณาติดต่อครูผู้สอน</div>';return;}
+ document.title="บทที่ "+row.lesson_number+" "+row.title_zh+" | BIRD CHINESE CLASS AI"+(showDraftPreview?" · โหมดตรวจสอบ":"");
+ render(row,showDraftPreview);
 }
 start();
 </script>
