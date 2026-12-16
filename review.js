@@ -42,14 +42,11 @@ async function saveStatus(word,state){
  if(store?.isConfigured()){
   const result=await store.save("vocabulary_review",{lesson_id:lessonId,activity_key:"word:"+word,activity_name:word,category:"vocabulary",word,status:state,occurred_at:new Date().toISOString(),details:{word,status:state}});
   if(!result.ok){
-   showMessage("บันทึกสำรองในอุปกรณ์แล้ว · กำลังรอซิงค์ฐานข้อมูลกลาง");
-   return true;
+   return "pending";
   }
-  showMessage(state==="known"?"บันทึกลงฐานข้อมูลกลางแล้ว: จำได้":"บันทึกลงฐานข้อมูลกลางแล้ว: ต้องทบทวน");
-  return true;
+  return "synced";
  }
- showMessage("บันทึกในอุปกรณ์แล้ว · ยังไม่ได้เชื่อมฐานข้อมูลกลาง");
- return true;
+ return "local";
 }
 function showMessage(s){const n=root?.querySelector("[data-review-message]");if(n)n.textContent=s}
 function countState(state){return Object.values(statuses()).filter(x=>x===state).length}
@@ -100,8 +97,11 @@ function render(){
  }));
  root.querySelector("[data-review-random]").addEventListener("click",randomize);
  root.querySelectorAll("[data-review-action]").forEach(b=>b.addEventListener("click",async()=>{
-  const ok=await saveStatus(b.dataset.word,b.dataset.reviewAction);
-  if(ok)render();
+  const result=await saveStatus(b.dataset.word,b.dataset.reviewAction);
+  if(result){
+   render();
+   showMessage(result==="synced"?"บันทึกลงฐานข้อมูลกลางแล้ว: "+(b.dataset.reviewAction==="known"?"จำได้":"ต้องทบทวน"):result==="pending"?"เก็บสำรองในอุปกรณ์แล้ว · รอซิงค์ฐานข้อมูล":"บันทึกในอุปกรณ์แล้ว · ยังไม่ได้เชื่อมฐานข้อมูลกลาง");
+  }
  }));
 }
 async function mount(target,_lessons,uid){
