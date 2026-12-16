@@ -21,14 +21,14 @@ const LESSONS={
   ]
  }
 };
-let root=null,userId="",lessonId="lesson-01",phraseIndex=0,remoteHistory=null;
+let root=null,userId="",lessonId="lesson-01",phraseIndex=0,remoteHistory=null,availableLessons=[];
 let stream=null,recorder=null,chunks=[],recognition=null;
 let isRecording=false,starting=false,processing=false,finalizing=false,recognitionDone=true,recorderDone=true,recognitionError="";
 let recognizedText="",audioUrl="",audioBlob=null,lastScore=null;
 let currentAttemptId=0;
 
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const lesson=()=>LESSONS[lessonId]||LESSONS["lesson-01"];
+const lesson=()=>window.BirdCourseStore?.moduleData(lessonId,"speaking")||LESSONS[lessonId]||LESSONS["lesson-01"];
 const phrase=()=>lesson().phrases[phraseIndex]||lesson().phrases[0];
 const historyKey=()=>"bird-speaking-history-v1-"+userId;
 function history(){if(Array.isArray(remoteHistory))return remoteHistory;try{const x=JSON.parse(localStorage.getItem(historyKey())||"[]");return Array.isArray(x)?x:[]}catch{return []}}
@@ -211,7 +211,7 @@ function render(){
  const scoreHtml=lastScore!==null?'<div class="speech-score"><span>คะแนนความตรงกันของข้อความ</span><strong>'+lastScore+' / 100</strong><small>คำนวณจากจำนวนตัวอักษรที่รู้จำได้เทียบกับประโยคเป้าหมาย</small></div>':'';
  root.innerHTML=
  '<section class="speaking-head"><div><span class="speaking-kicker">🎙️ SPEAKING PRACTICE</span><h1>ฝึกฟังและพูดภาษาจีน</h1><p>เลือกบทเรียน เลือกประโยค ฟังเสียงตัวอย่าง แล้วบันทึกเสียงของตัวเอง</p></div>'+
- '<div class="speaking-lesson-select"><label for="speakingLesson">เลือกบทเรียน</label><select id="speakingLesson" '+(starting||isRecording||processing?'disabled':'')+'>'+Object.entries(LESSONS).map(([id,x])=>'<option value="'+id+'" '+(id===lessonId?'selected':'')+'>'+esc(x.label)+'</option>').join("")+'</select></div></section>'+
+ '<div class="speaking-lesson-select"><label for="speakingLesson">เลือกบทเรียน</label><select id="speakingLesson" '+(starting||isRecording||processing?'disabled':'')+'>'+availableLessons.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===lessonId?'selected':'')+'>'+esc('บทที่ '+(x.number||'')+' · '+(x.title||''))+'</option>').join("")+'</select></div></section>'+
  '<section class="speaking-phrase-panel"><div class="speaking-phrase-label">เลือกประโยคที่ต้องการฝึก</div><div class="speaking-phrase-tabs">'+lesson().phrases.map((x,i)=>'<button type="button" class="speaking-phrase-tab '+(i===phraseIndex?'active':'')+'" data-phrase-index="'+i+'" '+(starting||isRecording||processing?'disabled':'')+'">'+esc(x.h)+'</button>').join("")+'</div></section>'+
  '<section class="speaking-practice-card"><div class="speaking-target-label">'+esc(current.n)+' · ประโยคต้นแบบ</div><div class="speaking-target-hanzi" lang="zh">'+esc(current.h)+'</div><div class="speaking-target-pinyin">'+esc(current.p)+'</div><div class="speaking-target-meaning">'+esc(current.m)+'</div>'+
  '<div class="speaking-action-row"><button class="speaking-example-button" type="button" data-speaking-action="example">🔊 ฟังเสียงตัวอย่าง</button>'+
@@ -231,7 +231,8 @@ function render(){
  root.querySelector('[data-speaking-action="stop"]')?.addEventListener("click",stopRecording);
 }
 async function mount(target,_lessons,uid){
- root=target;userId=String(uid||"");remoteHistory=null;
+ root=target;userId=String(uid||"");availableLessons=Array.isArray(_lessons)?_lessons:[];remoteHistory=null;
+ if(!availableLessons.some(x=>x.id===lessonId))lessonId=availableLessons[0]?.id||"lesson-01";
  try{if(window.BirdActivityStore?.isConfigured())remoteHistory=await window.BirdActivityStore.list("speaking");}
  catch(error){sayStatus("อ่านประวัติจากฐานข้อมูลไม่ได้: "+(error.message||String(error)),"warning");}
  render();
