@@ -59,6 +59,7 @@
 
   let root = null, userId = "", lessonId = "lesson-01", mode = "flashcards";
   let flash = null, matching = null, fill = null, listening = null, builder = null;
+  let remoteAttempts=null,activitySyncWarning="";
   let writingChar = "", writerScriptPromise = null;
 
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -69,11 +70,21 @@
   };
   const lesson = () => COURSE[lessonId] || COURSE["lesson-01"];
   const attemptsKey = () => "bird-game-attempts-" + userId;
-  function attempts() { try { return JSON.parse(localStorage.getItem(attemptsKey()) || "[]"); } catch { return []; } }
-  function saveAttempt(type, score, max) {
-    const rows = attempts();
-    rows.unshift({lesson_id:lessonId,game_type:type,score,max_score:max,completed_at:new Date().toISOString()});
-    try { localStorage.setItem(attemptsKey(),JSON.stringify(rows.slice(0,100))); } catch {}
+  function attempts() {
+    if(Array.isArray(remoteAttempts))return remoteAttempts;
+    try { return JSON.parse(localStorage.getItem(attemptsKey()) || "[]"); } catch { return []; }
+  }
+  async function saveAttempt(type, score, max) {
+    const row={id:(window.crypto?.randomUUID?.()||Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,9)),lesson_id:lessonId,game_type:type,score,max_score:max,completed_at:new Date().toISOString()};
+    const localRows=Array.isArray(remoteAttempts)?remoteAttempts.slice():attempts();
+    localRows.unshift(row);
+    try { localStorage.setItem(attemptsKey(),JSON.stringify(localRows.slice(0,100))); } catch {}
+    const store=window.BirdActivityStore;
+    if(store?.isConfigured()){
+      const result=await store.save("game",row);
+      if(result.ok){remoteAttempts=await store.list("game");activitySyncWarning="";}
+      else activitySyncWarning="บันทึกสำรองในเครื่องแล้ว · กำลังรอซิงค์ฐานข้อมูล";
+    }else activitySyncWarning="ยังไม่ได้เชื่อมฐานข้อมูลกลาง";
     render();
   }
 
@@ -86,7 +97,7 @@
     const rows=attempts().filter(x=>x.lesson_id===lessonId).slice(0,5);
     return '<div class="game-history"><b>ผลการเล่นล่าสุดของบทนี้</b>'+
       (rows.length?'<div class="game-history-list">'+rows.map(x=>'<span>'+esc(TYPES.find(t=>t[0]===x.game_type)?.[2]||x.game_type)+' · '+x.score+'/'+x.max_score+'</span>').join("")+'</div>':'<p>ยังไม่มีประวัติการเล่นเกมในอุปกรณ์นี้</p>')+
-      '<small>บันทึกผลเกมไว้ในเบราว์เซอร์นี้ก่อน ยังไม่ซิงค์ข้ามอุปกรณ์หรือรวมกับคะแนนบทเรียนใน Supabase</small></div>';
+      '<small>ผลเกมบันทึกในฐานข้อมูลกลางตามบัญชีผู้เรียนและบทเรียน'+(activitySyncWarning?' · '+esc(activitySyncWarning):'')+'</small></div>';
   }
   function tabsHtml() {
     return '<div class="game-type-tabs">'+TYPES.map(t=>'<button type="button" class="game-type-tab '+(mode===t[0]?'active':'')+'" data-game-mode="'+t[0]+'"><b>'+t[1]+'</b><small>'+t[2]+'</small></button>').join("")+'</div>';
@@ -283,9 +294,12 @@
     if(action==="writing-quiz"){initWriter("quiz");return;}
   }
 
-  function mount(target, _lessons, uid) {
-    root=target;userId=String(uid||"");
+  async function mount(target, _lessons, uid) {
+    root=target;userId=String(uid||"");remoteAttempts=null;activitySyncWarning="";
     if(!root.dataset.birdGamesBound){root.addEventListener("click",handleAction);root.dataset.birdGamesBound="1";}
+    try{
+      if(window.BirdActivityStore?.isConfigured())remoteAttempts=await window.BirdActivityStore.list("game");
+    }catch(error){activitySyncWarning="อ่านผลเกมจากฐานข้อมูลไม่ได้: "+(error.message||String(error));}
     render();
   }
   window.BirdGames={mount};
