@@ -76,9 +76,11 @@ async function saveScore(){
  remoteHistory=localRows;
  const store=window.BirdActivityStore;
  if(store?.isConfigured()){
-  const result=await store.save("speaking",row);
-  if(result.ok){remoteHistory=await store.list("speaking");}
-  else sayStatus("คำนวณคะแนนแล้ว · เก็บสำรองในเครื่องและรอซิงค์ฐานข้อมูล","warning");
+  try{
+   const result=await store.save("speaking",row);
+   if(result.ok){try{remoteHistory=await store.list("speaking");}catch{sayStatus("บันทึกคะแนนแล้ว แต่โหลดประวัติกลับมาไม่สำเร็จ","warning");}}
+   else sayStatus("คำนวณคะแนนแล้ว · เก็บสำรองในเครื่องและรอซิงค์ฐานข้อมูล","warning");
+  }catch(error){sayStatus("คำนวณคะแนนแล้ว · "+(error.message||"รอซิงค์ฐานข้อมูล"),"warning");}
  }
  render();
  sayStatus("ประเมินเสร็จแล้ว · คะแนนความตรงกันของข้อความ "+score+"/100","success");
