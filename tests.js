@@ -85,7 +85,7 @@
     {id:"reading",name:"ทดสอบการอ่าน 阅读",en:"Reading Comprehension",icon:"reading",description:"อ่านบทสนทนาและจับใจความ",color:"green"}
   ];
 
-  let root=null, userId="", availableLessons=[], lessonId="lesson-01";
+  let root=null, userId="", availableLessons=[], lessonId="lesson-01", remoteHistory=null;
   let activeCategory=null, questionIndex=0, answers=[], locked=false, view="catalog";
 
   const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -94,6 +94,7 @@
   const storageKey=()=>"bird-assessment-history-v1-"+userId;
 
   function readHistory(){
+    if(Array.isArray(remoteHistory))return remoteHistory;
     try{
       const rows=JSON.parse(localStorage.getItem(storageKey())||"[]");
       return Array.isArray(rows)?rows.filter(x=>x&&typeof x==="object"):[];
@@ -214,7 +215,7 @@
     if(questionIndex<bank().length-1){questionIndex++;renderQuestion();return;}
     finishTest();
   }
-  function finishTest(){
+  async function finishTest(){
     const questions=bank(),score=answers.filter(x=>x?.correct).length,max=questions.length;
     const row={
       id:Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8),
@@ -224,9 +225,16 @@
       answers:answers.map((a,i)=>({question:questions[i].prompt,selected:questions[i].choices[a.selected],correct:a.correct})),
       completed_at:new Date().toISOString()
     };
-    const rows=readHistory();rows.unshift(row);
-    try{localStorage.setItem(storageKey(),JSON.stringify(rows.slice(0,200)));}
-    catch(e){toast("บันทึกประวัติในอุปกรณ์ไม่สำเร็จ พื้นที่จัดเก็บอาจเต็ม");}
+    const localRows=Array.isArray(remoteHistory)?remoteHistory.slice():readHistory();
+    localRows.unshift(row);
+    try{localStorage.setItem(storageKey(),JSON.stringify(localRows.slice(0,200)));}
+    catch(e){toast("บันทึกสำรองในอุปกรณ์ไม่สำเร็จ");}
+    const store=window.BirdActivityStore;
+    if(store?.isConfigured()){
+      const result=await store.save("assessment",row);
+      if(result.ok)remoteHistory=await store.list("assessment");
+      else toast("บันทึกคะแนนในเครื่องแล้ว แต่ซิงค์ฐานข้อมูลไม่สำเร็จ ระบบจะลองอีกครั้งเมื่อกลับเข้าเว็บไซต์");
+    }
     renderResult(row);
   }
   function renderResult(row){
@@ -238,17 +246,20 @@
       '<div class="test-result-status '+(passed?"passed":"needs-practice")+'">'+(passed?"ผ่านเกณฑ์ 80%":"ยังไม่ถึงเกณฑ์ 80% สามารถสอบซ้ำได้")+'</div>'+
       '<div class="test-result-review"><h2>สรุปคำตอบ</h2>'+detail+'</div>'+
       '<div class="test-result-actions"><button type="button" class="test-secondary-button" data-retry>สอบหมวดนี้อีกครั้ง</button><button type="button" class="test-primary-button" data-to-catalog>กลับหน้ารวมแบบทดสอบ</button></div>'+
-      '<p class="test-save-note">บันทึกประวัติการสอบแยกตามบัญชีผู้เรียนในเบราว์เซอร์นี้ · คะแนนนี้จะปรากฏในรายงานผลการเรียน</p></section>';
+      '<p class="test-save-note">บันทึกประวัติการสอบในฐานข้อมูลกลาง ผูกกับบัญชีผู้เรียนและบทเรียน</p></section>';
     root.querySelector("[data-retry]").addEventListener("click",()=>startTest(row.category));
     root.querySelector("[data-to-catalog]").addEventListener("click",renderCatalog);
   }
 
-  function mount(target,lessons,user){
-    root=target;userId=String(user?.id||user||"");
+  async function mount(target,lessons,user){
+    root=target;userId=String(user?.id||user||"");remoteHistory=null;
     availableLessons=Array.isArray(lessons)?lessons:[];
     if(!TEST_BANK[lessonId]||(availableLessons.length&&!availableLessons.some(x=>x.id===lessonId))){
       lessonId=Object.keys(TEST_BANK).find(id=>!availableLessons.length||availableLessons.some(x=>x.id===id))||"lesson-01";
     }
+    try{
+      if(window.BirdActivityStore?.isConfigured())remoteHistory=await window.BirdActivityStore.list("assessment");
+    }catch(error){toast("อ่านผลสอบจากฐานข้อมูลไม่ได้: "+(error.message||String(error)));}
     renderCatalog();
   }
   window.BirdTests={mount};
