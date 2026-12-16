@@ -1,7 +1,7 @@
 /* BIRD CHINESE CLASS AI THAILAND
-   Shared recorded Pinyin sequence player.
-   Buttons use data-audio-seq="bo1,po1,mo1" with MP3 files from the pinned
-   public-domain mp3-chinese-pinyin-sound collection.
+   Shared native Mandarin syllable audio player.
+   Buttons use data-audio-seq="ba1,pa1,ma1" and play the pinned Audio-CMN
+   64k human-recorded syllable collection (CC BY-SA 4.0).
 */
 (function(){
   "use strict";
