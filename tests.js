@@ -89,7 +89,7 @@
   let activeCategory=null, questionIndex=0, answers=[], locked=false, view="catalog";
 
   const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const chapter=()=>TEST_BANK[lessonId]||TEST_BANK["lesson-01"];
+  const chapter=()=>window.BirdCourseStore?.moduleData(lessonId,"assessment")||TEST_BANK[lessonId]||TEST_BANK["lesson-01"];
   const bank=()=>chapter().tests[activeCategory]||[];
   const storageKey=()=>"bird-assessment-history-v1-"+userId;
 
@@ -123,8 +123,7 @@
   }
   function chapterSelector(){
     return '<div class="test-chapter-select"><label for="testChapterSelect">เลือกบทเรียน</label><select id="testChapterSelect">'+
-      Object.entries(TEST_BANK).filter(([id])=>availableLessons.length===0||availableLessons.some(x=>x.id===id)).map(([id,x])=>'<option value="'+id+'" '+(lessonId===id?"selected":"")+'>'+esc(id==="lesson-01"?"บทที่ 1":"บทที่ 2")+' · '+esc(x.title)+'</option>').join("")+
-      '</select></div>';
+      availableLessons.map(x=>'<option value="'+esc(x.id)+'" '+(lessonId===x.id?"selected":"")+'>'+'บทที่ '+esc(x.number||String(Number(x.id.match(/\\d+/)?.[0]||0)).padStart(2,"0"))+' · '+esc(x.title||window.BirdCourseStore?.get(x.id)?.title_zh||"")+'</option>').join("")+'</select></div>';
   }
   function progressPanel(){
     const s=progressStats(),rows=s.latestByCategory.map(x=>{
@@ -257,9 +256,7 @@
   async function mount(target,lessons,user){
     root=target;userId=String(user?.id||user||"");remoteHistory=null;
     availableLessons=Array.isArray(lessons)?lessons:[];
-    if(!TEST_BANK[lessonId]||(availableLessons.length&&!availableLessons.some(x=>x.id===lessonId))){
-      lessonId=Object.keys(TEST_BANK).find(id=>!availableLessons.length||availableLessons.some(x=>x.id===id))||"lesson-01";
-    }
+    if(!availableLessons.some(x=>x.id===lessonId))lessonId=availableLessons[0]?.id||"lesson-01";
     try{
       if(window.BirdActivityStore?.isConfigured())remoteHistory=await window.BirdActivityStore.list("assessment");
     }catch(error){toast("อ่านผลสอบจากฐานข้อมูลไม่ได้: "+(error.message||String(error)));}
