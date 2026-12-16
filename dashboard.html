@@ -625,6 +625,7 @@ footer{text-align:center;color:#8a9992;font-size:10px;padding:22px}
 .student-homework-image-link img{display:block;width:100%;height:auto;max-height:190px;object-fit:contain;border:1px solid #e1e9e2;border-radius:10px;background:#fff}
 .student-homework-empty{padding:18px;text-align:center;color:#92a097;background:#f7faf7;border-radius:12px;font-size:11px}
 </style>
+<link rel="stylesheet" href="course-admin.css?v=20261216-1">
 </head>
 <body>
 <header class="topbar"><div class="top-inner">
@@ -654,6 +655,7 @@ footer{text-align:center;color:#8a9992;font-size:10px;padding:22px}
   <div class="nav-title">LEARNING MENU</div>
   <button class="nav-item active" data-view="home"><span class="nav-icon">⌂</span><span data-th="หน้าหลัก" data-en="Home">หน้าหลัก<small>Home</small></span></button>
   <button class="nav-item" data-view="lessons"><span class="nav-icon">▤</span><span data-th="บทเรียน" data-en="My Lessons">บทเรียน<small>My Lessons</small></span></button>
+  <button class="nav-item" data-view="courseAdmin" id="courseAdminNav" hidden><span class="nav-icon">✎</span><span data-th="จัดการบทเรียน" data-en="Manage Lessons">จัดการบทเรียน<small>Manage Lessons</small></span></button>
   <button class="nav-item" data-view="replay"><span class="nav-icon">▷</span><span data-th="ดูย้อนหลัง" data-en="Replay">ดูย้อนหลัง<small>Replay</small></span></button>
   <button class="nav-item" data-view="review"><span class="nav-icon">◌</span><span data-th="ทบทวนคำศัพท์" data-en="Review">ทบทวนคำศัพท์<small>Review</small></span></button>
   <button class="nav-item" data-view="games"><span class="nav-icon">♧</span><span data-th="เกมการเรียนรู้" data-en="Games">เกมการเรียนรู้<small>Games</small></span></button>
@@ -686,22 +688,22 @@ footer{text-align:center;color:#8a9992;font-size:10px;padding:22px}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="chinese-audio.js"></script>
+<script src="course-lessons.js?v=20261216-2"></script>
 <script src="student-activity.js?v=20261216-central-2"></script>
-<script src="games.js?v=20261216-central-3"></script>
-<script src="review.js?v=20261216-central-2"></script>
-<script src="speaking.js?v=20261216-central-2"></script>
-<script src="tests.js?v=20261216-central-2"></script>
+<script src="games.js?v=20261216-central-4"></script>
+<script src="review.js?v=20261216-central-3"></script>
+<script src="speaking.js?v=20261216-central-3"></script>
+<script src="tests.js?v=20261216-central-3"></script>
 <script src="zoom-attendance.js?v=20261216-central-2"></script>
+<script src="course-admin.js?v=20261216-2"></script>
 <script src="supabase-config.js"></script>
 <script type="module">
 import {createClient} from "https://esm.sh/@supabase/supabase-js@2";
 const cfg=window.GMAE_SUPABASE_CONFIG||{};
 const root=document.getElementById("viewRoot");
 const toastEl=document.getElementById("toast");
-const lessons=[
- {id:"lesson-01",number:"01",title:"你好",pinyin:"Nǐ hǎo · สวัสดี",en:"How do you do?",description:"การทักทายเบื้องต้น · ประโยค 001–004",date:"8 ธันวาคม 2569",url:"lesson-01.html",video:"e9GYjUJxmZQ"},
- {id:"lesson-02",number:"02",title:"你身体好吗？",pinyin:"Nǐ shēntǐ hǎo ma · สบายดีไหม",en:"How are you?",description:"ถามสารทุกข์สุขดิบ · ประโยค 005–008",date:"9 ธันวาคม 2569",url:"lesson-02.html",video:"eZSlEIONnCQ"}
-];
+let lessons=[],courseLessonRows=[];
+
 const TOTAL_COURSE_LESSONS=20;
 let supabase,user,profile,progress=[],attendanceRecords=[],activityRecords=[],studentProfiles=[],homeworkItems=[],homeworkRosterCount=0,attendanceTrackingAvailable=false,attendanceLoadError=null,currentView="home",language="th",channel=null,progressFilter="all",progressStudentId="";
 const escapeHTML=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -721,7 +723,7 @@ function lessonCards(){
  }).join("")+'</div>';
 }
 function replayCards(){
- return '<div class="replay-grid">'+lessons.map(l=>'<article class="replay-card"><div class="replay-media" data-video-id="'+l.video+'"><img loading="lazy" src="https://img.youtube.com/vi/'+l.video+'/hqdefault.jpg" alt="วิดีโอทบทวนบทที่ '+l.number+'"><button class="play-btn" type="button" data-play-video aria-label="เล่นวิดีโอบทที่ '+l.number+'">▶</button></div><div class="replay-info"><span class="replay-badge">บทที่ '+Number(l.number)+' · '+l.date+'</span><h3 lang="zh">'+l.title+' · '+l.en+'</h3><p>'+l.description+'</p><a href="https://youtu.be/'+l.video+'" target="_blank" rel="noopener">เปิดบน YouTube ↗</a></div></article>').join("")+'</div>';
+ return '<div class="replay-grid">'+lessons.filter(l=>l.video).map(l=>'<article class="replay-card"><div class="replay-media" data-video-id="'+l.video+'"><img loading="lazy" src="https://img.youtube.com/vi/'+l.video+'/hqdefault.jpg" alt="วิดีโอทบทวนบทที่ '+l.number+'"><button class="play-btn" type="button" data-play-video aria-label="เล่นวิดีโอบทที่ '+l.number+'">▶</button></div><div class="replay-info"><span class="replay-badge">บทที่ '+Number(l.number)+' · '+l.date+'</span><h3 lang="zh">'+l.title+' · '+l.en+'</h3><p>'+l.description+'</p><a href="https://youtu.be/'+l.video+'" target="_blank" rel="noopener">เปิดบน YouTube ↗</a></div></article>').join("")+'</div>';
 }
 function attachVideoButtons(){
  root.querySelectorAll("[data-play-video]").forEach(button=>button.addEventListener("click",()=>{
@@ -779,7 +781,7 @@ function renderReview(){return '<div class="loading">กำลังโหลด
 function renderGames(){return '<div class="loading">กำลังเตรียมเกมตามบทเรียน…</div>';}
 function renderSpeaking(){return '<div class="loading">กำลังเตรียมห้องฝึกฟังและพูด…</div>';}
 function renderTests(){return '<div class="loading">กำลังเตรียมแบบทดสอบตามบทเรียน…</div>';}
-const PROGRESS_REVIEW_TOTALS={"lesson-01":20,"lesson-02":21};
+const PROGRESS_REVIEW_TOTALS={};
 const PROGRESS_CATEGORY_LABELS={vocabulary:"คำศัพท์",sentences:"ประโยค",listening:"การฟัง",conversation:"บทสนทนา",reading:"การอ่าน"};
 function bangkokToday(){const p=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Bangkok",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year+"-"+p.month+"-"+p.day;}
 function attendanceCutoffUtc(date){const [y,m,d]=String(date).split("-").map(Number);return Date.UTC(y,m-1,d,12,0,0);}
@@ -815,7 +817,7 @@ function progressLessonData(lessonId,learnerId=user?.id){
  const reviewRows=rows.filter(x=>x.activity_type==="vocabulary_review");
  const review={};
  reviewRows.forEach(x=>{const word=x.details?.word||x.activity_name;if(word)review[word]=x.status;});
- const reviewTotal=PROGRESS_REVIEW_TOTALS[lessonId]||0;
+ const reviewTotal=Number(window.BirdCourseStore?.moduleData(lessonId,"review")?.words?.length||PROGRESS_REVIEW_TOTALS[lessonId]||0);
  const reviewKnown=Object.values(review).filter(x=>x==="known").length;
  const reviewNeeds=Object.values(review).filter(x=>x==="review").length;
  const reviewAssessed=reviewKnown+reviewNeeds;
@@ -1027,7 +1029,7 @@ function renderProfile(){
  const name=profile?.display_name||user.user_metadata?.display_name||"ยังไม่ได้ตั้งชื่อ";
  return pageHead("โปรไฟล์สมาชิก","ข้อมูลบัญชีที่ใช้เข้าสู่ระบบ")+'<section class="panel"><div class="profile-list"><span>ชื่อที่แสดง</span><strong>'+escapeHTML(name)+'</strong></div><div class="profile-list"><span>อีเมล</span><strong>'+escapeHTML(user.email||"-")+'</strong></div><div class="profile-list"><span>ประเภทบัญชี</span><strong>'+(profile?.role==="teacher"?"ครูผู้สอน":"นักเรียน")+'</strong></div><div class="profile-list"><span>สมัครสมาชิกเมื่อ</span><strong>'+(profile?.created_at?new Date(profile.created_at).toLocaleDateString("th-TH"):"-")+'</strong></div><p class="stat-note">ระบบใช้ข้อมูลโปรไฟล์จาก Supabase ตามสิทธิ์บัญชีของคุณ</p></section>';
 }
-const renderers={home:renderHome,lessons:renderLessons,replay:renderReplay,review:renderReview,games:renderGames,speaking:renderSpeaking,tests:renderTests,progress:renderProgress,profile:renderProfile,zoom:()=>'<div class="loading">กำลังเตรียมระบบจัดการเวลาเรียน…</div>'};
+const renderers={home:renderHome,lessons:renderLessons,courseAdmin:()=>'<div class="loading">กำลังโหลดตัวจัดการบทเรียน…</div>',replay:renderReplay,review:renderReview,games:renderGames,speaking:renderSpeaking,tests:renderTests,progress:renderProgress,profile:renderProfile,zoom:()=>'<div class="loading">กำลังเตรียมระบบจัดการเวลาเรียน…</div>'};
 function render(view=currentView){
  currentView=renderers[view]?view:"home";
  root.innerHTML=renderers[currentView]();
@@ -1047,6 +1049,7 @@ function render(view=currentView){
  if(currentView==="speaking"){if(window.BirdSpeaking)window.BirdSpeaking.mount(root,lessons,user.id);else root.innerHTML='<div class="loading">โหลดระบบฝึกพูดไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
  if(currentView==="tests"){if(window.BirdTests)window.BirdTests.mount(root,lessons,user);else root.innerHTML='<div class="loading">โหลดระบบแบบทดสอบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
  if(currentView==="zoom"){if(window.BirdZoomAttendance)window.BirdZoomAttendance.mount(root,supabase,user,profile);else root.innerHTML='<div class="loading">โหลดระบบจัดการเวลาเรียนไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
+ if(currentView==="courseAdmin"){if(window.BirdCourseAdmin)window.BirdCourseAdmin.mount(root,supabase,user,profile,async()=>{if(window.BirdCourseStore){await window.BirdCourseStore.reload();courseLessonRows=window.BirdCourseStore.list({includeDrafts:true});lessons=window.BirdCourseStore.dashboardLessons();}});else root.innerHTML='<div class="loading">โหลดตัวจัดการบทเรียนไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
  if(window.innerWidth<=720)closeDrawer();
 }
 function closeDrawer(){document.getElementById("sidebar").classList.remove("open");document.getElementById("overlay").classList.remove("show");}
@@ -1066,6 +1069,12 @@ document.getElementById("logoutBtn").addEventListener("click",async()=>{
 });
 
 async function loadData(){
+ if(window.BirdCourseStore){
+  const courseResult=await window.BirdCourseStore.configure(supabase,user);
+  if(!courseResult.ok)toast("โหลดหลักสูตรกลางไม่สำเร็จ: "+(courseResult.error?.message||"โปรดลองใหม่"));
+  courseLessonRows=window.BirdCourseStore.list({includeDrafts:true});
+  lessons=window.BirdCourseStore.dashboardLessons();
+ }
  if(window.BirdActivityStore){try{const sync=await window.BirdActivityStore.configure(supabase,user);if(sync&&!sync.ok)toast("ประวัติกิจกรรมบางส่วนยังซิงค์ไม่สำเร็จ ระบบจะลองอีกครั้งเมื่อเข้าใช้งานครั้งถัดไป");}catch(error){toast("ระบบซิงค์กิจกรรมยังไม่พร้อม: "+(error.message||String(error)));}}
  const [profilesRes,progressRes,attendanceRes,homeworkRes,homeworkRosterRes,activityRes]=await Promise.all([
   supabase.from("profiles").select("id,display_name,email,role,created_at").order("created_at",{ascending:true}),
@@ -1109,6 +1118,7 @@ async function loadData(){
  if(homeworkRes.error)toast("อ่านรายการการบ้านไม่สำเร็จ โปรดลองโหลดหน้าใหม่");
  const displayName=profile.display_name||user.user_metadata?.display_name||user.email?.split("@")[0]||"ผู้เรียน";
  document.getElementById("zoomAttendanceNav").hidden=!["teacher","admin"].includes(profile.role);
+ document.getElementById("courseAdminNav").hidden=!["teacher","admin"].includes(profile.role);
  document.getElementById("topName").textContent=displayName;
  document.getElementById("topRole").textContent=profile.role==="teacher"?"ครูผู้สอน":profile.role==="admin"?"ผู้ดูแลระบบ":"นักเรียน";
  render(currentView);
