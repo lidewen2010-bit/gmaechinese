@@ -256,6 +256,8 @@
   async function mount(target,lessons,user){
     root=target;userId=String(user?.id||user||"");remoteHistory=null;
     availableLessons=Array.isArray(lessons)?lessons:[];
+    if(window.BirdCourseDefaultLessonId&&availableLessons.some(x=>x.id===window.BirdCourseDefaultLessonId))lessonId=window.BirdCourseDefaultLessonId;
+    window.BirdCourseDefaultLessonId="";
     if(!availableLessons.some(x=>x.id===lessonId))lessonId=availableLessons[0]?.id||"lesson-01";
     try{
       if(window.BirdActivityStore?.isConfigured())remoteHistory=await window.BirdActivityStore.list("assessment");
