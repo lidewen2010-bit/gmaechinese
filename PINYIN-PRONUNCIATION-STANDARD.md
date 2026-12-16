@@ -10,13 +10,15 @@ This is a permanent shared rule for all lesson pages (lessons 01–20 and future
 - Separate notes and Chinese examples from the Pinyin-only phonetics cards.
 
 ## Audio rule
-- Use standard Mandarin Hanyu Pinyin tone 1 (ˉ) recorded audio examples for all phonetics buttons.
-- Each button plays a verified recorded Mandarin syllable that demonstrates the target initial or final; the example syllable is audio-only and must not be printed on the card. An isolated Mandarin consonant cannot be voiced as a complete syllable by itself, so a tone-1 syllable is used as the pronunciation reference.
-- Use only verified audio assets from the pinned mp3-chinese-pinyin-sound version configured in the shared viewer.
-- Do not use another tone to fill a missing tone-1 recording. If no suitable tone-1 recording exists, do not fabricate one.
-- The visible card still shows only the Pinyin unit, not the full audio example syllable or Chinese character.
-- When the apical final -i is taught, show two separate audio references: -i after z/c/s and -i after zh/ch/sh/r, because these are distinct Mandarin sounds.
-
+- Use human-recorded standard Mandarin examples from Audio-CMN 64k syllable recordings, pinned to commit `3b48e380c5eb5d23c1d3d815d52c182a812c81c8`.
+- Map every Pinyin unit only to a verified syllable whose spelling and sound demonstrate that unit. Never substitute an unrelated consonant or vowel.
+- Prefer tone 1 (ˉ) examples where a standard tone-1 syllable exists. Do not invent an invalid syllable just to force tone 1.
+- For initial `r`, use the natural standard example `ri4` (tone 4), because there is no ordinary standard `ri1` syllable. Explain this exception in the lesson.
+- Standalone finals written with `y` or `w` use their standard zero-initial forms (for example, standalone i, u, ü and their compounds).
+- `ong` uses a valid syllable containing that final because it has no ordinary standalone syllable.
+- The apical final `-i` must have two separate audio references: after z/c/s and after zh/ch/sh/r.
+- The visible card shows only the Pinyin unit and audio button, never the full example syllable or Chinese character.
+- Audio attribution in the lesson must credit: `Audio-CMN (CC BY-SA 4.0, 2015), Chen Wang, Hugo Pierre Lopez`, and link to the source repository.
 ## Implementation
 - All lessons use the shared lesson.html + lesson-viewer.js + lesson-theme.css template.
 - The Pinyin card component and audio inventory live in lesson-viewer.js. Never add per-lesson full syllable display markup.
