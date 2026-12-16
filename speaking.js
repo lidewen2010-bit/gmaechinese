@@ -232,6 +232,8 @@ function render(){
 }
 async function mount(target,_lessons,uid){
  root=target;userId=String(uid||"");availableLessons=Array.isArray(_lessons)?_lessons:[];remoteHistory=null;
+ if(window.BirdCourseDefaultLessonId&&availableLessons.some(x=>x.id===window.BirdCourseDefaultLessonId))lessonId=window.BirdCourseDefaultLessonId;
+ window.BirdCourseDefaultLessonId="";
  if(!availableLessons.some(x=>x.id===lessonId))lessonId=availableLessons[0]?.id||"lesson-01";
  try{if(window.BirdActivityStore?.isConfigured())remoteHistory=await window.BirdActivityStore.list("speaking");}
  catch(error){sayStatus("อ่านประวัติจากฐานข้อมูลไม่ได้: "+(error.message||String(error)),"warning");}
