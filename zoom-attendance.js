@@ -187,7 +187,7 @@
           const rosterMatches=rosterNames.get(norm(baseName))||[];
           if(rosterMatches.length===1){
             student=profileForRoster(rosterMatches[0]);
-            if(student)method="roster_name";
+            if(student)method="name";
           }
         }
       }
