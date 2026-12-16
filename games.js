@@ -299,6 +299,8 @@
 
   async function mount(target, _lessons, uid) {
     root=target;userId=String(uid||"");availableLessons=Array.isArray(_lessons)?_lessons:[];remoteAttempts=null;activitySyncWarning="";
+    if(window.BirdCourseDefaultLessonId&&availableLessons.some(x=>x.id===window.BirdCourseDefaultLessonId))lessonId=window.BirdCourseDefaultLessonId;
+    window.BirdCourseDefaultLessonId="";
     if(!availableLessons.some(x=>x.id===lessonId))lessonId=availableLessons[0]?.id||"lesson-01";
     if(!root.dataset.birdGamesBound){root.addEventListener("click",handleAction);root.dataset.birdGamesBound="1";}
     try{
