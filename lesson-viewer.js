@@ -42,12 +42,15 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
   // Shared Pinyin sound library: every sample is Mandarin tone 1.
   // Audio names resolve to the pinned mp3-chinese-pinyin-sound collection.
+  // Restored pre-Lesson-03 pronunciation library:
+  // each Pinyin initial/final has its own recorded Mandarin tone-1 example.
+  // The example syllable is played but never displayed on the card.
   const INITIAL_AUDIO = {
-    b:{audio:"ba1"}, p:{audio:"po1"}, m:{audio:"ma1"}, f:{audio:"fei1"},
-    d:{audio:"da1"}, t:{audio:"ta1"}, n:{audio:"ni1"}, l:{audio:"la1"},
+    b:{audio:"ba1"}, p:{audio:"pa1"}, m:{audio:"ma1"}, f:{audio:"fa1"},
+    d:{audio:"da1"}, t:{audio:"ta1"}, n:{audio:"na1"}, l:{audio:"la1"},
     g:{audio:"ge1"}, k:{audio:"ke1"}, h:{audio:"he1"}, j:{audio:"ji1"},
-    q:{audio:"qi1"}, x:{audio:"xi1"}, z:{audio:"zi1"}, c:{audio:"ca1"},
-    s:{audio:"si1"}, zh:{audio:"zhou1"}, ch:{audio:"chi1"}, sh:{audio:"shi1"},
+    q:{audio:"qi1"}, x:{audio:"xi1"}, z:{audio:"zi1"}, c:{audio:"ci1"},
+    s:{audio:"si1"}, zh:{audio:"zhi1"}, ch:{audio:"chi1"}, sh:{audio:"shi1"},
     r:{audio:"ri1"}
   };
   const FINAL_AUDIO = {
@@ -106,8 +109,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     const initialsHtml=playableInitials.map(key=>phoneticCard(key,INITIAL_AUDIO[key])).join("");
     const finalsHtml=inventory.finals.map(key=>phoneticCard(key,FINAL_AUDIO[key])).join("");
     const note=inventory.isReview
-      ? '<p class="sound-intro">แสดงเฉพาะหน่วยพินอิน พร้อมปุ่มเสียงตัวอย่างวรรณยุกต์ที่ 1</p>'
-      : '<p class="sound-intro">แสดงเฉพาะหน่วยพินอิน ไม่มีพยางค์ตัวอย่างเต็มหรืออักษรจีน · ปุ่มเสียงใช้ตัวอย่างวรรณยุกต์ที่ 1 (ˉ) ตามมาตรฐาน Hanyu Pinyin</p>';
+      ? '<p class="sound-intro">เลือกหน่วยพินอินเพื่อฟังเสียงบันทึกภาษาจีนกลาง โดยใช้เสียงวรรณยุกต์ที่ 1 เป็นตัวอย่าง</p>'
+      : '<p class="sound-intro">ปุ่มแต่ละตัวเล่นเสียงบันทึกภาษาจีนกลางของหน่วยพยัญชนะหรือสระนั้น โดยใช้เสียงตัวอย่างวรรณยุกต์ที่ 1 (ˉ) ตามมาตรฐาน Hanyu Pinyin · บนการ์ดแสดงเฉพาะสัญลักษณ์พินอิน</p>';
     return note+
       '<div class="phonetic-audio-group"><h3>พยัญชนะต้น · Initials</h3><div class="sound-grid phonetic-audio-grid">'+initialsHtml+'</div></div>'+
       '<div class="phonetic-audio-group"><h3>สระท้าย · Finals</h3><div class="sound-grid phonetic-audio-grid">'+finalsHtml+'</div></div>'+
