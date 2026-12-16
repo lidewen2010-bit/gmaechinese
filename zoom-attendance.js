@@ -19,7 +19,7 @@
     const row=homeworkCourseLesson(n);
     if(row){
       const chinese=String(row.title_zh||"").trim();
-      const thai=String(row.description||row.title_th||"").trim();
+      const thai=String(row.title_th||row.description||"").trim();
       const labels=[chinese,thai].filter((value,index,array)=>value&&array.indexOf(value)===index);
       if(labels.length)return labels.join(" · ");
     }
