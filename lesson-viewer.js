@@ -65,7 +65,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     uang:{audio:"guang1"}, ueng:{audio:"weng1"}, üe:{audio:"xue1"},
     üan:{audio:"juan1"}, ün:{audio:"jun1"}
   };
-  const DEFAULT_INITIALS = ["b","p","m","f","d","t","n","l","g","k","h","j","q","x","z","c","s","zh","ch","sh"];
+  const DEFAULT_INITIALS = ["b","p","m","f","d","t","n","l","g","k","h","j","q","x","zh","ch","sh","r","z","c","s"];
   const DEFAULT_FINALS = ["a","o","e","i","u","ü","ai","ei","ao","ou","an","en","ang","eng","ing","iou"];
 
   function hasPinyinToken(source, token) {
