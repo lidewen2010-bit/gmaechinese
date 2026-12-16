@@ -73,6 +73,7 @@ async function saveScore(){
  };
  const localRows=Array.isArray(remoteHistory)?remoteHistory.slice():history();localRows.unshift(row);
  try{localStorage.setItem(historyKey(),JSON.stringify(localRows.slice(0,100)));}catch(e){sayStatus("บันทึกสำรองในอุปกรณ์ไม่สำเร็จ","warning");}
+ remoteHistory=localRows;
  const store=window.BirdActivityStore;
  if(store?.isConfigured()){
   const result=await store.save("speaking",row);
