@@ -10,10 +10,12 @@ This is a permanent shared rule for all lesson pages (lessons 01–20 and future
 - Separate notes and Chinese examples from the Pinyin-only phonetics cards.
 
 ## Audio rule
-- Use standard Mandarin Hanyu Pinyin tone 1 (ˉ) example audio for all phonetics buttons.
+- Use standard Mandarin Hanyu Pinyin tone 1 (ˉ) recorded audio examples for all phonetics buttons.
+- Each button plays a verified recorded Mandarin syllable that demonstrates the target initial or final; the example syllable is audio-only and must not be printed on the card. An isolated Mandarin consonant cannot be voiced as a complete syllable by itself, so a tone-1 syllable is used as the pronunciation reference.
 - Use only verified audio assets from the pinned mp3-chinese-pinyin-sound version configured in the shared viewer.
 - Do not use another tone to fill a missing tone-1 recording. If no suitable tone-1 recording exists, do not fabricate one.
-- The visible card still shows only the Pinyin unit, not the full audio example syllable.
+- The visible card still shows only the Pinyin unit, not the full audio example syllable or Chinese character.
+- When the apical final -i is taught, show two separate audio references: -i after z/c/s and -i after zh/ch/sh/r, because these are distinct Mandarin sounds.
 
 ## Implementation
 - All lessons use the shared lesson.html + lesson-viewer.js + lesson-theme.css template.
