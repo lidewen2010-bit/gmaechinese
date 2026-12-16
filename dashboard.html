@@ -691,9 +691,9 @@ footer{text-align:center;color:#8a9992;font-size:10px;padding:22px}
 <script src="course-lessons.js?v=20261216-2"></script>
 <script src="student-activity.js?v=20261216-central-2"></script>
 <script src="games.js?v=20261216-central-4"></script>
-<script src="review.js?v=20261216-central-3"></script>
-<script src="speaking.js?v=20261216-central-3"></script>
-<script src="tests.js?v=20261216-central-3"></script>
+<script src="review.js?v=20261216-central-4"></script>
+<script src="speaking.js?v=20261216-central-4"></script>
+<script src="tests.js?v=20261216-central-4"></script>
 <script src="zoom-attendance.js?v=20261216-central-2"></script>
 <script src="course-admin.js?v=20261216-2"></script>
 <script src="supabase-config.js"></script>
@@ -1143,7 +1143,7 @@ if(!cfg.url||!cfg.anonKey){
    if(event==="SIGNED_OUT"||!newSession?.user)window.location.replace("member.html");
    else if(event==="USER_UPDATED"){user=newSession.user;loadData();}
   });
-  try{channel=supabase.channel("dashboard-progress-"+user.id).on("postgres_changes",{event:"*",schema:"public",table:"learning_progress",filter:"user_id=eq."+user.id},()=>loadData()).on("postgres_changes",{event:"*",schema:"public",table:"zoom_attendance_records"},()=>loadData()).on("postgres_changes",{event:"*",schema:"public",table:"zoom_homework_submissions"},()=>loadData()).on("postgres_changes",{event:"*",schema:"public",table:"student_activity_records"},()=>loadData()).subscribe();}catch{}
+  try{channel=supabase.channel("dashboard-progress-"+user.id).on("postgres_changes",{event:"*",schema:"public",table:"learning_progress",filter:"user_id=eq."+user.id},()=>loadData()).on("postgres_changes",{event:"*",schema:"public",table:"zoom_attendance_records"},()=>loadData()).on("postgres_changes",{event:"*",schema:"public",table:"zoom_homework_submissions"},()=>loadData()).on("postgres_changes",{event:"*",schema:"public",table:"student_activity_records"},()=>loadData()).on("postgres_changes",{event:"*",schema:"public",table:"course_lessons"},()=>loadData()).subscribe();}catch{}
   window.addEventListener("focus",()=>loadData());
  }
 }
