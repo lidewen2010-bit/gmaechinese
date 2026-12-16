@@ -3,7 +3,7 @@
   "use strict";
   const PASS_SECONDS = 30 * 60, ZONE = "Asia/Bangkok";
   let root = null, db = null, user = null, profile = null;
-  let state = {tab:"overview",students:[],roster:[],rosterFile:null,rosterPreview:[],rosterPreviewError:"",rosterBusy:false,imports:[],records:[],homework:[],homeworkAssignments:[],homeworkSubmissions:[],selectedHomeworkAssignment:"",homeworkLessonNumber:1,homeworkLessonTitle:"你好 · สวัสดี · How do you do?",homeworkInstructions:"",homeworkSampleFile:null,homeworkSamplePreviewUrl:"",homeworkSearch:"",homeworkBusy:false,homeworkMode:"check",homeworkDraft:{},homeworkHistoryStudent:"",homeworkHistoryLesson:"all",selectedDate:localDateString(),selectedStudent:"",homeworkTitle:"คัด 你 好",selectedFile:null,preview:[],previewFile:"",previewError:"",message:"",messageError:false,loading:false,busy:false,filterRaw:"today"};
+  let state = {tab:"overview",students:[],profiles:[],roster:[],rosterFile:null,rosterPreview:[],rosterPreviewError:"",rosterBusy:false,imports:[],records:[],homework:[],homeworkAssignments:[],homeworkSubmissions:[],selectedHomeworkAssignment:"",homeworkLessonNumber:1,homeworkLessonTitle:"你好 · สวัสดี · How do you do?",homeworkInstructions:"",homeworkSampleFile:null,homeworkSamplePreviewUrl:"",homeworkSearch:"",homeworkBusy:false,homeworkMode:"check",homeworkDraft:{},homeworkHistoryStudent:"",homeworkHistoryLesson:"all",selectedDate:localDateString(),selectedStudent:"",homeworkTitle:"คัด 你 好",selectedFile:null,preview:[],previewFile:"",previewError:"",message:"",messageError:false,loading:false,busy:false,filterRaw:"today"};
   const $=(selector,root)=>root?.querySelector(selector)||null;
   const TABS=[["overview","ภาพรวมเข้าเรียน"],["import","นำเข้า Zoom"],["daily","สรุปรายวัน"],["individual","รายงานรายบุคคล"],["members","ประวัติผู้สมัครเรียน"],["raw","รายการดิบ"],["homework","ตรวจการส่งการบ้าน"]];
   const HOMEWORK_LESSON_TITLES={
@@ -131,24 +131,87 @@
     if(m&&(m[1]||m[2]||m[3]))return (+m[1]||0)*60+(+m[2]||0)+(+m[3]||0)/60;
     const n=Number(raw);return Number.isFinite(n)&&n>=0?n:null;
   }
-  function mapZoomRows(rows,date,students){
-    if(!rows.length)throw new Error("ไม่พบข้อมูลในไฟล์ CSV");const headers=Object.keys(rows[0]);
+  function mapZoomRows(rows,date,profiles,roster){
+    if(!rows.length)throw new Error("ไม่พบข้อมูลในไฟล์ CSV");
+    const headers=Object.keys(rows[0]);
     const nameKey=findHeader(headers,["name (original name)","participant name","display name","name","attendee"]);
     const emailKey=findHeader(headers,["user email","email address","email","e mail"]);
     const joinKey=findHeader(headers,["first join","join time","join"]);
     const leaveKey=findHeader(headers,["last leave","leave time","leave"]);
     const durationKey=findHeader(headers,["duration (minutes)","total duration (minutes)","duration","time in meeting"]);
     if(!nameKey&&!emailKey)throw new Error("ไม่พบคอลัมน์ชื่อหรืออีเมลในรายงาน Zoom");
-    const emails=new Map(),names=new Map();students.forEach(p=>{if(p.email){const k=norm(p.email);if(!emails.has(k))emails.set(k,[]);emails.get(k).push(p);}if(p.display_name){const k=norm(p.display_name);if(!names.has(k))names.set(k,[]);names.get(k).push(p);}});
+
+    const emails=new Map(),names=new Map(),rosterNames=new Map();
+    (profiles||[]).forEach(p=>{
+      if(p.email){
+        const k=norm(p.email);
+        if(!emails.has(k))emails.set(k,[]);
+        emails.get(k).push(p);
+      }
+      if(p.display_name){
+        const k=norm(p.display_name);
+        if(!names.has(k))names.set(k,[]);
+        names.get(k).push(p);
+      }
+    });
+    (roster||[]).forEach(person=>{
+      if(!person.full_name)return;
+      const k=norm(person.full_name);
+      if(!rosterNames.has(k))rosterNames.set(k,[]);
+      rosterNames.get(k).push(person);
+    });
+
+    const stripZoomAlias=value=>String(value||"").replace(/\\s*\\([^()]*\\)\\s*$/,"").trim();
+    const findUniqueProfile=(matches)=>matches.length===1?matches[0]:null;
+    const profileForRoster=person=>{
+      if(!person?.email)return null;
+      return findUniqueProfile(emails.get(norm(person.email))||[]);
+    };
+
     return rows.map((raw,i)=>{
-      const name=String(raw[nameKey]||"").trim(),email=String(raw[emailKey]||"").trim();let student=null,method="unmatched";
-      const exact=email?emails.get(norm(email))||[]:[];
-      if(exact.length===1){student=exact[0];method="email";}else if(exact.length===0&&name){const byName=names.get(norm(name))||[];if(byName.length===1){student=byName[0];method="name";}}
-      const join=parseZoomTimestamp(joinKey?raw[joinKey]:"",date);let leave=parseZoomTimestamp(leaveKey?raw[leaveKey]:"",date);
-      const duration=durationKey?parseMinutes(raw[durationKey]):null;if(join&&!leave&&duration!==null)leave=new Date(join.getTime()+duration*60000);
-      let eligible=0;if(join&&leave&&leave>join)eligible=Math.max(0,Math.floor((leave.getTime()-Math.max(join.getTime(),cutoffUtc(date)))/1000));
+      const name=String(raw[nameKey]||"").trim(),email=String(raw[emailKey]||"").trim();
+      let student=null,method="unmatched";
+      const exactEmail=email?emails.get(norm(email))||[]:[];
+      if(exactEmail.length===1){
+        student=exactEmail[0];
+        method="email";
+      }else if(name){
+        const byDisplayName=names.get(norm(name))||[];
+        if(byDisplayName.length===1){
+          student=byDisplayName[0];
+          method="name";
+        }else{
+          // Match Zoom's "Name (device/English alias)" to one unique roster entry,
+          // then link that roster email to one authenticated profile.
+          const baseName=stripZoomAlias(name);
+          const rosterMatches=rosterNames.get(norm(baseName))||[];
+          if(rosterMatches.length===1){
+            student=profileForRoster(rosterMatches[0]);
+            if(student)method="roster_name";
+          }
+        }
+      }
+
+      const join=parseZoomTimestamp(joinKey?raw[joinKey]:"",date);
+      let leave=parseZoomTimestamp(leaveKey?raw[leaveKey]:"",date);
+      const duration=durationKey?parseMinutes(raw[durationKey]):null;
+      if(join&&!leave&&duration!==null)leave=new Date(join.getTime()+duration*60000);
+      let eligible=0;
+      if(join&&leave&&leave>join)eligible=Math.max(0,Math.floor((leave.getTime()-Math.max(join.getTime(),cutoffUtc(date)))/1000));
       const rawDuration=duration!==null?duration:(join&&leave&&leave>join?(leave-join)/60000:null);
-      return {row_index:i+1,meeting_date:date,user_id:student?.id||null,student_name:name||studentName(student),student_email:email||student?.email||null,join_at:join?.toISOString()||null,leave_at:leave?.toISOString()||null,raw_duration_minutes:rawDuration===null?null:Number(rawDuration.toFixed(2)),eligible_seconds:eligible,match_method:method,raw_data:raw};
+      return {
+        row_index:i+1,
+        meeting_date:date,
+        user_id:student?.id||null,
+        student_name:name||studentName(student),
+        student_email:email||student?.email||null,
+        join_at:join?.toISOString()||null,
+        leave_at:leave?.toISOString()||null,
+        raw_duration_minutes:rawDuration===null?null:Number(rawDuration.toFixed(2)),
+        eligible_seconds:eligible,
+        match_method:method,
+        raw_data:raw
+      };
     });
   }
   function classifyZoomIdentity(name,email,userId,identityVerified){
@@ -195,7 +258,7 @@
         fetchAll("zoom_homework_assignments","id,meeting_date,lesson_number,lesson_title,homework_title,instructions,sample_file_path,sample_file_name,sample_content_type,sample_file_size,is_published,created_by,created_at,updated_at","meeting_date",false),
         fetchAll("zoom_homework_submissions","id,assignment_id,roster_id,user_id,student_name,student_email,status,note,submitted_at,checked_by,checked_at","student_name",true)
       ]);
-      state.students=students.filter(x=>x.role==="student");state.roster=roster;state.imports=imports;state.records=records;state.homework=homework;state.homeworkAssignments=await Promise.all(homeworkAssignments.map(async item=>{if(!item.sample_file_path)return {...item,sample_signed_url:null};const {data,error}=await db.storage.from("homework-samples").createSignedUrl(item.sample_file_path,3600);return {...item,sample_signed_url:error?null:data?.signedUrl||null};}));state.homeworkSubmissions=homeworkSubmissions;if(state.imports.length&&!state.imports.some(x=>x.meeting_date===state.selectedDate)&&!state.homeworkAssignments.some(x=>x.meeting_date===state.selectedDate))state.selectedDate=state.imports[0].meeting_date;const activeAssignment=state.homeworkAssignments.find(x=>x.meeting_date===state.selectedDate&&Number(x.lesson_number)===Number(state.homeworkLessonNumber));state.selectedHomeworkAssignment=activeAssignment?.id||"";if(activeAssignment){state.homeworkTitle=activeAssignment.homework_title||state.homeworkTitle;state.homeworkInstructions=activeAssignment.instructions||"";}state.homeworkDraft={};state.message="";
+      state.profiles=students;state.students=students.filter(x=>x.role==="student");state.roster=roster;state.imports=imports;state.records=records;state.homework=homework;state.homeworkAssignments=await Promise.all(homeworkAssignments.map(async item=>{if(!item.sample_file_path)return {...item,sample_signed_url:null};const {data,error}=await db.storage.from("homework-samples").createSignedUrl(item.sample_file_path,3600);return {...item,sample_signed_url:error?null:data?.signedUrl||null};}));state.homeworkSubmissions=homeworkSubmissions;if(state.imports.length&&!state.imports.some(x=>x.meeting_date===state.selectedDate)&&!state.homeworkAssignments.some(x=>x.meeting_date===state.selectedDate))state.selectedDate=state.imports[0].meeting_date;const activeAssignment=state.homeworkAssignments.find(x=>x.meeting_date===state.selectedDate&&Number(x.lesson_number)===Number(state.homeworkLessonNumber));state.selectedHomeworkAssignment=activeAssignment?.id||"";if(activeAssignment){state.homeworkTitle=activeAssignment.homework_title||state.homeworkTitle;state.homeworkInstructions=activeAssignment.instructions||"";}state.homeworkDraft={};state.message="";
     }catch(error){state.message="ยังโหลดข้อมูลไม่ได้: "+(error.message||String(error))+". ตรวจว่ารัน zoom-attendance-schema.sql ใน Supabase แล้ว";state.messageError=true;}
     finally{state.loading=false;draw();}
   }
@@ -490,7 +553,7 @@
       const rows=parseCSV(await file.text()),detectedDates=detectReportDates(rows,date);
       if(detectedDates.length>1)throw new Error("ไฟล์นี้มีข้อมูลมากกว่าหนึ่งวันที่ ("+detectedDates.map(dateLabel).join(", ")+") กรุณาแยกไฟล์ตามวันที่เรียนก่อนนำเข้า");
       if(detectedDates.length===1&&detectedDates[0]!==date){date=detectedDates[0];state.selectedDate=date;state.message="ตรวจพบวันที่จริงจากเวลาในไฟล์ Zoom ระบบปรับวันที่เรียนเป็น "+dateLabel(date)+" ให้อัตโนมัติ";state.messageError=false;}
-      state.preview=mapZoomRows(rows,date,state.students);state.previewFile=file.name;state.selectedDate=date;draw();
+      state.preview=mapZoomRows(rows,date,state.profiles,state.roster);state.previewFile=file.name;state.selectedDate=date;draw();
     }
     catch(error){state.preview=[];state.previewError=error.message||String(error);draw();}
   }
