@@ -161,7 +161,7 @@
       rosterNames.get(k).push(person);
     });
 
-    const stripZoomAlias=value=>String(value||"").replace(/\\s*\\([^()]*\\)\\s*$/,"").trim();
+    const stripZoomAlias=value=>String(value||"").replace(/\s*\([^()]*\)\s*$/,"").trim();
     const findUniqueProfile=(matches)=>matches.length===1?matches[0]:null;
     const profileForRoster=person=>{
       if(!person?.email)return null;
