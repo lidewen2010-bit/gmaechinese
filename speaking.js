@@ -21,7 +21,7 @@ const LESSONS={
   ]
  }
 };
-let root=null,userId="",lessonId="lesson-01",phraseIndex=0;
+let root=null,userId="",lessonId="lesson-01",phraseIndex=0,remoteHistory=null;
 let stream=null,recorder=null,chunks=[],recognition=null;
 let isRecording=false,starting=false,processing=false,finalizing=false,recognitionDone=true,recorderDone=true,recognitionError="";
 let recognizedText="",audioUrl="",audioBlob=null,lastScore=null;
@@ -31,7 +31,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const lesson=()=>LESSONS[lessonId]||LESSONS["lesson-01"];
 const phrase=()=>lesson().phrases[phraseIndex]||lesson().phrases[0];
 const historyKey=()=>"bird-speaking-history-v1-"+userId;
-function history(){try{const x=JSON.parse(localStorage.getItem(historyKey())||"[]");return Array.isArray(x)?x:[]}catch{return []}}
+function history(){if(Array.isArray(remoteHistory))return remoteHistory;try{const x=JSON.parse(localStorage.getItem(historyKey())||"[]");return Array.isArray(x)?x:[]}catch{return []}}
 function sayStatus(message,type="info"){
  const n=root?.querySelector("[data-speaking-status]");
  if(n){n.textContent=message;n.className="speaking-status "+type;}
@@ -61,18 +61,24 @@ function calculateScore(target,spoken){
  const distance=editDistance(a,b);
  return Math.max(0,Math.round((1-distance/Math.max(a.length,b.length))*100));
 }
-function saveScore(){
+async function saveScore(){
  if(!recognizedText.trim()){lastScore=null;render();sayStatus(recognitionError||"ยังไม่พบข้อความเสียงที่รู้จำได้ จึงยังคำนวณคะแนนไม่ได้","warning");return;}
  const score=calculateScore(phrase().h,recognizedText);
  lastScore=score;
  const row={
+  id:(window.crypto?.randomUUID?.()||Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,9)),
   lesson_id:lessonId,phrase:phrase().h,pinyin:phrase().p,translation:phrase().m,
   recognized_text:recognizedText,score,created_at:new Date().toISOString(),
   method:"browser-speech-recognition",note:"ค่าประมาณจากความตรงกันของข้อความที่ระบบรู้จำได้ ไม่ใช่การวิเคราะห์โทนเสียงหรือหน่วยเสียง"
  };
- const rows=history();rows.unshift(row);
- try{localStorage.setItem(historyKey(),JSON.stringify(rows.slice(0,100)));}
- catch(e){sayStatus("คำนวณคะแนนได้ แต่บันทึกประวัติไม่ได้ พื้นที่ในเบราว์เซอร์อาจเต็ม","warning");}
+ const localRows=Array.isArray(remoteHistory)?remoteHistory.slice():history();localRows.unshift(row);
+ try{localStorage.setItem(historyKey(),JSON.stringify(localRows.slice(0,100)));}catch(e){sayStatus("บันทึกสำรองในอุปกรณ์ไม่สำเร็จ","warning");}
+ const store=window.BirdActivityStore;
+ if(store?.isConfigured()){
+  const result=await store.save("speaking",row);
+  if(result.ok){remoteHistory=await store.list("speaking");}
+  else sayStatus("คำนวณคะแนนแล้ว · เก็บสำรองในเครื่องและรอซิงค์ฐานข้อมูล","warning");
+ }
  render();
  sayStatus("ประเมินเสร็จแล้ว · คะแนนความตรงกันของข้อความ "+score+"/100","success");
 }
@@ -212,7 +218,7 @@ function render(){
  selectedText+
  (audioUrl?'<div class="own-audio-panel"><b>🎧 เสียงที่คุณบันทึก</b><audio controls preload="metadata" src="'+audioUrl+'"></audio><a class="speaking-download" href="'+audioUrl+'" download="bird-speaking-'+lessonId+'-'+(phraseIndex+1)+(audioBlob?.type.includes("mp4")?".mp4":".webm")+'">ดาวน์โหลดไฟล์เสียงของฉัน</a></div>':'')+
  scoreHtml+
- '<div class="speaking-privacy-note">เสียงบันทึกอยู่ในหน้านี้บนอุปกรณ์ของคุณ สามารถกดฟังหรือดาวน์โหลดได้ ระบบยังไม่อัปโหลดเสียงไปเก็บบนเซิร์ฟเวอร์</div></section>'+
+ '<div class="speaking-privacy-note">ไฟล์เสียงอยู่ในอุปกรณ์ของคุณและไม่ได้อัปโหลดขึ้นเซิร์ฟเวอร์ ส่วนข้อความที่ระบบรู้จำได้และคะแนนจะบันทึกในฐานข้อมูลกลาง</div></section>'+
  '<section class="speaking-score-explainer"><b>ระบบประเมินการพูดอัตโนมัติ</b><p>คะแนนเป็นค่าประมาณจาก AI Speech Recognition ของเบราว์เซอร์ โดยเปรียบเทียบข้อความที่ระบบฟังได้กับประโยคเป้าหมาย ไม่ได้วิเคราะห์ความถูกต้องของวรรณยุกต์ น้ำเสียง หรือหน่วยเสียงอย่างละเอียด หากต้องการประเมินสำเนียงจีนเชิงลึก ต้องเชื่อมต่อบริการ Pronunciation Assessment โดยเฉพาะ</p></section>'+
  '<section class="speaking-history-panel"><div class="speaking-history-head"><h2>ประวัติการฝึกพูด — '+esc(lesson().label)+'</h2><span>'+recentHistory().length+' รายการล่าสุด</span></div>'+historyHtml()+'</section>';
  root.querySelector("#speakingLesson").addEventListener("change",e=>selectLesson(e.target.value));
@@ -221,6 +227,11 @@ function render(){
  root.querySelector('[data-speaking-action="record"]')?.addEventListener("click",startRecording);
  root.querySelector('[data-speaking-action="stop"]')?.addEventListener("click",stopRecording);
 }
-function mount(target,_lessons,uid){root=target;userId=String(uid||"");render();}
+async function mount(target,_lessons,uid){
+ root=target;userId=String(uid||"");remoteHistory=null;
+ try{if(window.BirdActivityStore?.isConfigured())remoteHistory=await window.BirdActivityStore.list("speaking");}
+ catch(error){sayStatus("อ่านประวัติจากฐานข้อมูลไม่ได้: "+(error.message||String(error)),"warning");}
+ render();
+}
 window.BirdSpeaking={mount};
 })();
