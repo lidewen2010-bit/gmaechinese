@@ -926,7 +926,7 @@
     window.dispatchEvent(new Event("bird-homework-updated"));
     draw();
   }
-  function installStyle(){if(document.getElementById("zoom-attendance-style"))return;const link=document.createElement("link");link.id="zoom-attendance-style";link.rel="stylesheet";link.href="zoom-attendance.css?v=20261216-roster-accounts-1";document.head.appendChild(link);}
+  function installStyle(){if(document.getElementById("zoom-attendance-style"))return;const link=document.createElement("link");link.id="zoom-attendance-style";link.rel="stylesheet";link.href="zoom-attendance.css?v=20261216-roster-accounts-2";document.head.appendChild(link);}
   function mount(target,client,currentUser,currentProfile){
     root=target;db=client;user=currentUser;profile=currentProfile;
     if(!root.dataset.zaHomeworkSaveDelegated){
