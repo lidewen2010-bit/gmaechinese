@@ -118,7 +118,9 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
   function renderPhonetics(phonText, lessonNumber) {
     const inventory=phoneticInventory(phonText,lessonNumber);
-    const initialsHtml=inventory.initials.map(key=>phoneticCard(key,INITIAL_AUDIO[key])).join("");
+    const playableInitials=inventory.initials.filter(key=>INITIAL_AUDIO[key]);
+    const unsupportedInitials=inventory.initials.filter(key=>!INITIAL_AUDIO[key]);
+    const initialsHtml=playableInitials.map(key=>phoneticCard(key,INITIAL_AUDIO[key])).join("");
     const finalsHtml=inventory.finals.map(key=>phoneticCard(key,FINAL_AUDIO[key])).join("");
     const note=inventory.isReview
       ? '<p class="sound-intro">บทนี้ยังไม่มีรายการพินอินเฉพาะบทในฐานข้อมูล จึงแสดงชุดเสียงพื้นฐานสำหรับทบทวน โดยใช้ตัวอย่างเสียงที่ 1 เท่านั้น</p>'
@@ -126,7 +128,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     return note+
       '<div class="phonetic-audio-group"><h3>พยัญชนะต้น · Initials</h3><div class="sound-grid phonetic-audio-grid">'+initialsHtml+'</div></div>'+
       '<div class="phonetic-audio-group"><h3>สระท้าย · Finals</h3><div class="sound-grid phonetic-audio-grid">'+finalsHtml+'</div></div>'+
-      (inventory.initials.includes("r")?'<p class="sound-note">หมายเหตุ: r อยู่ในรายการพยัญชนะของบทเรียน แต่ชุดตัวอย่างเสียงที่ 1 นี้ไม่สร้างพยางค์ r ที่ไม่มีตัวอย่างมาตรฐานรองรับ</p>':'')+
+      (unsupportedInitials.length?'<p class="sound-note">พยัญชนะต้น '+unsupportedInitials.map(esc).join(", ")+' ไม่มีตัวอย่างพยางค์เสียงที่ 1 ในชุดเสียงนี้ จึงไม่แสดงปุ่มเสียงที่ไม่ตรงมาตรฐาน</p>':'')+
       '<p class="sound-note" data-audio-status aria-live="polite">กดปุ่มฟังเสียงทีละพยางค์เพื่อฝึกเสียงสูงระดับของวรรณยุกต์ที่ 1</p>';
   }
 
