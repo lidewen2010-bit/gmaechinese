@@ -215,6 +215,9 @@ create table if not exists public.zoom_homework_assignments (
 create index if not exists zoom_homework_assignments_date_idx
   on public.zoom_homework_assignments (meeting_date desc, lesson_number);
 
+create unique index if not exists zoom_homework_assignments_date_lesson_uidx
+  on public.zoom_homework_assignments (meeting_date, lesson_number);
+
 create table if not exists public.zoom_homework_submissions (
   id uuid primary key default gen_random_uuid(),
   assignment_id uuid not null references public.zoom_homework_assignments(id) on delete cascade,
