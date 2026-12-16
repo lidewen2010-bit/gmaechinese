@@ -175,7 +175,7 @@
     const sentence=q.hanzi?'<div class="test-sentence-prompt"><strong lang="zh">'+esc(q.hanzi)+'</strong><small>'+esc(q.pinyin||"")+'</small></div>':'';
     const readingPassage=q.passage?'<section class="test-reading-passage" aria-label="บทอ่านภาษาจีน"><div class="test-reading-label">阅读材料 · บทอ่าน</div><p lang="zh">'+esc(q.passage).replace(/\r?\n/g,"<br>")+"</p></section>":"";
     root.innerHTML='<section class="test-taking-panel"><div class="test-taking-top"><button class="test-back-button" type="button" data-test-back>← กลับหน้าแบบทดสอบ</button><span>'+esc(CATEGORIES.find(c=>c.id===activeCategory)?.name)+'</span></div>'+
-      '<div class="test-taking-meta"><span>ข้อ '+(questionIndex+1)+' / '+questions.length+'</span><span>บทที่ '+(lessonId==="lesson-01"?"1":"2")+'</span></div>'+
+      '<div class="test-taking-meta"><span>ข้อ '+(questionIndex+1)+' / '+questions.length+'</span><span>บทที่ '+(String(lessonNumber()))+'</span></div>'+
       '<div class="test-progress-track"><span style="width:'+Math.max(4,pct)+'%"></span></div>'+
       sentence+audio+readingPassage+'<h2 class="test-question-text">'+esc(q.prompt)+'</h2>'+
       '<div class="test-answer-grid">'+options+'</div>'+
@@ -244,7 +244,7 @@
     view="result";
     const passed=row.percent>=80;
     const detail=bank().map((q,i)=>'<div class="test-result-row"><div><b>ข้อ '+(i+1)+'</b><span>'+esc(q.prompt)+'</span></div><strong class="'+(answers[i]?.correct?'correct':'incorrect')+'">'+(answers[i]?.correct?'ถูก':'ผิด')+'</strong></div>').join("");
-    root.innerHTML='<section class="test-result-panel"><div class="test-result-icon">'+(passed?"🏆":"📘")+'</div><h1>'+(passed?"ยินดีด้วย!":"ทำแบบทดสอบเสร็จแล้ว")+'</h1><p>'+esc(row.category_name)+' · บทที่ '+(lessonId==="lesson-01"?"1":"2")+' '+esc(row.lesson_title)+'</p>'+
+    root.innerHTML='<section class="test-result-panel"><div class="test-result-icon">'+(passed?"🏆":"📘")+'</div><h1>'+(passed?"ยินดีด้วย!":"ทำแบบทดสอบเสร็จแล้ว")+'</h1><p>'+esc(row.category_name)+' · บทที่ '+(String(lessonNumber()))+' '+esc(row.lesson_title)+'</p>'+
       '<div class="test-score-circle"><strong>'+row.percent+'%</strong><span>'+row.score+' / '+row.max_score+' คะแนน</span></div>'+
       '<div class="test-result-status '+(passed?"passed":"needs-practice")+'">'+(passed?"ผ่านเกณฑ์ 80%":"ยังไม่ถึงเกณฑ์ 80% สามารถสอบซ้ำได้")+'</div>'+
       '<div class="test-result-review"><h2>สรุปคำตอบ</h2>'+detail+'</div>'+
