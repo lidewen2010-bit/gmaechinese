@@ -91,6 +91,7 @@
   const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const chapter=()=>window.BirdCourseStore?.moduleData(lessonId,"assessment")||TEST_BANK[lessonId]||TEST_BANK["lesson-01"];
   const bank=()=>chapter().tests[activeCategory]||[];
+  const lessonNumber=()=>Number(String(lessonId).replace("lesson-",""))||1;
   const storageKey=()=>"bird-assessment-history-v1-"+userId;
 
   function readHistory(){
@@ -156,7 +157,7 @@
   function renderCatalog(){
     view="catalog";activeCategory=null;locked=false;
     const s=progressStats();
-    root.innerHTML='<div class="page-head"><h1>แบบทดสอบท้ายบท — บทที่ '+(lessonId==="lesson-01"?"1":"2")+': <span lang="zh">'+esc(chapter().title)+'</span></h1><p>เลือกบทเรียนและประเภทแบบทดสอบ สามารถสอบซ้ำได้ และระบบจะบันทึกผลทุกครั้ง</p></div>'+
+    root.innerHTML='<div class="page-head"><h1>แบบทดสอบท้ายบท — บทที่ '+(String(lessonNumber()))+': <span lang="zh">'+esc(chapter().title)+'</span></h1><p>เลือกบทเรียนและประเภทแบบทดสอบ สามารถสอบซ้ำได้ และระบบจะบันทึกผลทุกครั้ง</p></div>'+
       '<section class="test-catalog-panel"><div class="test-catalog-header">'+chapterSelector()+
       '<div class="test-chapter-summary"><span>📘 '+esc(chapter().title)+'</span><span>สอบแล้ว '+s.attempts+' ครั้ง</span></div></div>'+
       categoryCards()+'</section>'+progressPanel()+
