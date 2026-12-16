@@ -57,7 +57,7 @@
     ["writing","6. Chinese Writing","ฝึกเขียนและลำดับขีด"]
   ];
 
-  let root = null, userId = "", lessonId = "lesson-01", mode = "flashcards";
+  let root = null, userId = "", lessonId = "lesson-01", mode = "flashcards", availableLessons=[];
   let flash = null, matching = null, fill = null, listening = null, builder = null;
   let remoteAttempts=null,activitySyncWarning="";
   let writingChar = "", writerScriptPromise = null;
@@ -68,7 +68,7 @@
     for (let i=a.length-1;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
     return a;
   };
-  const lesson = () => COURSE[lessonId] || COURSE["lesson-01"];
+  const lesson = () => window.BirdCourseStore?.moduleData(lessonId,"game") || COURSE[lessonId] || COURSE["lesson-01"];
   const attemptsKey = () => "bird-game-attempts-" + userId;
   function attempts() {
     if(Array.isArray(remoteAttempts))return remoteAttempts;
@@ -93,8 +93,8 @@
 
   function selectorHtml() {
     return '<div class="game-select-row"><label for="birdGameLesson">เลือกบทเรียนที่จะเล่น</label><select id="birdGameLesson">'+
-      Object.entries(COURSE).map(([id,c])=>'<option value="'+id+'" '+(id===lessonId?'selected':'')+'>'+esc(c.label)+'</option>').join("")+
-      '</select><a class="game-content-link" href="'+lessonId+'.html">เปิดเนื้อหาบทเรียน ↗</a></div>';
+      availableLessons.map(c=>'<option value="'+esc(c.id)+'" '+(c.id===lessonId?'selected':'')+'>'+esc('บทที่ '+(c.number||"")+' · '+(c.title||""))+'</option>').join("")+
+      '</select><a class="game-content-link" href="lesson.html?lesson='+encodeURIComponent(lessonId)+'">เปิดเนื้อหาบทเรียน ↗</a></div>';
   }
   function historyHtml() {
     const rows=attempts().filter(x=>x.lesson_id===lessonId).slice(0,5);
@@ -298,7 +298,8 @@
   }
 
   async function mount(target, _lessons, uid) {
-    root=target;userId=String(uid||"");remoteAttempts=null;activitySyncWarning="";
+    root=target;userId=String(uid||"");availableLessons=Array.isArray(_lessons)?_lessons:[];remoteAttempts=null;activitySyncWarning="";
+    if(!availableLessons.some(x=>x.id===lessonId))lessonId=availableLessons[0]?.id||"lesson-01";
     if(!root.dataset.birdGamesBound){root.addEventListener("click",handleAction);root.dataset.birdGamesBound="1";}
     try{
       if(window.BirdActivityStore?.isConfigured())remoteAttempts=await window.BirdActivityStore.list("game");
