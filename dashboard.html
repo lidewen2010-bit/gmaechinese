@@ -687,7 +687,7 @@ footer{text-align:center;color:#8a9992;font-size:10px;padding:22px}
 <script src="review.js"></script>
 <script src="speaking.js"></script>
 <script src="tests.js?v=reading-assessment-20261215"></script>
-<script src="zoom-attendance.js?v=20261215-16"></script>
+<script src="zoom-attendance.js?v=20261216-homework-1"></script>
 <script src="supabase-config.js"></script>
 <script type="module">
 import {createClient} from "https://esm.sh/@supabase/supabase-js@2";
@@ -728,6 +728,22 @@ function attachVideoButtons(){
 function studentHomeworkSection(selected="all"){
  const lessonNumber=selected==="all"?null:Number(String(selected).match(/\d+/)?.[0]||0);
  const items=homeworkItems.filter(x=>x.assignment&&x.assignment.is_published!==false&&(!lessonNumber||Number(x.assignment.lesson_number)===lessonNumber));
+ if(["teacher","admin"].includes(profile?.role)){
+  const groups=new Map();
+  items.forEach(row=>{
+   const a=row.assignment||{};
+   if(!groups.has(a.id))groups.set(a.id,{assignment:a,rows:[]});
+   groups.get(a.id).rows.push(row);
+  });
+  const summaries=[...groups.values()].sort((a,b)=>String(b.assignment.meeting_date).localeCompare(String(a.assignment.meeting_date))||Number(b.assignment.lesson_number)-Number(a.assignment.lesson_number));
+  const rows=summaries.map(group=>{
+   const a=group.assignment,done=group.rows.filter(x=>x.status==="submitted").length,total=group.rows.length;
+   return '<tr><td>'+escapeHTML(progressDate(a.meeting_date))+'</td><td>บทที่ '+Number(a.lesson_number)+'</td><td>'+escapeHTML(a.homework_title||"การบ้าน")+'</td><td>'+done+'/'+total+' คน</td><td>'+Math.max(0,total-done)+' คน</td></tr>';
+  }).join("");
+  return '<section class="student-homework-panel"><div class="student-homework-head"><div><span>📚 HOMEWORK · TEACHER VIEW</span><h2>สรุปผลการส่งการบ้าน</h2><p>สรุปตามวันที่เรียนและบทเรียน จากรายชื่อนักเรียนในทะเบียนเดิม</p></div><button type="button" class="learning-text-link" data-view="zoom">ตรวจการส่งการบ้าน →</button></div>'+
+   (rows?'<div class="student-homework-table-wrap"><table><thead><tr><th>วันที่เรียน</th><th>บทเรียน</th><th>การบ้าน</th><th>ส่งแล้ว</th><th>ยังไม่ส่ง</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<div class="student-homework-empty">ยังไม่มีข้อมูลการตรวจการบ้านในบทเรียนที่เลือก</div>')+
+   '</section>';
+ }
  if(!items.length)return '<section class="student-homework-panel"><div class="student-homework-head"><div><span>📚 HOMEWORK</span><h2>การบ้านของฉัน</h2><p>การบ้านที่ครูมอบหมายตามบทเรียน</p></div></div><div class="student-homework-empty">ยังไม่มีการบ้านที่ได้รับมอบหมายในบทนี้</div></section>';
  return '<section class="student-homework-panel"><div class="student-homework-head"><div><span>📚 HOMEWORK</span><h2>การบ้านของฉัน</h2><p>ดูรายละเอียดและไฟล์ตัวอย่าง พร้อมตรวจสอบสถานะการส่ง</p></div></div><div class="student-homework-grid">'+items.map(row=>{
   const a=row.assignment||{},submitted=row.status==="submitted";
@@ -1064,6 +1080,7 @@ async function loadData(){
  document.getElementById("topRole").textContent=profile.role==="teacher"?"ครูผู้สอน":profile.role==="admin"?"ผู้ดูแลระบบ":"นักเรียน";
  render(currentView);
 }
+window.addEventListener("bird-homework-updated",()=>{if(user)loadData();});
 window.addEventListener("storage",event=>{
  if(currentView==="progress"&&event.key&&["bird-vocabulary-review-v1-","bird-assessment-history-v1-","bird-game-attempts-","bird-speaking-history-v1-"].some(prefix=>event.key===prefix+user?.id))render("progress");
 });
@@ -1080,7 +1097,7 @@ if(!cfg.url||!cfg.anonKey){
    if(event==="SIGNED_OUT"||!newSession?.user)window.location.replace("member.html");
    else if(event==="USER_UPDATED"){user=newSession.user;loadData();}
   });
-  try{channel=supabase.channel("dashboard-progress-"+user.id).on("postgres_changes",{event:"*",schema:"public",table:"learning_progress",filter:"user_id=eq."+user.id},()=>loadData()).on("postgres_changes",{event:"*",schema:"public",table:"zoom_attendance_records",filter:"user_id=eq."+user.id},()=>loadData()).subscribe();}catch{}
+  try{channel=supabase.channel("dashboard-progress-"+user.id).on("postgres_changes",{event:"*",schema:"public",table:"learning_progress",filter:"user_id=eq."+user.id},()=>loadData()).on("postgres_changes",{event:"*",schema:"public",table:"zoom_attendance_records",filter:"user_id=eq."+user.id},()=>loadData()).on("postgres_changes",{event:"*",schema:"public",table:"zoom_homework_submissions"},()=>loadData()).subscribe();}catch{}
   window.addEventListener("focus",()=>loadData());
  }
 }
