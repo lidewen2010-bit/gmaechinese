@@ -99,3 +99,20 @@
 .writing .char[aria-pressed=true]{background:var(--teal);color:#fff;border-color:var(--teal)}
 @media(max-width:700px){.lesson-topic-tabs{top:60px}.exercise-category-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:480px){.exercise-category-grid{grid-template-columns:1fr}.hero{padding:22px 0 15px}.panel{padding:15px}}
+
+/* Shared Pinyin tone-one audio cards — used on every lesson */
+.phonetic-audio-group{margin:16px 0 18px}
+.phonetic-audio-group h3{font-size:15px;color:var(--teal);margin:0 0 10px}
+.phonetic-audio-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:9px}
+.phonetic-audio-card{display:grid;justify-items:center;align-content:start;gap:5px;min-width:0;min-height:132px;padding:11px 8px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.phonetic-audio-card .sound-symbol{font-size:13px;color:var(--muted);font-weight:850;line-height:1.2}
+.phonetic-audio-card .sample-syllable{font-size:25px;font-weight:900;color:var(--teal);line-height:1.25}
+.phonetic-audio-card .tone-label{font-size:10px;color:#718178;text-align:center}
+.phonetic-audio-card .sound-mini{border:0;border-radius:999px;background:var(--pale);color:var(--teal);padding:7px 10px;font-size:11px;font-weight:850;cursor:pointer}
+.phonetic-audio-card .sound-mini[aria-busy=true]{opacity:.65}
+.phonetic-audio-card.unavailable{align-content:center;background:#fafaf7}
+.phonetic-unavailable{font-size:10px;color:var(--muted);text-align:center;margin:0}
+.phonetic-audio-group+.phonetic-audio-group{padding-top:12px;border-top:1px solid var(--line)}
+.sound-note{font-size:11px;color:var(--muted);margin:8px 0 0}
+.lesson-notes{margin-top:14px}
+.lesson-notes h2{margin-bottom:12px}
