@@ -40,11 +40,10 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
   };
   const dash = value => String(value || "").replace(/\s+/g, " ").trim();
 
-  // Shared Pinyin sound library: every sample is Mandarin tone 1.
-  // Audio names resolve to the pinned mp3-chinese-pinyin-sound collection.
-  // Restored pre-Lesson-03 pronunciation library:
-  // each Pinyin initial/final has its own recorded Mandarin tone-1 example.
-  // The example syllable is played but never displayed on the card.
+  // Shared Pinyin sound library for every lesson.
+  // Use pinned Audio-CMN native Mandarin 64k syllable recordings.
+  // Play a standard syllable that demonstrates each initial/final; never print
+  // the sample syllable or Chinese character on the Pinyin-only card.
   // Verified native Mandarin recordings from Audio-CMN 64k syllable library.
   // Each audio file is a complete natural syllable used to demonstrate the unit.
   // The sample syllable is never printed in the phonetics card.
@@ -54,7 +53,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     g:{audio:"ge1"}, k:{audio:"ke1"}, h:{audio:"he1"}, j:{audio:"ji1"},
     q:{audio:"qi1"}, x:{audio:"xi1"}, z:{audio:"zi1"}, c:{audio:"ci1"},
     s:{audio:"si1"}, zh:{audio:"zhi1"}, ch:{audio:"chi1"}, sh:{audio:"shi1"},
-    // Mandarin has no ordinary standard ri1 syllable; ri4 is the natural reference.
+    // The natural Mandarin reference for r in this library is ri4.
     r:{audio:"ri4"}
   };
   const FINAL_AUDIO = {
@@ -118,7 +117,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     const finalsHtml=ordinaryFinals.map(key=>phoneticCard(key,FINAL_AUDIO[key])).join("")+
       (apicalI
         ? phoneticCard("-i · z / c / s",{audio:"zi1,ci1,si1"})+
-          phoneticCard("-i · zh / ch / sh / r",{audio:"zhi1,chi1,shi1,ri1"})
+          phoneticCard("-i · zh / ch / sh / r",{audio:"zhi1,chi1,shi1,ri4"})
         : "");
     const note=inventory.isReview
       ? '<p class="sound-intro">เลือกหน่วยพินอินเพื่อฟังเสียงบันทึกภาษาจีนกลางจากเจ้าของภาษา</p>'
@@ -129,7 +128,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       (unsupportedInitials.length?'<p class="sound-note">พยัญชนะต้น '+unsupportedInitials.map(esc).join(", ")+' ยังไม่มีเสียงอ้างอิงที่ตรวจสอบแล้ว</p>':'')+
       '<p class="sound-note">หมายเหตุ: เสียงพยัญชนะต้นต้องฟังผ่านพยางค์ภาษาจีนจริง ส่วน r ใช้ตัวอย่างเสียงวรรณยุกต์ที่ 4 เพราะไม่มีพยางค์เสียงที่ 1 ตามมาตรฐาน</p>'+
       '<p class="sound-note" data-audio-status aria-live="polite">กดปุ่มเพื่อฟังเสียงบันทึกจากเจ้าของภาษา</p>'+
-      '<p class="audio-credit">เสียงบันทึก: Audio-CMN · Chen Wang · CC BY-SA 4.0 · <a href="https://github.com/hugolpz/audio-cmn" target="_blank" rel="noopener">แหล่งที่มาและใบอนุญาต</a></p>';
+      '<p class="audio-credit">เสียงบันทึก: Audio-CMN (CC BY-SA 4.0, 2015) · Chen Wang · Hugo Pierre Lopez · <a href="https://github.com/hugolpz/audio-cmn" target="_blank" rel="noopener">แหล่งที่มาและใบอนุญาต</a></p>';
   }
 
   function wordCard(item, label, extraClass) {
