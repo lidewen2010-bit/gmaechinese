@@ -116,3 +116,8 @@
 .sound-note{font-size:11px;color:var(--muted);margin:8px 0 0}
 .lesson-notes{margin-top:14px}
 .lesson-notes h2{margin-bottom:12px}
+
+/* Pinyin-only display rule: no full sample syllable text on any lesson card */
+.phonetic-audio-card{min-height:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:13px 8px}
+.phonetic-audio-card .pinyin-only{font-size:25px;line-height:1.2;font-weight:900;color:var(--teal);letter-spacing:.2px}
+.phonetic-audio-card .sound-mini{margin:0}
