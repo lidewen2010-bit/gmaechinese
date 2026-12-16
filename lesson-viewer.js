@@ -80,8 +80,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
   const DEFAULT_FINALS = ["a","o","e","i","u","ü","ai","ei","ao","ou","an","en","ang","eng","ing","iou"];
 
   function hasPinyinToken(source, token) {
-    if(token === "-i") return /(^|[^a-zü])-i(?=$|[^a-zü])/i.test(source);
-    const tokens=source.match(/[a-zü]+/gi)||[];
+    const tokens=source.match(/-i|[a-zü]+/gi)||[];
     return tokens.some(value=>value.toLowerCase()===token);
   }
 
