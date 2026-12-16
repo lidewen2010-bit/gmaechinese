@@ -80,10 +80,9 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
   const DEFAULT_FINALS = ["a","o","e","i","u","ü","ai","ei","ao","ou","an","en","ang","eng","ing","iou"];
 
   function hasPinyinToken(source, token) {
-    const escaped=token.replace(/[.*+?^${}()|[\]\\]/g,"\\  const dash = value => String(value || "").replace(/\s+/g, " ").trim();
-
-  function wordCard(item, label, extraClass) {");
-    return new RegExp("(^|[^a-zü])"+escaped+"(?=$|[^a-zü])","i").test(source);
+    if(token === "-i") return /(^|[^a-zü])-i(?=$|[^a-zü])/i.test(source);
+    const tokens=source.match(/[a-zü]+/gi)||[];
+    return tokens.some(value=>value.toLowerCase()===token);
   }
 
   function phoneticInventory(phonText, lessonNumber) {
