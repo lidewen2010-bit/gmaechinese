@@ -1,0 +1,51 @@
+.course-admin-page{display:grid;gap:16px;color:#284638}
+.ca-header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:5px 2px}
+.ca-eyebrow{font-size:10px;letter-spacing:1px;font-weight:900;color:#28745d}
+.ca-header h1{font-size:24px;margin:4px 0;color:#203d31}
+.ca-header p{margin:0;color:#7c8e83;font-size:12px}
+.ca-stats{display:flex;gap:7px;flex-wrap:wrap}
+.ca-stats span{background:#edf5ef;border:1px solid #dce9df;border-radius:12px;padding:8px 10px;font-size:10px;color:#62796b}
+.ca-stats b{display:block;font-size:18px;color:#28745d}
+.ca-workspace{display:grid;grid-template-columns:minmax(230px,290px) minmax(0,1fr);gap:14px;align-items:start}
+.ca-sidebar,.ca-main{background:#fffefa;border:1px solid #dce8df;border-radius:18px;padding:14px;min-width:0;box-shadow:0 5px 18px rgba(29,72,54,.045)}
+.ca-list-head{display:flex;align-items:end;justify-content:space-between;gap:8px;margin-bottom:10px}
+.ca-list-head label{display:grid;gap:5px;flex:1;font-size:10px;color:#6e8477;font-weight:800}
+.ca-list-head input{width:100%;padding:9px;border:1px solid #dbe8df;border-radius:10px;background:#fffefa}
+.ca-list-head span{font-size:10px;color:#8a9b90;white-space:nowrap}
+.ca-lesson-list{display:grid;gap:6px;max-height:650px;overflow:auto}
+.ca-lesson-choice{display:flex;align-items:center;gap:8px;text-align:left;background:#fff;border:1px solid #e6ede7;border-radius:12px;padding:8px;cursor:pointer;color:#2d5141}
+.ca-lesson-choice.active{background:#eef6f0;border-color:#8db9a1;box-shadow:inset 3px 0 #28745d}
+.ca-no{width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;background:#e8f1e9;border-radius:9px;font-size:11px;font-weight:900}
+.ca-choice-text{display:grid;gap:2px;min-width:0;flex:1}
+.ca-choice-text b{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ca-choice-text small{font-size:9px;color:#87978d;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ca-status{font-size:8px;padding:3px 6px;border-radius:20px;white-space:nowrap;font-weight:850;background:#fff5dc;color:#93733a}
+.ca-status.published{background:#e4f3e9;color:#28745d}
+.ca-status.archived{background:#eef0f0;color:#77817e}
+.ca-large{font-size:10px;padding:6px 9px}
+.ca-editor-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:14px}
+.ca-editor-head h2{font-size:18px;margin:3px 0;color:#284638}
+.ca-editor-head p{font-size:11px;color:#89988e;margin:0;line-height:1.5}
+.ca-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ca-field{display:grid;gap:5px;color:#5e7768;font-size:11px;font-weight:800;min-width:0}
+.ca-field-full{grid-column:1/-1}
+.ca-field input,.ca-field select,.ca-field textarea{width:100%;min-width:0;border:1px solid #dce8df;background:#fffefa;border-radius:10px;padding:10px 11px;color:#29483a;font:inherit;font-weight:500;box-sizing:border-box}
+.ca-field textarea{resize:vertical;min-height:94px;line-height:1.55;font-family:inherit}
+.ca-field small{font-size:9px;color:#92a096;font-weight:500}
+.ca-section{border:1px solid #e3ece5;border-radius:13px;margin-top:12px;overflow:hidden}
+.ca-section summary{cursor:pointer;padding:12px 14px;background:#f4f8f3;color:#355c48;font-size:12px;font-weight:900}
+.ca-section-body{padding:12px;display:grid;gap:12px}
+.ca-help-line{margin:0;color:#8a9a8f;font-size:10px}
+.ca-editor-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:15px}
+.ca-button{border:0;border-radius:11px;padding:10px 14px;font-size:11px;font-weight:900;cursor:pointer}
+.ca-button:disabled{opacity:.55;cursor:wait}
+.ca-secondary{background:#f1f4ef;color:#526b5d}
+.ca-primary{background:#28745d;color:white}
+.ca-publish{background:#dcefe3;color:#21634b}
+.ca-feedback{min-height:20px;margin-top:9px;font-size:11px;color:#62796b}
+.ca-feedback.success{color:#247553;font-weight:800}
+.ca-feedback.error,.ca-denied{color:#a34c44}
+.ca-denied{padding:18px;background:#fff5f1;border:1px solid #f1d7ce;border-radius:12px}
+.ca-empty{text-align:center;padding:30px;color:#839187}
+@media(max-width:850px){.ca-workspace{grid-template-columns:1fr}.ca-lesson-list{max-height:250px;grid-template-columns:repeat(2,minmax(0,1fr))}.ca-header{align-items:flex-start;flex-direction:column}}
+@media(max-width:520px){.ca-form-grid{grid-template-columns:1fr}.ca-field-full{grid-column:auto}.ca-lesson-list{grid-template-columns:1fr}.ca-editor-head{flex-direction:column}.ca-editor-actions{justify-content:stretch}.ca-button{flex:1}}
