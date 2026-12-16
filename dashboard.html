@@ -721,7 +721,7 @@ function statCard(label,value,note,icon){return '<article class="stat"><div clas
 function lessonCards(){
  return '<div class="lesson-grid">'+lessons.map(l=>{
   const row=getRow(l.id),score=row?percent(row):0;
-  return '<article class="lesson-card"><div class="lesson-top"><span class="lesson-tag">LESSON '+l.number+'</span><span class="lesson-progress">ความก้าวหน้า '+score+'%</span></div><h3 lang="zh">'+l.title+'</h3><div class="lesson-pinyin">'+l.pinyin+' · '+l.en+'</div><p class="lesson-desc">'+l.description+'</p><div class="lesson-result">'+(row?'ผลล่าสุด '+escapeHTML(row.score)+'/'+escapeHTML(row.max_score)+' คะแนน':'ยังไม่มีผลการเรียนที่บันทึก')+'</div><a class="lesson-link" href="'+l.url+'">เข้าเรียนบทที่ '+Number(l.number)+' →</a></article>';
+  return '<article class="lesson-card"><div class="lesson-top"><span class="lesson-tag">LESSON '+l.number+(l.status==="published"?"":" · DRAFT")+'</span><span class="lesson-progress">ความก้าวหน้า '+score+'%</span></div><h3 lang="zh">'+l.title+'</h3><div class="lesson-pinyin">'+l.pinyin+' · '+l.en+'</div><p class="lesson-desc">'+l.description+'</p><div class="lesson-result">'+(row?'ผลล่าสุด '+escapeHTML(row.score)+'/'+escapeHTML(row.max_score)+' คะแนน':'ยังไม่มีผลการเรียนที่บันทึก')+'</div><a class="lesson-link" href="'+l.url+'">เข้าเรียนบทที่ '+Number(l.number)+' →</a></article>';
  }).join("")+'</div>';
 }
 function replayCards(){
@@ -777,7 +777,7 @@ function renderHome(){
  '<div class="section-title"><div><h2>▷ วิดีโอเรียนย้อนหลัง (YouTube)</h2><p>ทบทวนบทเรียนผ่านวิดีโอที่ผู้สอนจัดเตรียมไว้</p></div><button class="top-btn" data-view="replay">ดูทั้งหมด (2) →</button></div><section class="panel replay-panel">'+replayCards()+'</section>';
 }
 function pageHead(title,desc){return '<div class="page-head"><h1>'+title+'</h1><p>'+desc+'</p></div>';}
-function renderLessons(){return pageHead("บทเรียนภาษาจีน","บทเรียนที่เปิดให้เรียนในระบบขณะนี้")+'<section class="panel">'+lessonCards()+'</section><p class="notice">บทเรียนเพิ่มเติมจะเปิดให้เรียนเมื่อผู้สอนเผยแพร่เนื้อหาและแบบฝึกหัดของบทนั้น</p>';}
+function renderLessons(){const staff=["teacher","admin"].includes(profile?.role);return pageHead("บทเรียนภาษาจีน",staff?"เลือกบทเรียนเพื่อตรวจสอบหรือเข้าเรียน":"บทเรียนที่เปิดให้เรียนในระบบขณะนี้")+'<section class="panel">'+lessonCards()+'</section><p class="notice">'+(staff?"บทที่มีป้าย DRAFT เป็นฉบับร่าง สามารถเปิดตรวจสอบได้เฉพาะครูและผู้ดูแลระบบ นักเรียนจะไม่เห็นจนกว่าจะเผยแพร่":"บทเรียนเพิ่มเติมจะเปิดให้เรียนเมื่อผู้สอนเผยแพร่เนื้อหาและแบบฝึกหัดของบทนั้น")+'</p>';}
 function renderReplay(){return pageHead("วิดีโอเรียนย้อนหลัง","เลือกวิดีโอเพื่อทบทวนเนื้อหาในแต่ละบท")+'<section class="panel replay-panel">'+replayCards()+'</section>';}
 function renderReview(){return '<div class="loading">กำลังโหลดคลังทบทวนคำศัพท์…</div>';}
 function renderGames(){return '<div class="loading">กำลังเตรียมเกมตามบทเรียน…</div>';}
