@@ -705,7 +705,9 @@ const toastEl=document.getElementById("toast");
 let lessons=[],courseLessonRows=[];
 
 const TOTAL_COURSE_LESSONS=20;
-let supabase,user,profile,progress=[],attendanceRecords=[],activityRecords=[],studentProfiles=[],homeworkItems=[],homeworkRosterCount=0,attendanceTrackingAvailable=false,attendanceLoadError=null,currentView="home",language="th",channel=null,progressFilter="all",progressStudentId="";
+const dashboardParams=new URLSearchParams(location.search);
+let requestedLessonId=dashboardParams.get("lesson")||"";
+let supabase,user,profile,progress=[],attendanceRecords=[],activityRecords=[],studentProfiles=[],homeworkItems=[],homeworkRosterCount=0,attendanceTrackingAvailable=false,attendanceLoadError=null,currentView=dashboardParams.get("view")||"home",language="th",channel=null,progressFilter="all",progressStudentId="";
 const escapeHTML=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(message){toastEl.textContent=message;toastEl.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>toastEl.classList.remove("show"),3200);}
 function percent(row){return row&&Number(row.max_score)>0?Math.max(0,Math.min(100,Math.round(Number(row.score)/Number(row.max_score)*100))):0;}
@@ -1074,6 +1076,7 @@ async function loadData(){
   if(!courseResult.ok)toast("โหลดหลักสูตรกลางไม่สำเร็จ: "+(courseResult.error?.message||"โปรดลองใหม่"));
   courseLessonRows=window.BirdCourseStore.list({includeDrafts:true});
   lessons=window.BirdCourseStore.dashboardLessons();
+  if(requestedLessonId&&lessons.some(x=>x.id===requestedLessonId))window.BirdCourseDefaultLessonId=requestedLessonId;
  }
  if(window.BirdActivityStore){try{const sync=await window.BirdActivityStore.configure(supabase,user);if(sync&&!sync.ok)toast("ประวัติกิจกรรมบางส่วนยังซิงค์ไม่สำเร็จ ระบบจะลองอีกครั้งเมื่อเข้าใช้งานครั้งถัดไป");}catch(error){toast("ระบบซิงค์กิจกรรมยังไม่พร้อม: "+(error.message||String(error)));}}
  const [profilesRes,progressRes,attendanceRes,homeworkRes,homeworkRosterRes,activityRes]=await Promise.all([
