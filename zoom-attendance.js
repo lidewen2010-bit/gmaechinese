@@ -10,7 +10,25 @@
     1:"你好 · สวัสดี · How do you do?",
     2:"你身体好吗？ · สบายดีไหม · How are you?"
   };
-  const homeworkLessonTitle=n=>HOMEWORK_LESSON_TITLES[Number(n)]||"";
+  // Match the exact central catalogue used by the main Lessons menu.
+  function homeworkCourseLesson(n){
+    const catalogue=window.BirdCourseStore?.list?.({includeDrafts:true})||[];
+    return catalogue.find(row=>Number(row.lesson_number)===Number(n))||null;
+  }
+  function homeworkLessonTitle(n){
+    const row=homeworkCourseLesson(n);
+    if(row){
+      const chinese=String(row.title_zh||"").trim();
+      const thai=String(row.description||row.title_th||"").trim();
+      const labels=[chinese,thai].filter((value,index,array)=>value&&array.indexOf(value)===index);
+      if(labels.length)return labels.join(" · ");
+    }
+    return HOMEWORK_LESSON_TITLES[Number(n)]||"";
+  }
+  const homeworkLessonLabel=n=>{
+    const title=homeworkLessonTitle(n);
+    return "บทที่ "+Number(n)+(title?" · "+title:"");
+  };
 
   const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const norm=v=>String(v??"").normalize("NFKC").trim().toLocaleLowerCase("th-TH").replace(/\s+/g," ");
@@ -481,7 +499,7 @@
   function drawHomeworkHistory(){
     const lessonFilter=state.homeworkHistoryLesson||"all";
     const studentId=state.homeworkHistoryStudent||"";
-    const lessonOptions='<option value="all" '+(lessonFilter==="all"?"selected":"")+'>ทุกบทเรียน</option>'+Array.from({length:20},(_,i)=>'<option value="'+(i+1)+'" '+(Number(lessonFilter)===i+1?"selected":"")+'>บทที่ '+(i+1)+'</option>').join("");
+    const lessonOptions='<option value="all" '+(lessonFilter==="all"?"selected":"")+'>ทุกบทเรียน</option>'+Array.from({length:20},(_,i)=>'<option value="'+(i+1)+'" '+(Number(lessonFilter)===i+1?"selected":"")+'>'+esc(homeworkLessonLabel(i+1))+'</option>').join("");
     const studentOptions='<option value="">ภาพรวมรายบทเรียน</option>'+state.roster.map(p=>'<option value="'+p.id+'" '+(studentId===p.id?"selected":"")+'>'+esc(p.full_name)+(p.email?' · '+esc(p.email):p.phone?' · '+esc(p.phone):'')+'</option>').join("");
     const assignmentMap=new Map(state.homeworkAssignments.map(a=>[a.id,a]));
     let body="";
@@ -552,8 +570,8 @@
     };
     const submitted=visible.filter(isSubmitted).length;
     const lessonOptions=Array.from({length:20},(_,i)=>{
-      const n=i+1,title=homeworkLessonTitle(n);
-      return '<option value="'+n+'" '+(Number(state.homeworkLessonNumber)===n?"selected":"")+'>'+esc(title?"บทที่ "+n+" · "+title:"บทที่ "+n)+'</option>';
+      const n=i+1;
+      return '<option value="'+n+'" '+(Number(state.homeworkLessonNumber)===n?"selected":"")+'>'+esc(homeworkLessonLabel(n))+'</option>';
     }).join("");
     const assignmentRows=assignments.slice().sort((a,b)=>Number(a.lesson_number)-Number(b.lesson_number)).map(a=>{
       const rows=state.homeworkSubmissions.filter(x=>x.assignment_id===a.id),done=rows.filter(x=>x.status==="submitted").length;
