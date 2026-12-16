@@ -781,10 +781,6 @@ function renderSpeaking(){return '<div class="loading">กำลังเตร�
 function renderTests(){return '<div class="loading">กำลังเตรียมแบบทดสอบตามบทเรียน…</div>';}
 const PROGRESS_REVIEW_TOTALS={"lesson-01":20,"lesson-02":21};
 const PROGRESS_CATEGORY_LABELS={vocabulary:"คำศัพท์",sentences:"ประโยค",listening:"การฟัง",conversation:"บทสนทนา",reading:"การอ่าน"};
-function progressStorage(key,fallback){
- try{const value=JSON.parse(localStorage.getItem(key)||"null");return value&&typeof value==="object"?value:fallback;}
- catch{return fallback;}
-}
 function bangkokToday(){const p=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Bangkok",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year+"-"+p.month+"-"+p.day;}
 function attendanceCutoffUtc(date){const [y,m,d]=String(date).split("-").map(Number);return Date.UTC(y,m-1,d,12,0,0);}
 function attendanceMergeSeconds(rows){
@@ -988,7 +984,7 @@ function renderProgress(){
   ["เวลาเรียนวันนี้",attendanceUnavailable?"—":durationThai(attendance.todaySeconds),attendanceUnavailable?"รอติดตั้งระบบรายงาน Zoom":"คำนวณจากรายงาน Zoom ของวันนี้"],
   ["จำนวนครั้งเข้าเรียน",attendanceUnavailable?"—":attendance.attendedDays+" วัน",attendanceUnavailable?"ยังไม่มีข้อมูลเวลาเรียน":"วันที่มีเวลาเรียนหลัง 19:00 น."],
   ["วันที่ผ่านเกณฑ์",attendanceUnavailable?"—":attendance.passedDays+" วัน","เวลาเรียนตั้งแต่ 30 นาทีขึ้นไป"],
-  ["จำนวนแบบทดสอบ",allTestRows.length+" ครั้ง","จำนวนครั้งที่มีผลบันทึกในอุปกรณ์นี้"]
+  ["จำนวนแบบทดสอบ",allTestRows.length+" ครั้ง","จำนวนครั้งที่มีผลบันทึกในฐานข้อมูลกลาง"]
  ];
  const statIcons=["◷","↔","☑","∿"];
  const statsHtml=statistics.map((x,i)=>'<article class="learning-stat-card stat-'+i+'"><span class="learning-stat-icon" aria-hidden="true">'+statIcons[i]+'</span><div><small>'+x[0]+'</small><strong>'+x[1]+'</strong><span>'+x[2]+'</span></div></article>').join("");
