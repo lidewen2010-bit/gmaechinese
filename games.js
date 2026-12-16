@@ -79,6 +79,7 @@
     const localRows=Array.isArray(remoteAttempts)?remoteAttempts.slice():attempts();
     localRows.unshift(row);
     try { localStorage.setItem(attemptsKey(),JSON.stringify(localRows.slice(0,100))); } catch {}
+    remoteAttempts=localRows;
     const store=window.BirdActivityStore;
     if(store?.isConfigured()){
       const result=await store.save("game",row);
