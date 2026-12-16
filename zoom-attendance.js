@@ -3,9 +3,9 @@
   "use strict";
   const PASS_SECONDS = 30 * 60, ZONE = "Asia/Bangkok";
   let root = null, db = null, user = null, profile = null;
-  let state = {tab:"overview",students:[],roster:[],rosterFile:null,rosterPreview:[],rosterPreviewError:"",rosterBusy:false,imports:[],records:[],homework:[],homeworkAssignments:[],homeworkSubmissions:[],selectedHomeworkAssignment:"",homeworkLessonNumber:1,homeworkLessonTitle:"你好 · สวัสดี · How do you do?",homeworkInstructions:"",homeworkSampleFile:null,homeworkSamplePreviewUrl:"",homeworkSearch:"",homeworkBusy:false,selectedDate:localDateString(),selectedStudent:"",homeworkTitle:"คัด 你 好",selectedFile:null,preview:[],previewFile:"",previewError:"",message:"",messageError:false,loading:false,busy:false,filterRaw:"today"};
+  let state = {tab:"overview",students:[],roster:[],rosterFile:null,rosterPreview:[],rosterPreviewError:"",rosterBusy:false,imports:[],records:[],homework:[],homeworkAssignments:[],homeworkSubmissions:[],selectedHomeworkAssignment:"",homeworkLessonNumber:1,homeworkLessonTitle:"你好 · สวัสดี · How do you do?",homeworkInstructions:"",homeworkSampleFile:null,homeworkSamplePreviewUrl:"",homeworkSearch:"",homeworkBusy:false,homeworkMode:"check",homeworkDraft:{},homeworkHistoryStudent:"",homeworkHistoryLesson:"all",selectedDate:localDateString(),selectedStudent:"",homeworkTitle:"คัด 你 好",selectedFile:null,preview:[],previewFile:"",previewError:"",message:"",messageError:false,loading:false,busy:false,filterRaw:"today"};
   const $=(selector,root)=>root?.querySelector(selector)||null;
-  const TABS=[["overview","ภาพรวมเข้าเรียน"],["import","นำเข้า Zoom"],["daily","สรุปรายวัน"],["individual","รายงานรายบุคคล"],["members","ประวัติผู้สมัครเรียน"],["raw","รายการดิบ"],["homework","ตรวจการบ้าน"]];
+  const TABS=[["overview","ภาพรวมเข้าเรียน"],["import","นำเข้า Zoom"],["daily","สรุปรายวัน"],["individual","รายงานรายบุคคล"],["members","ประวัติผู้สมัครเรียน"],["raw","รายการดิบ"],["homework","ตรวจการส่งการบ้าน"]];
   const HOMEWORK_LESSON_TITLES={
     1:"你好 · สวัสดี · How do you do?",
     2:"你身体好吗？ · สบายดีไหม · How are you?"
@@ -195,7 +195,7 @@
         fetchAll("zoom_homework_assignments","id,meeting_date,lesson_number,lesson_title,homework_title,instructions,sample_file_path,sample_file_name,sample_content_type,sample_file_size,is_published,created_by,created_at,updated_at","meeting_date",false),
         fetchAll("zoom_homework_submissions","id,assignment_id,roster_id,user_id,student_name,student_email,status,note,submitted_at,checked_by,checked_at","student_name",true)
       ]);
-      state.students=students.filter(x=>x.role==="student");state.roster=roster;state.imports=imports;state.records=records;state.homework=homework;state.homeworkAssignments=await Promise.all(homeworkAssignments.map(async item=>{if(!item.sample_file_path)return {...item,sample_signed_url:null};const {data,error}=await db.storage.from("homework-samples").createSignedUrl(item.sample_file_path,3600);return {...item,sample_signed_url:error?null:data?.signedUrl||null};}));state.homeworkSubmissions=homeworkSubmissions;if(state.imports.length&&!state.imports.some(x=>x.meeting_date===state.selectedDate)&&!state.homeworkAssignments.some(x=>x.meeting_date===state.selectedDate))state.selectedDate=state.imports[0].meeting_date;if(!state.selectedHomeworkAssignment&&state.homeworkAssignments.length)state.selectedHomeworkAssignment=state.homeworkAssignments[0].id;state.message="";
+      state.students=students.filter(x=>x.role==="student");state.roster=roster;state.imports=imports;state.records=records;state.homework=homework;state.homeworkAssignments=await Promise.all(homeworkAssignments.map(async item=>{if(!item.sample_file_path)return {...item,sample_signed_url:null};const {data,error}=await db.storage.from("homework-samples").createSignedUrl(item.sample_file_path,3600);return {...item,sample_signed_url:error?null:data?.signedUrl||null};}));state.homeworkSubmissions=homeworkSubmissions;if(state.imports.length&&!state.imports.some(x=>x.meeting_date===state.selectedDate)&&!state.homeworkAssignments.some(x=>x.meeting_date===state.selectedDate))state.selectedDate=state.imports[0].meeting_date;const activeAssignment=state.homeworkAssignments.find(x=>x.meeting_date===state.selectedDate&&Number(x.lesson_number)===Number(state.homeworkLessonNumber));state.selectedHomeworkAssignment=activeAssignment?.id||"";if(activeAssignment){state.homeworkTitle=activeAssignment.homework_title||state.homeworkTitle;state.homeworkInstructions=activeAssignment.instructions||"";}state.homeworkDraft={};state.message="";
     }catch(error){state.message="ยังโหลดข้อมูลไม่ได้: "+(error.message||String(error))+". ตรวจว่ารัน zoom-attendance-schema.sql ใน Supabase แล้ว";state.messageError=true;}
     finally{state.loading=false;draw();}
   }
@@ -294,40 +294,85 @@
       rows.map(r=>'<tr><td>'+dateLabel(r.meeting_date)+'</td><td>'+esc(r.student_name)+'</td><td>'+esc(r.student_email||"—")+'</td><td>'+hhmm(r.join_at)+'</td><td>'+hhmm(r.leave_at)+'</td><td>'+durationLabel(r.eligible_seconds)+'</td><td><details class="za-raw-json"><summary>ดูข้อมูลดิบ</summary><pre>'+esc(JSON.stringify(r.raw_data,null,2))+'</pre></details></td><td><select data-za-match="'+r.id+'"><option value="">ไม่จับคู่</option>'+state.students.map(p=>'<option value="'+p.id+'" '+(p.id===r.user_id?"selected":"")+'>'+esc(studentName(p))+'</option>').join("")+'</select></td><td><button class="za-link" data-za-rematch="'+r.id+'">บันทึก</button></td></tr>').join("")+
       '</tbody></table></div></section>';
   }
+  function drawHomeworkHistory(){
+    const lessonFilter=state.homeworkHistoryLesson||"all";
+    const studentId=state.homeworkHistoryStudent||"";
+    const lessonOptions='<option value="all" '+(lessonFilter==="all"?"selected":"")+'>ทุกบทเรียน</option>'+Array.from({length:20},(_,i)=>'<option value="'+(i+1)+'" '+(Number(lessonFilter)===i+1?"selected":"")+'>บทที่ '+(i+1)+'</option>').join("");
+    const studentOptions='<option value="">ภาพรวมรายบทเรียน</option>'+state.roster.map(p=>'<option value="'+p.id+'" '+(studentId===p.id?"selected":"")+'>'+esc(p.full_name)+(p.email?' · '+esc(p.email):p.phone?' · '+esc(p.phone):'')+'</option>').join("");
+    const assignmentMap=new Map(state.homeworkAssignments.map(a=>[a.id,a]));
+    let body="";
+    if(studentId){
+      const rows=state.homeworkSubmissions.filter(x=>x.roster_id===studentId&&assignmentMap.has(x.assignment_id)).filter(x=>lessonFilter==="all"||Number(assignmentMap.get(x.assignment_id).lesson_number)===Number(lessonFilter)).sort((a,b)=>String(assignmentMap.get(b.assignment_id).meeting_date).localeCompare(String(assignmentMap.get(a.assignment_id).meeting_date)));
+      body=rows.map(x=>{
+        const a=assignmentMap.get(x.assignment_id);
+        return '<tr><td>'+dateLabel(a.meeting_date)+'</td><td>บทที่ '+a.lesson_number+'</td><td>'+esc(a.homework_title||"การบ้าน")+'</td><td><select id="za-history-status-'+x.id+'" data-za-history-status="'+x.id+'"><option value="pending" '+(x.status==="pending"?"selected":"")+'>ยังไม่ส่ง</option><option value="submitted" '+(x.status==="submitted"?"selected":"")+'>ส่งแล้ว</option></select></td><td>'+dateTimeLabel(x.checked_at)+'</td><td><button type="button" class="za-link" data-za-history-save="'+x.id+'">บันทึก</button></td></tr>';
+      }).join("");
+      if(!rows.length)body='<tr><td colspan="6">ไม่พบประวัติการส่งของนักเรียนและบทเรียนที่เลือก</td></tr>';
+    }else{
+      const rows=state.homeworkAssignments.filter(a=>lessonFilter==="all"||Number(a.lesson_number)===Number(lessonFilter)).slice().sort((a,b)=>String(b.meeting_date).localeCompare(String(a.meeting_date))||Number(b.lesson_number)-Number(a.lesson_number));
+      body=rows.map(a=>{
+        const submissions=state.homeworkSubmissions.filter(x=>x.assignment_id===a.id);
+        const done=submissions.filter(x=>x.status==="submitted").length;
+        return '<tr><td>'+dateLabel(a.meeting_date)+'</td><td>บทที่ '+a.lesson_number+'</td><td>'+esc(a.homework_title||"การบ้าน")+'</td><td>'+done+'/'+state.roster.length+' คน</td><td>'+Math.max(0,state.roster.length-done)+' คน</td><td><button type="button" class="za-link" data-za-homework-edit="'+a.id+'">เปิดแก้ไข</button></td></tr>';
+      }).join("");
+      if(!rows.length)body='<tr><td colspan="6">ยังไม่มีประวัติการตรวจการบ้านในบทเรียนที่เลือก</td></tr>';
+    }
+    return '<section class="za-panel"><div class="za-panel-head"><div><h2>ประวัติการส่งการบ้าน</h2><p>ตรวจสอบได้ทั้งภาพรวมรายบทเรียนและประวัติรายบุคคล พร้อมแก้ไขสถานะย้อนหลัง</p></div></div>'+
+      '<div class="za-homework-mode"><button type="button" class="za-secondary" data-za-homework-mode="check">ตรวจการส่งการบ้าน</button><button type="button" class="za-primary" data-za-homework-mode="history">ประวัติการส่งการบ้าน</button></div>'+
+      '<div class="za-homework-history-filters"><label>เลือกบทเรียน<select id="za-hw-history-lesson">'+lessonOptions+'</select></label><label>เลือกนักเรียน<select id="za-hw-history-student">'+studentOptions+'</select></label></div>'+
+      '<div class="za-table-wrap"><table><thead><tr>'+(studentId?'<th>วันที่เรียน</th><th>บทเรียน</th><th>การบ้าน</th><th>สถานะ</th><th>ตรวจล่าสุด</th><th>แก้ไข</th>':'<th>วันที่เรียน</th><th>บทเรียน</th><th>การบ้าน</th><th>ส่งแล้ว</th><th>ยังไม่ส่ง</th><th>จัดการ</th>')+'</tr></thead><tbody>'+body+'</tbody></table></div>'+
+      '<p class="za-help">รายชื่อใช้รหัสประจำตัวนักเรียนในทะเบียนเดิม ไม่รวมบุคคลจากการเปรียบเทียบชื่อ จึงยังแสดงนักเรียนที่มีชื่อซ้ำเป็นคนละรายการ</p></section>';
+  }
   function drawHomework(){
+    if(state.homeworkMode==="history")return drawHomeworkHistory();
     const assignments=state.homeworkAssignments.filter(x=>x.meeting_date===state.selectedDate);
-    const selected=assignments.find(x=>x.id===state.selectedHomeworkAssignment)||assignments[0]||null;
+    const selected=assignments.find(x=>x.id===state.selectedHomeworkAssignment&&Number(x.lesson_number)===Number(state.homeworkLessonNumber))||assignments.find(x=>Number(x.lesson_number)===Number(state.homeworkLessonNumber))||null;
+    if(selected){
+      state.selectedHomeworkAssignment=selected.id;
+      if(state.homeworkTitle==="คัด 你 好"||!state.homeworkTitle)state.homeworkTitle=selected.homework_title||"การบ้านบทที่ "+selected.lesson_number;
+      if(!state.homeworkInstructions)state.homeworkInstructions=selected.instructions||"";
+    }else{
+      state.selectedHomeworkAssignment="";
+    }
     const submissions=selected?state.homeworkSubmissions.filter(x=>x.assignment_id===selected.id):[];
-    const search=norm($("#za-hw-student-search",root)?.value||state.homeworkSearch||"");
-    const visible=submissions.filter(x=>!search||norm(x.student_name).includes(search)||norm(x.student_email).includes(search));
-    const submitted=submissions.filter(x=>x.status==="submitted").length,pending=submissions.length-submitted;
+    const byRoster=new Map(submissions.map(x=>[x.roster_id,x]));
+    const search=norm(state.homeworkSearch||"");
+    const visible=state.roster.filter(x=>!search||norm(x.full_name).includes(search)||norm(x.email).includes(search)||norm(x.nickname).includes(search)||norm(x.phone).includes(search));
+    const isSubmitted=person=>{
+      if(Object.prototype.hasOwnProperty.call(state.homeworkDraft,person.id))return !!state.homeworkDraft[person.id];
+      return byRoster.get(person.id)?.status==="submitted";
+    };
+    const submitted=visible.filter(isSubmitted).length;
     const lessonOptions=Array.from({length:20},(_,i)=>{
-      const n=i+1,title=homeworkLessonTitle(n),label=title?"บทที่ "+n+" · "+title:"บทที่ "+n+" · ยังไม่ได้กำหนดชื่อบท";
-      return '<option value="'+n+'" '+(Number(state.homeworkLessonNumber)===n?"selected":"")+'>'+esc(label)+'</option>';
+      const n=i+1,title=homeworkLessonTitle(n);
+      return '<option value="'+n+'" '+(Number(state.homeworkLessonNumber)===n?"selected":"")+'>'+esc(title?"บทที่ "+n+" · "+title:"บทที่ "+n)+'</option>';
     }).join("");
-    const assignmentRows=assignments.map(a=>{
+    const assignmentRows=assignments.slice().sort((a,b)=>Number(a.lesson_number)-Number(b.lesson_number)).map(a=>{
       const rows=state.homeworkSubmissions.filter(x=>x.assignment_id===a.id),done=rows.filter(x=>x.status==="submitted").length;
-      return '<tr><td>'+dateLabel(a.meeting_date)+'</td><td>บทที่ '+a.lesson_number+' · '+esc(a.lesson_title)+'</td><td>'+esc(a.homework_title)+'</td><td>'+done+'/'+rows.length+' คน</td><td><button type="button" class="za-link" data-za-homework-open="'+a.id+'">เปิดจัดการ</button></td></tr>';
+      return '<tr><td>'+dateLabel(a.meeting_date)+'</td><td>บทที่ '+a.lesson_number+'</td><td>'+esc(a.homework_title||"การบ้าน")+'</td><td>'+done+'/'+state.roster.length+' คน</td><td><button type="button" class="za-link" data-za-homework-open="'+a.id+'">เปิดรายการ</button></td></tr>';
     }).join("");
-    const submissionRows=visible.map(x=>'<tr><td>'+esc(x.student_name)+'</td><td>'+esc(x.student_email||"—")+'</td><td><label class="za-check-label"><input type="checkbox" data-za-homework-submission="'+x.id+'" '+(x.status==="submitted"?"checked":"")+'> ส่งแล้ว</label></td><td>'+dateTimeLabel(x.checked_at)+'</td></tr>').join("");
+    const studentRows=visible.map((p,i)=>{
+      const row=byRoster.get(p.id),checked=isSubmitted(p);
+      return '<tr><td>'+(i+1)+'</td><td>'+esc(p.full_name)+'</td><td>'+esc(p.email||p.phone||"—")+'</td><td><label class="za-check-label"><input type="checkbox" data-za-homework-student="'+p.id+'" '+(checked?"checked":"")+'> ส่งแล้ว</label></td><td><span class="za-pill '+(checked?"pass":"fail")+'">'+(checked?"ส่งแล้ว":"ยังไม่ส่ง")+'</span></td></tr>';
+    }).join("");
     const selectedSample=selected?.sample_signed_url
       ?(String(selected.sample_content_type||"").startsWith("image/")?'<a href="'+esc(selected.sample_signed_url)+'" target="_blank" rel="noopener"><img class="za-homework-sample-preview" src="'+esc(selected.sample_signed_url)+'" alt="ตัวอย่างการบ้าน"></a>':'<a class="za-homework-file-link" href="'+esc(selected.sample_signed_url)+'" target="_blank" rel="noopener">เปิดไฟล์ตัวอย่าง · '+esc(selected.sample_file_name||"ดาวน์โหลดเอกสาร")+' ↗</a>')
       :(selected?.sample_file_name?'<span class="za-help">มีไฟล์ตัวอย่างบันทึกไว้ แต่ยังสร้างลิงก์เปิดไฟล์ไม่ได้</span>':'<span class="za-help">ยังไม่มีไฟล์ตัวอย่างสำหรับงานนี้</span>');
     const createPreview=state.homeworkSampleFile
       ?(state.homeworkSamplePreviewUrl?'<img class="za-homework-sample-preview" src="'+esc(state.homeworkSamplePreviewUrl)+'" alt="ตัวอย่างไฟล์ที่เลือก">':'<div class="za-file-status">ไฟล์ที่เลือก: '+esc(state.homeworkSampleFile.name)+' ('+Math.max(1,Math.round(state.homeworkSampleFile.size/1024))+' KB)</div>')
-      :(state.homeworkSampleFile?'<div class="za-file-status">เลือกไฟล์แล้ว</div>':'<span class="za-help">รองรับภาพ JPG/PNG/WEBP/GIF และเอกสาร PDF/DOC/DOCX ขนาดไม่เกิน 10 MB</span>');
-    const lessonTitle=homeworkLessonTitle(state.homeworkLessonNumber)||state.homeworkLessonTitle||"";
-    return '<section class="za-panel"><div class="za-panel-head"><div><h2>การบ้านรายบท · ตรวจการบ้าน</h2><p>กำหนดวันที่ บทเรียน งานที่มอบหมาย ไฟล์ตัวอย่าง และตรวจสถานะการส่งรายคน</p></div>'+dateControl()+'</div>'+
-      '<div class="za-homework-form"><div class="za-homework-field"><label>บทที่เรียน<select id="za-hw-lesson-number">'+lessonOptions+'</select></label></div>'+
-      '<div class="za-homework-field"><label>ชื่อบทเรียน<input id="za-hw-lesson-title" value="'+esc(lessonTitle)+'" placeholder="กรอกชื่อบทเรียนให้ตรงกับหลักสูตร"></label></div>'+
-      '<div class="za-homework-field za-homework-field-wide"><label>ชื่อการบ้าน<input id="za-homework-title" value="'+esc(state.homeworkTitle)+'" placeholder="เช่น คัด 你 好"></label></div>'+
-      '<div class="za-homework-field za-homework-field-wide"><label>รายละเอียด / คำสั่งการบ้าน<textarea id="za-homework-instructions" rows="3" placeholder="เช่น คัดอักษร 你 好 ลงสมุดบรรทัดละ 5 ครั้ง แล้วถ่ายภาพส่งครู">'+esc(state.homeworkInstructions||"")+'</textarea></label></div>'+
-      '<div class="za-homework-field za-homework-field-wide"><label>ไฟล์ภาพหรือเอกสารตัวอย่าง<input type="file" id="za-homework-sample-file" accept="image/png,image/jpeg,image/webp,image/gif,application/pdf,.doc,.docx"></label>'+createPreview+'</div>'+
-      '<div class="za-homework-create-actions"><button type="button" class="za-primary" data-za-create-assignment '+(state.homeworkBusy||!state.roster.length?"disabled":"")+'>สร้างการบ้านและรายชื่อนักเรียน '+state.roster.length+' คน</button><span class="za-help">ระบบจะสร้างสถานะ “ยังไม่ส่ง” ให้รายชื่อในทะเบียนทุกคนก่อน ครูเลือกติ๊ก “ส่งแล้ว” เป็นรายบุคคล</span></div></div>'+
-      (assignments.length?'<h3>รายการการบ้านของวันที่ '+dateLabel(state.selectedDate)+'</h3><div class="za-table-wrap"><table><thead><tr><th>วันที่เรียน</th><th>บทเรียน</th><th>ชื่อการบ้าน</th><th>ส่งแล้ว</th><th>จัดการ</th></tr></thead><tbody>'+assignmentRows+'</tbody></table></div>':'<div class="za-empty">ยังไม่มีการบ้านที่สร้างในวันที่เลือก</div>')+
-      (selected?'<section class="za-homework-manage"><div class="za-homework-selected-head"><div><span class="za-pill pass">บทที่ '+selected.lesson_number+'</span><h3>'+esc(selected.lesson_title)+'</h3><b>'+esc(selected.homework_title)+'</b><p>'+esc(selected.instructions||"")+'</p>'+selectedSample+'</div><div class="za-homework-counts"><strong>'+submitted+'/'+submissions.length+'</strong><small>ส่งแล้ว</small><strong>'+pending+'</strong><small>ยังไม่ส่ง</small></div></div>'+
-      '<div class="za-panel-head"><div><h3>ตรวจสถานะการส่งรายบุคคล</h3><p>เลือกช่อง “ส่งแล้ว” สำหรับนักเรียนที่ส่งการบ้านเรียบร้อย</p></div><input id="za-hw-student-search" class="za-search" placeholder="ค้นหาชื่อนักเรียนหรืออีเมล" value="'+esc(search)+'"></div>'+
-      '<div class="za-table-wrap"><table><thead><tr><th>นักเรียน</th><th>อีเมล</th><th>สถานะ</th><th>ตรวจล่าสุด</th></tr></thead><tbody>'+submissionRows+'</tbody></table></div>'+(visible.length?"":'<div class="za-empty">ไม่พบรายชื่อตามคำค้น</div>')+'</section>':"")+
+      :'<span class="za-help">รองรับภาพ JPG/PNG/WEBP/GIF และเอกสาร PDF/DOC/DOCX ขนาดไม่เกิน 10 MB</span>';
+    return '<section class="za-panel"><div class="za-panel-head"><div><h2>ตรวจการส่งการบ้าน</h2><p>เลือกวันที่และบทเรียน จากนั้นทำเครื่องหมายเฉพาะผู้ที่ส่งแล้ว แล้วบันทึกพร้อมกัน</p></div>'+dateControl()+'</div>'+
+      '<div class="za-homework-mode"><button type="button" class="za-primary" data-za-homework-mode="check">ตรวจการส่งการบ้าน</button><button type="button" class="za-secondary" data-za-homework-mode="history">ประวัติการส่งการบ้าน</button></div>'+
+      '<div class="za-homework-form"><div class="za-homework-field"><label>บทเรียน<select id="za-hw-lesson-number">'+lessonOptions+'</select></label></div>'+
+      '<div class="za-homework-field"><label>ชื่อการบ้าน<input id="za-homework-title" value="'+esc(state.homeworkTitle||"การบ้านบทที่ "+state.homeworkLessonNumber)+'" placeholder="เช่น คัด 你 好"></label></div>'+
+      '<div class="za-homework-field za-homework-field-wide"><label>รายละเอียด / คำสั่งการบ้าน<textarea id="za-homework-instructions" rows="2" placeholder="รายละเอียดการบ้าน (ถ้ามี)">'+esc(state.homeworkInstructions||"")+'</textarea></label></div>'+
+      '<div class="za-homework-field za-homework-field-wide"><label>ไฟล์ตัวอย่าง (ถ้ามี)<input type="file" id="za-homework-sample-file" accept="image/png,image/jpeg,image/webp,image/gif,application/pdf,.doc,.docx"></label>'+createPreview+selectedSample+'</div></div>'+
+      '<div class="za-homework-savebar"><div><strong>รายชื่อนักเรียน '+state.roster.length+' คน</strong><small>'+(selected?'มีประวัติของวันที่และบทเรียนนี้แล้ว':'ยังไม่มีรายการเดิม ระบบจะสร้างรายการเมื่อบันทึก')+' · ทำเครื่องหมายเฉพาะผู้ที่ส่งการบ้าน</small></div><button type="button" class="za-primary" data-za-save-homework '+(state.homeworkBusy||!state.roster.length?"disabled":"")+'>'+(state.homeworkBusy?"กำลังบันทึก…":"บันทึกผลการตรวจการบ้าน")+'</button></div>'+
+      '<div class="za-panel-head"><div><h3>รายชื่อนักเรียนและสถานะการส่ง</h3><p>แสดงจากทะเบียนนักเรียนเดิมครบทุกคน รวมผู้ที่ไม่มีบัญชี Login</p></div><input id="za-hw-student-search" class="za-search" placeholder="ค้นหาชื่อ อีเมล หรือโทรศัพท์" value="'+esc(search)+'"></div>'+
+      '<div class="za-summary-counts"><span>ส่งแล้ว <b>'+submitted+'</b></span><span>ยังไม่ส่ง <b>'+(visible.length-submitted)+'</b></span><span>แสดง <b>'+visible.length+'/'+state.roster.length+'</b> คน</span></div>'+
+      '<div class="za-table-wrap"><table><thead><tr><th>ลำดับ</th><th>ชื่อ-นามสกุล</th><th>อีเมล / โทรศัพท์</th><th>ส่งการบ้าน</th><th>สถานะ</th></tr></thead><tbody>'+studentRows+'</tbody></table></div>'+
+      (visible.length?"":'<div class="za-empty">ไม่พบรายชื่อตามคำค้น</div>')+
+      (assignments.length?'<h3>รายการตรวจการบ้านของวันที่ '+dateLabel(state.selectedDate)+'</h3><div class="za-table-wrap"><table><thead><tr><th>วันที่เรียน</th><th>บทเรียน</th><th>การบ้าน</th><th>ส่งแล้ว</th><th>เปิดรายการ</th></tr></thead><tbody>'+assignmentRows+'</tbody></table></div>':"")+
       '</section>';
   }
   function draw(){
@@ -338,7 +383,7 @@
       (state.message?'<div class="'+(state.messageError?"za-error":"za-success")+'">'+esc(state.message)+'</div>':"")+(state.loading?'<div class="za-loading">กำลังโหลดข้อมูล…</div>':panel)+'</div>';
     root.querySelectorAll("[data-za-tab]").forEach(b=>b.addEventListener("click",()=>{state.tab=b.dataset.zaTab;draw();}));
     root.querySelectorAll("[data-za-goto]").forEach(b=>b.addEventListener("click",()=>{state.tab=b.dataset.zaGoto;draw();}));root.querySelectorAll("[data-za-show-list]").forEach(b=>b.addEventListener("click",()=>{state.tab="daily";draw();const target=b.dataset.zaShowList==="passed"?"#za-passed-list":b.dataset.zaShowList==="notPassed"?"#za-not-passed-list":"#za-unidentifiable-list";$(target,root)?.scrollIntoView({behavior:"smooth",block:"start"});}));
-    root.querySelectorAll("#za-date").forEach(x=>x.addEventListener("change",()=>{state.selectedDate=x.value;draw();}));
+    root.querySelectorAll("#za-date").forEach(x=>x.addEventListener("change",()=>{state.selectedDate=x.value;state.selectedHomeworkAssignment="";state.homeworkDraft={};state.homeworkTitle="คัด 你 好";state.homeworkInstructions="";draw();}));
     $("#za-reload",root)?.addEventListener("click",load);root.querySelector("[data-za-preview]")?.addEventListener("click",previewFile);root.querySelector("[data-za-import]")?.addEventListener("click",saveImport);const fileInput=$("#za-file",root),fileStatus=$("#za-file-status",root),dropZone=root.querySelector("[data-za-drop-zone]");const setSelectedFile=file=>{if(!file)return;state.selectedFile=file;state.preview=[];state.previewError="";if(fileStatus)fileStatus.textContent="เลือกไฟล์แล้ว: "+file.name+" ("+Math.max(1,Math.round(file.size/1024))+" KB)";};fileInput?.addEventListener("change",e=>setSelectedFile(e.target.files?.[0]));dropZone?.addEventListener("dragover",e=>{e.preventDefault();dropZone.classList.add("drag-over");});dropZone?.addEventListener("dragleave",()=>dropZone.classList.remove("drag-over"));dropZone?.addEventListener("drop",e=>{e.preventDefault();dropZone.classList.remove("drag-over");const file=e.dataTransfer?.files?.[0];if(file){try{const transfer=new DataTransfer();transfer.items.add(file);fileInput.files=transfer.files;}catch{}setSelectedFile(file);}});
     $("#za-student",root)?.addEventListener("change",e=>{state.selectedStudent=e.target.value;draw();});
     $("#za-member-search",root)?.addEventListener("input",e=>{const val=e.target.value,pos=e.target.selectionStart,top=window.scrollY;draw();const n=$("#za-member-search",root);if(n){n.value=val;n.focus();n.setSelectionRange(pos,pos);window.scrollTo(0,top);}});
@@ -350,11 +395,8 @@
     $("#za-raw-filter",root)?.addEventListener("change",e=>{state.filterRaw=e.target.value;draw();});
     root.querySelectorAll("[data-za-person]").forEach(b=>b.addEventListener("click",()=>{state.selectedStudent=b.dataset.zaPerson;state.tab="individual";draw();}));
     root.querySelectorAll("[data-za-rematch]").forEach(b=>b.addEventListener("click",()=>rematch(b.dataset.zaRematch)));root.querySelectorAll("[data-za-edit-identity]").forEach(b=>b.addEventListener("click",()=>editIdentityName(b.dataset.zaEditIdentity,b)));root.querySelectorAll("[data-za-verify-identity]").forEach(b=>b.addEventListener("click",()=>verifyIdentity(b.dataset.zaVerifyIdentity)));
-    root.querySelector("[data-za-create-homework]")?.addEventListener("click",createHomework);$("#za-homework-title",root)?.addEventListener("change",e=>{state.homeworkTitle=e.target.value.trim()||"การบ้านประจำบท";});
-    root.querySelectorAll("[data-za-homework]").forEach(x=>x.addEventListener("change",()=>updateHomework(x.dataset.zaHomework,x.checked)));
-    root.querySelectorAll("[data-za-save-note]").forEach(x=>x.addEventListener("click",()=>updateHomeworkNote(x.dataset.zaSaveNote)));
-    $("#za-hw-lesson-number",root)?.addEventListener("change",e=>{state.homeworkLessonNumber=Number(e.target.value);state.homeworkLessonTitle=homeworkLessonTitle(state.homeworkLessonNumber);draw();});
-    $("#za-hw-lesson-title",root)?.addEventListener("input",e=>{state.homeworkLessonTitle=e.target.value;});
+    root.querySelectorAll("[data-za-homework-mode]").forEach(b=>b.addEventListener("click",()=>{state.homeworkMode=b.dataset.zaHomeworkMode;draw();}));
+    $("#za-hw-lesson-number",root)?.addEventListener("change",e=>{state.homeworkLessonNumber=Number(e.target.value);state.selectedHomeworkAssignment="";state.homeworkDraft={};state.homeworkTitle="คัด 你 好";state.homeworkInstructions="";draw();});
     $("#za-homework-title",root)?.addEventListener("input",e=>{state.homeworkTitle=e.target.value;});
     $("#za-homework-instructions",root)?.addEventListener("input",e=>{state.homeworkInstructions=e.target.value;});
     $("#za-homework-sample-file",root)?.addEventListener("change",e=>{
@@ -364,10 +406,23 @@
       state.homeworkSamplePreviewUrl=file&&file.type.startsWith("image/")?URL.createObjectURL(file):"";
       draw();
     });
-    root.querySelector("[data-za-create-assignment]")?.addEventListener("click",createLessonAssignment);
-    root.querySelectorAll("[data-za-homework-open]").forEach(b=>b.addEventListener("click",()=>{state.selectedHomeworkAssignment=b.dataset.zaHomeworkOpen;draw();}));
-    root.querySelectorAll("[data-za-homework-submission]").forEach(x=>x.addEventListener("change",()=>updateLessonHomeworkSubmission(x.dataset.zaHomeworkSubmission,x.checked)));
-    $("#za-hw-student-search",root)?.addEventListener("input",e=>{state.homeworkSearch=e.target.value;const val=e.target.value,pos=e.target.selectionStart,top=window.scrollY;draw();const n=$("#za-hw-student-search",root);if(n){n.focus();n.setSelectionRange(pos,pos);window.scrollTo(0,top);}});
+    root.querySelector("[data-za-save-homework]")?.addEventListener("click",saveLessonHomework);
+    root.querySelectorAll("[data-za-homework-student]").forEach(x=>x.addEventListener("change",()=>{
+      state.homeworkDraft[x.dataset.zaHomeworkStudent]=x.checked;
+      draw();
+    }));
+    root.querySelectorAll("[data-za-homework-open]").forEach(b=>b.addEventListener("click",()=>{
+      const a=state.homeworkAssignments.find(x=>x.id===b.dataset.zaHomeworkOpen);
+      if(a){state.homeworkMode="check";state.selectedDate=a.meeting_date;state.homeworkLessonNumber=Number(a.lesson_number);state.selectedHomeworkAssignment=a.id;state.homeworkTitle=a.homework_title||"การบ้านบทที่ "+a.lesson_number;state.homeworkInstructions=a.instructions||"";state.homeworkDraft={};draw();}
+    }));
+    $("#za-hw-student-search",root)?.addEventListener("input",e=>{state.homeworkSearch=e.target.value;const pos=e.target.selectionStart,top=window.scrollY;draw();const n=$("#za-hw-student-search",root);if(n){n.focus();n.setSelectionRange(pos,pos);window.scrollTo(0,top);}});
+    $("#za-hw-history-lesson",root)?.addEventListener("change",e=>{state.homeworkHistoryLesson=e.target.value;draw();});
+    $("#za-hw-history-student",root)?.addEventListener("change",e=>{state.homeworkHistoryStudent=e.target.value;draw();});
+    root.querySelectorAll("[data-za-history-save]").forEach(b=>b.addEventListener("click",()=>updateHomeworkHistorySubmission(b.dataset.zaHistorySave)));
+    root.querySelectorAll("[data-za-homework-edit]").forEach(b=>b.addEventListener("click",()=>{
+      const a=state.homeworkAssignments.find(x=>x.id===b.dataset.zaHomeworkEdit);
+      if(a){state.homeworkMode="check";state.selectedDate=a.meeting_date;state.homeworkLessonNumber=Number(a.lesson_number);state.selectedHomeworkAssignment=a.id;state.homeworkTitle=a.homework_title||"การบ้านบทที่ "+a.lesson_number;state.homeworkInstructions=a.instructions||"";state.homeworkDraft={};draw();}
+    }));
 
   }
   function downloadRosterTemplate(){
@@ -493,135 +548,131 @@
     if(error){flash("จับคู่ไม่สำเร็จ: "+error.message,true);return;}
     await load();state.tab="raw";state.message="บันทึกการจับคู่รายชื่อแล้ว";draw();
   }
-  async function createLessonAssignment(){
+  async function saveLessonHomework(){
     if(state.homeworkBusy)return;
     const meetingDate=state.selectedDate;
     const lessonNumber=Number($("#za-hw-lesson-number",root)?.value||state.homeworkLessonNumber);
-    const lessonTitle=String($("#za-hw-lesson-title",root)?.value||"").trim();
-    const homeworkTitle=String($("#za-homework-title",root)?.value||"").trim();
-    const instructions=String($("#za-homework-instructions",root)?.value||"").trim();
+    const homeworkTitle=String($("#za-homework-title",root)?.value||state.homeworkTitle||"").trim()||"การบ้านบทที่ "+lessonNumber;
+    const instructions=String($("#za-homework-instructions",root)?.value||state.homeworkInstructions||"").trim();
     const file=state.homeworkSampleFile;
     if(!meetingDate){flash("กรุณาเลือกวันที่เรียน",true);return;}
     if(!Number.isInteger(lessonNumber)||lessonNumber<1||lessonNumber>20){flash("กรุณาเลือกบทเรียนที่ 1–20",true);return;}
-    if(!lessonTitle){flash("กรุณากรอกชื่อบทเรียนก่อนสร้างการบ้าน",true);return;}
-    if(!homeworkTitle){flash("กรุณากรอกชื่อการบ้าน",true);return;}
-    if(!state.roster.length){flash("ยังไม่มีทะเบียนนักเรียน กรุณานำเข้าข้อมูลนักเรียนก่อน",true);return;}
+    if(!state.roster.length){flash("ไม่พบรายชื่อนักเรียนในทะเบียนเดิม",true);return;}
     if(file){
       const allowed=["image/jpeg","image/png","image/webp","image/gif","application/pdf","application/msword","application/vnd.openxmlformats-officedocument.wordprocessingml.document"];
       if(file.size>10*1024*1024){flash("ไฟล์ตัวอย่างต้องมีขนาดไม่เกิน 10 MB",true);return;}
       if(!allowed.includes(file.type)){flash("รองรับเฉพาะไฟล์ภาพ JPG/PNG/WEBP/GIF และเอกสาร PDF/DOC/DOCX",true);return;}
     }
-    state.homeworkBusy=true;draw();
-    let assignmentId=null,filePath=null;
+    state.homeworkBusy=true;
+    draw();
+    let assignmentId=null;
     try{
-      const {data:assignment,error:assignmentError}=await db.from("zoom_homework_assignments").insert({
+      let assignment=state.homeworkAssignments.find(x=>x.meeting_date===meetingDate&&Number(x.lesson_number)===lessonNumber)||null;
+      const assignmentPayload={
         meeting_date:meetingDate,
         lesson_number:lessonNumber,
-        lesson_title:lessonTitle,
+        lesson_title:homeworkLessonTitle(lessonNumber)||"บทที่ "+lessonNumber,
         homework_title:homeworkTitle,
         instructions,
-        created_by:user.id,
-        is_published:true
-      }).select("id").single();
-      if(assignmentError)throw assignmentError;
-      assignmentId=assignment.id;
+        is_published:true,
+        updated_at:new Date().toISOString()
+      };
+      if(assignment){
+        assignmentId=assignment.id;
+        const {error}=await db.from("zoom_homework_assignments").update(assignmentPayload).eq("id",assignmentId);
+        if(error)throw error;
+      }else{
+        const {data,error}=await db.from("zoom_homework_assignments").insert({...assignmentPayload,created_by:user.id}).select("id").single();
+        if(error){
+          if(error.code==="23505"){
+            const retry=await db.from("zoom_homework_assignments").select("id").eq("meeting_date",meetingDate).eq("lesson_number",lessonNumber).single();
+            if(retry.error)throw error;
+            assignmentId=retry.data.id;
+            const update=await db.from("zoom_homework_assignments").update(assignmentPayload).eq("id",assignmentId);
+            if(update.error)throw update.error;
+          }else throw error;
+        }else assignmentId=data.id;
+      }
       if(file){
         const cleanName=file.name.normalize("NFKC").replace(/[^\p{L}\p{N}._-]+/gu,"_").slice(-100)||"sample-file";
-        filePath=meetingDate+"/lesson-"+String(lessonNumber).padStart(2,"0")+"/"+assignmentId+"/"+cleanName;
-        const {error:uploadError}=await db.storage.from("homework-samples").upload(filePath,file,{
-          cacheControl:"3600",
-          upsert:false,
-          contentType:file.type
-        });
+        const filePath=meetingDate+"/lesson-"+String(lessonNumber).padStart(2,"0")+"/"+assignmentId+"/"+Date.now()+"-"+cleanName;
+        const {error:uploadError}=await db.storage.from("homework-samples").upload(filePath,file,{cacheControl:"3600",upsert:false,contentType:file.type});
         if(uploadError)throw uploadError;
         const {error:updateFileError}=await db.from("zoom_homework_assignments").update({
-          sample_file_path:filePath,
-          sample_file_name:file.name,
-          sample_content_type:file.type||null,
-          sample_file_size:file.size,
-          updated_at:new Date().toISOString()
+          sample_file_path:filePath,sample_file_name:file.name,sample_content_type:file.type||null,sample_file_size:file.size,updated_at:new Date().toISOString()
         }).eq("id",assignmentId);
         if(updateFileError)throw updateFileError;
       }
       const profileByEmail=new Map(state.students.filter(x=>x.email).map(x=>[norm(x.email),x]));
-      const submissionRows=state.roster.map(person=>({
-        assignment_id:assignmentId,
-        roster_id:person.id,
-        user_id:person.email?profileByEmail.get(norm(person.email))?.id||null:null,
-        student_name:person.full_name,
-        student_email:person.email||null,
-        status:"pending",
-        checked_by:user.id
-      }));
-      const {error:submissionError}=await db.from("zoom_homework_submissions").insert(submissionRows);
-      if(submissionError)throw submissionError;
+      const previousByRoster=new Map(state.homeworkSubmissions.filter(x=>x.assignment_id===assignmentId).map(x=>[x.roster_id,x]));
+      const now=new Date().toISOString();
+      const submissionRows=state.roster.map(person=>{
+        const previous=previousByRoster.get(person.id);
+        const submitted=Object.prototype.hasOwnProperty.call(state.homeworkDraft,person.id)?!!state.homeworkDraft[person.id]:previous?.status==="submitted";
+        return {
+          assignment_id:assignmentId,
+          roster_id:person.id,
+          user_id:previous?.user_id||(person.email?profileByEmail.get(norm(person.email))?.id||null:null),
+          student_name:person.full_name,
+          student_email:person.email||null,
+          status:submitted?"submitted":"pending",
+          note:previous?.note||"",
+          submitted_at:submitted?(previous?.status==="submitted"&&previous?.submitted_at?previous.submitted_at:now):null,
+          checked_by:user.id,
+          checked_at:now
+        };
+      });
+      let savedCount=0;
+      for(let i=0;i<submissionRows.length;i+=300){
+        const {data,error}=await db.from("zoom_homework_submissions").upsert(submissionRows.slice(i,i+300),{onConflict:"assignment_id,roster_id"}).select("id");
+        if(error)throw error;
+        savedCount+=(data||[]).length;
+      }
+      if(savedCount!==state.roster.length)throw new Error("บันทึกสถานะได้ "+savedCount+" จาก "+state.roster.length+" คน");
       state.selectedHomeworkAssignment=assignmentId;
+      state.selectedDate=meetingDate;
+      state.homeworkLessonNumber=lessonNumber;
       state.homeworkTitle=homeworkTitle;
-      state.homeworkInstructions="";
+      state.homeworkInstructions=instructions;
       state.homeworkSampleFile=null;
-      state.homeworkSearch="";
       if(state.homeworkSamplePreviewUrl)URL.revokeObjectURL(state.homeworkSamplePreviewUrl);
       state.homeworkSamplePreviewUrl="";
+      state.homeworkDraft={};
       await load();
       state.selectedHomeworkAssignment=assignmentId;
+      state.homeworkMode="check";
       state.tab="homework";
-      state.message="สร้างการบ้านบทที่ "+lessonNumber+" และรายชื่อนักเรียน "+submissionRows.length+" คนแล้ว";
+      state.message="บันทึกผลการตรวจการบ้านแล้ว "+savedCount+" คน · บทที่ "+lessonNumber+" · "+dateLabel(meetingDate);
       state.messageError=false;
+      window.dispatchEvent(new Event("bird-homework-updated"));
       draw();
     }catch(error){
-      if(assignmentId){
-        try{await db.from("zoom_homework_assignments").delete().eq("id",assignmentId);}catch{}
-      }
-      if(filePath){
-        try{await db.storage.from("homework-samples").remove([filePath]);}catch{}
-      }
-      state.message="สร้างการบ้านไม่สำเร็จ: "+(error.message||String(error));
+      state.message="บันทึกการส่งการบ้านไม่สำเร็จ: "+(error.message||String(error));
       state.messageError=true;
       draw();
     }finally{
       state.homeworkBusy=false;
     }
   }
-  async function updateLessonHomeworkSubmission(id,submitted){
+  async function updateHomeworkHistorySubmission(id){
     const row=state.homeworkSubmissions.find(x=>x.id===id);
-    if(!row)return;
-    const now=new Date().toISOString();
+    const select=$("#za-history-status-"+CSS.escape(id),root);
+    if(!row||!select)return;
+    const status=select.value==="submitted"?"submitted":"pending",now=new Date().toISOString();
     const {data,error}=await db.from("zoom_homework_submissions").update({
-      status:submitted?"submitted":"pending",
-      submitted_at:submitted?now:null,
+      status,
+      submitted_at:status==="submitted"?(row.status==="submitted"&&row.submitted_at?row.submitted_at:now):null,
       checked_by:user.id,
       checked_at:now
     }).eq("id",id).select("id").maybeSingle();
-    if(error||!data){flash("บันทึกสถานะการส่งไม่สำเร็จ: "+(error?.message||"ไม่พบข้อมูลรายการ"),true);return;}
-    state.homeworkSubmissions=state.homeworkSubmissions.map(x=>x.id===id?{...x,status:submitted?"submitted":"pending",submitted_at:submitted?now:null,checked_by:user.id,checked_at:now}:x);
-    state.message="บันทึกสถานะ "+row.student_name+" แล้ว";
+    if(error||!data){flash("แก้ไขประวัติไม่สำเร็จ: "+(error?.message||"ไม่พบรายการ"),true);return;}
+    state.homeworkSubmissions=state.homeworkSubmissions.map(x=>x.id===id?{...x,status,submitted_at:status==="submitted"?(row.status==="submitted"&&row.submitted_at?row.submitted_at:now):null,checked_by:user.id,checked_at:now}:x);
+    state.message="แก้ไขสถานะย้อนหลังของ "+row.student_name+" แล้ว";
     state.messageError=false;
+    window.dispatchEvent(new Event("bird-homework-updated"));
     draw();
   }
-  async function createHomework(){
-    const title=$("#za-homework-title",root)?.value.trim()||"การบ้านประจำบท";state.homeworkTitle=title;
-    const target=state.students.map(x=>x.id);
-    if(!target.length){flash("ยังไม่มีรายชื่อนักเรียนในระบบ",true);return;}
-    const existing=new Set(state.homework.filter(x=>x.meeting_date===state.selectedDate&&x.homework_title===title).map(x=>x.user_id));
-    const payload=target.filter(id=>!existing.has(id)).map(id=>({meeting_date:state.selectedDate,user_id:id,homework_title:title,status:"pending",checked_by:user.id}));
-    if(payload.length){const {error}=await db.from("zoom_attendance_homework").insert(payload);if(error){flash("สร้างรายการตรวจไม่สำเร็จ: "+error.message,true);return;}}
-    await load();state.tab="homework";state.message=payload.length?"สร้างรายการตรวจการบ้านสำหรับ "+payload.length+" คนแล้ว":"มีรายการตรวจการบ้านครบทุกคนแล้ว";draw();
-  }
-  async function updateHomework(studentId,submitted){
-    const note=root.querySelector('[data-za-note="'+CSS.escape(studentId)+'"]')?.value||"",title=state.homeworkTitle||"การบ้านประจำบท";
-    const {error}=await db.from("zoom_attendance_homework").upsert({meeting_date:state.selectedDate,user_id:studentId,homework_title:title,status:submitted?"submitted":"pending",note,checked_by:user.id,checked_at:new Date().toISOString()},{onConflict:"meeting_date,user_id,homework_title"});
-    if(error){flash("บันทึกสถานะการบ้านไม่สำเร็จ: "+error.message,true);return;}
-    await load();state.tab="homework";state.message="บันทึกสถานะการบ้านแล้ว";draw();
-  }
-  async function updateHomeworkNote(studentId){
-    const note=root.querySelector('[data-za-note="'+CSS.escape(studentId)+'"]')?.value||"",title=state.homeworkTitle||"การบ้านประจำบท";
-    const row=state.homework.find(x=>x.meeting_date===state.selectedDate&&x.user_id===studentId&&x.homework_title===title);
-    if(!row){flash("กรุณาสร้างรายการตรวจการบ้านก่อน",true);return;}
-    const {error}=await db.from("zoom_attendance_homework").update({note,checked_by:user.id,checked_at:new Date().toISOString()}).eq("id",row.id);
-    if(error){flash("บันทึกหมายเหตุไม่สำเร็จ: "+error.message,true);return;}
-    await load();state.tab="homework";state.message="บันทึกหมายเหตุแล้ว";draw();
-  }
-  function installStyle(){if(document.getElementById("zoom-attendance-style"))return;const link=document.createElement("link");link.id="zoom-attendance-style";link.rel="stylesheet";link.href="zoom-attendance.css?v=20261215-16";document.head.appendChild(link);}
+  function installStyle(){if(document.getElementById("zoom-attendance-style"))return;const link=document.createElement("link");link.id="zoom-attendance-style";link.rel="stylesheet";link.href="zoom-attendance.css?v=20261216-homework-1";document.head.appendChild(link);}
   function mount(target,client,currentUser,currentProfile){
     root=target;db=client;user=currentUser;profile=currentProfile;
     if(!isStaff()){root.innerHTML='<section class="za-panel"><h2>ไม่มีสิทธิ์เข้าถึง</h2><p>เมนูนี้สำหรับบัญชีครูและผู้ดูแลระบบเท่านั้น</p></section>';return;}
