@@ -107,7 +107,13 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     const playableInitials=inventory.initials.filter(key=>INITIAL_AUDIO[key]);
     const unsupportedInitials=inventory.initials.filter(key=>!INITIAL_AUDIO[key]);
     const initialsHtml=playableInitials.map(key=>phoneticCard(key,INITIAL_AUDIO[key])).join("");
-    const finalsHtml=inventory.finals.map(key=>phoneticCard(key,FINAL_AUDIO[key])).join("");
+    const apicalI = inventory.finals.includes("-i");
+    const ordinaryFinals = inventory.finals.filter(key=>key!=="-i");
+    const finalsHtml=ordinaryFinals.map(key=>phoneticCard(key,FINAL_AUDIO[key])).join("")+
+      (apicalI
+        ? phoneticCard("-i · z / c / s",{audio:"zi1,ci1,si1"})+
+          phoneticCard("-i · zh / ch / sh / r",{audio:"zhi1,chi1,shi1,ri1"})
+        : "");
     const note=inventory.isReview
       ? '<p class="sound-intro">เลือกหน่วยพินอินเพื่อฟังเสียงบันทึกภาษาจีนกลาง โดยใช้เสียงวรรณยุกต์ที่ 1 เป็นตัวอย่าง</p>'
       : '<p class="sound-intro">ปุ่มแต่ละตัวเล่นเสียงบันทึกภาษาจีนกลางของหน่วยพยัญชนะหรือสระนั้น โดยใช้เสียงตัวอย่างวรรณยุกต์ที่ 1 (ˉ) ตามมาตรฐาน Hanyu Pinyin · บนการ์ดแสดงเฉพาะสัญลักษณ์พินอิน</p>';
