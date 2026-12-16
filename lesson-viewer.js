@@ -65,15 +65,14 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     ing:{audio:"ying1"}, iou:{audio:"you1"}, ong:{audio:"dong1"},
     ia:{audio:"ya1"}, iao:{audio:"yao1"}, ie:{audio:"ye1"},
     ian:{audio:"yan1"}, in:{audio:"yin1"}, iang:{audio:"yang1"}, iong:{audio:"yong1"},
-    "-i·z/c/s":{audio:"zi1,ci1,si1"},
-    "-i·zh/ch/sh/r":{audio:"zhi1,chi1,shi1,ri4"},
+    "-i":{audio:"zi1,ci1,si1,zhi1,chi1,shi1,ri4"},
     er:{audio:"er1"},
     ua:{audio:"wa1"}, uo:{audio:"wo1"}, uai:{audio:"wai1"}, uei:{audio:"wei1"},
     uan:{audio:"wan1"}, uen:{audio:"wen1"}, uang:{audio:"wang1"}, ueng:{audio:"weng1"},
     üe:{audio:"yue1"}, üan:{audio:"yuan1"}, ün:{audio:"yun1"}
   };
   const DEFAULT_INITIALS = ["b","p","m","f","d","t","n","l","g","k","h","j","q","x","zh","ch","sh","r","z","c","s"];
-  const DEFAULT_FINALS = ["a","o","e","i","u","ü","ai","ei","ao","ou","an","en","ang","eng","ing","iou"];
+  const DEFAULT_FINALS = ["a","o","e","i","u","ü","ai","ei","ao","ou","an","en","ang","eng","ing","iou","ong","ia","iao","ie","ian","in","iang","iong","-i","er","ua","uo","uai","uei","uan","uen","uang","ueng","üe","üan","ün"];
 
   function hasPinyinToken(source, token) {
     const tokens=source.match(/-i|[a-zü]+/gi)||[];
@@ -105,7 +104,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     if(!item) return '<article class="sound-chip phonetic-audio-card unavailable"><div class="sound-symbol">'+esc(label)+'</div></article>';
     return '<article class="sound-chip phonetic-audio-card">'+
       '<div class="sound-symbol pinyin-only">'+esc(label)+'</div>'+
-      '<button class="sound-mini" type="button" aria-label="ฟังเสียงตัวอย่างวรรณยุกต์ที่ 1 ของ '+esc(label)+'" data-audio-seq="'+esc(item.audio)+'">🔊 ฟังเสียง</button>'+
+      '<button class="sound-mini" type="button" aria-label="ฟังเสียงบันทึกตัวอย่างของ '+esc(label)+'" data-audio-seq="'+esc(item.audio)+'">🔊 ฟังเสียง</button>'+
       '</article>';
   }
 
@@ -127,8 +126,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     return note+
       '<div class="phonetic-audio-group"><h3>พยัญชนะต้น · Initials</h3><div class="sound-grid phonetic-audio-grid">'+initialsHtml+'</div></div>'+
       '<div class="phonetic-audio-group"><h3>สระท้าย · Finals</h3><div class="sound-grid phonetic-audio-grid">'+finalsHtml+'</div></div>'+
-      (unsupportedInitials.length?'<p class="sound-note">พยัญชนะต้น '+unsupportedInitials.map(esc).join(", ")+' ไม่มีตัวอย่างพยางค์เสียงที่ 1 ในชุดเสียงนี้ จึงไม่แสดงปุ่มเสียงที่ไม่ตรงมาตรฐาน</p>':'')+
-      '<p class="sound-note">หมายเหตุ: พยัญชนะต้นต้องฟังผ่านพยางค์ตัวอย่างจริง ส่วนพยัญชนะ r ใช้เสียงธรรมชาติของพยางค์ตัวอย่างที่มีวรรณยุกต์ 4 เพราะไม่มีพยางค์เสียง 1 ที่เป็นมาตรฐาน</p>'+
+      (unsupportedInitials.length?'<p class="sound-note">พยัญชนะต้น '+unsupportedInitials.map(esc).join(", ")+' ยังไม่มีเสียงอ้างอิงที่ตรวจสอบแล้ว</p>':'')+
+      '<p class="sound-note">หมายเหตุ: เสียงพยัญชนะต้นต้องฟังผ่านพยางค์ภาษาจีนจริง ส่วน r ใช้ตัวอย่างเสียงวรรณยุกต์ที่ 4 เพราะไม่มีพยางค์เสียงที่ 1 ตามมาตรฐาน</p>'+
       '<p class="sound-note" data-audio-status aria-live="polite">กดปุ่มเพื่อฟังเสียงบันทึกจากเจ้าของภาษา</p>'+
       '<p class="audio-credit">เสียงบันทึก: Audio-CMN · Chen Wang · CC BY-SA 4.0 · <a href="https://github.com/hugolpz/audio-cmn" target="_blank" rel="noopener">แหล่งที่มาและใบอนุญาต</a></p>';
   }
