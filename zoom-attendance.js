@@ -214,6 +214,75 @@
       };
     });
   }
+  async function autoLinkExistingAttendance(records,profiles,roster){
+    if(!isStaff()||!records?.length)return records||[];
+    const emails=new Map(),displayNames=new Map(),rosterNames=new Map();
+    (profiles||[]).forEach(p=>{
+      if(p.email){
+        const key=norm(p.email);
+        if(!emails.has(key))emails.set(key,[]);
+        emails.get(key).push(p);
+      }
+      if(p.display_name){
+        const key=norm(p.display_name);
+        if(!displayNames.has(key))displayNames.set(key,[]);
+        displayNames.get(key).push(p);
+      }
+    });
+    (roster||[]).forEach(person=>{
+      if(!person.full_name)return;
+      const key=norm(person.full_name);
+      if(!rosterNames.has(key))rosterNames.set(key,[]);
+      rosterNames.get(key).push(person);
+    });
+    const unique=items=>items?.length===1?items[0]:null;
+    const stripZoomAlias=value=>String(value||"").replace(/\s*\([^()]*\)\s*$/,"").trim();
+    const pending=[];
+    for(const row of records){
+      if(row.user_id)continue;
+      let account=null,method="name";
+      if(row.student_email){
+        account=unique(emails.get(norm(row.student_email))||[]);
+        if(account)method="email";
+      }
+      if(!account&&row.student_name){
+        account=unique(displayNames.get(norm(row.student_name))||[]);
+        if(!account){
+          const rosterMatches=rosterNames.get(norm(stripZoomAlias(row.student_name)))||[];
+          const rosterPerson=unique(rosterMatches);
+          if(rosterPerson?.email){
+            account=unique(emails.get(norm(rosterPerson.email))||[]);
+          }
+        }
+      }
+      if(account)pending.push({row,account,method});
+    }
+    const linked=new Map();
+    for(let i=0;i<pending.length;i+=20){
+      const batch=pending.slice(i,i+20);
+      const results=await Promise.all(batch.map(async item=>{
+        const payload={
+          user_id:item.account.id,
+          student_email:item.row.student_email||item.account.email||null,
+          match_method:item.method
+        };
+        const {data,error}=await db.from("zoom_attendance_records")
+          .update(payload)
+          .eq("id",item.row.id)
+          .is("user_id",null)
+          .select("id")
+          .maybeSingle();
+        if(error||!data)return null;
+        return {id:item.row.id,...payload};
+      }));
+      results.filter(Boolean).forEach(item=>linked.set(item.id,item));
+    }
+    return records.map(row=>{
+      const update=linked.get(row.id);
+      return update?{...row,...update}:row;
+    });
+  }
+
   function classifyZoomIdentity(name,email,userId,identityVerified){
     if(userId || identityVerified || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email||"").trim()))return {unidentifiable:false,identityReason:""};
     const value=String(name||"").normalize("NFKC").replace(/[\u200B-\u200D\uFEFF]/g,"").trim();
@@ -258,7 +327,7 @@
         fetchAll("zoom_homework_assignments","id,meeting_date,lesson_number,lesson_title,homework_title,instructions,sample_file_path,sample_file_name,sample_content_type,sample_file_size,is_published,created_by,created_at,updated_at","meeting_date",false),
         fetchAll("zoom_homework_submissions","id,assignment_id,roster_id,user_id,student_name,student_email,status,note,submitted_at,checked_by,checked_at","student_name",true)
       ]);
-      state.profiles=students;state.students=students.filter(x=>x.role==="student");state.roster=roster;state.imports=imports;state.records=records;state.homework=homework;state.homeworkAssignments=await Promise.all(homeworkAssignments.map(async item=>{if(!item.sample_file_path)return {...item,sample_signed_url:null};const {data,error}=await db.storage.from("homework-samples").createSignedUrl(item.sample_file_path,3600);return {...item,sample_signed_url:error?null:data?.signedUrl||null};}));state.homeworkSubmissions=homeworkSubmissions;if(state.imports.length&&!state.imports.some(x=>x.meeting_date===state.selectedDate)&&!state.homeworkAssignments.some(x=>x.meeting_date===state.selectedDate))state.selectedDate=state.imports[0].meeting_date;const activeAssignment=state.homeworkAssignments.find(x=>x.meeting_date===state.selectedDate&&Number(x.lesson_number)===Number(state.homeworkLessonNumber));state.selectedHomeworkAssignment=activeAssignment?.id||"";if(activeAssignment){state.homeworkTitle=activeAssignment.homework_title||state.homeworkTitle;state.homeworkInstructions=activeAssignment.instructions||"";}state.homeworkDraft={};state.message="";
+      state.profiles=students;state.students=students.filter(x=>x.role==="student");state.roster=roster;state.imports=imports;state.records=await autoLinkExistingAttendance(records,students,roster);state.homework=homework;state.homeworkAssignments=await Promise.all(homeworkAssignments.map(async item=>{if(!item.sample_file_path)return {...item,sample_signed_url:null};const {data,error}=await db.storage.from("homework-samples").createSignedUrl(item.sample_file_path,3600);return {...item,sample_signed_url:error?null:data?.signedUrl||null};}));state.homeworkSubmissions=homeworkSubmissions;if(state.imports.length&&!state.imports.some(x=>x.meeting_date===state.selectedDate)&&!state.homeworkAssignments.some(x=>x.meeting_date===state.selectedDate))state.selectedDate=state.imports[0].meeting_date;const activeAssignment=state.homeworkAssignments.find(x=>x.meeting_date===state.selectedDate&&Number(x.lesson_number)===Number(state.homeworkLessonNumber));state.selectedHomeworkAssignment=activeAssignment?.id||"";if(activeAssignment){state.homeworkTitle=activeAssignment.homework_title||state.homeworkTitle;state.homeworkInstructions=activeAssignment.instructions||"";}state.homeworkDraft={};state.message="";
     }catch(error){state.message="ยังโหลดข้อมูลไม่ได้: "+(error.message||String(error))+". ตรวจว่ารัน zoom-attendance-schema.sql ใน Supabase แล้ว";state.messageError=true;}
     finally{state.loading=false;draw();}
   }
