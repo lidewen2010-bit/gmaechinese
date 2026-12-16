@@ -1070,7 +1070,7 @@ document.getElementById("logoutBtn").addEventListener("click",async()=>{
 });
 
 async function loadData(){
- if(window.BirdActivityStore)await window.BirdActivityStore.configure(supabase,user);
+ if(window.BirdActivityStore){try{const sync=await window.BirdActivityStore.configure(supabase,user);if(sync&&!sync.ok)toast("ประวัติกิจกรรมบางส่วนยังซิงค์ไม่สำเร็จ ระบบจะลองอีกครั้งเมื่อเข้าใช้งานครั้งถัดไป");}catch(error){toast("ระบบซิงค์กิจกรรมยังไม่พร้อม: "+(error.message||String(error)));}}
  const [profilesRes,progressRes,attendanceRes,homeworkRes,homeworkRosterRes,activityRes]=await Promise.all([
   supabase.from("profiles").select("id,display_name,email,role,created_at").order("created_at",{ascending:true}),
   supabase.from("learning_progress").select("user_id,lesson_id,score,max_score,completed_at").order("completed_at",{ascending:false}),
