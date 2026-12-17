@@ -1176,8 +1176,11 @@ function progressLessonData(lessonId,learnerId=user?.id){
  const lastGame=gameRows.slice().sort((a,b)=>new Date(b.completed_at)-new Date(a.completed_at))[0]||null;
  const dates=[courseRow?.completed_at,latestTest?.completed_at,lastSpeech?.created_at,lastGame?.completed_at].filter(Boolean).map(x=>new Date(x).getTime()).filter(Number.isFinite);
  const lastActivity=dates.length?new Date(Math.max(...dates)).toISOString():null;
+ const completionRows=rows.filter(x=>x.activity_type==="lesson_completion"&&x.status==="confirmed");
+ const lessonConfirmed=completionRows.length>0;
  return {
   lessonId,lesson:lessons.find(x=>x.id===lessonId),courseRow,coursePercent:courseRow&&Number(courseRow.max_score)>0?percent(courseRow):null,
+  lessonConfirmed,completionAt:completionRows[0]?.occurred_at||null,
   hasActivity:rows.length>0,activityCount:rows.length,vocabularyRows:reviewRows,
   reviewTotal,reviewKnown,reviewNeeds,reviewAssessed,reviewUnassessed:Math.max(0,reviewTotal-reviewAssessed),
   testRows,latestTests,latestTest,testCount:testRows.length,
@@ -1227,7 +1230,7 @@ function progressChapterCard(data){
  const gameSummary=data.gameCount?data.gameCount+" ครั้ง":"ยังไม่มีผลเกม";
  const speechSummary=data.speechCount?data.speechCount+" ครั้ง · เฉลี่ย "+data.speechAverage+"/100":"ยังไม่มีประวัติฝึกพูด";
  const courseSummary=data.coursePercent!==null?data.courseRow.score+"/"+data.courseRow.max_score+" คะแนน · "+data.coursePercent+"%":"ยังไม่มีคะแนนบทเรียนในระบบ";
- const rows=[["ความก้าวหน้าบทเรียน",courseSummary],["คำศัพท์",data.reviewAssessed?data.reviewKnown+"/"+data.reviewTotal+" จำได้ · "+data.reviewNeeds+" คำต้องทบทวน":"ยังไม่มีข้อมูลการทบทวน"],["แบบทดสอบ",testSummary],["เกมฝึกทักษะ",gameSummary],["ฝึกพูด",speechSummary]];
+ const rows=[["สถานะยืนยันเรียน",data.lessonConfirmed?"ยืนยันแล้ว · "+progressDate(data.completionAt):"ยังไม่ได้ยืนยัน"],["ความก้าวหน้าบทเรียน",courseSummary],["คำศัพท์",data.reviewAssessed?data.reviewKnown+"/"+data.reviewTotal+" จำได้ · "+data.reviewNeeds+" คำต้องทบทวน":"ยังไม่มีข้อมูลการทบทวน"],["แบบทดสอบ",testSummary],["เกมฝึกทักษะ",gameSummary],["ฝึกพูด",speechSummary]];
  const status=data.coursePercent===null?(data.hasActivity?"มีกิจกรรมแล้ว":"ยังไม่มีข้อมูล"):(data.coursePercent>=80?"ผ่านเกณฑ์":"มีผลการเรียน");
  rows.push(["กิจกรรมที่ทำ",data.activityCount?data.activityCount+" รายการ":"ยังไม่มีประวัติกิจกรรม"]);
  return '<article class="learning-chapter-card"><div class="learning-chapter-head"><div><span>LESSON '+escapeHTML(l.number)+'</span><h3 lang="zh">'+escapeHTML(l.title)+'</h3><small>'+escapeHTML(l.description||"")+'</small></div><div class="learning-chapter-score"><strong>'+(data.coursePercent===null?(data.hasActivity?"เริ่มแล้ว":"—"):data.coursePercent+"%")+'</strong><small>'+status+'</small></div></div><div class="learning-chapter-progress-track"><span style="width:'+(data.coursePercent===null?(data.hasActivity?8:0):data.coursePercent)+'%"></span></div><div class="learning-chapter-list">'+rows.map(x=>'<div><span>'+escapeHTML(x[0])+'</span><b>'+escapeHTML(x[1])+'</b></div>').join("")+'</div><div class="learning-chapter-actions"><button type="button" data-progress-open="review" data-lesson-id="'+escapeHTML(data.lessonId)+'">ทบทวนคำศัพท์</button><button type="button" data-progress-open="tests" data-lesson-id="'+escapeHTML(data.lessonId)+'">ทำแบบทดสอบ</button><button type="button" data-progress-open="games" data-lesson-id="'+escapeHTML(data.lessonId)+'">เล่นเกม</button><button type="button" data-progress-open="speaking" data-lesson-id="'+escapeHTML(data.lessonId)+'">ฝึกพูด</button><a href="'+escapeHTML(l.url||"#")+'">เปิดบทเรียน</a></div></article>';
