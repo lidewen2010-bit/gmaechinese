@@ -34,6 +34,7 @@
   }
   function stableKey(type,row,index){
     if(type==="vocabulary_review")return "word:"+String(row.word||row.hanzi||"");
+    if(type==="lesson_completion")return "lesson-completion";
     if(row.id)return String(row.id);
     const raw=JSON.stringify(row);
     return "legacy:"+hash(raw)+":"+index;
@@ -59,6 +60,10 @@
       score=numberOrNull(row.score);maxScore=100;percent=score;
       status=score===null?null:"scored";
       occurredAt=row.created_at||row.occurred_at||new Date().toISOString();
+    }else if(type==="lesson_completion"){
+      category="lesson_completion";activityName="ยืนยันเรียนบทนี้แล้ว";status="confirmed";
+      occurredAt=row.completed_at||row.occurred_at||new Date().toISOString();
+      details={assessment_accessed:true,confirmed_at:occurredAt,source:"lesson-page"};
     }else if(type==="vocabulary_review"){
       const word=String(row.word||row.hanzi||"");
       if(!word||!["known","review"].includes(row.status))return null;
