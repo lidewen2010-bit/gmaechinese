@@ -294,7 +294,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
             : "";
           const pinyinAttr = phrasePinyin ? ' data-pinyin="'+esc(phrasePinyin)+'"' : "";
           const variantParts = lessonNumber === 2 && phrase.startsWith("你")
-            ? variantsText.split(/\\s*\\/\\s*/).map(value=>value.trim()).filter(Boolean)
+            ? variantsText.split(/\s*\/\s*/).map(value=>value.trim()).filter(Boolean)
             : [];
           const variantSentences = variantParts.map(part=>phrase.replace(/^你/,part));
           const variantHtml = variantSentences.length
