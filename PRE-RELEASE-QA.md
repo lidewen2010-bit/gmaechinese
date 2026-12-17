@@ -45,7 +45,7 @@ This setting is what turns the workflow into a true pre-release gate. A workflow
 
 1. Unit tests use the same shared production functions for the 19:00 Asia/Bangkok cutoff, date-only parsing, interval clipping, and overlap/deduplication.
 2. Browser integration test signs in as QA staff, opens the actual Zoom homework screen, marks QA Student A as submitted, clicks **บันทึกผลการตรวจการบ้าน**, and verifies the row was written and read back from Supabase.
-3. Student A and B sign in separately. Each must read their own homework row and must not read the other student's row or assignment.
+3. Student A and B sign in separately. Each must read their own homework row and must not read the other student's submission row. The test assignment itself is a class assignment and is intentionally visible to both test students.
 4. Student A signs out and signs in again; the submitted result must still exist.
 5. Playwright checks the Zoom and learning-report pages at 375 px (mobile), 768 px (tablet), and 1440 px (desktop), failing on horizontal page overflow or JavaScript page errors.
 
