@@ -198,3 +198,24 @@
 
 /* Chapter 3 textbook exercise layout: divider within 儿化 pairs */
 .phonetic-pair-divider{grid-column:1/-1;width:100%;height:0;border-top:1px dashed var(--line);margin:6px 0 8px}
+
+
+/* Chapter 4 substitution: separate audio controls for model, options and completed sentences */
+.chapter4-audio-substitution{gap:12px}
+.chapter4-audio-substitution .guided-substitution-line{align-items:center}
+.chapter4-speaker-pinyin{font-weight:800;color:var(--muted)}
+.chapter4-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:4px 0 8px}
+.chapter4-choice-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;align-items:center;border:1px solid var(--line);border-radius:11px;background:#fff;padding:10px 12px}
+.chapter4-choice-hanzi{font-size:18px;font-weight:800;color:var(--ink)}
+.chapter4-choice-pinyin{font-size:13px;color:var(--teal)}
+.chapter4-choice-card .guided-substitution-audio{grid-column:2;grid-row:1/span 2;margin:0}
+.chapter4-sentence-list{display:grid;gap:8px;margin-top:4px}
+.chapter4-sentence-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;align-items:center;border:1px solid var(--line);border-radius:11px;background:#fbfefd;padding:11px 12px}
+.chapter4-sentence-hanzi{font-size:18px;font-weight:800;color:var(--ink)}
+.chapter4-sentence-pinyin{font-size:13px;color:var(--teal)}
+.chapter4-sentence-card .guided-substitution-audio{grid-column:2;grid-row:1/span 2;margin:0}
+@media(max-width:520px){
+  .chapter4-choice-grid{grid-template-columns:1fr}
+  .chapter4-choice-card,.chapter4-sentence-card{grid-template-columns:minmax(0,1fr)}
+  .chapter4-choice-card .guided-substitution-audio,.chapter4-sentence-card .guided-substitution-audio{grid-column:1;grid-row:auto;margin-left:0;width:max-content}
+}
