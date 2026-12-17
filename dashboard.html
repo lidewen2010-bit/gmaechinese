@@ -847,7 +847,7 @@ function renderClassOverview(){
  const warning=(unlinkedZoom||unlinkedHomework)?'<div class="learning-link-warning">ยังมีรายการที่ไม่ผูกกับรหัสบัญชี: Zoom '+unlinkedZoom+' รายการ · การบ้าน '+unlinkedHomework+' รายการ รายการเหล่านี้จะไม่นำไปคิดในรายงานรายบุคคลจนกว่าจะจับคู่ด้วยอีเมลหรือครูยืนยันตัวตนในเมนูจัดการเวลาเรียน <a href="#" data-view="zoom">เปิดจัดการเวลาเรียน</a></div>':"";
  return '<section class="learning-report-panel learning-class-overview"><div class="learning-class-head"><div><h2>ภาพรวมผลการเรียนทั้งชั้น</h2><p>สรุปรวมจากบัญชีผู้เรียนจริง · เลือก “ดูรายงาน” เพื่อเปิดข้อมูลรายบุคคล</p></div><span class="learning-report-eyebrow">'+summaries.length+' บัญชีผู้เรียน</span></div><div class="learning-class-stats"><article class="learning-class-stat"><small>บัญชีนักเรียน</small><strong>'+summaries.length+'</strong></article><article class="learning-class-stat"><small>มีประวัติกิจกรรม</small><strong>'+active+'</strong></article><article class="learning-class-stat"><small>คะแนนทดสอบเฉลี่ยของชั้น</small><strong>'+(testRows.length?progressAverage(testRows,x=>x.testAverage)+"%":"—")+'</strong></article><article class="learning-class-stat"><small>เวลา Zoom รวม</small><strong>'+durationThai(zoomTotal)+'</strong></article></div><div class="learning-report-table-wrap"><table class="learning-report-table"><thead><tr><th>นักเรียน / รหัสบัญชี</th><th>บทเรียน</th><th>แบบทดสอบ</th><th>เกม</th><th>คำศัพท์</th><th>พูด</th><th>Zoom</th><th>การบ้าน</th><th>รายงาน</th></tr></thead><tbody>'+body+'</tbody></table></div><p class="learning-chart-note">การบ้านส่งแล้ว '+homeworkSubmitted+'/'+homeworkTotal+' รายการ · แสดงเฉพาะบัญชี role=student ที่มีใน Supabase Auth · </p>'+warning+'</section>';
 }
-function reportSourceCards(chapterData,learnerId,attendance,homeworkRows){
+function reportSourceCards(chapterData,learnerId,attendance,homeworkRows,selected){
  const tests=chapterData.flatMap(x=>x.testRows),games=chapterData.flatMap(x=>x.gameRows),speaking=chapterData.flatMap(x=>x.speechRows),vocabulary=chapterData.flatMap(x=>x.vocabularyRows||[]);
  const studied=chapterData.filter(x=>x.hasActivity||x.courseRow).length;
  const avgTest=progressAverage(tests,x=>x.percent),avgGame=progressAverage(games,x=>x.percent),avgSpeech=progressAverage(speaking,x=>x.score);
@@ -1158,7 +1158,7 @@ function renderProgress(){
  const linkableZoom=attendanceRecords.filter(x=>!x.user_id).length;
  const linkableHomework=homeworkItems.filter(x=>!x.user_id).length;
  const unmatchedNote=staffView&&(linkableZoom||linkableHomework)?'<div class="learning-link-warning">ยังมีข้อมูลที่ไม่ได้ผูกกับบัญชี: Zoom '+linkableZoom+' รายการ · การบ้าน '+linkableHomework+' รายการ ข้อมูลเหล่านี้จะไม่ถูกรวมในรายงานรายบุคคลจนกว่าจะจับคู่ด้วยอีเมลที่ไม่ซ้ำ หรือครูยืนยันตัวตนใน <a href="#" data-view="zoom">จัดการเวลาเรียน</a></div>':"";
- const sourceCards=reportSourceCards(chapterData,learnerId,attendance,learnerHomework);
+ const sourceCards=reportSourceCards(chapterData,learnerId,attendance,learnerHomework,selected);
  return '<div class="learning-report-page">'+
   classOverview+
   '<section class="learning-report-header"><div><span class="learning-report-eyebrow">学习报告 · STUDENT LEARNING REPORT</span><h1>รายงานผลการเรียนรายบุคคล</h1><p>ผู้เรียน: '+reportName+' · '+reportEmail+' · '+filterLabel+'</p></div><div class="learning-report-filters">'+learnerFilter+'<label for="progressChapterFilter">เลือกรายวิชา / บทเรียน<select id="progressChapterFilter">'+filterOptions+'</select></label></div></section>'+
