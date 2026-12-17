@@ -194,3 +194,7 @@
 .guided-extension-dialogue .line{padding:10px 0;border-bottom:1px solid var(--line)}
 .guided-extension-dialogue .line:last-child{border-bottom:0}
 .guided-extension-dialogue .line b{font-size:18px}
+
+
+/* Chapter 3 textbook exercise layout: divider within 儿化 pairs */
+.phonetic-pair-divider{grid-column:1/-1;width:100%;height:0;border-top:1px dashed var(--line);margin:6px 0 8px}
