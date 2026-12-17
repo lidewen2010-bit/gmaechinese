@@ -40,24 +40,28 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
   };
   const dash = value => String(value || "").replace(/\s+/g, " ").trim();
 
-  function renderPhonetics(sections) {
-    const groups = Array.isArray(sections) ? sections : [];
-    if (!groups.length) return '<p class="sound-intro">ยังไม่มีข้อมูลแบบฝึกออกเสียงจากต้นฉบับสำหรับบทนี้</p>';
-    return groups.map((section,index)=>{
-      const title=esc(section.title||("Phonetic drills "+(index+1)));
-      const items=Array.isArray(section.items)?section.items:[];
-      const cards=items.map(item=>{
-        const pinyin=esc(item.pinyin||item.p||"");
-        const hanzi=esc(item.hanzi||item.h||"");
-        const speech=esc(item.hanzi||item.h||item.pinyin||item.p||"");
-        return '<article class="sound-chip phonetic-audio-card">'+
-          '<div class="sound-symbol">'+pinyin+'</div>'+
-          (hanzi?'<div class="sound-hanzi" lang="zh">'+hanzi+'</div>':'')+
-          '<button class="sound-mini" type="button" aria-label="ฟังเสียง '+pinyin+'" data-say="'+speech+'">🔊 ฟังเสียง</button>'+
-          '</article>';
-      }).join("");
-      return '<div class="phonetic-audio-group"><h3>'+title+'</h3><div class="sound-grid phonetic-audio-grid">'+cards+'</div></div>';
-    }).join("")+'<p class="sound-note" data-audio-status aria-live="polite">กดปุ่มเพื่อฟังเสียงอ่านภาษาจีน</p>';
+  function renderPinyinBasics() {
+    const initials = [
+      ["b","initial-b"],["p","initial-p"],["m","initial-m"],["f","initial-f"],
+      ["d","initial-d"],["t","initial-t"],["n","initial-n"],["l","initial-l"],
+      ["g","initial-g"],["k","initial-k"],["h","initial-h"]
+    ];
+    const finals = [
+      ["a","final-a"],["o","final-o"],["e","final-e"],["i","final-i"],["u","final-u"],["ü","final-umlaut-u"],
+      ["ai","final-ai"],["ei","final-ei"],["ao","final-ao"],["ou","final-ou"],
+      ["en","final-en"],["ie","final-ie"],["uo","final-uo"],
+      ["an","final-an"],["ang","final-ang"],["ing","final-ing"],["iou (iu)","final-iou"]
+    ];
+    const cards=(items)=>items.map(([label,key])=>
+      '<article class="sound-chip phonetic-audio-card">'+
+        '<div class="sound-symbol">'+label+'</div>'+
+        '<button class="sound-mini" type="button" aria-label="ฟังเสียง '+label+'" data-audio-key="'+key+'">🔊 ฟังเสียง</button>'+
+      '</article>'
+    ).join("");
+    return '<p class="sound-intro">ฝึกออกเสียงพินอินมาตรฐาน แสดงเฉพาะตัวอักษร ไม่มีอักษรจีนและคำศัพท์ประกอบ เสียงตัวอย่างใช้เสียงวรรณยุกต์ที่ 1 (เสียงสามัญ)</p>'+
+      '<div class="phonetic-audio-group"><h3>声母 · Initials · พยัญชนะต้น</h3><div class="sound-grid phonetic-audio-grid">'+cards(initials)+'</div></div>'+
+      '<div class="phonetic-audio-group"><h3>韵母 · Finals · สระและสระผสม</h3><div class="sound-grid phonetic-audio-grid">'+cards(finals)+'</div></div>'+
+      '<p class="sound-note" data-audio-status aria-live="polite">กดปุ่มเพื่อฟังเสียงตัวอย่างภาษาจีนกลาง เสียงที่ 1</p>';
   }
 
   function wordCard(item, label, extraClass) {
@@ -201,9 +205,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
         }).join("")+'</div>'
       : '';
 
-    const phoneticSections = Array.isArray(L.phonetic_sections) ? L.phonetic_sections : [];
-    const phonHtml = '<div class="phon"><b>语音练习 · Phonetic drills · ฝึกออกเสียง</b>'+
-      renderPhonetics(phoneticSections)+'</div>';
+    const phonHtml = '<div class="phon"><b>PINYIN · สัทศาสตร์</b>'+
+      renderPinyinBasics()+'</div>';
 
     const notesHtml = notes.length
       ? '<div class="hint-box"><b>ข้อควรจำ</b><ul>'+notes.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></div>'
