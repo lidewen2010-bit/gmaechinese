@@ -106,7 +106,7 @@ function editorHtml(){
  textarea("Extension · บทสนทนาชุดที่ 2","caExtension2",displayTriples(L.extension_dialogues?.[1]||[]),"A：你来吗？ | Nǐ lái ma? | คุณมาไหม","ใส่บทพูด A/B เรียงตามลำดับ")+
  '<div class="ca-help-line"><b>语音练习 · Phonetic drills</b><br>ถอดหัวข้อและรายการฝึกจากหนังสือจริง แยกหมวดด้วยบรรทัดขึ้นต้น # และกรอกรายการเป็น พินอิน | อักษรจีน เช่น # (1) 辨音 Discrimination of sounds แล้วตามด้วย bā | 八</div>'+
  textarea("Phonetic drills · รายการฝึกตามต้นฉบับ","caPhoneticSections",displayPhoneticSections(L.phonetic_sections||[]),"# (1) 辨音 Discrimination of sounds\nbā | 八\npā | 啪\n# (2) 轻声 Neutral tone\ntóufa | 头发","หนึ่งหัวข้อขึ้นต้นด้วย # และหนึ่งรายการต่อหนึ่งบรรทัด ใช้ พินอิน | อักษรจีน")+
- '<label class="ca-field ca-field-full"><span>บันทึกพินอิน / ข้อมูลเสริมของครู (ไม่แสดงเป็นรายการฝึก)</span><textarea id="caPhon" rows="2" placeholder="บันทึกสำหรับผู้สอน">'+esc(L.phon||"")+'</textarea></label>'+
+
  textarea("ข้อควรจำ (หนึ่งข้อ ต่อหนึ่งบรรทัด)","caNotes",displayLines(L.notes),"ข้อควรจำของบทเรียน","แสดงเป็นหมายเหตุทบทวน")+
  textarea("ประโยคฝึกออกเสียง (หนึ่งรายการ ต่อหนึ่งบรรทัด)","caDrills",displayLines(L.drills),"nǐ hǎo","ใช้ปุ่มเสียงอ่านภาษาจีน")+
  '</div></details>'+
@@ -166,7 +166,6 @@ function collectContent(row){
   sub:(oldLearning.sub||[]),
   ext:(oldLearning.ext||[]),
   extension_dialogues:[parseTriples(val("#caExtension1")),parseTriples(val("#caExtension2"))],
-  phon:val("#caPhon"),
   phonetic_sections:parsePhoneticSections(val("#caPhoneticSections")),
   notes,
   drills
