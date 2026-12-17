@@ -315,16 +315,20 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       : '<div class="empty-note">ยังไม่มีตัวอย่างการแทนคำในบทนี้</div>';
 
     const extensionHtml = extensions.length
-      ? extensions.map(item=>{
+      ? (lessonNumber === 2 ? '<h4>日期 · Dates | การบอกวันที่</h4>' : '')+
+        extensions.map(item=>{
           const x=asTriple(item);
           return '<div class="item"><b lang="zh">'+esc(x.h)+'</b>'+
             (x.p ? '<span>'+esc(x.p)+'</span>' : '')+
             (x.m ? '<small>'+esc(x.m)+'</small>' : '')+
-            '<button class="sound" type="button" data-say="'+esc(x.h)+'" data-pinyin="'+esc(x.p)+'">🔊 ฟังเสียง</button></div>';
+            '<button class="sound" type="button" data-say="'+esc(x.h)+'" data-pinyin="'+esc(x.p)+'" aria-label="ฟังเสียง '+esc(x.h)+'">🔊 ฟังเสียง</button></div>';
         }).join("")
       : '<div class="empty-note">ยังไม่มีประโยคขยายในบทนี้</div>';
 
-    const extensionDialogueHtml = extensionGroups.length === 2 && extensionGroups.every(group=>Array.isArray(group) && group.length >= 2)
+    const hasExtensionDialogue =
+      (extensionGroups.length === 2 && extensionGroups.every(group=>Array.isArray(group) && group.length >= 2)) ||
+      (lessonNumber === 2 && extensionGroups.length === 1 && Array.isArray(extensionGroups[0]) && extensionGroups[0].length >= 2);
+    const extensionDialogueHtml = hasExtensionDialogue
       ? extensionGroups.map((group,index)=>'<article class="dialogue extension-dialogue">'+
           '<h3>บทสนทนาขยายชุดที่ '+(index+1)+'</h3>'+
           group.map(dialogueLine).join("")+
@@ -429,7 +433,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
         '<p class="sub">อ่านตามบทบาท ฟังเสียง และฝึกถาม–ตอบกับเพื่อนหรือครู</p>'+dialogueHtml+'</section>'+
       '<section class="panel lesson-topic" id="topic-substitution"><h2>三 · 替换与扩展 | การแทนคำและขยายประโยค</h2>'+
         '<h3>替换 Substitution · การแทนคำ</h3>'+substitutionHtml+
-        '<h3>扩展 Extension · การขยายประโยค</h3>'+extensionDialogueHtml+'</section>'+
+        '<h3>扩展 Extension · การขยายประโยค</h3>'+(lessonNumber === 2 ? extensionHtml : '')+extensionDialogueHtml+'</section>'+
       '<section class="panel lesson-topic" id="topic-vocabulary"><h2>四 · 生词 New Words | คำศัพท์ใหม่</h2>'+
         '<p class="sub">แตะฟังเสียงเพื่อฝึกออกเสียงคำศัพท์ในบทนี้</p><div class="grid">'+vocabHtml+'</div>'+nameHtml+'</section>'+
       '<section class="panel lesson-topic" id="phonetics"><h2>5 · PINYIN | สัทศาสตร์</h2>'+phonHtml+'</section>'+
