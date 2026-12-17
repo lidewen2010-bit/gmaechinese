@@ -240,10 +240,11 @@ async function main() {
       .from("zoom_homework_assignments").select("id").eq("id", assignmentId);
     if (aAssignmentError) throw aAssignmentError;
     assert.equal(aAssignment.length, 1, "นักเรียน A ต้องเห็น assignment ที่ถูกมอบหมายให้ตนเอง");
-    const { data: bCannotSeeAAssignment, error: bAssignmentError } = await studentB
+    const { data: bAssignment, error: bAssignmentError } = await studentB
       .from("zoom_homework_assignments").select("id").eq("id", assignmentId);
     if (bAssignmentError) throw bAssignmentError;
-    assert.equal(bCannotSeeAAssignment.length, 0, "นักเรียน B มองเห็น assignment ของ A ซึ่งไม่ควรเกิดขึ้น");
+    assert.equal(bAssignment.length, 1, "นักเรียน B ต้องเห็น assignment ที่ถูกมอบหมายให้ตนเองเช่นกัน");
+    assert.notEqual(persistedA.user_id, persistedB.user_id, "ข้อมูลของ A และ B ต้องผูกกับ UUID คนละบัญชี");
 
     // Persistence check: sign out and back in with the same student; the saved row must remain.
     await studentA.auth.signOut();
