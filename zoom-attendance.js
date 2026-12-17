@@ -33,14 +33,14 @@
   const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const norm=v=>String(v??"").normalize("NFKC").trim().toLocaleLowerCase("th-TH").replace(/\s+/g," ");
   function localDateString(date=new Date()){const a=new Intl.DateTimeFormat("en-CA",{timeZone:ZONE,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(date);const p=Object.fromEntries(a.map(x=>[x.type,x.value]));return p.year+"-"+p.month+"-"+p.day;}
-  const dateLabel=value=>{if(!value)return "—";const [y,m,d]=String(value).slice(0,10).split("-").map(Number);if(!y||!m||!d)return "—";return new Intl.DateTimeFormat("th-TH",{timeZone:ZONE,day:"numeric",month:"short",year:"numeric"}).format(new Date(Date.UTC(y,m-1,d,12)));};
+  const dateLabel=value=>window.BirdLearningCore.formatThaiDate(value);
   const dateTimeLabel=value=>{if(!value)return "—";const d=new Date(value);return Number.isNaN(d.getTime())?"—":new Intl.DateTimeFormat("th-TH",{timeZone:ZONE,day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}).format(d);};
   const hhmm=value=>{if(!value)return "—";const d=new Date(value);return Number.isNaN(d.getTime())?"—":new Intl.DateTimeFormat("th-TH",{timeZone:ZONE,hour:"2-digit",minute:"2-digit"}).format(d);};
   const durationLabel=seconds=>{const mins=Math.max(0,Math.floor(Number(seconds||0)/60)),hours=Math.floor(mins/60);return hours?hours+" ชม. "+(mins%60)+" นาที":mins+" นาที";};
   const studentName=p=>p?.display_name||p?.email||"ไม่ระบุชื่อ";
   const isStaff=()=>["teacher","admin"].includes(profile?.role);
   const flash=(message,error=false)=>{state.message=message;state.messageError=error;draw();};
-  const cutoffUtc=date=>{const [y,m,d]=String(date).split("-").map(Number);return Date.UTC(y,m-1,d,12,0,0);};
+  const cutoffUtc=date=>window.BirdLearningCore.cutoffUtc(date);
 
   function parseCSV(text){
     const rows=[];let row=[],cell="",quoted=false;const source=String(text||"").replace(/^\uFEFF/,"");
@@ -320,8 +320,8 @@
     if(/^(?:[a-z]{1,5}[-/]?\d{1,5}|[a-z]{1,5}\s+\d{1,5})$/i.test(n))return {unidentifiable:true,identityReason:"ใช้รหัสแทนชื่อ"};
     return {unidentifiable:false,identityReason:""};
   }
-  function intervalOf(row){if(!row.join_at||!row.leave_at)return null;const start=new Date(row.join_at).getTime(),end=new Date(row.leave_at).getTime();if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start)return null;const clipped=Math.max(start,cutoffUtc(row.meeting_date));return end>clipped?[clipped,end]:null;}
-  function mergedSeconds(rows){const a=rows.map(intervalOf).filter(Boolean).sort((x,y)=>x[0]-y[0]);if(!a.length)return 0;let s=a[0][0],e=a[0][1],total=0;for(let i=1;i<a.length;i++){if(a[i][0]<=e)e=Math.max(e,a[i][1]);else{total+=e-s;s=a[i][0];e=a[i][1];}}total+=e-s;return Math.max(0,Math.floor(total/1000));}
+  function intervalOf(row){return window.BirdLearningCore.clipAttendanceInterval(row?.join_at,row?.leave_at,row?.meeting_date);}
+  function mergedSeconds(rows){return window.BirdLearningCore.mergeIntervalsSeconds((rows||[]).map(intervalOf).filter(Boolean));}
   function summarize(date){
     const rows=state.records.filter(r=>r.meeting_date===date),groups=new Map();
     rows.forEach(r=>{const identity=norm(r.student_name)||norm(r.student_email)||r.id;const k=r.user_id||"unmatched:"+String(r.import_id||"")+":"+identity;if(!groups.has(k))groups.set(k,{key:k,user_id:r.user_id||null,student_name:r.student_name,student_email:r.student_email,identity_verified:!!r.identity_verified,rows:[]});const group=groups.get(k);group.identity_verified=group.identity_verified||!!r.identity_verified;group.rows.push(r);});
@@ -802,8 +802,8 @@
     const file=state.homeworkSampleFile;
 
     if(!meetingDate){flash("กรุณาเลือกวันที่เรียนก่อนบันทึก",true);return;}
-    const parsedMeetingDate=new Date(meetingDate+"T00:00:00.000Z");
-    if(!Number.isFinite(parsedMeetingDate.getTime())||parsedMeetingDate.toISOString().slice(0,10)!==meetingDate){
+    const parsedMeetingDate=window.BirdLearningCore.parseISODate(meetingDate);
+    if(parsedMeetingDate===null){
       flash("วันที่เรียนไม่ถูกต้อง กรุณาเลือกวันที่ใหม่",true);
       return;
     }
