@@ -746,9 +746,34 @@ const escapeHTML=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<
 function toast(message){toastEl.textContent=message;toastEl.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>toastEl.classList.remove("show"),3200);}
 function percent(row){return row&&Number(row.max_score)>0?Math.max(0,Math.min(100,Math.round(Number(row.score)/Number(row.max_score)*100))):0;}
 function getRow(id,learnerId=user?.id){return progress.find(x=>x.lesson_id===id&&x.user_id===learnerId);}
-function overall(){return Math.min(100,Math.round(new Set(progress.map(x=>x.lesson_id)).size/TOTAL_COURSE_LESSONS*100));}
-function avgScore(){const rows=progress.filter(x=>Number(x.max_score)>0);if(!rows.length)return 0;const earned=rows.reduce((s,x)=>s+Number(x.score||0),0),max=rows.reduce((s,x)=>s+Number(x.max_score||0),0);return max?Math.round(earned/max*100):0;}
-function passedCount(){return progress.filter(x=>Number(x.max_score)>0&&Number(x.score)/Number(x.max_score)>=.8).length;}
+function homeDashboardMetrics(){
+ const sourceRows=Array.isArray(courseLessonRows)&&courseLessonRows.length?courseLessonRows:lessons;
+ const publishedLessons=sourceRows.filter(x=>x&&x.status==="published");
+ const publishedIds=new Set(publishedLessons.map(x=>x.id));
+ const chapterData=publishedLessons.map(x=>progressLessonData(x.id,user?.id));
+ const recordedLessons=chapterData.filter(x=>x.hasActivity||x.courseRow).length;
+ const passedLessons=chapterData.filter(x=>x.coursePercent!==null&&x.coursePercent>=80).length;
+ const courseRows=progress.filter(x=>x&&x.user_id===user?.id&&publishedIds.has(x.lesson_id)&&Number(x.max_score)>0&&Number.isFinite(Number(x.score)));
+ const earned=courseRows.reduce((n,x)=>n+Math.max(0,Number(x.score)||0),0);
+ const possible=courseRows.reduce((n,x)=>n+Math.max(0,Number(x.max_score)||0),0);
+ const averageScore=possible?Math.round(earned/possible*100):null;
+ const publishedNumbers=publishedLessons.map(x=>Number(x.lesson_number??x.number)).filter(Number.isFinite).sort((a,b)=>a-b);
+ const publishedNote=publishedNumbers.length
+   ?"บทที่ "+publishedNumbers.join(", ")+" เปิดให้นักเรียนเรียน"
+   :"ยังไม่มีบทเรียนที่เผยแพร่";
+ const total=publishedLessons.length;
+ return {
+  publishedLessons:total,
+  publishedNote,
+  recordedLessons,
+  passedLessons,
+  averageScore,
+  overall:total?Math.min(100,Math.round(recordedLessons/total*100)):0
+ };
+}
+function overall(){return homeDashboardMetrics().overall;}
+function avgScore(){const value=homeDashboardMetrics().averageScore;return value===null?"—":value;}
+function passedCount(){return homeDashboardMetrics().passedLessons;}
 function currentDate(){return new Intl.DateTimeFormat("th-TH",{day:"numeric",month:"long",year:"numeric"}).format(new Date());}
 function titleFor(id){const l=lessons.find(x=>x.id===id);return l?l.title:id;}
 function statCard(label,value,note,icon){return '<article class="stat"><div class="stat-label">'+label+'</div><div class="stat-value">'+value+'</div><div class="stat-note">'+note+'</div></article>';}
@@ -894,8 +919,15 @@ function studentHomeworkSection(selected="all",learnerId=null){
  }).join("")+'</div></section>';
 }
 function renderHome(){
- return '<section class="welcome"><div class="welcome-left"><div class="welcome-icon">🔔</div><div><h1>สวัสดี, '+escapeHTML(profile?.display_name||user.user_metadata?.display_name||user.email?.split("@")[0]||"ผู้เรียน")+'</h1><p>ยินดีต้อนรับกลับเข้าสู่ห้องเรียน · '+currentDate()+'</p></div></div><div class="progress-box"><div class="progress-head"><span>ความก้าวหน้าโดยรวม</span><strong>'+overall()+'%</strong></div><div class="progress-track"><div class="progress-fill" style="width:'+overall()+'%"></div></div></div></section>'+
- '<section class="stats">'+statCard("บทเรียนที่เปิดให้เรียน","2 บท","บทที่ 1–2 พร้อมเข้าเรียน","📚")+statCard("บทเรียนที่บันทึกผล",new Set(progress.map(x=>x.lesson_id)).size+" บท","ข้อมูลจากบัญชีสมาชิก","▤")+statCard("คะแนนเฉลี่ยสะสม",avgScore()+"%","คำนวณจากคะแนนที่บันทึก","★")+statCard("บทเรียนที่ผ่านเกณฑ์",passedCount()+" บท","คะแนนล่าสุดตั้งแต่ 80%","✓")+'</section>'+studentHomeworkSection("all")+
+ const metrics=homeDashboardMetrics();
+ const averageLabel=metrics.averageScore===null?"—":metrics.averageScore+"%";
+ return '<section class="welcome"><div class="welcome-left"><div class="welcome-icon">🔔</div><div><h1>สวัสดี, '+escapeHTML(profile?.display_name||user.user_metadata?.display_name||user.email?.split("@")[0]||"ผู้เรียน")+'</h1><p>ยินดีต้อนรับกลับเข้าสู่ห้องเรียน · '+currentDate()+'</p></div></div><div class="progress-box"><div class="progress-head"><span>ความก้าวหน้าโดยรวม</span><strong>'+metrics.overall+'%</strong></div><div class="progress-track"><div class="progress-fill" style="width:'+metrics.overall+'%"></div></div></div></section>'+
+ '<section class="stats">'+
+ statCard("บทเรียนที่เปิดให้เรียน",metrics.publishedLessons+" บท",metrics.publishedNote,"📚")+
+ statCard("บทเรียนที่บันทึกผล",metrics.recordedLessons+" บท","มีคะแนนหรือกิจกรรมในรายงานผลรายบุคคล","▤")+
+ statCard("คะแนนเฉลี่ยสะสม",averageLabel,"คะแนนบทเรียนที่เผยแพร่ ตามรายงานผลรายบุคคล","★")+
+ statCard("บทเรียนที่ผ่านเกณฑ์",metrics.passedLessons+" บท","คะแนนบทเรียนรายบุคคลตั้งแต่ 80% ต่อบท","✓")+
+ '</section>'+studentHomeworkSection("all")+
  '<div class="section-title"><div><h2>เมนูการเรียนรู้หลัก</h2><p>เลือกกิจกรรมที่ต้องการฝึกฝน</p></div></div>'+
  '<section class="quick-grid">'+
  '<button class="quick-card" data-view="lessons"><span class="quick-icon">📖</span><span><strong>เรียนบทเรียน</strong><small>Sentences & Role Play</small></span></button>'+
