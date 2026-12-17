@@ -136,8 +136,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       const [label,ipa,description,defaultSeq,defaultReadLabel] = entry;
       // Chapter 2 uses only first-tone audio examples and does not display IPA.
       const chapterTwoR = lessonNumber === 2 && label === "r";
-      const seq = chapterTwoR ? "re1" : defaultSeq;
-      const readLabel = chapterTwoR ? "rē" : defaultReadLabel;
+      const seq = chapterTwoR ? "ri1" : defaultSeq;
+      const readLabel = chapterTwoR ? "rī" : defaultReadLabel;
       return '<article class="sound-chip phonetic-audio-card">'+
         '<div class="sound-symbol">'+esc(label)+'</div>'+
         (lessonNumber === 2 ? '' : '<div class="pinyin" style="font-size:1.08rem;font-weight:700;margin:.25rem 0">'+esc(ipa)+'</div>')+
@@ -162,7 +162,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     const allInitialKeys = Object.keys(initialCatalog);
     const allFinalKeys = Object.keys(finalCatalog);
     const chapterInitialNote = lessonNumber === 2
-      ? 'ปุ่มเสียงใช้ตัวอย่างพยางค์วรรณยุกต์ที่ 1 (เสียงสูงระดับ) จากไฟล์บันทึกเสียงมนุษย์จริง Audio-CMN (CC BY-SA 4.0) · พยัญชนะ r ใช้ตัวอย่าง rē ซึ่งเป็นเสียงวรรณยุกต์ที่ 1'
+      ? 'ปุ่มเสียงใช้ตัวอย่างพยางค์วรรณยุกต์ที่ 1 (เสียงสูงระดับ) จากไฟล์บันทึกเสียงมนุษย์จริง Audio-CMN (CC BY-SA 4.0) · พยัญชนะ r ใช้ตัวอย่าง rī ซึ่งเป็นเสียงวรรณยุกต์ที่ 1'
       : 'IPA แสดงตำแหน่งและลักษณะเสียงจริง ปุ่มเสียงเล่นเสียงอ่านมาตรฐานแบบ 呼读音 จากไฟล์บันทึกเสียงมนุษย์จริง Audio-CMN (CC BY-SA 4.0)'+(chapterSet.initials.includes("r") ? ' · พยัญชนะ r ใช้เสียง 4 (rì) เนื่องจากพินอินไม่มีพยางค์ ri1 มาตรฐาน' : '');
     const chapterInitialsHtml = chapterSet.initials.length
       ? '<div class="phonetic-audio-group"><h3>声母 · Initials · พยัญชนะต้น</h3><div class="sound-grid phonetic-audio-grid">'+renderInitialCards(chapterSet.initials)+'</div><p class="sound-note">'+chapterInitialNote+'</p></div>'
