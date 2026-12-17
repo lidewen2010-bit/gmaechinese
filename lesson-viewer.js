@@ -806,8 +806,15 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     root.querySelectorAll("[data-assessment-entry]").forEach(link=>link.addEventListener("click",()=>{try{localStorage.setItem(visitKey,new Date().toISOString());}catch{}}));
     const alreadyConfirmed=window.BirdActivityStore?await window.BirdActivityStore.list("lesson_completion",row.id).then(rows=>rows.length>0).catch(()=>false):false;
     const hasVisited=!!localStorage.getItem(visitKey);
-    if(alreadyConfirmed){confirmButton.disabled=true;confirmButton.textContent="ยืนยันแล้ว ✓";completionStatus.textContent="บันทึกการยืนยันเรียนบทนี้แล้ว";}
-    else if(!hasVisited){confirmButton.disabled=true;completionStatus.textContent="กรุณาเข้าไปที่แบบทดสอบท้ายบทก่อน แล้วกลับมากดยืนยัน";}
+    const refreshCompletionControl=()=>{
+      if(alreadyConfirmed){confirmButton.disabled=true;confirmButton.textContent="ยืนยันแล้ว ✓";completionStatus.textContent="บันทึกการยืนยันเรียนบทนี้แล้ว";return;}
+      const visited=!!localStorage.getItem(visitKey);
+      confirmButton.disabled=!visited;
+      completionStatus.textContent=visited?"เข้าไปที่แบบทดสอบท้ายบทแล้ว สามารถกดยืนยันการเรียนได้":"กรุณาเข้าไปที่แบบทดสอบท้ายบทก่อน แล้วกลับมากดยืนยัน";
+    };
+    refreshCompletionControl();
+    window.addEventListener("pageshow",refreshCompletionControl);
+    window.addEventListener("focus",refreshCompletionControl);
     confirmButton?.addEventListener("click",async()=>{
       if(!localStorage.getItem(visitKey)){completionStatus.textContent="ยังไม่ได้เข้าไปเรียนรู้ในหน้าแบบทดสอบท้ายบท";return;}
       confirmButton.disabled=true;completionStatus.textContent="กำลังบันทึกผลการเรียน…";
