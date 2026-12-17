@@ -42,9 +42,17 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
   function renderPinyinBasics() {
     const initials = [
-      ["b","initial-b","bō"],["p","initial-p","pō"],["m","initial-m","mō"],["f","initial-f","fēi"],
-      ["d","initial-d","dā"],["t","initial-t","tī"],["n","initial-n","nī"],["l","initial-l","lā"],
-      ["g","initial-g","gē"],["k","initial-k","kē"],["h","initial-h","hē"]
+      ["b","[p]","เสียงกัก ไม่พ่นลม"],
+      ["p","[pʰ]","เสียงกัก พ่นลม"],
+      ["m","[m]","เสียงนาสิก ริมฝีปาก"],
+      ["f","[f]","เสียงเสียดแทรก ริมฝีปากกับฟัน"],
+      ["d","[t]","เสียงกัก ไม่พ่นลม"],
+      ["t","[tʰ]","เสียงกัก พ่นลม"],
+      ["n","[n]","เสียงนาสิก ปุ่มเหงือก"],
+      ["l","[l]","เสียงข้างลิ้น"],
+      ["g","[k]","เสียงกัก ไม่พ่นลม"],
+      ["k","[kʰ]","เสียงกัก พ่นลม"],
+      ["h","[x]","เสียงเสียดแทรก เพดานอ่อน"]
     ];
     const finals = [
       ["a","final-a","ā"],["o","final-o","ō"],["e","final-e","ē"],["i","final-i","ī"],["u","final-u","ū"],["ü","final-umlaut-u","ǖ"],
@@ -52,16 +60,24 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       ["en","final-en","ēn"],["ie","final-ie","iē"],["uo","final-uo","uō"],
       ["an","final-an","ān"],["ang","final-ang","āng"],["ing","final-ing","īng"],["iou (iu)","final-iou","iōu"]
     ];
-    const cards=(items)=>items.map(([label,key,syllable])=>
+    const initialCards=initials.map(([label,ipa,description])=>
+      '<article class="sound-chip phonetic-audio-card">'+
+        '<div class="sound-symbol">'+label+'</div>'+
+        '<div class="pinyin" style="font-size:1.08rem;font-weight:700;margin:.25rem 0">'+ipa+'</div>'+
+        '<div class="meaning" style="font-size:.88rem;text-align:center">'+description+'</div>'+
+        '<button class="sound-mini" type="button" disabled aria-disabled="true" title="รอไฟล์เสียงพยัญชนะเดี่ยวที่ตรวจสอบแหล่งที่มาแล้ว">เสียงบันทึกอยู่ระหว่างจัดหา</button>'+
+      '</article>'
+    ).join("");
+    const finalCards=finals.map(([label,key,syllable])=>
       '<article class="sound-chip phonetic-audio-card">'+
         '<div class="sound-symbol">'+label+'</div>'+
         '<button class="sound-mini" type="button" aria-label="ฟังเสียง '+syllable+'" data-audio-key="'+key+'">🔊 ฟังเสียง '+syllable+'</button>'+
       '</article>'
     ).join("");
-    return '<p class="sound-intro">ฝึกเสียงพยัญชนะต้นโดยใช้พยางค์ภาษาจีนกลางที่ออกเสียงได้จริงเป็นตัวช่วยฟัง เสียงตัวอย่างเลือกวรรณยุกต์ที่ 1 และไม่แสดงอักษรจีนบนหน้าจอ</p>'+
-      '<div class="phonetic-audio-group"><h3>声母 · Initials · พยัญชนะต้น</h3><div class="sound-grid phonetic-audio-grid">'+cards(initials)+'</div></div>'+
-      '<div class="phonetic-audio-group"><h3>韵母 · Finals · สระและสระผสม</h3><div class="sound-grid phonetic-audio-grid">'+cards(finals)+'</div></div>'+
-      '<p class="sound-note" data-audio-status aria-live="polite">กดปุ่มเพื่อฟังเสียงตัวอย่างพินอินภาษาจีนกลาง เสียงที่ 1</p>';
+    return '<p class="sound-intro">ฝึกพินอินตามหลักสัทศาสตร์ แสดง IPA ของพยัญชนะต้นโดยไม่เติมสระ เสียงกัก b/p, d/t, g/k เป็นเสียงสั้นตามธรรมชาติ ส่วนสระและสระผสมใช้เสียงวรรณยุกต์ที่ 1</p>'+
+      '<div class="phonetic-audio-group"><h3>声母 · Initials · พยัญชนะต้น</h3><div class="sound-grid phonetic-audio-grid">'+initialCards+'</div><p class="sound-note">IPA แสดงตำแหน่งและลักษณะเสียงจริง ปุ่มเสียงยังไม่เปิดจนกว่าจะมีไฟล์บันทึกพยัญชนะเดี่ยวจากผู้พูดที่ตรวจสอบได้ เพื่อไม่ใช้เสียง TTS หรือเสียงที่เติมสระแทน</p></div>'+
+      '<div class="phonetic-audio-group"><h3>韵母 · Finals · สระและสระผสม</h3><div class="sound-grid phonetic-audio-grid">'+finalCards+'</div></div>'+
+      '<p class="sound-note" data-audio-status aria-live="polite">เสียงสระตัวอย่างใช้วรรณยุกต์ที่ 1</p>';
   }
 
   function wordCard(item, label, extraClass) {
