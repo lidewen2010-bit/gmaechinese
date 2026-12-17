@@ -335,6 +335,35 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
         }).join("")+'</div>'
       : '<div class="empty-note">ยังไม่มีแบบทดสอบของบทนี้</div>';
 
+    // Book-based phonetic drills are stored in learning.exercises for each lesson.
+    // Render only source-backed content; no synthetic questions or unverified audio.
+    const exerciseSections = Array.isArray(L.exercises?.sections) ? L.exercises.sections : [];
+    const renderPracticeItem = item =>
+      '<article class="phonetic-practice-card">'+
+        '<div class="phonetic-practice-pinyin">'+esc(item.pinyin || "")+'</div>'+
+        '<div class="phonetic-practice-hanzi" lang="zh">'+esc(item.hanzi || "")+'</div>'+
+      '</article>';
+    const bookExerciseHtml = exerciseSections.length
+      ? exerciseSections.map(section=>{
+          const heading = '<h4>'+esc(section.titleZh || "")+
+            (section.titleEn ? ' · '+esc(section.titleEn) : "")+
+            (section.titleTh ? ' | '+esc(section.titleTh) : "")+'</h4>';
+          if (Array.isArray(section.pairs)) {
+            return '<div class="phonetic-exercise-section">'+heading+
+              '<div class="phonetic-pair-grid">'+section.pairs.map(pair=>
+                '<article class="phonetic-pair">'+
+                  '<div class="phonetic-pair-label">'+esc(pair.contrast || "")+'</div>'+
+                  '<div class="phonetic-pair-items">'+(Array.isArray(pair.items)?pair.items:[]).map(renderPracticeItem).join("")+'</div>'+
+                '</article>'
+              ).join("")+'</div></div>';
+          }
+          const items = Array.isArray(section.items) ? section.items : [];
+          return '<div class="phonetic-exercise-section">'+heading+
+            (section.note ? '<p class="sub">'+esc(section.note)+'</p>' : '')+
+            '<div class="phonetic-practice-grid">'+items.map(renderPracticeItem).join("")+'</div></div>';
+        }).join("")
+      : '<div class="empty-note">ยังไม่มีแบบฝึกหัดจากหนังสือของบทนี้</div>';
+
     const goalHtml = goals.length
       ? '<ul class="goals">'+goals.map(item=>'<li>'+esc(item)+'</li>').join("")+'</ul>'
       : '<div class="empty-note">ยังไม่ได้ระบุเป้าหมายการเรียนรู้</div>';
@@ -375,9 +404,9 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       '<section class="panel lesson-topic" id="phonetics"><h2>5 · PINYIN | สัทศาสตร์</h2>'+phonHtml+'</section>'+
       (notes.length?'<section class="panel lesson-notes" id="lesson-notes"><h2>📝 ข้อควรจำ</h2>'+notesHtml+'</section>':'')+
       '<section class="panel lesson-topic" id="exercises"><h2>六 · 练习 Exercises | แบบฝึกหัด</h2>'+
-        '<p class="sub">แบบฝึกหัดและกิจกรรมสำหรับทบทวนบทนี้</p>'+
+        '<p class="sub">แบบฝึกหัดจากหนังสือเรียน ตามลำดับต้นฉบับ</p>'+
+        '<div class="book-exercise"><h3>语音练习 · Phonetic drills | แบบฝึกเสียง</h3>'+bookExerciseHtml+'</div>'+
         '<div class="book-exercise"><h3>แบบทดสอบท้ายบท · Chapter assessment</h3>'+categoryHtml+'</div>'+
-
       '</section>'+
       '<section class="panel lesson-topic" id="topic-writing"><h2>✍️ ฝึกเขียนอักษรจีนด้วยมือ</h2>'+
         '<p class="sub">ใช้นิ้วมือ เมาส์ หรือปากกาสัมผัสเขียนอักษรบนกระดาน แล้วล้างเพื่อฝึกใหม่ได้</p>'+
