@@ -75,10 +75,10 @@
   function speak(text,button){
     const phrase=(text||"").trim();
     if(!phrase) return;
-    // The fallback is intentionally restricted to Chinese characters so that
-    // Pinyin is not misread as English alphabet names by a speech engine.
+    // Pinyin drill buttons pass a hidden Hanzi syllable to Mandarin TTS.
+    // The page displays only Latin Pinyin; the Chinese character is audio-only.
     if(!/[\u3400-\u9fff]/.test(phrase)){
-      showToast("เสียงฝึกพินอินต้องใช้เสียงตัวอย่างภาษาจีน ไม่อ่านพินอินเป็นชื่ออักษรอังกฤษ");
+      showToast("ไม่พบคำตัวอย่างเสียงภาษาจีนสำหรับรายการนี้");
       return;
     }
     if(!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)){
@@ -109,7 +109,7 @@
       showToast("ไม่สามารถเริ่มเสียงอ่านภาษาจีนได้");
     }
   }
-  const AUDIO_KEYS={"initial-b":"bō","initial-p":"pō","initial-m":"mō","initial-f":"fō","initial-d":"dē","initial-t":"tē","initial-n":"nē","initial-l":"lē","initial-g":"gē","initial-k":"kē","initial-h":"hē","final-a":"ā","final-o":"ō","final-e":"ē","final-i":"ī","final-u":"ū","final-umlaut-u":"ǖ","final-ai":"āi","final-ei":"ēi","final-ao":"āo","final-ou":"ōu","final-en":"ēn","final-ie":"iē","final-uo":"uō","final-an":"ān","final-ang":"āng","final-ing":"īng","final-iou":"iōu","initial-j":"jī","initial-q":"qī","initial-x":"xī","initial-z":"zī","initial-c":"cī","initial-s":"sī","initial-zh":"zhī","initial-ch":"chī","initial-sh":"shī","initial-r":"rī","final-eng":"ēng","final-ong":"ōng","final-ia":"iā","final-iao":"iāo","final-ian":"iān","final-in":"īn","final-iang":"iāng","final-iong":"iōng","final-apical-i-1":"zī","final-apical-i-2":"zhī","final-er":"ēr"};
+  const AUDIO_KEYS={"initial-b":"波","initial-p":"坡","initial-m":"摸","initial-f":"飞","initial-d":"搭","initial-t":"梯","initial-n":"妮","initial-l":"拉","initial-g":"哥","initial-k":"科","initial-h":"喝","final-a":"啊","final-o":"哦","final-e":"婀","final-i":"衣","final-u":"乌","final-umlaut-u":"迂","final-ai":"哀","final-ei":"诶","final-ao":"凹","final-ou":"欧","final-en":"恩","final-ie":"耶","final-uo":"窝","final-an":"安","final-ang":"肮","final-ing":"英","final-iou":"优"};
   function handleClick(event){
     const button=event.target.closest("[data-audio-key],[data-say],[data-audio-src]");
     if(!button) return;
