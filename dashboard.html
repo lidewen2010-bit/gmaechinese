@@ -1267,8 +1267,8 @@ function renderProgress(){
  const reportableLessons=lessons.filter(l=>l.status==="published");
  const requestedSelection=progressFilter||"all";
  const selected=(requestedSelection==="all"||reportableLessons.some(l=>l.id===requestedSelection))?requestedSelection:"all";
- const learnerId=staffView?(progressStudentId||studentProfiles[0]?.id||""):user.id;
- const learnerProfile=staffView?studentProfiles.find(x=>x.id===learnerId):profile;
+ const learnerId=staffView?(progressStudentId||user.id):user.id;
+ const learnerProfile=staffView?(learnerId===user.id?profile:studentProfiles.find(x=>x.id===learnerId)):profile;
  const reportableLessonIds=new Set(reportableLessons.map(l=>l.id));
  const chapterData=reportableLessons.filter(l=>selected==="all"||l.id===selected).map(l=>progressLessonData(l.id,learnerId));
  const allTestRows=chapterData.flatMap(x=>x.testRows);
@@ -1352,7 +1352,8 @@ function renderProgress(){
  const reportEmail=escapeHTML(learnerProfile?.email||"");
  const reportAccountId=escapeHTML(learnerId||"ยังไม่มีรหัสบัญชี");
  const filterLabel=selected==="all"?"แสดงข้อมูลทุกบทที่มีในระบบ":"กำลังแสดงข้อมูลเฉพาะบทที่เลือก";
- const learnerFilter=staffView?'<label for="progressStudentFilter">เลือกนักเรียน<select id="progressStudentFilter">'+studentProfiles.map(p=>'<option value="'+escapeHTML(p.id)+'" '+(p.id===learnerId?"selected":"")+'>'+escapeHTML(p.display_name||p.email||"ผู้เรียน")+(p.email?" · "+escapeHTML(p.email):"")+'</option>').join("")+'</select></label>':"";
+ const learnerOptions=staffView?[(profile?.id===user.id?profile:null),...studentProfiles.filter(p=>p.id!==user.id)].filter(Boolean):[];
+ const learnerFilter=staffView?'<label for="progressStudentFilter">เลือกผู้เรียน<select id="progressStudentFilter">'+learnerOptions.map(p=>'<option value="'+escapeHTML(p.id)+'" '+(p.id===learnerId?"selected":"")+'>'+(p.id===user.id?"บัญชีของฉัน · ":"")+escapeHTML(p.display_name||p.email||"ผู้เรียน")+(p.email?" · "+escapeHTML(p.email):"")+(p.role==="admin"?" (ผู้ดูแลระบบ)":p.role==="teacher"?" (ครู)":"")+'</option>').join("")+'</select></label>':"";
  const classOverview=staffView?renderClassOverview():"";
  const linkableZoom=attendanceRecords.filter(x=>!x.user_id).length;
  const linkableHomework=homeworkItems.filter(x=>!x.user_id).length;
