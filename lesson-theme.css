@@ -159,3 +159,21 @@
 .extension-practice-item .pinyin{display:block;margin-top:4px}
 .extension-practice-item .sound{margin-top:8px}
 .section3-audio{margin:0;flex-shrink:0}
+
+
+/* Chapter 3 guided substitution examples */
+.guided-substitution-card{border:1px solid var(--line);border-radius:15px;padding:15px;margin:12px 0;background:#fbfefd}
+.guided-substitution-heading{font-weight:850;color:var(--teal);margin-bottom:9px}
+.guided-substitution-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:9px 0}
+.guided-substitution-label{font-weight:850;color:var(--muted);min-width:26px}
+.guided-substitution-hanzi{font-size:20px;font-weight:800;color:var(--ink)}
+.substitution-highlight{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px;text-decoration-color:var(--teal)}
+.guided-substitution-pinyin{color:var(--teal);font-size:14px;font-weight:650;margin:0 0 8px 36px}
+.guided-substitution-audio{margin-left:auto;flex-shrink:0}
+.guided-substitution-instruction{margin:12px 0;padding:10px 12px;border-radius:10px;background:#f0f7f4;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.guided-substitution-instruction strong{font-size:18px;color:var(--teal)}
+.guided-substitution-results{display:grid;gap:8px;margin-top:10px}
+.guided-substitution-result{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:white}
+.guided-substitution-result .guided-substitution-pinyin{grid-column:1;margin:0;font-size:13px}
+.guided-substitution-result .guided-substitution-audio{grid-column:2;grid-row:1 / span 2}
+@media(max-width:520px){.guided-substitution-line{align-items:flex-start}.guided-substitution-line .guided-substitution-audio{margin-left:0}.guided-substitution-result{grid-template-columns:minmax(0,1fr)}.guided-substitution-result .guided-substitution-audio{grid-column:1;grid-row:auto;margin-left:0}.guided-substitution-result .guided-substitution-pinyin{grid-column:1}}
