@@ -40,73 +40,6 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
   };
   const dash = value => String(value || "").replace(/\s+/g, " ").trim();
 
-  // Shared Pinyin sound library for every lesson.
-  // Use pinned Audio-CMN native Mandarin 64k syllable recordings.
-  // Play a standard syllable that demonstrates each initial/final; never print
-  // the sample syllable or Chinese character on the Pinyin-only card.
-  // Verified native Mandarin recordings from Audio-CMN 64k syllable library.
-  // Each audio file is a complete natural syllable used to demonstrate the unit.
-  // The sample syllable is never printed in the phonetics card.
-  const INITIAL_AUDIO = {
-    b:{audio:"ba1"}, p:{audio:"pa1"}, m:{audio:"ma1"}, f:{audio:"fa1"},
-    d:{audio:"da1"}, t:{audio:"ta1"}, n:{audio:"na1"}, l:{audio:"la1"},
-    g:{audio:"ge1"}, k:{audio:"ke1"}, h:{audio:"he1"}, j:{audio:"ji1"},
-    q:{audio:"qi1"}, x:{audio:"xi1"}, z:{audio:"zi1"}, c:{audio:"ci1"},
-    s:{audio:"si1"}, zh:{audio:"zhi1"}, ch:{audio:"chi1"}, sh:{audio:"shi1"},
-    // The natural Mandarin reference for r in this library is ri4.
-    r:{audio:"ri4"}
-  };
-  const FINAL_AUDIO = {
-    a:{audio:"a1"}, o:{audio:"o1"}, e:{audio:"e1"},
-    i:{audio:"yi1"}, u:{audio:"wu1"}, ü:{audio:"yu1"},
-    ai:{audio:"ai1"}, ei:{audio:"ei1"}, ao:{audio:"ao1"}, ou:{audio:"ou1"},
-    an:{audio:"an1"}, en:{audio:"en1"}, ang:{audio:"ang1"}, eng:{audio:"eng1"},
-    ing:{audio:"ying1"}, iou:{audio:"you1"}, ong:{audio:"dong1"},
-    ia:{audio:"ya1"}, iao:{audio:"yao1"}, ie:{audio:"ye1"},
-    ian:{audio:"yan1"}, in:{audio:"yin1"}, iang:{audio:"yang1"}, iong:{audio:"yong1"},
-    "-i":{audio:"zi1,ci1,si1,zhi1,chi1,shi1,ri4"},
-    er:{audio:"er1"},
-    ua:{audio:"wa1"}, uo:{audio:"wo1"}, uai:{audio:"wai1"}, uei:{audio:"wei1"},
-    uan:{audio:"wan1"}, uen:{audio:"wen1"}, uang:{audio:"wang1"}, ueng:{audio:"weng1"},
-    üe:{audio:"yue1"}, üan:{audio:"yuan1"}, ün:{audio:"yun1"}
-  };
-  const DEFAULT_INITIALS = ["b","p","m","f","d","t","n","l","g","k","h","j","q","x","zh","ch","sh","r","z","c","s"];
-  const DEFAULT_FINALS = ["a","o","e","i","u","ü","ai","ei","ao","ou","an","en","ang","eng","ing","iou","ong","ia","iao","ie","ian","in","iang","iong","-i","er","ua","uo","uai","uei","uan","uen","uang","ueng","üe","üan","ün"];
-
-  function hasPinyinToken(source, token) {
-    const tokens=source.match(/-i|[a-zü]+/gi)||[];
-    return tokens.some(value=>value.toLowerCase()===token);
-  }
-
-  function phoneticInventory(phonText, lessonNumber) {
-    const source=String(phonText||"").toLowerCase()
-      .replace(/[，、；;]/g," ")
-      .replace(/[（]/g,"(").replace(/[）]/g,")");
-    if(!source.trim()) return {initials:DEFAULT_INITIALS.slice(),finals:DEFAULT_FINALS.slice(),isReview:true};
-
-    let initials=Object.keys(INITIAL_AUDIO)
-      .filter(token=>hasPinyinToken(source,token))
-      .sort((a,b)=>b.length-a.length);
-    const finalsMatch=source.match(/(?:สระ|韵母)[^:：]*[:：]\s*([\s\S]+)/i);
-    const finalSource=finalsMatch?finalsMatch[1]:source;
-    let finals=Object.keys(FINAL_AUDIO)
-      .filter(token=>hasPinyinToken(finalSource,token))
-      .sort((a,b)=>b.length-a.length);
-
-    if(!initials.length) initials=DEFAULT_INITIALS.slice();
-    if(!finals.length) finals=DEFAULT_FINALS.slice();
-
-    return {initials,finals,isReview:false};
-  }
-
-  function phoneticCard(label, item) {
-    if(!item) return '<article class="sound-chip phonetic-audio-card unavailable"><div class="sound-symbol">'+esc(label)+'</div></article>';
-    return '<article class="sound-chip phonetic-audio-card">'+
-      '<div class="sound-symbol pinyin-only">'+esc(label)+'</div>'+
-      '<button class="sound-mini" type="button" aria-label="ฟังเสียงบันทึกตัวอย่างของ '+esc(label)+'" data-audio-seq="'+esc(item.audio)+'">🔊 ฟังเสียง</button>'+
-      '</article>';
-  }
-
   function renderPhonetics(sections) {
     const groups = Array.isArray(sections) ? sections : [];
     if (!groups.length) return '<p class="sound-intro">ยังไม่มีข้อมูลแบบฝึกออกเสียงจากต้นฉบับสำหรับบทนี้</p>';
@@ -190,7 +123,6 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     const extensions = Array.isArray(L.ext) ? L.ext : [];
     const extensionGroups = Array.isArray(L.extension_dialogues) ? L.extension_dialogues : [];
     const notes = Array.isArray(L.notes) ? L.notes : [];
-    const drills = Array.isArray(L.drills) ? L.drills : [];
     const lessonNumber = Number(row.lesson_number) || 1;
     const sentenceStart = Number(L.sentence_start) || (lessonNumber - 1) * 4 + 1;
     const sentenceEnd = sentenceStart + Math.max(0, sentences.length - 1);
@@ -277,12 +209,6 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       ? '<div class="hint-box"><b>ข้อควรจำ</b><ul>'+notes.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></div>'
       : '';
 
-    const drillHtml = drills.length
-      ? '<div class="book-exercise"><h3>语音练习 · Phonetic drills · ฝึกออกเสียง</h3><div class="drill-list">'+
-          drills.map((phrase,index)=>'<div class="drill-row"><div class="drill-text"><b>'+String(index+1)+'. '+esc(phrase)+'</b><small>ฝึกฟังและอ่านออกเสียง</small></div><button class="sound-mini" type="button" data-say="'+esc(phrase)+'">🔊 ฟังเสียง</button></div>').join("")+
-        '</div></div>'
-      : '';
-
     const testLabels = {
       vocabulary:["คำศัพท์","Vocabulary"],
       sentences:["ประโยค","Sentences"],
@@ -340,7 +266,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       '<section class="panel lesson-topic" id="exercises"><h2>六 · 练习 Exercises | แบบฝึกหัด</h2>'+
         '<p class="sub">แบบฝึกหัดและกิจกรรมสำหรับทบทวนบทนี้</p>'+
         '<div class="book-exercise"><h3>แบบทดสอบท้ายบท · Chapter assessment</h3>'+categoryHtml+'</div>'+
-        drillHtml+
+
       '</section>'+
       '<section class="panel lesson-topic" id="topic-writing"><h2>✍️ ฝึกเขียนอักษรจีนด้วยมือ</h2>'+
         '<p class="sub">ใช้นิ้วมือ เมาส์ หรือปากกาสัมผัสเขียนอักษรบนกระดาน แล้วล้างเพื่อฝึกใหม่ได้</p>'+
