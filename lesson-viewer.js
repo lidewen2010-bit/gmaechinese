@@ -192,6 +192,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     const goals = Array.isArray(L.goals) ? L.goals : [];
     const subs = Array.isArray(L.sub) ? L.sub : [];
     const extensions = Array.isArray(L.ext) ? L.ext : [];
+    const extensionGroups = Array.isArray(L.extension_dialogues) ? L.extension_dialogues : [];
     const notes = Array.isArray(L.notes) ? L.notes : [];
     const drills = Array.isArray(L.drills) ? L.drills : [];
     const lessonNumber = Number(row.lesson_number) || 1;
@@ -254,6 +255,13 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
             '<button class="sound" type="button" data-say="'+esc(x.h)+'">🔊 ฟังเสียง</button></div>';
         }).join("")
       : '<div class="empty-note">ยังไม่มีประโยคขยายในบทนี้</div>';
+
+    const extensionDialogueHtml = extensionGroups.length === 2 && extensionGroups.every(group=>Array.isArray(group) && group.length >= 2)
+      ? extensionGroups.map((group,index)=>'<article class="dialogue extension-dialogue">'+
+          '<h3>บทสนทนาขยายชุดที่ '+(index+1)+'</h3>'+
+          group.map(dialogueLine).join("")+
+        '</article>').join("")
+      : '<div class="empty-note">บทนี้ยังจัดเตรียมบทสนทนา Extension ไม่ครบ 2 ชุด กรุณาให้ครูเพิ่มข้อมูลชุดที่ 1 และชุดที่ 2</div>';
 
     const vocabHtml = vocabWords.length
       ? vocabWords.map((item,index)=>wordCard(item,"คำศัพท์ "+(index+1))).join("")
@@ -328,7 +336,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
         '<p class="sub">อ่านตามบทบาท ฟังเสียง และฝึกถาม–ตอบกับเพื่อนหรือครู</p>'+dialogueHtml+'</section>'+
       '<section class="panel lesson-topic" id="topic-substitution"><h2>三 · 替换与扩展 | การแทนคำและขยายประโยค</h2>'+
         '<h3>替换 Substitution · การแทนคำ</h3>'+substitutionHtml+
-        '<h3>扩展 Extension · การขยายประโยค</h3>'+extensionHtml+'</section>'+
+        '<h3>扩展 Extension · การขยายประโยค</h3>'+extensionDialogueHtml+
+        (extensions.length ? '<h3>ประโยคขยายเพิ่มเติม</h3>'+extensionHtml : '')+'</section>'+
       '<section class="panel lesson-topic" id="topic-vocabulary"><h2>四 · 生词 New Words | คำศัพท์ใหม่</h2>'+
         '<p class="sub">แตะฟังเสียงเพื่อฝึกออกเสียงคำศัพท์ในบทนี้</p><div class="grid">'+vocabHtml+'</div>'+nameHtml+'</section>'+
       '<section class="panel lesson-topic" id="phonetics"><h2>5 · PINYIN | สัทศาสตร์</h2>'+phonHtml+'</section>'+
