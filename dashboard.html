@@ -721,7 +721,7 @@ footer{text-align:center;color:#8a9992;font-size:10px;padding:22px}
 <footer>BIRD CHINESE CLASS AI THAILAND · 学中文 · 快乐学习</footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="chinese-audio.js?v=20261217-finals-only-4"></script>
+<script src="chinese-audio.js?v=20261217-unified-1"></script>
 <script src="course-lessons.js?v=20261216-2"></script>
 <script src="student-activity.js?v=20261216-central-2"></script>
 <script src="games.js?v=20261216-central-5"></script>
@@ -755,11 +755,12 @@ function statCard(label,value,note,icon){return '<article class="stat"><div clas
 function lessonCards(){
  return '<div class="lesson-grid">'+lessons.map(l=>{
   const row=getRow(l.id),score=row?percent(row):0;
-  return '<article class="lesson-card"><div class="lesson-top"><span class="lesson-tag">LESSON '+l.number+(l.status==="published"?"":" · DRAFT")+'</span><span class="lesson-progress">ความก้าวหน้า '+score+'%</span></div><h3 lang="zh">'+l.title+'</h3><div class="lesson-pinyin">'+l.pinyin+' · '+l.en+'</div><p class="lesson-desc">'+l.description+'</p><div class="lesson-result">'+(row?'ผลล่าสุด '+escapeHTML(row.score)+'/'+escapeHTML(row.max_score)+' คะแนน':'ยังไม่มีผลการเรียนที่บันทึก')+'</div><a class="lesson-link" href="'+l.url+'">เข้าเรียนบทที่ '+Number(l.number)+' →</a></article>';
+  const safeLessonUrl=(/^([a-zA-Z0-9._/-]+(\?[^\s"']*)?|https?:\/\/[^\s"']+)$/.test(String(l.url||"")))?escapeHTML(l.url):"#";
+  return '<article class="lesson-card"><div class="lesson-top"><span class="lesson-tag">LESSON '+escapeHTML(l.number)+(l.status==="published"?"":" · DRAFT")+'</span><span class="lesson-progress">ความก้าวหน้า '+escapeHTML(score)+'%</span></div><h3 lang="zh">'+escapeHTML(l.title)+'</h3><div class="lesson-pinyin">'+escapeHTML(l.pinyin)+' · '+escapeHTML(l.en)+'</div><p class="lesson-desc">'+escapeHTML(l.description)+'</p><div class="lesson-result">'+(row?'ผลล่าสุด '+escapeHTML(row.score)+'/'+escapeHTML(row.max_score)+' คะแนน':'ยังไม่มีผลการเรียนที่บันทึก')+'</div><a class="lesson-link" href="'+safeLessonUrl+'">เข้าเรียนบทที่ '+Number(l.number)+' →</a></article>';
  }).join("")+'</div>';
 }
 function replayCards(){
- return '<div class="replay-grid">'+lessons.filter(l=>l.video).map(l=>'<article class="replay-card"><div class="replay-media" data-video-id="'+l.video+'"><img loading="lazy" src="https://img.youtube.com/vi/'+l.video+'/hqdefault.jpg" alt="วิดีโอทบทวนบทที่ '+l.number+'"><button class="play-btn" type="button" data-play-video aria-label="เล่นวิดีโอบทที่ '+l.number+'">▶</button></div><div class="replay-info"><span class="replay-badge">บทที่ '+Number(l.number)+' · '+l.date+'</span><h3 lang="zh">'+l.title+' · '+l.en+'</h3><p>'+l.description+'</p><a href="https://youtu.be/'+l.video+'" target="_blank" rel="noopener">เปิดบน YouTube ↗</a></div></article>').join("")+'</div>';
+ return '<div class="replay-grid">'+lessons.filter(l=>l.video).map(l=>{const vid=encodeURIComponent(String(l.video||""));return '<article class="replay-card"><div class="replay-media" data-video-id="'+escapeHTML(l.video)+'"><img loading="lazy" src="https://img.youtube.com/vi/'+vid+'/hqdefault.jpg" alt="วิดีโอทบทวนบทที่ '+escapeHTML(l.number)+'"><button class="play-btn" type="button" data-play-video aria-label="เล่นวิดีโอบทที่ '+escapeHTML(l.number)+'">▶</button></div><div class="replay-info"><span class="replay-badge">บทที่ '+Number(l.number)+' · '+escapeHTML(l.date)+'</span><h3 lang="zh">'+escapeHTML(l.title)+' · '+escapeHTML(l.en)+'</h3><p>'+escapeHTML(l.description)+'</p><a href="https://youtu.be/'+vid+'" target="_blank" rel="noopener">เปิดบน YouTube ↗</a></div></article>';}).join("")+'</div>';
 }
 function attachVideoButtons(){
  root.querySelectorAll("[data-play-video]").forEach(button=>button.addEventListener("click",()=>{
@@ -1119,7 +1120,7 @@ function renderProgress(){
  ];
  const metricIcons=["▣","🏆","▥","★","▦"];
  const metricHtml=metricCards.map((x,i)=>'<article class="learning-metric-card tone-'+i+'"><span class="learning-metric-icon" aria-hidden="true">'+metricIcons[i]+'</span><div class="learning-metric-copy"><small>'+x[0]+'</small><strong>'+x[1]+'</strong><span>'+x[2]+'</span></div></article>').join("");
- const filterOptions='<option value="all" '+(selected==="all"?"selected":"")+'>ภาพรวมทุกบท</option>'+lessons.map(l=>'<option value="'+l.id+'" '+(selected===l.id?"selected":"")+'>'+"บทที่ "+Number(l.number)+" · "+escapeHTML(l.title)+'</option>').join("");
+ const filterOptions='<option value="all" '+(selected==="all"?"selected":"")+'>ภาพรวมทุกบท</option>'+lessons.map(l=>'<option value="'+escapeHTML(l.id)+'" '+(selected===l.id?"selected":"")+'>'+"บทที่ "+Number(l.number)+" · "+escapeHTML(l.title)+'</option>').join("");
  const attendanceUnavailable=!attendanceTrackingAvailable;
  const statistics=[
   ["เวลาเรียนสะสม",attendanceUnavailable?"—":durationThai(attendance.totalSeconds),attendanceUnavailable?"รอติดตั้งระบบรายงาน Zoom":"รวมเวลาหลัง 19:00 น. ทุกวันที่นำเข้า"],

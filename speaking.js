@@ -37,13 +37,11 @@ function sayStatus(message,type="info"){
  if(n){n.textContent=message;n.className="speaking-status "+type;}
 }
 function speakTarget(){
- if(window.BirdChineseAudio?.speak){window.BirdChineseAudio.speak(phrase().h);return;}
- if(!("speechSynthesis" in window)){sayStatus("เบราว์เซอร์นี้ไม่มีเสียงอ่านภาษาจีน","error");return;}
- const voices=speechSynthesis.getVoices().filter(v=>/^zh(-|_)/i.test(v.lang||""));
- const v=voices.find(x=>/^zh[-_]CN/i.test(x.lang))||voices[0];
- if(!v){sayStatus("ไม่พบเสียง Mandarin ในอุปกรณ์นี้ กรุณาติดตั้งเสียงภาษาจีนกลาง","error");return;}
- speechSynthesis.cancel();
- const u=new SpeechSynthesisUtterance(phrase().h);u.voice=v;u.lang=v.lang;u.rate=.9;speechSynthesis.speak(u);
+ if(window.BirdChineseAudio?.speak){
+  window.BirdChineseAudio.speak(phrase().h,null,{rate:0.9,onStatus:(msg,type)=>sayStatus(msg,type)});
+  return;
+ }
+ sayStatus("ระบบเสียงกลางยังไม่พร้อม กรุณาโหลดหน้าใหม่","error");
 }
 function normalizeChinese(s){return String(s||"").normalize("NFC").replace(/[\s\u3000，。！？、；：,.!?;:'"“”‘’（）()【】\[\]…·—-]/g,"");}
 function editDistance(a,b){

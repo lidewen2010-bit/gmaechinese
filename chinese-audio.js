@@ -72,41 +72,73 @@
       setStatus("กำลังเล่นเสียงบันทึก");
     }catch(e){markButton(button,false);showToast("ไม่สามารถเล่นไฟล์เสียงได้");}
   }
-  function speak(text,button){
+  function stop(){
+    if(currentAudio){currentAudio.pause();currentAudio.currentTime=0;currentAudio=null;}
+    if("speechSynthesis" in window) window.speechSynthesis.cancel();
+    if(activeButton) markButton(activeButton,false);
+  }
+  function speak(text,button,options){
+    const opts=(options&&typeof options==="object")?options:{};
+    const report=(msg,type)=>{if(typeof opts.onStatus==="function") opts.onStatus(msg,type||"info");};
     const phrase=(text||"").trim();
     if(!phrase) return;
     // Pinyin drill buttons pass a hidden Hanzi syllable to Mandarin TTS.
     // The page displays only Latin Pinyin; the Chinese character is audio-only.
     if(!/[\u3400-\u9fff]/.test(phrase)){
-      showToast("ไม่พบคำตัวอย่างเสียงภาษาจีนสำหรับรายการนี้");
-      return;
+      const msg="ไม่พบคำตัวอย่างเสียงภาษาจีนสำหรับรายการนี้";
+      showToast(msg);
+      report(msg,"warning");
+      return false;
     }
     if(!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)){
-      showToast("เบราว์เซอร์นี้ไม่รองรับเสียงอ่านภาษาจีน");
+      const msg="เบราว์เซอร์นี้ไม่รองรับเสียงอ่านภาษาจีน";
+      showToast(msg);
       setStatus("อุปกรณ์นี้ไม่รองรับเสียงอ่านอัตโนมัติ");
-      return;
+      report(msg,"error");
+      return false;
     }
     const voice=bestVoice();
     if(!voice){
+      const pinyinFallback=opts.pinyin||button?.getAttribute?.("data-pinyin")||"";
+      if(pinyinFallback&&window.BirdPinyinAudio?.playPinyinFallback){
+        window.BirdPinyinAudio.playPinyinFallback(pinyinFallback,button).then(ok=>{
+          if(ok){
+            setStatus("เล่นเสียงพยางค์จาก Audio-CMN (อุปกรณ์นี้ไม่มีเสียง TTS ภาษาจีน)");
+            report("เล่นเสียงพยางค์ภาษาจีนจาก Audio-CMN","info");
+          }else{
+            const msg="ไม่พบเสียงจีนกลางในอุปกรณ์ กรุณาติดตั้งเสียง Chinese (Mandarin / Simplified) หรือตรวจสอบอินเทอร์เน็ต";
+            setStatus("ไม่พบเสียง Mandarin (zh-CN) ในอุปกรณ์นี้");
+            showToast(msg);
+            report(msg,"error");
+          }
+        });
+        return true;
+      }
+      const msg="ไม่พบเสียงจีนกลางในอุปกรณ์ กรุณาติดตั้งเสียง Chinese (Mandarin / Simplified) หรือใช้ไฟล์เสียงเจ้าของภาษา";
       setStatus("ไม่พบเสียง Mandarin (zh-CN) ในอุปกรณ์นี้");
-      showToast("ไม่พบเสียงจีนกลางในอุปกรณ์ กรุณาติดตั้งเสียง Chinese (Mandarin / Simplified) ใน Windows หรือใช้ไฟล์เสียงเจ้าของภาษา");
-      return;
+      showToast(msg);
+      report(msg,"error");
+      return false;
     }
     try{
       window.speechSynthesis.cancel();
       const utterance=new SpeechSynthesisUtterance(phrase);
       utterance.voice=voice;
       utterance.lang=voice.lang||"zh-CN";
-      utterance.rate=0.92;
+      utterance.rate=(typeof opts.rate==="number"&&opts.rate>=0.5&&opts.rate<=1.5)?opts.rate:0.92;
       utterance.pitch=1.0;
       utterance.volume=1.0;
       utterance.onstart=()=>{markButton(button,true);setStatus("เสียงอ่าน: "+voice.name+" · "+voice.lang);};
       utterance.onend=()=>markButton(button,false);
       utterance.onerror=()=>{markButton(button,false);showToast("เสียงอ่านขัดข้อง กรุณาลองกดอีกครั้ง");};
       window.speechSynthesis.speak(utterance);
+      return true;
     }catch(e){
       markButton(button,false);
-      showToast("ไม่สามารถเริ่มเสียงอ่านภาษาจีนได้");
+      const msg="ไม่สามารถเริ่มเสียงอ่านภาษาจีนได้";
+      showToast(msg);
+      report(msg,"error");
+      return false;
     }
   }
   const AUDIO_KEYS={"final-a":"啊","final-o":"哦","final-e":"婀","final-i":"衣","final-u":"乌","final-umlaut-u":"迂","final-ai":"哀","final-ei":"诶","final-ao":"凹","final-ou":"欧","final-en":"恩","final-ie":"耶","final-uo":"窝","final-an":"安","final-ang":"肮","final-ing":"英","final-iou":"优"};
@@ -132,5 +164,5 @@
       setStatus(v?"เสียงอ่านที่เลือก: "+v.name+" · "+v.lang:"ไม่พบเสียง Mandarin zh-CN ในเครื่องนี้");
     },900);
   }
-  window.BirdChineseAudio={speak,refreshVoices,bestVoice};
+  window.BirdChineseAudio={speak,playRecorded,stop,refreshVoices,bestVoice};
 })();

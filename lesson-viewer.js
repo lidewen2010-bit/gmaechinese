@@ -27,57 +27,149 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     const text = String(value || "").trim();
     if (!text) return;
     if (window.BirdChineseAudio?.speak) {
-      window.BirdChineseAudio.speak(text);
-      return;
-    }
-    if ("speechSynthesis" in window) {
-      speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = "zh-CN";
-      utterance.rate = 0.86;
-      speechSynthesis.speak(utterance);
+      window.BirdChineseAudio.speak(text, null, { rate: 0.86 });
     }
   };
   const dash = value => String(value || "").replace(/\s+/g, " ").trim();
 
-  function renderPinyinBasics() {
-    const initials = [
-      ["b","[p]","เสียงกัก ไม่พ่นลม"],
-      ["p","[pʰ]","เสียงกัก พ่นลม"],
-      ["m","[m]","เสียงนาสิก ริมฝีปาก"],
-      ["f","[f]","เสียงเสียดแทรก ริมฝีปากกับฟัน"],
-      ["d","[t]","เสียงกัก ไม่พ่นลม"],
-      ["t","[tʰ]","เสียงกัก พ่นลม"],
-      ["n","[n]","เสียงนาสิก ปุ่มเหงือก"],
-      ["l","[l]","เสียงข้างลิ้น"],
-      ["g","[k]","เสียงกัก ไม่พ่นลม"],
-      ["k","[kʰ]","เสียงกัก พ่นลม"],
-      ["h","[x]","เสียงเสียดแทรก เพดานอ่อน"]
-    ];
-    const finals = [
-      ["a","final-a","ā"],["o","final-o","ō"],["e","final-e","ē"],["i","final-i","ī"],["u","final-u","ū"],["ü","final-umlaut-u","ǖ"],
-      ["ai","final-ai","āi"],["ei","final-ei","ēi"],["ao","final-ao","āo"],["ou","final-ou","ōu"],
-      ["en","final-en","ēn"],["ie","final-ie","iē"],["uo","final-uo","uō"],
-      ["an","final-an","ān"],["ang","final-ang","āng"],["ing","final-ing","īng"],["iou (iu)","final-iou","iōu"]
-    ];
-    const initialCards=initials.map(([label,ipa,description])=>
+  function renderPinyinBasics(lessonNumber, phonText) {
+    const initialCatalog = {
+      b:["b","[p]","เสียงกัก ไม่พ่นลม","bo1","bō"],
+      p:["p","[pʰ]","เสียงกัก พ่นลม","po1","pō"],
+      m:["m","[m]","เสียงนาสิก ริมฝีปาก","mo1","mō"],
+      f:["f","[f]","เสียงเสียดแทรก ริมฝีปากกับฟัน","fo1","fō"],
+      d:["d","[t]","เสียงกัก ไม่พ่นลม","de1","dē"],
+      t:["t","[tʰ]","เสียงกัก พ่นลม","te1","tē"],
+      n:["n","[n]","เสียงนาสิก ปุ่มเหงือก","ne1","nē"],
+      l:["l","[l]","เสียงข้างลิ้น","le1","lē"],
+      g:["g","[k]","เสียงกัก ไม่พ่นลม","ge1","gē"],
+      k:["k","[kʰ]","เสียงกัก พ่นลม","ke1","kē"],
+      h:["h","[x]","เสียงเสียดแทรก เพดานอ่อน","he1","hē"],
+      j:["j","[tɕ]","เสียงกักเสียดแทรก เพดานแข็ง ไม่พ่นลม","ji1","jī"],
+      q:["q","[tɕʰ]","เสียงกักเสียดแทรก เพดานแข็ง พ่นลม","qi1","qī"],
+      x:["x","[ɕ]","เสียงเสียดแทรก เพดานแข็ง","xi1","xī"],
+      z:["z","[ts]","เสียงกักเสียดแทรก ปุ่มเหงือก ไม่พ่นลม","zi1","zī"],
+      c:["c","[tsʰ]","เสียงกักเสียดแทรก ปุ่มเหงือก พ่นลม","ci1","cī"],
+      s:["s","[s]","เสียงเสียดแทรก ปุ่มเหงือก","si1","sī"],
+      zh:["zh","[tʂ]","เสียงกักเสียดแทรก ม้วนลิ้น ไม่พ่นลม","zhi1","zhī"],
+      ch:["ch","[tʂʰ]","เสียงกักเสียดแทรก ม้วนลิ้น พ่นลม","chi1","chī"],
+      sh:["sh","[ʂ]","เสียงเสียดแทรก ม้วนลิ้น","shi1","shī"],
+      r:["r","[ʐ]","เสียงเสียดแทรก ม้วนลิ้น ก้อง","ri4","rì"]
+    };
+    const finalCatalog = {
+      a:["a","a1","ā"],
+      o:["o","o1","ō"],
+      e:["e","e1","ē"],
+      i:["i","yi1","ī"],
+      u:["u","wu1","ū"],
+      "ü":["ü","yu1|yv1|v1","ǖ"],
+      ai:["ai","ai1","āi"],
+      ei:["ei","ei1","ēi"],
+      ao:["ao","ao1","āo"],
+      ou:["ou","ou1","ōu"],
+      en:["en","en1","ēn"],
+      ie:["ie","ye1","iē"],
+      uo:["uo","wo1","uō"],
+      an:["an","an1","ān"],
+      ang:["ang","ang1","āng"],
+      ing:["ing","ying1","īng"],
+      "iou (iu)":["iou (iu)","you1","iōu"],
+      eng:["eng","eng1|geng1|beng1","ēng"],
+      ong:["ong","dong1","dōng"],
+      ia:["ia","ya1","iā"],
+      iao:["iao","yao1","iāo"],
+      ian:["ian","yan1","iān"],
+      in:["in","yin1","īn"],
+      iang:["iang","yang1","iāng"],
+      iong:["iong","yong1","iōng"],
+      "-i (z/c/s)":["-i (z/c/s)","zi1","-i [ɿ]"],
+      "-i (zh/ch/sh/r)":["-i (zh/ch/sh/r)","zhi1","-i [ʅ]"],
+      er:["er","er2|er4|er1","ér"],
+      ua:["ua","wa1","uā"],
+      uai:["uai","wai1","uāi"],
+      "uei (ui)":["uei (ui)","wei1","uēi"],
+      uan:["uan","wan1","uān"],
+      "uen (un)":["uen (un)","wen1","uēn"],
+      uang:["uang","wang1","uāng"],
+      ueng:["ueng","weng1","uēng"],
+      "üe":["üe","yue1|yve1","üē"],
+      "üan":["üan","yuan1|yvan1","üān"],
+      "ün":["ün","yun1|yvn1","ǖn"]
+    };
+    const defaultLessonSets = {
+      1: {
+        initials: ["b","p","m","f","d","t","n","l","g","k","h"],
+        finals: ["a","o","e","i","u","ü","ai","ei","ao","ou","en","ie","uo","an","ang","ing","iou (iu)"]
+      },
+      2: {
+        initials: ["j","q","x","z","c","s","zh","ch","sh","r"],
+        finals: ["an","en","ang","eng","ong","ia","iao","ie","iou (iu)","ian","in","iang","ing","iong","-i (z/c/s)","-i (zh/ch/sh/r)","er"]
+      },
+      3: {
+        initials: [],
+        finals: ["ua","uo","uai","uei (ui)","uan","uen (un)","uang","ueng","üe","üan","ün"]
+      }
+    };
+    const parseInventory = raw => {
+      const text = String(raw || "").trim();
+      if (!text) return null;
+      const initMatch = text.match(/(?:声母|initials?)[^:：]*[:：]\s*([^·\n]+)/i);
+      const finMatch = text.match(/(?:韵母|finals?)[^:：]*[:：]\s*([^\n]+)/i);
+      const splitTokens = seg => String(seg || "").split(/[,，、]/).map(s => s.trim()).filter(Boolean);
+      const initials = initMatch ? splitTokens(initMatch[1]).filter(k => initialCatalog[k]) : [];
+      const finals = [];
+      if (finMatch) {
+        splitTokens(finMatch[1]).forEach(tok => {
+          if (tok === "-i") {
+            finals.push("-i (z/c/s)", "-i (zh/ch/sh/r)");
+          } else if (finalCatalog[tok]) {
+            finals.push(tok);
+          }
+        });
+      }
+      return (initials.length || finals.length) ? { initials, finals } : null;
+    };
+    const chapterSet = parseInventory(phonText) || defaultLessonSets[lessonNumber] || defaultLessonSets[1];
+    const renderInitialCards = keys => keys.map(k => initialCatalog[k]).filter(Boolean).map(([label,ipa,description,seq,readLabel])=>
       '<article class="sound-chip phonetic-audio-card">'+
-        '<div class="sound-symbol">'+label+'</div>'+
-        '<div class="pinyin" style="font-size:1.08rem;font-weight:700;margin:.25rem 0">'+ipa+'</div>'+
-        '<div class="meaning" style="font-size:.88rem;text-align:center">'+description+'</div>'+
-        '<button class="sound-mini" type="button" disabled aria-disabled="true" title="รอไฟล์เสียงพยัญชนะเดี่ยวที่ตรวจสอบแหล่งที่มาแล้ว">เสียงบันทึกอยู่ระหว่างจัดหา</button>'+
+        '<div class="sound-symbol">'+esc(label)+'</div>'+
+        '<div class="pinyin" style="font-size:1.08rem;font-weight:700;margin:.25rem 0">'+esc(ipa)+'</div>'+
+        '<div class="meaning" style="font-size:.88rem;text-align:center">'+esc(description)+'</div>'+
+        '<button class="sound-mini" type="button" data-audio-seq="'+esc(seq)+'" data-idle-text="🔊 ฟังเสียง '+esc(readLabel)+'" aria-label="ฟังเสียงอ่านพยัญชนะ '+esc(label)+' ('+esc(readLabel)+')">🔊 ฟังเสียง '+esc(readLabel)+'</button>'+
       '</article>'
     ).join("");
-    const finalCards=finals.map(([label,key,syllable])=>
+    const renderFinalCards = keys => keys.map(k => finalCatalog[k]).filter(Boolean).map(([label,seq,readLabel])=>
       '<article class="sound-chip phonetic-audio-card">'+
-        '<div class="sound-symbol">'+label+'</div>'+
-        '<button class="sound-mini" type="button" aria-label="ฟังเสียง '+syllable+'" data-audio-key="'+key+'">🔊 ฟังเสียง '+syllable+'</button>'+
+        '<div class="sound-symbol">'+esc(label)+'</div>'+
+        '<button class="sound-mini" type="button" data-audio-seq="'+esc(seq)+'" data-idle-text="🔊 ฟังเสียง '+esc(readLabel)+'" aria-label="ฟังเสียงสระ '+esc(label)+' ('+esc(readLabel)+')">🔊 ฟังเสียง '+esc(readLabel)+'</button>'+
       '</article>'
     ).join("");
-    return '<p class="sound-intro">ฝึกพินอินตามหลักสัทศาสตร์ แสดง IPA ของพยัญชนะต้นโดยไม่เติมสระ เสียงกัก b/p, d/t, g/k เป็นเสียงสั้นตามธรรมชาติ ส่วนสระและสระผสมใช้เสียงวรรณยุกต์ที่ 1</p>'+
-      '<div class="phonetic-audio-group"><h3>声母 · Initials · พยัญชนะต้น</h3><div class="sound-grid phonetic-audio-grid">'+initialCards+'</div><p class="sound-note">IPA แสดงตำแหน่งและลักษณะเสียงจริง ปุ่มเสียงยังไม่เปิดจนกว่าจะมีไฟล์บันทึกพยัญชนะเดี่ยวจากผู้พูดที่ตรวจสอบได้ เพื่อไม่ใช้เสียง TTS หรือเสียงที่เติมสระแทน</p></div>'+
-      '<div class="phonetic-audio-group"><h3>韵母 · Finals · สระและสระผสม</h3><div class="sound-grid phonetic-audio-grid">'+finalCards+'</div></div>'+
-      '<p class="sound-note" data-audio-status aria-live="polite">เสียงสระตัวอย่างใช้วรรณยุกต์ที่ 1</p>';
+
+    const allInitialKeys = Object.keys(initialCatalog);
+    const allFinalKeys = Object.keys(finalCatalog);
+    const chapterInitialsHtml = chapterSet.initials.length
+      ? '<div class="phonetic-audio-group"><h3>声母 · Initials · พยัญชนะต้น</h3><div class="sound-grid phonetic-audio-grid">'+renderInitialCards(chapterSet.initials)+'</div><p class="sound-note">IPA แสดงตำแหน่งและลักษณะเสียงจริง ปุ่มเสียงเล่นเสียงอ่านมาตรฐานแบบ 呼读音 จากไฟล์บันทึกเสียงมนุษย์จริง Audio-CMN (CC BY-SA 4.0)'+(chapterSet.initials.includes("r") ? ' · พยัญชนะ r ใช้เสียง 4 (rì) เนื่องจากพินอินไม่มีพยางค์ ri1 มาตรฐาน' : '')+'</p></div>'
+      : '';
+    const chapterFinalsHtml = chapterSet.finals.length
+      ? '<div class="phonetic-audio-group"><h3>韵母 · Finals · สระและสระผสม</h3><div class="sound-grid phonetic-audio-grid">'+renderFinalCards(chapterSet.finals)+'</div><p class="sound-note">เล่นเสียงจากไฟล์บันทึกเสียงเจ้าของภาษา Audio-CMN (CC BY-SA 4.0) ตามมาตรฐานพินอินจีน (สระเดี่ยวเมื่ออยู่ลำพังใช้รูป y-/w- เช่น yī, wū, yū, yē, wō, yīng, yōu)</p></div>'
+      : '';
+    const fullChartHtml =
+      '<details class="phonetic-audio-group" style="margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fbfdfb">'+
+        '<summary style="cursor:pointer;font-weight:800;color:var(--teal)">📚 ตารางเสียงพินอินมาตรฐานครบชุด (พยัญชนะ 21 ตัว · สระทั้งหมด)</summary>'+
+        '<div style="margin-top:12px">'+
+          '<h4>声母 · พยัญชนะต้นทั้งหมด (21 ตัว)</h4>'+
+          '<div class="sound-grid phonetic-audio-grid">'+renderInitialCards(allInitialKeys)+'</div>'+
+          '<p class="sound-note">พยัญชนะ r ใช้เสียง 4 (rì) ตามมาตรฐานเนื่องจากไม่มีพยางค์ ri1</p>'+
+          '<h4 style="margin-top:16px">韵母 · สระและสระผสมทั้งหมด</h4>'+
+          '<div class="sound-grid phonetic-audio-grid">'+renderFinalCards(allFinalKeys)+'</div>'+
+        '</div>'+
+      '</details>';
+
+    return '<p class="sound-intro">ฝึกพินอินตามหลักสัทศาสตร์ แสดง IPA ของพยัญชนะต้นโดยไม่เติมสระ เสียงกัก b/p, d/t, g/k เป็นเสียงสั้นตามธรรมชาติ ส่วนสระและสระผสมใช้เสียงวรรณยุกต์ที่ 1 (จากไฟล์เสียงมนุษย์จริง ทำงานได้ทุกอุปกรณ์โดยไม่ต้องติดตั้งเสียง Windows)</p>'+
+      chapterInitialsHtml+
+      chapterFinalsHtml+
+      fullChartHtml+
+      '<p class="sound-note" data-audio-status aria-live="polite">แหล่งเสียง: <a href="https://github.com/hugolpz/audio-cmn" target="_blank" rel="noopener">Audio-CMN (CC BY-SA 4.0, 2015), Chen Wang, Hugo Pierre Lopez</a></p>';
   }
 
   function wordCard(item, label, extraClass) {
@@ -87,7 +179,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       '<div class="hanzi" lang="zh">'+esc(x.h)+'</div>'+
       '<div class="pinyin">'+esc(x.p)+'</div>'+
       '<div class="meaning">'+esc(x.m)+'</div>'+
-      '<button class="sound" type="button" data-say="'+esc(x.h)+'">🔊 ฟังเสียง</button>'+
+      '<button class="sound" type="button" data-say="'+esc(x.h)+'" data-pinyin="'+esc(x.p)+'">🔊 ฟังเสียง</button>'+
       '</article>';
   }
 
@@ -115,7 +207,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       '<b lang="zh">'+esc(x.h)+'</b>'+
       (x.p ? '<small>'+esc(x.p)+'</small>' : '')+
       (x.m ? '<p>'+esc(x.m)+'</p>' : '')+
-      '</div><button class="sound" type="button" data-say="'+esc(voiceText)+'" aria-label="ฟังเสียง">🔊</button></div>';
+      '</div><button class="sound" type="button" data-say="'+esc(voiceText)+'" data-pinyin="'+esc(x.p)+'" aria-label="ฟังเสียง">🔊</button></div>';
   }
 
   function sectionNav() {
@@ -200,7 +292,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
           return '<div class="item"><b lang="zh">'+esc(x.h)+'</b>'+
             (x.p ? '<span>'+esc(x.p)+'</span>' : '')+
             (x.m ? '<small>'+esc(x.m)+'</small>' : '')+
-            '<button class="sound" type="button" data-say="'+esc(x.h)+'">🔊 ฟังเสียง</button></div>';
+            '<button class="sound" type="button" data-say="'+esc(x.h)+'" data-pinyin="'+esc(x.p)+'">🔊 ฟังเสียง</button></div>';
         }).join("")
       : '<div class="empty-note">ยังไม่มีประโยคขยายในบทนี้</div>';
 
@@ -222,7 +314,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       : '';
 
     const phonHtml = '<div class="phon"><b>PINYIN · สัทศาสตร์</b>'+
-      renderPinyinBasics()+'</div>';
+      renderPinyinBasics(lessonNumber, L.phon)+'</div>';
 
     const notesHtml = notes.length
       ? '<div class="hint-box"><b>ข้อควรจำ</b><ul>'+notes.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></div>'
@@ -305,9 +397,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
   }
 
   function bindAudio() {
-    root.querySelectorAll("[data-say]").forEach(button=>{
-      button.addEventListener("click",()=>speak(button.dataset.say));
-    });
+    // [data-say] and [data-audio-seq] are delegated globally by chinese-audio.js and pinyin-audio-sequences.js
   }
 
   function bindWriting(row, words) {

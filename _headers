@@ -1,3 +1,11 @@
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(self), geolocation=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://esm.sh https://cdn.jsdelivr.net https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://img.youtube.com https://jfbmapdocnxdxrbhvcjx.supabase.co; media-src 'self' data: blob: https://raw.githubusercontent.com https://jfbmapdocnxdxrbhvcjx.supabase.co; connect-src 'self' https://jfbmapdocnxdxrbhvcjx.supabase.co wss://jfbmapdocnxdxrbhvcjx.supabase.co https://esm.sh https://raw.githubusercontent.com https://cdn.jsdelivr.net; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; object-src 'none'; base-uri 'self'; frame-ancestors 'self'
+
 /dashboard*
   Cache-Control: no-store, no-cache, must-revalidate, max-age=0
   Pragma: no-cache

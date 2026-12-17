@@ -43,11 +43,26 @@ on public.profiles for select
 to authenticated
 using (id = auth.uid() or public.is_gmae_teacher());
 
-create policy "Profiles: student can update own name"
+create or replace function public.current_gmae_role()
+returns text
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select role from public.profiles where id = auth.uid();
+$$;
+
+drop policy if exists "Profiles: student can update own name" on public.profiles;
+drop policy if exists "Profiles: user can update own name" on public.profiles;
+create policy "Profiles: user can update own name"
 on public.profiles for update
 to authenticated
 using (id = auth.uid())
-with check (id = auth.uid() and role = 'student');
+with check (
+  id = auth.uid()
+  and role = public.current_gmae_role()
+);
 
 create policy "Progress: student reads own or teacher reads all"
 on public.learning_progress for select

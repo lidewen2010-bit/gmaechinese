@@ -7,8 +7,9 @@
 <main class="wrap"><section class="hero"><span class="eyebrow">📚 VOCABULARY LIBRARY</span><h1>คลังคำศัพท์ภาษาจีน</h1><p>ค้นหาคำศัพท์ เรียนรู้พินอิน ความหมาย และกดฟังเสียงอ่านภาษาจีน</p></section>
 <div class="tools"><input id="search" class="search" type="search" placeholder="ค้นหาคำจีน พินอิน หรือคำแปลภาษาไทย…" aria-label="ค้นหาคำศัพท์"></div>
 <div class="filters" id="filters"><button class="filter active" data-cat="ทั้งหมด">ทั้งหมด</button><button class="filter" data-cat="ครอบครัว">ครอบครัว</button><button class="filter" data-cat="ร่างกายและความรู้สึก">ร่างกายและความรู้สึก</button><button class="filter" data-cat="สัตว์และธรรมชาติ">สัตว์และธรรมชาติ</button></div>
-<div class="count" id="count" aria-live="polite"></div><section class="grid" id="words" aria-label="รายการคำศัพท์"></section></main>
+<div class="count" id="count" aria-live="polite"></div><div class="count" id="audioStatus" role="status" aria-live="polite" style="display:none;background:#fff4e5;border:1px solid #f0c987;color:#7a4b00;padding:10px 14px;border-radius:12px;"></div><section class="grid" id="words" aria-label="รายการคำศัพท์"></section></main>
 <footer><div class="wrap">BIRD CHINESE CLASS AI THAILAND · คลังคำศัพท์ตัวอย่าง สามารถเพิ่มเติมคำศัพท์จากบทเรียนจริงได้</div></footer>
+<script src="chinese-audio.js?v=20261217-unified-1"></script>
 <script>
 const vocabulary=[
 {hanzi:"爸爸",pinyin:"bàba",thai:"พ่อ",cat:"ครอบครัว",example:"这是我爸爸。— นี่คือพ่อของฉัน"},
@@ -29,8 +30,10 @@ const vocabulary=[
 {hanzi:"熊猫",pinyin:"xióngmāo",thai:"แพนด้า",cat:"สัตว์และธรรมชาติ",example:"熊猫是黑白色的。— แพนด้ามีสีขาวดำ"}
 ];
 let selected="ทั้งหมด";
-const list=document.getElementById("words"),search=document.getElementById("search"),count=document.getElementById("count");
-function render(){const q=search.value.trim().toLowerCase();const rows=vocabulary.filter(w=>(selected==="ทั้งหมด"||w.cat===selected)&&[w.hanzi,w.pinyin,w.thai,w.example].join(" ").toLowerCase().includes(q));count.textContent="แสดง "+rows.length+" จาก "+vocabulary.length+" คำ";list.innerHTML=rows.length?rows.map(w=>'<article class="word"><div class="top"><div class="hanzi" lang="zh">'+w.hanzi+'</div><button class="sound" type="button" aria-label="ฟังเสียง '+w.hanzi+'" data-say="'+w.hanzi+'">🔊</button></div><div class="py">'+w.pinyin+'</div><div class="th">'+w.thai+'</div><div class="example">'+w.example+'</div></article>').join(""):'<div class="empty">ไม่พบคำศัพท์ที่ค้นหา ลองใช้คำอื่นนะครับ</div>';list.querySelectorAll("[data-say]").forEach(b=>b.addEventListener("click",()=>speak(b.dataset.say)));}
-function speak(text){if(!("speechSynthesis"in window)){alert("เบราว์เซอร์นี้ไม่รองรับเสียงอ่าน");return;}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="zh-CN";u.rate=.82;speechSynthesis.speak(u);}
+const list=document.getElementById("words"),search=document.getElementById("search"),count=document.getElementById("count"),audioStatus=document.getElementById("audioStatus");
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function showAudioStatus(msg){if(!audioStatus)return;if(!msg){audioStatus.style.display="none";audioStatus.textContent="";return;}audioStatus.textContent=msg;audioStatus.style.display="block";}
+function render(){const q=search.value.trim().toLowerCase();const rows=vocabulary.filter(w=>(selected==="ทั้งหมด"||w.cat===selected)&&[w.hanzi,w.pinyin,w.thai,w.example].join(" ").toLowerCase().includes(q));count.textContent="แสดง "+rows.length+" จาก "+vocabulary.length+" คำ";list.innerHTML=rows.length?rows.map(w=>'<article class="word"><div class="top"><div class="hanzi" lang="zh">'+esc(w.hanzi)+'</div><button class="sound" type="button" aria-label="ฟังเสียง '+esc(w.hanzi)+'" data-say="'+esc(w.hanzi)+'">🔊</button></div><div class="py">'+esc(w.pinyin)+'</div><div class="th">'+esc(w.thai)+'</div><div class="example">'+esc(w.example)+'</div></article>').join(""):'<div class="empty">ไม่พบคำศัพท์ที่ค้นหา ลองใช้คำอื่นนะครับ</div>';list.querySelectorAll("[data-say]").forEach(b=>b.addEventListener("click",()=>speak(b.dataset.say)));}
+function speak(text){if(window.BirdChineseAudio?.speak){showAudioStatus("");window.BirdChineseAudio.speak(text,null,{rate:0.82,onStatus:msg=>showAudioStatus(msg)});return;}showAudioStatus("ระบบเสียงกลางยังไม่พร้อม กรุณาโหลดหน้าใหม่");}
 search.addEventListener("input",render);document.querySelectorAll(".filter").forEach(b=>b.addEventListener("click",()=>{selected=b.dataset.cat;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));render();}));render();
 </script></body></html>
