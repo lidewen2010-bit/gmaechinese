@@ -107,28 +107,24 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       '</article>';
   }
 
-  function renderPhonetics(phonText, lessonNumber) {
-    const inventory=phoneticInventory(phonText,lessonNumber);
-    const playableInitials=inventory.initials.filter(key=>INITIAL_AUDIO[key]);
-    const unsupportedInitials=inventory.initials.filter(key=>!INITIAL_AUDIO[key]);
-    const initialsHtml=playableInitials.map(key=>phoneticCard(key,INITIAL_AUDIO[key])).join("");
-    const apicalI = inventory.finals.includes("-i");
-    const ordinaryFinals = inventory.finals.filter(key=>key!=="-i");
-    const finalsHtml=ordinaryFinals.map(key=>phoneticCard(key,FINAL_AUDIO[key])).join("")+
-      (apicalI
-        ? phoneticCard("-i · z / c / s",{audio:"zi1,ci1,si1"})+
-          phoneticCard("-i · zh / ch / sh / r",{audio:"zhi1,chi1,shi1,ri4"})
-        : "");
-    const note=inventory.isReview
-      ? '<p class="sound-intro">เลือกหน่วยพินอินเพื่อฟังเสียงบันทึกภาษาจีนกลางจากเจ้าของภาษา</p>'
-      : '<p class="sound-intro">ใช้เสียงบันทึกพยางค์ภาษาจีนกลางมาตรฐานจากเจ้าของภาษาเพื่อแสดงเสียงของแต่ละหน่วยพินอิน · การ์ดแสดงเฉพาะสัญลักษณ์พินอิน ไม่แสดงพยางค์ตัวอย่าง</p>';
-    return note+
-      '<div class="phonetic-audio-group"><h3>พยัญชนะต้น · Initials</h3><div class="sound-grid phonetic-audio-grid">'+initialsHtml+'</div></div>'+
-      '<div class="phonetic-audio-group"><h3>สระท้าย · Finals</h3><div class="sound-grid phonetic-audio-grid">'+finalsHtml+'</div></div>'+
-      (unsupportedInitials.length?'<p class="sound-note">พยัญชนะต้น '+unsupportedInitials.map(esc).join(", ")+' ยังไม่มีเสียงอ้างอิงที่ตรวจสอบแล้ว</p>':'')+
-      '<p class="sound-note">หมายเหตุ: เสียงพยัญชนะต้นต้องฟังผ่านพยางค์ภาษาจีนจริง ส่วน r ใช้ตัวอย่างเสียงวรรณยุกต์ที่ 4 เพราะไม่มีพยางค์เสียงที่ 1 ตามมาตรฐาน</p>'+
-      '<p class="sound-note" data-audio-status aria-live="polite">กดปุ่มเพื่อฟังเสียงบันทึกจากเจ้าของภาษา</p>'+
-      '<p class="audio-credit">เสียงบันทึก: Audio-CMN (CC BY-SA 4.0, 2015) · Chen Wang · Hugo Pierre Lopez · <a href="https://github.com/hugolpz/audio-cmn" target="_blank" rel="noopener">แหล่งที่มาและใบอนุญาต</a></p>';
+  function renderPhonetics(sections) {
+    const groups = Array.isArray(sections) ? sections : [];
+    if (!groups.length) return '<p class="sound-intro">ยังไม่มีข้อมูลแบบฝึกออกเสียงจากต้นฉบับสำหรับบทนี้</p>';
+    return groups.map((section,index)=>{
+      const title=esc(section.title||("Phonetic drills "+(index+1)));
+      const items=Array.isArray(section.items)?section.items:[];
+      const cards=items.map(item=>{
+        const pinyin=esc(item.pinyin||item.p||"");
+        const hanzi=esc(item.hanzi||item.h||"");
+        const speech=esc(item.hanzi||item.h||item.pinyin||item.p||"");
+        return '<article class="sound-chip phonetic-audio-card">'+
+          '<div class="sound-symbol">'+pinyin+'</div>'+
+          (hanzi?'<div class="sound-hanzi" lang="zh">'+hanzi+'</div>':'')+
+          '<button class="sound-mini" type="button" aria-label="ฟังเสียง '+pinyin+'" data-say="'+speech+'">🔊 ฟังเสียง</button>'+
+          '</article>';
+      }).join("");
+      return '<div class="phonetic-audio-group"><h3>'+title+'</h3><div class="sound-grid phonetic-audio-grid">'+cards+'</div></div>';
+    }).join("")+'<p class="sound-note" data-audio-status aria-live="polite">กดปุ่มเพื่อฟังเสียงอ่านภาษาจีน</p>';
   }
 
   function wordCard(item, label, extraClass) {
@@ -273,9 +269,9 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
         }).join("")+'</div>'
       : '';
 
-    const phonText = String(L.phon || "");
-    const phonHtml = '<div class="phon"><b>PINYIN · พินอินและการออกเสียง</b>'+
-      renderPhonetics(phonText,lessonNumber)+'</div>';
+    const phoneticSections = Array.isArray(L.phonetic_sections) ? L.phonetic_sections : [];
+    const phonHtml = '<div class="phon"><b>语音练习 · Phonetic drills · ฝึกออกเสียง</b>'+
+      renderPhonetics(phoneticSections)+'</div>';
 
     const notesHtml = notes.length
       ? '<div class="hint-box"><b>ข้อควรจำ</b><ul>'+notes.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></div>'
