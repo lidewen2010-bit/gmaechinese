@@ -723,6 +723,7 @@ footer{text-align:center;color:#8a9992;font-size:10px;padding:22px}
 
 <script src="chinese-audio.js"></script>
 <script src="course-lessons.js?v=20261216-2"></script>
+<script src="qa-core.js?v=20261217-release-qa-1"></script>
 <script src="student-activity.js?v=20261216-central-2"></script>
 <script src="games.js?v=20261216-central-5"></script>
 <script src="review.js?v=20261216-central-4"></script>
@@ -917,20 +918,9 @@ function renderTests(){return '<div class="loading">กำลังเตรี�
 const PROGRESS_REVIEW_TOTALS={};
 const PROGRESS_CATEGORY_LABELS={vocabulary:"คำศัพท์",sentences:"ประโยค",listening:"การฟัง",conversation:"บทสนทนา",reading:"การอ่าน"};
 function bangkokToday(){const p=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Bangkok",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year+"-"+p.month+"-"+p.day;}
-function attendanceCutoffUtc(date){const [y,m,d]=String(date).split("-").map(Number);return Date.UTC(y,m-1,d,12,0,0);}
-function attendanceMergeSeconds(rows){
- const intervals=rows.map(r=>{
-  if(!r.join_at||!r.leave_at)return null;
-  const start=new Date(r.join_at).getTime(),end=new Date(r.leave_at).getTime();
-  if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start)return null;
-  const clipped=Math.max(start,attendanceCutoffUtc(r.meeting_date));
-  return end>clipped?[clipped,end]:null;
- }).filter(Boolean).sort((a,b)=>a[0]-b[0]);
- if(!intervals.length)return 0;
- let start=intervals[0][0],end=intervals[0][1],total=0;
- for(let i=1;i<intervals.length;i++){const x=intervals[i];if(x[0]<=end)end=Math.max(end,x[1]);else{total+=end-start;start=x[0];end=x[1];}}
- return Math.max(0,Math.floor((total+end-start)/1000));
-}
+function attendanceCutoffUtc(date){return window.BirdLearningCore.cutoffUtc(date);}
+function attendanceMergeSeconds(rows){return window.BirdLearningCore.mergeAttendanceSeconds(rows);}
+
 function attendanceSummary(rows=attendanceRecords){
  const byDate=new Map();
  rows.forEach(row=>{if(!row.meeting_date)return;if(!byDate.has(row.meeting_date))byDate.set(row.meeting_date,[]);byDate.get(row.meeting_date).push(row);});
