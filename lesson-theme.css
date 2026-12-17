@@ -121,3 +121,18 @@
 .phonetic-audio-card{min-height:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:13px 8px}
 .phonetic-audio-card .pinyin-only{font-size:25px;line-height:1.2;font-weight:900;color:var(--teal);letter-spacing:.2px}
 .phonetic-audio-card .sound-mini{margin:0}
+
+
+/* Book exercise panels: phonetic drills */
+.phonetic-exercise-section{margin:14px 0 20px}
+.phonetic-exercise-section h4{margin:14px 0 9px;color:var(--teal);font-size:16px}
+.phonetic-pair-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}
+.phonetic-pair{border:1px solid var(--line);border-radius:14px;background:#fbfefd;padding:11px}
+.phonetic-pair-label{font-size:12px;font-weight:850;color:var(--muted);text-align:center;margin-bottom:7px}
+.phonetic-pair-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.phonetic-practice-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:10px 0}
+.phonetic-practice-card{border:1px solid var(--line);border-radius:12px;background:#fbfefd;padding:11px 8px;text-align:center;min-width:0}
+.phonetic-practice-pinyin{font-size:17px;font-weight:850;color:var(--teal);overflow-wrap:anywhere}
+.phonetic-practice-hanzi{font-size:25px;font-weight:850;line-height:1.35}
+@media(max-width:700px){.phonetic-pair-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.phonetic-practice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:390px){.phonetic-pair-grid{grid-template-columns:1fr}}
