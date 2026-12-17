@@ -35,13 +35,15 @@
       throw new RangeError("cutoffMinutes must be an integer from 0 to 1439");
     }
     const date = new Date(dateTimestamp);
-    const localMinutes = cutoffMinutes + BANGKOK_UTC_OFFSET_MINUTES;
+    // Convert local Bangkok clock time to UTC by subtracting the UTC+7 offset.
+    // Date.UTC normalizes negative or over-24-hour values across calendar days.
+    const utcMinutes = cutoffMinutes - BANGKOK_UTC_OFFSET_MINUTES;
     return Date.UTC(
       date.getUTCFullYear(),
       date.getUTCMonth(),
       date.getUTCDate(),
-      Math.floor(localMinutes / 60),
-      localMinutes % 60,
+      Math.floor(utcMinutes / 60),
+      utcMinutes % 60,
       0,
       0
     );
