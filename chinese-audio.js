@@ -109,7 +109,7 @@
       showToast("ไม่สามารถเริ่มเสียงอ่านภาษาจีนได้");
     }
   }
-  const AUDIO_KEYS={"initial-b":"波","initial-p":"坡","initial-m":"摸","initial-f":"飞","initial-d":"搭","initial-t":"梯","initial-n":"妮","initial-l":"拉","initial-g":"哥","initial-k":"科","initial-h":"喝","final-a":"啊","final-o":"哦","final-e":"婀","final-i":"衣","final-u":"乌","final-umlaut-u":"迂","final-ai":"哀","final-ei":"诶","final-ao":"凹","final-ou":"欧","final-en":"恩","final-ie":"耶","final-uo":"窝","final-an":"安","final-ang":"肮","final-ing":"英","final-iou":"优"};
+  const AUDIO_KEYS={"final-a":"啊","final-o":"哦","final-e":"婀","final-i":"衣","final-u":"乌","final-umlaut-u":"迂","final-ai":"哀","final-ei":"诶","final-ao":"凹","final-ou":"欧","final-en":"恩","final-ie":"耶","final-uo":"窝","final-an":"安","final-ang":"肮","final-ing":"英","final-iou":"优"};
   function handleClick(event){
     const button=event.target.closest("[data-audio-key],[data-say],[data-audio-src]");
     if(!button) return;
