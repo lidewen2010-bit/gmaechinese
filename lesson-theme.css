@@ -150,3 +150,12 @@
 .substitution-variant-sentence{font-size:18px;font-weight:750;color:var(--ink)}
 .substitution-variant-sound{margin:0;flex-shrink:0}
 @media(max-width:520px){.substitution-variant-row{align-items:flex-start}.substitution-variant-sound{width:100%}}
+
+
+/* Shared Section 3 option groups for lessons 2-20 */
+.substitution-option-group{display:grid;gap:7px}
+.substitution-practice-item .substitution-variant-list{margin-top:12px}
+.extension-practice-item{margin:9px 0;padding:12px 0}
+.extension-practice-item .pinyin{display:block;margin-top:4px}
+.extension-practice-item .sound{margin-top:8px}
+.section3-audio{margin:0;flex-shrink:0}
