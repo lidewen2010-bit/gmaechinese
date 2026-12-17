@@ -108,7 +108,6 @@ function editorHtml(){
  textarea("Phonetic drills · รายการฝึกตามต้นฉบับ","caPhoneticSections",displayPhoneticSections(L.phonetic_sections||[]),"# (1) 辨音 Discrimination of sounds\nbā | 八\npā | 啪\n# (2) 轻声 Neutral tone\ntóufa | 头发","หนึ่งหัวข้อขึ้นต้นด้วย # และหนึ่งรายการต่อหนึ่งบรรทัด ใช้ พินอิน | อักษรจีน")+
 
  textarea("ข้อควรจำ (หนึ่งข้อ ต่อหนึ่งบรรทัด)","caNotes",displayLines(L.notes),"ข้อควรจำของบทเรียน","แสดงเป็นหมายเหตุทบทวน")+
- textarea("ประโยคฝึกออกเสียง (หนึ่งรายการ ต่อหนึ่งบรรทัด)","caDrills",displayLines(L.drills),"nǐ hǎo","ใช้ปุ่มเสียงอ่านภาษาจีน")+
  '</div></details>'+
  '<details class="ca-section"><summary>2. แบบทดสอบท้ายบท</summary><div class="ca-section-body">'+
  textarea("คำถามแบบทดสอบ (หนึ่งข้อ ต่อหนึ่งบรรทัด)","caQuestions",testRowsToText(assessment),"vocabulary | 你好 หมายถึงอะไร | ขอบคุณ | สวัสดี | ลาก่อน | | 1 | 你好 หมายถึง สวัสดี","รูปแบบ: หมวด | คำถาม | ตัวเลือก1 | ตัวเลือก2 | ตัวเลือก3 | ตัวเลือก4 (เว้นได้) | เฉลย 0–3 | คำอธิบาย | ข้อความเสียง (ใส่เฉพาะการฟัง)"),
@@ -153,7 +152,7 @@ function feedback(message,type){
 function collectContent(row){
  const old=row.content||{},oldLearning=old.learning||{};
  const words=parseTriples(val("#caWords")),sentences=parseTriples(val("#caSentences")),dialogues=parseTriples(val("#caDialogues"));
- const goals=lines(val("#caGoals")),notes=lines(val("#caNotes")),drills=lines(val("#caDrills"));
+ const goals=lines(val("#caGoals")),notes=lines(val("#caNotes"));
  const learning={
   ...oldLearning,
   title:val("#caTitleZh"),en:val("#caTitleEn"),thai:val("#caTitleTh"),
@@ -167,8 +166,7 @@ function collectContent(row){
   ext:(oldLearning.ext||[]),
   extension_dialogues:[parseTriples(val("#caExtension1")),parseTriples(val("#caExtension2"))],
   phonetic_sections:parsePhoneticSections(val("#caPhoneticSections")),
-  notes,
-  drills
+  notes
  };
  const subText=lines(val("#caSub"));
  if(subText.length)learning.sub=subText.map(x=>{const p=x.split("→");return[p[0].trim(),p.slice(1).join("→").trim()]});
