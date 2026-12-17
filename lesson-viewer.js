@@ -342,6 +342,9 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       '<article class="phonetic-practice-card">'+
         '<div class="phonetic-practice-pinyin">'+esc(item.pinyin || "")+'</div>'+
         '<div class="phonetic-practice-hanzi" lang="zh">'+esc(item.hanzi || "")+'</div>'+
+        (lessonNumber === 1 && item.hanzi && item.pinyin
+          ? '<button class="sound phonetic-practice-sound" type="button" data-say="'+esc(item.hanzi)+'" data-pinyin="'+esc(item.pinyin)+'" aria-label="ฟังเสียง '+esc(item.pinyin)+'">🔊 ฟังเสียง</button>'
+          : '')+
       '</article>';
     const bookExerciseHtml = exerciseSections.length
       ? exerciseSections.map(section=>{
