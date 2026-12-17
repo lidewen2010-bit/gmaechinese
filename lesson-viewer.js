@@ -301,7 +301,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       const raw = String(value || "").trim();
       const hanzi = (raw.match(/[\u3400-\u9fff]+/g) || []).join("");
       if (hanzi) return hanzi;
-      return /^\d{1,2}:\d{2}$/.test(raw) ? raw : "";
+      return "";
     };
     const getAudioPinyin = value => {
       const target = getAudioTarget(value);
@@ -340,7 +340,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
           const note = Array.isArray(item) ? (item[2] || "") : (item?.note || "");
           const phrase = String(base || "");
           const variantsText = String(variants || "");
-          const basePinyin = getAudioPinyin(phrase);
+          const basePinyin = lessonNumber === 1 ? "" : getAudioPinyin(phrase);
           const basePinyinAttr = basePinyin ? ' data-pinyin="'+esc(basePinyin)+'"' : "";
 
           // Keep Chapter 1's locked display unchanged.
@@ -383,7 +383,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       : '<div class="empty-note">ยังไม่มีตัวอย่างการแทนคำในบทนี้</div>';
 
     const extensionHtml = extensions.length
-      ? extensions.map(item=>{
+      ? (lessonNumber === 2 ? '<h4>日期 · Dates | การบอกวันที่</h4>' : '')+
+        extensions.map(item=>{
           const x=asTriple(item);
           return '<div class="item extension-practice-item"><b lang="zh">'+esc(x.h)+'</b>'+
             (x.p ? '<span class="pinyin">'+esc(x.p)+'</span>' : '')+
