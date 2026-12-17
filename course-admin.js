@@ -17,6 +17,18 @@ const parseTriples=text=>lines(text).map((line,i)=>{
 });
 const displayTriples=rows=>(rows||[]).map(x=>Array.isArray(x)?x.join(" | "):[x.hanzi||x.h||"",x.pinyin||x.p||"",x.meaning||x.m||""].join(" | ")).join("\n");
 const displayLines=rows=>(rows||[]).join("\n");
+const displayPhoneticSections=sections=>(sections||[]).map(section=>["# "+(section.title||""),...(section.items||[]).map(item=>[item.pinyin||item[0]||"",item.hanzi||item[1]||""].join(" | "))].join("\n")).join("\n");
+const parsePhoneticSections=text=>{
+ const sections=[];let current=null;
+ lines(text).forEach((line,i)=>{
+  if(line.startsWith("#")){current={title:line.replace(/^#\s*/,"").trim(),items:[]};sections.push(current);return;}
+  const p=line.split("|").map(x=>x.trim());
+  if(!current)throw new Error("Phonetic drills บรรทัดที่ "+(i+1)+" ต้องเริ่มด้วยหัวข้อ # ก่อน");
+  if(p.length<2||!p[0]||!p[1])throw new Error("Phonetic drills บรรทัดที่ "+(i+1)+" ต้องมี พินอิน | อักษรจีน");
+  current.items.push({pinyin:p[0],hanzi:p.slice(1).join(" | ")});
+ });
+ return sections;
+};
 function testRowsToText(assessment){
  const tests=assessment?.tests||{};
  return CATEGORIES.flatMap(([category])=>(tests[category]||[]).map(q=>[
@@ -92,7 +104,9 @@ function editorHtml(){
  '<div class="ca-help-line"><b>扩展 Extension · การขยายประโยค</b><br>กรอกบทสนทนาให้ครบ 2 ชุดต่อบท โดยหนึ่งบรรทัดต่อหนึ่งช่วงบทพูด ใช้รูปแบบ 中文 | Pinyin | คำแปลไทย</div>'+
  textarea("Extension · บทสนทนาชุดที่ 1","caExtension1",displayTriples(L.extension_dialogues?.[0]||[]),"A：你们好吗？ | Nǐmen hǎo ma? | พวกคุณสบายดีไหม","ใส่บทพูด A/B เรียงตามลำดับ")+
  textarea("Extension · บทสนทนาชุดที่ 2","caExtension2",displayTriples(L.extension_dialogues?.[1]||[]),"A：你来吗？ | Nǐ lái ma? | คุณมาไหม","ใส่บทพูด A/B เรียงตามลำดับ")+
- '<label class="ca-field ca-field-full"><span>เนื้อหาพินอิน / การออกเสียง</span><textarea id="caPhon" rows="3" placeholder="พยัญชนะต้นและสระที่เรียน">'+esc(L.phon||"")+'</textarea></label>'+
+ '<div class="ca-help-line"><b>语音练习 · Phonetic drills</b><br>ถอดหัวข้อและรายการฝึกจากหนังสือจริง แยกหมวดด้วยบรรทัดขึ้นต้น # และกรอกรายการเป็น พินอิน | อักษรจีน เช่น # (1) 辨音 Discrimination of sounds แล้วตามด้วย bā | 八</div>'+
+ textarea("Phonetic drills · รายการฝึกตามต้นฉบับ","caPhoneticSections",displayPhoneticSections(L.phonetic_sections||[]),"# (1) 辨音 Discrimination of sounds\nbā | 八\npā | 啪\n# (2) 轻声 Neutral tone\ntóufa | 头发","หนึ่งหัวข้อขึ้นต้นด้วย # และหนึ่งรายการต่อหนึ่งบรรทัด ใช้ พินอิน | อักษรจีน")+
+ '<label class="ca-field ca-field-full"><span>บันทึกพินอิน / ข้อมูลเสริมของครู (ไม่แสดงเป็นรายการฝึก)</span><textarea id="caPhon" rows="2" placeholder="บันทึกสำหรับผู้สอน">'+esc(L.phon||"")+'</textarea></label>'+
  textarea("ข้อควรจำ (หนึ่งข้อ ต่อหนึ่งบรรทัด)","caNotes",displayLines(L.notes),"ข้อควรจำของบทเรียน","แสดงเป็นหมายเหตุทบทวน")+
  textarea("ประโยคฝึกออกเสียง (หนึ่งรายการ ต่อหนึ่งบรรทัด)","caDrills",displayLines(L.drills),"nǐ hǎo","ใช้ปุ่มเสียงอ่านภาษาจีน")+
  '</div></details>'+
@@ -153,6 +167,7 @@ function collectContent(row){
   ext:(oldLearning.ext||[]),
   extension_dialogues:[parseTriples(val("#caExtension1")),parseTriples(val("#caExtension2"))],
   phon:val("#caPhon"),
+  phonetic_sections:parsePhoneticSections(val("#caPhoneticSections")),
   notes,
   drills
  };
