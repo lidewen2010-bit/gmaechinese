@@ -142,3 +142,11 @@
 .phonetic-practice-card{gap:7px}
 .phonetic-practice-sound{margin-top:3px;padding:7px 10px;font-size:12px;line-height:1.35;width:100%;white-space:nowrap}
 .phonetic-practice-sound[aria-busy=true]{opacity:.65;cursor:wait}
+
+
+/* Chapter 2: independent audio controls for every substituted full sentence */
+.substitution-variant-list{display:grid;gap:9px;margin:10px 0 4px}
+.substitution-variant-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fbfefd}
+.substitution-variant-sentence{font-size:18px;font-weight:750;color:var(--ink)}
+.substitution-variant-sound{margin:0;flex-shrink:0}
+@media(max-width:520px){.substitution-variant-row{align-items:flex-start}.substitution-variant-sound{width:100%}}
