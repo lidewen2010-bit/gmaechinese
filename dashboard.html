@@ -853,7 +853,7 @@ function reportSourceCards(chapterData,learnerId,attendance,homeworkRows){
  const known=vocabulary.filter(x=>x.status==="known").length,reviewed=vocabulary.filter(x=>x.status==="known"||x.status==="review").length;
  const homework=homeworkRows.filter(x=>x.assignment&&x.assignment.is_published!==false),submitted=homework.filter(x=>x.status==="submitted").length;
  const cards=[
-  ["📘","บทเรียน",studied+"/"+(progressFilter==="all"?TOTAL_COURSE_LESSONS:1)+" บท", "มีประวัติกิจกรรมหรือคะแนนบทเรียน "+studied+" บท"],
+  ["📘","บทเรียน",studied+"/"+(selected==="all"?TOTAL_COURSE_LESSONS:1)+" บท", "มีประวัติกิจกรรมหรือคะแนนบทเรียน "+studied+" บท"],
   ["📝","แบบทดสอบ",tests.length+" ครั้ง", "คะแนนเฉลี่ย "+(avgTest===null?"—":avgTest+"%")+" · นับจากผลสอบที่บันทึก"],
   ["🎮","เกมและทบทวน",games.length+" เกม · "+reviewed+" คำ","เกมเฉลี่ย "+(avgGame===null?"—":avgGame+"%")+" · จำได้ "+known+"/"+reviewed+" คำ"+(reviewed?" ("+Math.round(known/reviewed*100)+"%)":"")],
   ["🎧","ฝึกฟังและพูด",speaking.length+" ครั้ง","คะแนนฝึกพูดเฉลี่ย "+(avgSpeech===null?"—":avgSpeech+"/100")],
@@ -1077,9 +1077,9 @@ function renderProgress(){
  const courseRows=selected==="all"
   ?progress.filter(x=>x&&x.user_id===learnerId&&x.lesson_id&&Number(x.max_score)>0&&Number.isFinite(Number(x.score)))
   :chapterData.map(x=>x.courseRow).filter(x=>x&&Number(x.max_score)>0&&Number.isFinite(Number(x.score)));
- const completedIds=new Set(courseRows.map(x=>x.lesson_id));
+ const studiedIds=new Set(chapterData.filter(x=>x.hasActivity||x.courseRow).map(x=>x.lessonId));
  const lessonDenominator=selected==="all"?TOTAL_COURSE_LESSONS:1;
- const completedLessons=Math.min(lessonDenominator,completedIds.size);
+ const completedLessons=Math.min(lessonDenominator,studiedIds.size);
  const courseProgress=lessonDenominator?Math.min(100,Math.round(completedLessons/lessonDenominator*100)):null;
  const courseEarned=courseRows.reduce((n,x)=>n+Math.max(0,Number(x.score)||0),0);
  const coursePossible=courseRows.reduce((n,x)=>n+Math.max(0,Number(x.max_score)||0),0);
@@ -1087,12 +1087,14 @@ function renderProgress(){
  const latestTest=progressLatestRow(allTestRows,"completed_at");
  const testAverage=progressAverage(allTestRows,x=>x.percent);
  const attendance=attendanceSummary(attendanceRecords.filter(x=>x.user_id===learnerId));
- const activityCount=allTestRows.length+allGameRows.length+allSpeechRows.length+attendance.attendedDays;
+ const allVocabularyRows=chapterData.flatMap(x=>x.vocabularyRows||[]);
+ const activityCount=allTestRows.length+allGameRows.length+allSpeechRows.length+allVocabularyRows.length+attendance.attendedDays;
  const dateEvents=[
   ...courseRows.map(x=>x.completed_at),
   ...allTestRows.map(x=>x.completed_at),
   ...allGameRows.map(x=>x.completed_at),
-  ...allSpeechRows.map(x=>x.created_at)
+  ...allSpeechRows.map(x=>x.created_at),
+  ...allVocabularyRows.map(x=>x.created_at)
  ].filter(x=>x&&Number.isFinite(new Date(x).getTime()));
  const activeDays=new Set(dateEvents.map(x=>{
   const d=new Date(x);return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
@@ -1100,13 +1102,16 @@ function renderProgress(){
  const totalWords=chapterData.reduce((n,x)=>n+x.reviewTotal,0);
  const knownWords=chapterData.reduce((n,x)=>n+x.reviewKnown,0);
  const reviewWords=chapterData.reduce((n,x)=>n+x.reviewNeeds,0);
+ const reviewedWords=knownWords+reviewWords;
+ const learnerHomework=homeworkRowsForStudent(learnerId).filter(x=>x.assignment&&x.assignment.is_published!==false&&(!selected.match(/^lesson-/)||Number(x.assignment.lesson_number)===Number(String(selected).replace("lesson-",""))));
+ const homeworkSubmitted=learnerHomework.filter(x=>x.status==="submitted").length;
  const recommendations=progressRecommendations(chapterData,progressSkillRows(chapterData));
  const metricCards=[
-  ["บทเรียนที่เรียนแล้ว",completedLessons+"/"+lessonDenominator+" บท",selected==="all"?"จากหลักสูตรทั้งหมด "+TOTAL_COURSE_LESSONS+" บท":"บทที่เลือก · ข้อมูลจาก Supabase"],
+  ["บทเรียนที่มีประวัติ",completedLessons+"/"+lessonDenominator+" บท",selected==="all"?"นับบทที่มีคะแนนหรือกิจกรรม":"นับบทเรียนที่เลือก"],
   ["คะแนนแบบทดสอบล่าสุด",latestTest?Number(latestTest.percent)+"%":"—",latestTest?escapeHTML(latestTest.category_name||PROGRESS_CATEGORY_LABELS[latestTest.category]||"แบบทดสอบ")+" · "+progressDate(latestTest.completed_at):"ยังไม่มีผลแบบทดสอบ"],
-  ["ความก้าวหน้าโดยรวม",courseProgress===null?"—":courseProgress+"%",completedLessons+" จาก "+lessonDenominator+" บทที่มีผลบันทึก"],
+  ["ความครอบคลุมการเรียน",courseProgress===null?"—":courseProgress+"%",completedLessons+" จาก "+lessonDenominator+" บทมีประวัติ"],
   ["คะแนนเฉลี่ยบทเรียน",courseAverage===null?"—":Math.round(courseAverage)+"% ",courseRows.length?"คำนวณจากคะแนนบทเรียนใน Supabase":"ยังไม่มีคะแนนบทเรียน"],
-  ["กิจกรรมที่บันทึก",String(activityCount)+" ครั้ง","แบบทดสอบ "+allTestRows.length+" · เกม "+allGameRows.length+" · ฝึกพูด "+allSpeechRows.length+" · Zoom "+(attendanceTrackingAvailable?attendance.attendedDays+" วัน":"—")]
+  ["กิจกรรมที่บันทึก",String(activityCount)+" ครั้ง","สอบ "+allTestRows.length+" · เกม "+allGameRows.length+" · ทบทวน "+allVocabularyRows.length+" · พูด "+allSpeechRows.length]
  ];
  const metricIcons=["▣","🏆","▥","★","▦"];
  const metricHtml=metricCards.map((x,i)=>'<article class="learning-metric-card tone-'+i+'"><span class="learning-metric-icon" aria-hidden="true">'+metricIcons[i]+'</span><div class="learning-metric-copy"><small>'+x[0]+'</small><strong>'+x[1]+'</strong><span>'+x[2]+'</span></div></article>').join("");
@@ -1117,9 +1122,10 @@ function renderProgress(){
   ["เวลาเรียนวันนี้",attendanceUnavailable?"—":durationThai(attendance.todaySeconds),attendanceUnavailable?"รอติดตั้งระบบรายงาน Zoom":"คำนวณจากรายงาน Zoom ของวันนี้"],
   ["จำนวนครั้งเข้าเรียน",attendanceUnavailable?"—":attendance.attendedDays+" วัน",attendanceUnavailable?"ยังไม่มีข้อมูลเวลาเรียน":"วันที่มีเวลาเรียนหลัง 19:00 น."],
   ["วันที่ผ่านเกณฑ์",attendanceUnavailable?"—":attendance.passedDays+" วัน","เวลาเรียนตั้งแต่ 30 นาทีขึ้นไป"],
-  ["จำนวนแบบทดสอบ",allTestRows.length+" ครั้ง","จำนวนครั้งที่มีผลบันทึกในฐานข้อมูลกลาง"]
+  ["จำนวนแบบทดสอบ",allTestRows.length+" ครั้ง","ผลที่บันทึกในฐานข้อมูลกลาง"],
+  ["การบ้านที่ส่งแล้ว",homeworkSubmitted+"/"+learnerHomework.length,"เฉพาะรายการที่ผูกกับบัญชีนี้"]
  ];
- const statIcons=["◷","↔","☑","∿"];
+ const statIcons=["◷","↔","☑","∿","📝","📚"];
  const statsHtml=statistics.map((x,i)=>'<article class="learning-stat-card stat-'+i+'"><span class="learning-stat-icon" aria-hidden="true">'+statIcons[i]+'</span><div><small>'+x[0]+'</small><strong>'+x[1]+'</strong><span>'+x[2]+'</span></div></article>').join("");
  const skillsHtml=progressSkillRows(chapterData).map(progressBar).join("");
  const allCategoryKeys=["vocabulary","sentences","listening","conversation","reading"];
@@ -1143,12 +1149,22 @@ function renderProgress(){
  }).join("");
  const chapterHtml=chapterData.map(progressChapterCard).join("");
  const reportName=escapeHTML(learnerProfile?.display_name||learnerProfile?.email||"ผู้เรียน");
+ const reportEmail=escapeHTML(learnerProfile?.email||"");
+ const reportAccountId=escapeHTML(learnerId||"ยังไม่มีรหัสบัญชี");
  const filterLabel=selected==="all"?"แสดงข้อมูลทุกบทที่มีในระบบ":"กำลังแสดงข้อมูลเฉพาะบทที่เลือก";
  const learnerFilter=staffView?'<label for="progressStudentFilter">เลือกนักเรียน<select id="progressStudentFilter">'+studentProfiles.map(p=>'<option value="'+escapeHTML(p.id)+'" '+(p.id===learnerId?"selected":"")+'>'+escapeHTML(p.display_name||p.email||"ผู้เรียน")+(p.email?" · "+escapeHTML(p.email):"")+'</option>').join("")+'</select></label>':"";
+ const classOverview=staffView?renderClassOverview():"";
+ const linkableZoom=attendanceRecords.filter(x=>!x.user_id).length;
+ const linkableHomework=homeworkItems.filter(x=>!x.user_id).length;
+ const unmatchedNote=staffView&&(linkableZoom||linkableHomework)?'<div class="learning-link-warning">ยังมีข้อมูลที่ไม่ได้ผูกกับบัญชี: Zoom '+linkableZoom+' รายการ · การบ้าน '+linkableHomework+' รายการ ข้อมูลเหล่านี้จะไม่ถูกรวมในรายงานรายบุคคลจนกว่าจะจับคู่ด้วยอีเมลที่ไม่ซ้ำ หรือครูยืนยันตัวตนใน <a href="#" data-view="zoom">จัดการเวลาเรียน</a></div>':"";
+ const sourceCards=reportSourceCards(chapterData,learnerId,attendance,learnerHomework);
  return '<div class="learning-report-page">'+
-  '<section class="learning-report-header"><div><span class="learning-report-eyebrow">学习报告 · STUDENT LEARNING REPORT</span><h1>รายงานผลการเรียนของผู้เรียน</h1><p>ผู้เรียน: '+reportName+' · รายงานความก้าวหน้าในการเรียนภาษาจีน · '+filterLabel+'</p></div><div class="learning-report-filters">'+learnerFilter+'<label for="progressChapterFilter">เลือกรายวิชา / บทเรียน<select id="progressChapterFilter">'+filterOptions+'</select></label></div></section>'+
+  classOverview+
+  '<section class="learning-report-header"><div><span class="learning-report-eyebrow">学习报告 · STUDENT LEARNING REPORT</span><h1>รายงานผลการเรียนรายบุคคล</h1><p>ผู้เรียน: '+reportName+' · '+reportEmail+' · '+filterLabel+'</p></div><div class="learning-report-filters">'+learnerFilter+'<label for="progressChapterFilter">เลือกรายวิชา / บทเรียน<select id="progressChapterFilter">'+filterOptions+'</select></label></div></section>'+
+  '<section class="learning-account-id"><span>รหัสบัญชีเดียวที่ใช้เชื่อมข้อมูลทุกระบบ · Supabase Auth UUID</span><code>'+reportAccountId+'</code></section>'+
+  sourceCards+unmatchedNote+
   '<section class="learning-report-overview"><div class="learning-report-section-head"><div><h2>ความก้าวหน้าการเรียน</h2><p>ภาพรวมจากข้อมูลที่บันทึกจริง · '+(selected==="all"?"หลักสูตรภาษาจีน":"บทเรียนที่เลือก")+'</p></div></div><div class="learning-metric-grid">'+metricHtml+'</div></section>'+
-  '<section class="learning-stat-grid">'+statsHtml+'</section>'+studentHomeworkSection(selected)+
+  '<section class="learning-stat-grid">'+statsHtml+'</section>'+studentHomeworkSection(selected,learnerId)+
   '<div class="learning-report-grid"><section class="learning-report-panel"><div class="learning-panel-title"><div><h2>ความก้าวหน้าทักษะ (%)</h2><p>แสดงเฉพาะทักษะที่มีผลบันทึกจริง · ไม่มีข้อมูลจะแสดงเป็น “—”</p></div></div><div class="learning-skill-chart">'+skillsHtml+'</div><p class="learning-chart-note">คะแนนการพูดคำนวณจาก Speech Recognition และคะแนนการเขียนมาจากเกมฝึกเขียน ไม่ใช่การประเมินโดยผู้ตรวจข้อสอบ ส่วนทักษะการอ่านยังไม่มีแบบทดสอบแยกในระบบ</p></section>'+
   '<section class="learning-report-panel learning-advice-panel"><div class="learning-panel-title"><div><h2>💡 คำแนะนำการเรียนรู้</h2><p>แนะนำจากข้อมูลคำศัพท์ แบบทดสอบ และกิจกรรมที่บันทึกไว้</p></div></div><div class="learning-recommendations">'+(recommendations.length?recommendations.map(x=>'<article class="learning-recommendation"><div><b>'+escapeHTML(x.title)+'</b><small>'+escapeHTML(x.detail)+'</small></div><button type="button" data-progress-open="'+escapeHTML(x.view)+'" data-lesson-id="'+escapeHTML(x.lessonId)+'">'+escapeHTML(x.button)+'</button></article>').join(""):'<div class="learning-no-recommendation">ยังไม่มีคำแนะนำเฉพาะจากข้อมูลปัจจุบัน ลองทำกิจกรรมในบทเรียนที่เปิดให้เรียน</div>')+'</div></section></div>'+
   '<div class="learning-report-bottom-grid"><section class="learning-report-panel learning-test-detail"><div class="learning-panel-title"><div><h2>ผลแบบทดสอบและกิจกรรมแยกตามทักษะ</h2><p>คะแนนล่าสุดและแหล่งที่มาของผล · กิจกรรมที่ไม่ใช่ข้อสอบจะแจ้งไว้ชัดเจน</p></div><button type="button" class="learning-text-link" data-progress-open="tests" data-lesson-id="'+escapeHTML(selected==="all"?(lessons[0]?.id||"lesson-01"):selected)+'">ไปหน้าแบบทดสอบ →</button></div><div class="learning-assessment-list">'+assessmentHtml+'</div><p class="learning-chart-note">แบบทดสอบที่มีในระบบ ได้แก่ คำศัพท์ ประโยค การฟัง บทสนทนา และการอ่านจับใจความ · การเขียนแสดงผลจากเกมฝึกเขียน</p></section>'+
@@ -1174,6 +1190,7 @@ function render(view=currentView){
   selector?.addEventListener("change",e=>{progressFilter=e.target.value;render("progress");});
   const studentSelector=root.querySelector("#progressStudentFilter");
   studentSelector?.addEventListener("change",e=>{progressStudentId=e.target.value;render("progress");});
+  root.querySelectorAll("[data-progress-student]").forEach(button=>button.addEventListener("click",()=>{progressStudentId=button.dataset.progressStudent;progressFilter="all";render("progress");}));
  }
  if(currentView==="games"){if(window.BirdGames)window.BirdGames.mount(root,lessons,user.id);else root.innerHTML='<div class="loading">โหลดระบบเกมไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
  if(currentView==="review"){if(window.BirdReview)window.BirdReview.mount(root,lessons,user.id);else root.innerHTML='<div class="loading">โหลดคลังคำศัพท์ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
