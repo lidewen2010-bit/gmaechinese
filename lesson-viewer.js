@@ -42,26 +42,26 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
   function renderPinyinBasics() {
     const initials = [
-      ["b","initial-b"],["p","initial-p"],["m","initial-m"],["f","initial-f"],
-      ["d","initial-d"],["t","initial-t"],["n","initial-n"],["l","initial-l"],
-      ["g","initial-g"],["k","initial-k"],["h","initial-h"]
+      ["b","initial-b","bō"],["p","initial-p","pō"],["m","initial-m","mō"],["f","initial-f","fō"],
+      ["d","initial-d","dē"],["t","initial-t","tē"],["n","initial-n","nē"],["l","initial-l","lē"],
+      ["g","initial-g","gē"],["k","initial-k","kē"],["h","initial-h","hē"]
     ];
     const finals = [
-      ["a","final-a"],["o","final-o"],["e","final-e"],["i","final-i"],["u","final-u"],["ü","final-umlaut-u"],
-      ["ai","final-ai"],["ei","final-ei"],["ao","final-ao"],["ou","final-ou"],
-      ["en","final-en"],["ie","final-ie"],["uo","final-uo"],
-      ["an","final-an"],["ang","final-ang"],["ing","final-ing"],["iou (iu)","final-iou"]
+      ["a","final-a","ā"],["o","final-o","ō"],["e","final-e","ē"],["i","final-i","ī"],["u","final-u","ū"],["ü","final-umlaut-u","ǖ"],
+      ["ai","final-ai","āi"],["ei","final-ei","ēi"],["ao","final-ao","āo"],["ou","final-ou","ōu"],
+      ["en","final-en","ēn"],["ie","final-ie","iē"],["uo","final-uo","uō"],
+      ["an","final-an","ān"],["ang","final-ang","āng"],["ing","final-ing","īng"],["iou (iu)","final-iou","iōu"]
     ];
-    const cards=(items)=>items.map(([label,key])=>
+    const cards=(items)=>items.map(([label,key,syllable])=>
       '<article class="sound-chip phonetic-audio-card">'+
         '<div class="sound-symbol">'+label+'</div>'+
-        '<button class="sound-mini" type="button" aria-label="ฟังเสียง '+label+'" data-audio-key="'+key+'">🔊 ฟังเสียง</button>'+
+        '<button class="sound-mini" type="button" aria-label="ฟังเสียง '+syllable+'" data-audio-key="'+key+'">🔊 ฟังเสียง '+syllable+'</button>'+
       '</article>'
     ).join("");
-    return '<p class="sound-intro">ฝึกออกเสียงพินอินมาตรฐาน แสดงเฉพาะตัวอักษร ไม่มีอักษรจีนและคำศัพท์ประกอบ เสียงตัวอย่างใช้เสียงวรรณยุกต์ที่ 1 (เสียงสามัญ)</p>'+
+    return '<p class="sound-intro">ฝึกออกเสียงพินอินมาตรฐาน ไม่มีอักษรจีนหรือคำศัพท์ประกอบ ปุ่มพยัญชนะใช้สระช่วยเพื่อให้ได้ยินเสียงต้นชัดเจน เช่น bō, pō, mō, fō และ dē, tē, nē, lē โดยใช้วรรณยุกต์ที่ 1</p>'+
       '<div class="phonetic-audio-group"><h3>声母 · Initials · พยัญชนะต้น</h3><div class="sound-grid phonetic-audio-grid">'+cards(initials)+'</div></div>'+
       '<div class="phonetic-audio-group"><h3>韵母 · Finals · สระและสระผสม</h3><div class="sound-grid phonetic-audio-grid">'+cards(finals)+'</div></div>'+
-      '<p class="sound-note" data-audio-status aria-live="polite">กดปุ่มเพื่อฟังเสียงตัวอย่างภาษาจีนกลาง เสียงที่ 1</p>';
+      '<p class="sound-note" data-audio-status aria-live="polite">กดปุ่มเพื่อฟังเสียงตัวอย่างพินอินภาษาจีนกลาง เสียงที่ 1</p>';
   }
 
   function wordCard(item, label, extraClass) {
