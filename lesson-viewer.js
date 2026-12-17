@@ -526,8 +526,9 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
           if (Array.isArray(section.pairs)) {
             return '<div class="phonetic-exercise-section">'+heading+
               '<div class="phonetic-pair-grid">'+section.pairs.map(pair=>
+                (pair.dividerBefore ? '<div class="phonetic-pair-divider" aria-hidden="true"></div>' : '')+
                 '<article class="phonetic-pair">'+
-                  '<div class="phonetic-pair-label">'+esc(pair.contrast || "")+'</div>'+
+                  (pair.contrast ? '<div class="phonetic-pair-label">'+esc(pair.contrast)+'</div>' : '')+
                   '<div class="phonetic-pair-items">'+(Array.isArray(pair.items)?pair.items:[]).map(renderPracticeItem).join("")+'</div>'+
                 '</article>'
               ).join("")+'</div></div>';
@@ -582,7 +583,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       (notes.length?'<section class="panel lesson-notes" id="lesson-notes"><h2>📝 ข้อควรจำ</h2>'+notesHtml+'</section>':'')+
       '<section class="panel lesson-topic" id="exercises"><h2>六 · 练习 Exercises | แบบฝึกหัด</h2>'+
         '<p class="sub">แบบฝึกหัดจากหนังสือเรียน ตามลำดับต้นฉบับ</p>'+
-        '<div class="book-exercise"><h3>语音练习 · Phonetic drills | แบบฝึกเสียง</h3>'+bookExerciseHtml+'</div>'+
+        '<div class="book-exercise"><h3>'+(lessonNumber === 3 ? '课本练习 · Textbook exercises | แบบฝึกหัดจากหนังสือ' : '语音练习 · Phonetic drills | แบบฝึกเสียง')+'</h3>'+bookExerciseHtml+'</div>'+
         '<div class="book-exercise"><h3>แบบทดสอบท้ายบท · Chapter assessment</h3>'+categoryHtml+'</div>'+
       '</section>'+
       '<section class="panel lesson-topic" id="topic-writing"><h2>✍️ ฝึกเขียนอักษรจีนด้วยมือ</h2>'+
