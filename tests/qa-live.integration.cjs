@@ -68,7 +68,9 @@ async function fetchProfile(admin, email, expectedRole) {
   const { data, error } = await admin.from("profiles").select("id,email,display_name,role").ilike("email", email).maybeSingle();
   if (error) throw error;
   assert.ok(data, "ไม่พบโปรไฟล์บัญชี QA: " + email);
-  assert.equal(data.role, expectedRole, "role ของบัญชี QA ไม่ตรงกับที่กำหนด: " + email);
+  if (expectedRole !== null) {
+    assert.equal(data.role, expectedRole, "role ของบัญชี QA ไม่ตรงกับที่กำหนด: " + email);
+  }
   return data;
 }
 async function signIn(client, email, password, label) {
@@ -100,10 +102,7 @@ async function main() {
   assert.ok(publicConfig.includes(anonKey), "QA_SUPABASE_ANON_KEY ต้องตรงกับ publishable/anon key ใน supabase-config.js");
 
   const admin = makeClient(url, serviceKey);
-  const staffProfile = await fetchProfile(admin, process.env.QA_STAFF_EMAIL, null).catch(async error => {
-    if (String(error.message).includes("role ของบัญชี")) throw error;
-    throw error;
-  });
+  const staffProfile = await fetchProfile(admin, process.env.QA_STAFF_EMAIL, null);
   assert.ok(["teacher", "admin"].includes(staffProfile.role), "QA_STAFF_EMAIL ต้องเป็น teacher หรือ admin");
   const studentAProfile = await fetchProfile(admin, process.env.QA_STUDENT_A_EMAIL, "student");
   const studentBProfile = await fetchProfile(admin, process.env.QA_STUDENT_B_EMAIL, "student");
