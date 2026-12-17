@@ -658,6 +658,47 @@ footer{text-align:center;color:#8a9992;font-size:10px;padding:22px}
 @media(max-width:1100px){.learning-source-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.learning-class-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){.learning-source-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.learning-class-head{flex-direction:column}.learning-class-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.learning-account-id{align-items:flex-start;flex-direction:column}}
 
+
+
+/* Replay video manager and student-facing lesson cards */
+.replay-admin-panel{margin-bottom:14px;padding:16px;border:1px solid #dcebe5;border-radius:16px;background:#fff;box-shadow:var(--shadow)}
+.replay-admin-head{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.replay-admin-eyebrow{font-size:9px;letter-spacing:1px;font-weight:900;color:var(--teal)}
+.replay-admin-head h2{font-size:16px;margin:3px 0}
+.replay-admin-head p{font-size:11px;color:var(--muted);margin:0}
+.replay-add-btn,.replay-save-btn{border:0;border-radius:10px;padding:10px 14px;background:var(--teal);color:#fff;font-weight:850;font-size:12px;white-space:nowrap}
+.replay-video-form{margin-top:14px;padding:15px;border:1px solid var(--line);border-radius:13px;background:#f8fcfa}
+.replay-video-form[hidden]{display:none}
+.replay-form-title{font-weight:900;font-size:15px;margin-bottom:12px;color:#1e514b}
+.replay-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.replay-form-grid label{display:grid;gap:5px;min-width:0}
+.replay-form-grid label span{font-size:11px;font-weight:800;color:#52635d}
+.replay-form-grid input,.replay-form-grid select{width:100%;min-width:0;border:1px solid #d5e4dd;border-radius:9px;background:#fff;padding:10px 11px;color:var(--ink);font-size:12px}
+.replay-form-grid input[type=file]{padding:8px;background:#fff}
+.replay-form-grid small{font-size:10px;color:var(--muted)}
+.replay-form-full{grid-column:1/-1}
+.replay-cover-preview{margin-top:12px;border:1px dashed #bfd7cc;border-radius:11px;min-height:66px;padding:9px;display:flex;align-items:center;gap:12px;color:var(--muted);font-size:11px;background:#fff}
+.replay-cover-preview img{width:150px;aspect-ratio:16/9;object-fit:cover;border-radius:8px}
+.replay-form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.replay-cancel-btn{border:1px solid var(--line);border-radius:10px;background:#fff;padding:9px 14px;color:#52635d;font-size:12px;font-weight:800}
+.replay-save-btn:disabled{opacity:.55;cursor:wait}
+.replay-form-message{font-size:11px;color:#ad5551;margin:7px 0 0}
+.replay-admin-list-wrap{margin-top:16px}
+.replay-admin-list-heading{font-size:11px;font-weight:900;margin-bottom:8px;color:#5b6b65}
+.replay-admin-list{display:grid;gap:7px}
+.replay-admin-row{display:flex;align-items:center;gap:10px;border:1px solid #e3eee8;border-radius:10px;padding:7px;background:#fff}
+.replay-admin-row img{width:76px;height:48px;object-fit:cover;border-radius:6px;flex:0 0 auto}
+.replay-admin-row-copy{min-width:0;flex:1;display:grid;gap:3px}
+.replay-admin-row-copy strong{font-size:11px}
+.replay-admin-row-copy small{font-size:9px;color:var(--muted);overflow-wrap:anywhere}
+.replay-edit-btn{border:1px solid #cfe5dc;background:#f0faf5;color:#13796d;border-radius:8px;padding:7px 10px;font-size:10px;font-weight:850}
+.replay-admin-empty,.replay-empty{padding:18px;text-align:center;color:var(--muted);font-size:12px;background:#fff;border:1px dashed var(--line);border-radius:12px}
+.replay-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.replay-card{display:flex;flex-direction:column}
+.replay-media{aspect-ratio:16/9}
+.replay-info{flex:1;display:flex;flex-direction:column;align-items:flex-start}
+.replay-info p{flex:1}
+@media(max-width:680px){.replay-admin-head{align-items:flex-start;flex-direction:column}.replay-form-grid{grid-template-columns:1fr}.replay-form-full{grid-column:1}.replay-grid{grid-template-columns:1fr}.replay-cover-preview img{width:116px}}
 </style>
 <link rel="stylesheet" href="course-admin.css?v=20261216-1">
 </head>
@@ -736,7 +777,7 @@ import {createClient} from "https://esm.sh/@supabase/supabase-js@2";
 const cfg=window.GMAE_SUPABASE_CONFIG||{};
 const root=document.getElementById("viewRoot");
 const toastEl=document.getElementById("toast");
-let lessons=[],courseLessonRows=[],allProfiles=[];
+let lessons=[],courseLessonRows=[],allProfiles=[],replayVideos=[];
 
 const TOTAL_COURSE_LESSONS=20;
 const dashboardParams=new URLSearchParams(location.search);
@@ -784,8 +825,120 @@ function lessonCards(){
   return '<article class="lesson-card"><div class="lesson-top"><span class="lesson-tag">LESSON '+escapeHTML(l.number)+(l.status==="published"?"":" · DRAFT")+'</span><span class="lesson-progress">ความก้าวหน้า '+escapeHTML(score)+'%</span></div><h3 lang="zh">'+escapeHTML(l.title)+'</h3><div class="lesson-pinyin">'+escapeHTML(l.pinyin)+' · '+escapeHTML(l.en)+'</div><p class="lesson-desc">'+escapeHTML(l.description)+'</p><div class="lesson-result">'+(row?'ผลล่าสุด '+escapeHTML(row.score)+'/'+escapeHTML(row.max_score)+' คะแนน':'ยังไม่มีผลการเรียนที่บันทึก')+'</div><a class="lesson-link" href="'+safeLessonUrl+'">เข้าเรียนบทที่ '+Number(l.number)+' →</a></article>';
  }).join("")+'</div>';
 }
-function replayCards(){
- return '<div class="replay-grid">'+lessons.filter(l=>l.video).map(l=>{const vid=encodeURIComponent(String(l.video||""));return '<article class="replay-card"><div class="replay-media" data-video-id="'+escapeHTML(l.video)+'"><img loading="lazy" src="https://img.youtube.com/vi/'+vid+'/hqdefault.jpg" alt="วิดีโอทบทวนบทที่ '+escapeHTML(l.number)+'"><button class="play-btn" type="button" data-play-video aria-label="เล่นวิดีโอบทที่ '+escapeHTML(l.number)+'">▶</button></div><div class="replay-info"><span class="replay-badge">บทที่ '+Number(l.number)+' · '+escapeHTML(l.date)+'</span><h3 lang="zh">'+escapeHTML(l.title)+' · '+escapeHTML(l.en)+'</h3><p>'+escapeHTML(l.description)+'</p><a href="https://youtu.be/'+vid+'" target="_blank" rel="noopener">เปิดบน YouTube ↗</a></div></article>';}).join("")+'</div>';
+function replayVideoId(value){
+ try{
+  const u=new URL(String(value||"").trim()),host=u.hostname.toLowerCase().replace(/^www\./,"");
+  if(host==="youtu.be")return u.pathname.split("/").filter(Boolean)[0]||"";
+  if(!["youtube.com","m.youtube.com","youtube-nocookie.com"].includes(host))return "";
+  const p=u.pathname.split("/").filter(Boolean);
+  if(p[0]==="watch")return u.searchParams.get("v")||"";
+  return ["embed","shorts","live"].includes(p[0])?p[1]||"":"";
+ }catch{return "";}
+}
+function replayLesson(record){return courseLessonRows.find(x=>x.id===record.lesson_id)||lessons.find(x=>x.id===record.lesson_id)||null;}
+function replayCoverUrl(record){
+ if(record.cover_path){const x=supabase.storage.from("lesson-replay-covers").getPublicUrl(record.cover_path);if(x?.data?.publicUrl)return x.data.publicUrl;}
+ return "https://img.youtube.com/vi/"+encodeURIComponent(record.video_id||"")+"/hqdefault.jpg";
+}
+function replayDateLabel(value){
+ if(!value)return "ไม่ระบุวันที่";
+ const d=new Date(String(value).slice(0,10)+"T00:00:00");
+ return Number.isNaN(d.getTime())?String(value):new Intl.DateTimeFormat("th-TH",{day:"numeric",month:"long",year:"numeric"}).format(d);
+}
+function replayAdminPanel(){
+ if(!["teacher","admin"].includes(profile?.role))return "";
+ const options=courseLessonRows.slice().sort((a,b)=>Number(a.lesson_number)-Number(b.lesson_number)).map(l=>
+  '<option value="'+escapeHTML(l.id)+'">บทที่ '+Number(l.lesson_number)+' · '+escapeHTML(l.title_zh||l.title_th||"")+(l.status==="published"?"":" (ฉบับร่าง)")+'</option>'
+ ).join("");
+ const list=replayVideos.length?'<div class="replay-admin-list">'+replayVideos.map(r=>{
+  const l=replayLesson(r)||{};
+  return '<article class="replay-admin-row"><img src="'+escapeHTML(replayCoverUrl(r))+'" alt="" loading="lazy">'+
+   '<div class="replay-admin-row-copy"><strong>บทที่ '+Number(l.lesson_number||0)+' · '+escapeHTML(l.title_zh||"")+'</strong><small>'+escapeHTML(replayDateLabel(r.lesson_date))+' · '+escapeHTML(r.video_url)+'</small></div>'+
+   '<button type="button" class="replay-edit-btn" data-replay-edit="'+escapeHTML(r.id)+'">แก้ไข</button></article>';
+ }).join("")+'</div>':'<p class="replay-admin-empty">ยังไม่มีรายการวิดีโอ กด “เพิ่มลิงก์วิดีโอ” เพื่อเริ่มต้น</p>';
+ return '<section class="replay-admin-panel"><div class="replay-admin-head"><div><span class="replay-admin-eyebrow">TEACHER · VIDEO MANAGER</span><h2>จัดการวิดีโอเรียนย้อนหลัง</h2><p>เพิ่มลิงก์ วันที่เรียน บทเรียน และภาพหน้าปก</p></div><button type="button" class="replay-add-btn" data-replay-add>＋ เพิ่มลิงก์วิดีโอ</button></div>'+
+ '<form id="replayVideoForm" class="replay-video-form" hidden><input type="hidden" id="replayRecordId"><div class="replay-form-title" id="replayFormTitle">เพิ่มวิดีโอเรียนย้อนหลัง</div>'+
+ '<div class="replay-form-grid"><label><span>บทเรียนที่</span><select id="replayLessonId" required><option value="">เลือกบทเรียน</option>'+options+'</select></label>'+
+ '<label><span>วันที่เรียน (วัน / เดือน / ปี)</span><input id="replayLessonDate" type="date" required></label>'+
+ '<label class="replay-form-full"><span>ลิงก์วิดีโอ YouTube</span><input id="replayVideoUrl" type="url" required placeholder="https://www.youtube.com/watch?v=..."><small>รองรับ youtube.com, youtu.be, Shorts และ Live</small></label>'+
+ '<label class="replay-form-full"><span>ภาพหน้าปก (JPG, PNG หรือ WEBP ไม่เกิน 5 MB)</span><input id="replayCoverFile" type="file" accept="image/jpeg,image/png,image/webp"><small>หากไม่อัปโหลด ระบบจะใช้ภาพหน้าปกจาก YouTube อัตโนมัติ</small></label></div>'+
+ '<div class="replay-cover-preview" id="replayCoverPreview"><span>ตัวอย่างภาพหน้าปกจะแสดงที่นี่</span></div>'+
+ '<div class="replay-form-actions"><button type="button" class="replay-cancel-btn" data-replay-cancel>ยกเลิก</button><button type="submit" class="replay-save-btn" id="replaySaveButton">บันทึกวิดีโอ</button></div><p class="replay-form-message" id="replayFormMessage" aria-live="polite"></p></form>'+
+ '<div class="replay-admin-list-wrap"><div class="replay-admin-list-heading">รายการวิดีโอที่บันทึกแล้ว ('+replayVideos.length+')</div>'+list+'</div></section>';
+}
+function attachReplayAdmin(){
+ const form=root.querySelector("#replayVideoForm");if(!form)return;
+ const showForm=(r=null)=>{
+  form.hidden=false;
+  root.querySelector("#replayFormTitle").textContent=r?"แก้ไขข้อมูลวิดีโอเรียนย้อนหลัง":"เพิ่มวิดีโอเรียนย้อนหลัง";
+  root.querySelector("#replayRecordId").value=r?.id||"";
+  root.querySelector("#replayLessonId").value=r?.lesson_id||"";
+  root.querySelector("#replayLessonDate").value=r?.lesson_date||"";
+  root.querySelector("#replayVideoUrl").value=r?.video_url||"";
+  root.querySelector("#replayCoverFile").value="";
+  root.querySelector("#replayCoverPreview").innerHTML=r?'<img src="'+escapeHTML(replayCoverUrl(r))+'" alt="ภาพหน้าปกปัจจุบัน"><span>ภาพหน้าปกปัจจุบัน</span>':'<span>ตัวอย่างภาพหน้าปกจะแสดงที่นี่</span>';
+  root.querySelector("#replayFormMessage").textContent="";
+  form.scrollIntoView({behavior:"smooth",block:"nearest"});
+ };
+ root.querySelector("[data-replay-add]")?.addEventListener("click",()=>showForm());
+ root.querySelector("[data-replay-cancel]")?.addEventListener("click",()=>{form.reset();form.hidden=true;});
+ root.querySelectorAll("[data-replay-edit]").forEach(b=>b.addEventListener("click",()=>{const r=replayVideos.find(x=>x.id===b.dataset.replayEdit);if(r)showForm(r);}));
+ root.querySelector("#replayCoverFile")?.addEventListener("change",e=>{
+  const f=e.target.files?.[0];if(!f)return;
+  if(!["image/jpeg","image/png","image/webp"].includes(f.type)||f.size>5*1024*1024){e.target.value="";toast("ไฟล์ภาพต้องเป็น JPG, PNG หรือ WEBP และมีขนาดไม่เกิน 5 MB");return;}
+  const src=URL.createObjectURL(f);
+  root.querySelector("#replayCoverPreview").innerHTML='<img src="'+src+'" alt="ตัวอย่างภาพหน้าปกที่เลือก"><span>ตัวอย่างภาพใหม่</span>';
+ });
+ form.addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(!["teacher","admin"].includes(profile?.role)){toast("เฉพาะครูและผู้ดูแลระบบเท่านั้นที่จัดการวิดีโอได้");return;}
+  const get=id=>root.querySelector(id);
+  const id=get("#replayRecordId").value.trim(),lessonId=get("#replayLessonId").value,date=get("#replayLessonDate").value,url=get("#replayVideoUrl").value.trim(),file=get("#replayCoverFile").files?.[0]||null;
+  const videoId=replayVideoId(url),lesson=courseLessonRows.find(x=>x.id===lessonId),old=replayVideos.find(x=>x.id===id)||null,button=get("#replaySaveButton"),message=get("#replayFormMessage");
+  if(!lesson){toast("กรุณาเลือกบทเรียน");return;}
+  if(!date){toast("กรุณาระบุวันที่เรียน");return;}
+  if(!/^[A-Za-z0-9_-]{11}$/.test(videoId)){toast("กรุณาใส่ลิงก์ YouTube ที่ถูกต้อง");return;}
+  if(file&&(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024)){toast("ไฟล์ภาพต้องเป็น JPG, PNG หรือ WEBP และมีขนาดไม่เกิน 5 MB");return;}
+  let newPath=null;button.disabled=true;button.textContent="กำลังบันทึก…";message.textContent="กำลังบันทึกข้อมูลวิดีโอ";
+  try{
+   if(file){
+    const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+    const unique=window.crypto?.randomUUID?window.crypto.randomUUID():String(Date.now())+"-"+Math.random().toString(36).slice(2);
+    newPath=lessonId+"/"+unique+"."+ext;
+    const upload=await supabase.storage.from("lesson-replay-covers").upload(newPath,file,{cacheControl:"3600",contentType:file.type,upsert:false});
+    if(upload.error)throw upload.error;
+   }
+   const payload={lesson_id:lessonId,lesson_date:date,video_url:url,video_id:videoId,cover_path:newPath||(old?.cover_path||null),is_published:true,updated_by:user.id};
+   const result=id
+    ?await supabase.from("lesson_replay_videos").update(payload).eq("id",id).select("*").single()
+    :await supabase.from("lesson_replay_videos").insert({...payload,created_by:user.id}).select("*").single();
+   if(result.error)throw result.error;
+   if(newPath&&old?.cover_path){const cleanup=await supabase.storage.from("lesson-replay-covers").remove([old.cover_path]);if(cleanup.error)console.warn("Old cover cleanup failed",cleanup.error.message);}
+   await loadReplayVideos();render("replay");toast(id?"แก้ไขวิดีโอเรียนย้อนหลังแล้ว":"เพิ่มวิดีโอเรียนย้อนหลังแล้ว");
+  }catch(error){
+   if(newPath)await supabase.storage.from("lesson-replay-covers").remove([newPath]);
+   message.textContent="บันทึกไม่สำเร็จ: "+(error?.message||String(error));
+   toast("บันทึกวิดีโอไม่สำเร็จ: "+(error?.message||String(error)));
+  }finally{button.disabled=false;button.textContent="บันทึกวิดีโอ";}
+ });
+}
+async function loadReplayVideos(){
+ const {data,error}=await supabase.from("lesson_replay_videos").select("id,lesson_id,video_url,video_id,lesson_date,cover_path,is_published,sort_order,created_at").order("lesson_date",{ascending:false}).order("sort_order",{ascending:true});
+ if(error){replayVideos=[];toast("อ่านรายการวิดีโอเรียนย้อนหลังไม่สำเร็จ: "+error.message);return;}
+ replayVideos=Array.isArray(data)?data:[];
+}
+
+function replayCards(limit=Infinity){
+ const visible=replayVideos.filter(r=>{const l=replayLesson(r);return r.is_published!==false&&l&&l.status==="published";});
+ const items=Number.isFinite(limit)?visible.slice(0,limit):visible;
+ if(!items.length)return '<div class="replay-empty">ยังไม่มีวิดีโอเรียนย้อนหลังที่เผยแพร่</div>';
+ return '<div class="replay-grid">'+items.map(r=>{
+  const l=replayLesson(r)||{},number=Number(l.lesson_number)||Number(String(r.lesson_id||"").replace("lesson-",""))||"";
+  const title=l.title_zh||("บทเรียนที่ "+number),en=l.title_en||"",desc=l.description||l.title_th||"วิดีโอทบทวนบทเรียน";
+  const vid=encodeURIComponent(String(r.video_id||"")),cover=escapeHTML(replayCoverUrl(r)),url=escapeHTML(r.video_url||("https://youtu.be/"+r.video_id));
+  return '<article class="replay-card"><div class="replay-media" data-video-id="'+vid+'"><img loading="lazy" src="'+cover+'" alt="ภาพหน้าปกวิดีโอบทที่ '+number+'"><button class="play-btn" type="button" data-play-video aria-label="เล่นวิดีโอบทที่ '+number+'">▶</button></div>'+
+   '<div class="replay-info"><span class="replay-badge">บทที่ '+number+' · '+escapeHTML(replayDateLabel(r.lesson_date))+'</span><h3 lang="zh">'+escapeHTML(title)+(en?' · '+escapeHTML(en):'')+'</h3><p>'+escapeHTML(desc)+'</p><a href="'+url+'" target="_blank" rel="noopener noreferrer">เปิดบน YouTube ↗</a></div></article>';
+ }).join("")+'</div>';
 }
 function attachVideoButtons(){
  root.querySelectorAll("[data-play-video]").forEach(button=>button.addEventListener("click",()=>{
@@ -938,11 +1091,11 @@ function renderHome(){
  '<button class="quick-card" data-view="progress"><span class="quick-icon">📊</span><span><strong>รายงานผลการเรียน</strong><small>My Progress</small></span></button>'+
  '</section>'+
  '<div class="section-title"><div><h2>บทเรียนที่เปิดให้เรียน</h2><p>เลือกบทเรียนเพื่อเข้าเรียนต่อได้ทันที</p></div><a href="lessons.html">ดูบทเรียนทั้งหมด →</a></div><section class="panel">'+lessonCards()+'</section>'+
- '<div class="section-title"><div><h2>▷ วิดีโอเรียนย้อนหลัง (YouTube)</h2><p>ทบทวนบทเรียนผ่านวิดีโอที่ผู้สอนจัดเตรียมไว้</p></div><button class="top-btn" data-view="replay">ดูทั้งหมด (2) →</button></div><section class="panel replay-panel">'+replayCards()+'</section>';
+ '<div class="section-title"><div><h2>▷ วิดีโอเรียนย้อนหลัง (YouTube)</h2><p>ทบทวนบทเรียนผ่านวิดีโอที่ผู้สอนจัดเตรียมไว้</p></div><button class="top-btn" data-view="replay">ดูทั้งหมด ('+replayVideos.filter(x=>{const lesson=replayLesson(x);return x.is_published!==false&&lesson?.status==="published";}).length+') →</button></div><section class="panel replay-panel">'+replayCards()+'</section>';
 }
 function pageHead(title,desc){return '<div class="page-head"><h1>'+title+'</h1><p>'+desc+'</p></div>';}
 function renderLessons(){const staff=["teacher","admin"].includes(profile?.role);return pageHead("บทเรียนภาษาจีน",staff?"เลือกบทเรียนเพื่อตรวจสอบหรือเข้าเรียน":"บทเรียนที่เปิดให้เรียนในระบบขณะนี้")+'<section class="panel">'+lessonCards()+'</section><p class="notice">'+(staff?"บทที่มีป้าย DRAFT เป็นฉบับร่าง สามารถเปิดตรวจสอบได้เฉพาะครูและผู้ดูแลระบบ นักเรียนจะไม่เห็นจนกว่าจะเผยแพร่":"บทเรียนเพิ่มเติมจะเปิดให้เรียนเมื่อผู้สอนเผยแพร่เนื้อหาและแบบฝึกหัดของบทนั้น")+'</p>';}
-function renderReplay(){return pageHead("วิดีโอเรียนย้อนหลัง","เลือกวิดีโอเพื่อทบทวนเนื้อหาในแต่ละบท")+'<section class="panel replay-panel">'+replayCards()+'</section>';}
+function renderReplay(){return pageHead("วิดีโอเรียนย้อนหลัง","เลือกวิดีโอเพื่อทบทวนเนื้อหาในแต่ละบท")+replayAdminPanel()+'<section class="panel replay-panel">'+replayCards()+'</section>';}
 function renderReview(){return '<div class="loading">กำลังโหลดคลังทบทวนคำศัพท์…</div>';}
 function renderGames(){return '<div class="loading">กำลังเตรียมเกมตามบทเรียน…</div>';}
 function renderSpeaking(){return '<div class="loading">กำลังเตรียมห้องฝึกฟังและพูด…</div>';}
@@ -1224,6 +1377,7 @@ function render(view=currentView){
  document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===currentView));
  root.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>render(b.dataset.view)));
  attachVideoButtons();
+ if(currentView==="replay")attachReplayAdmin();
  root.querySelectorAll("[data-progress-open]").forEach(b=>b.addEventListener("click",()=>openProgressActivity(b.dataset.progressOpen,b.dataset.lessonId)));
  if(currentView==="progress"){
   const selector=root.querySelector("#progressChapterFilter");
@@ -1316,6 +1470,7 @@ async function loadData(){
  if(activityRes.error)toast("อ่านผลกิจกรรมจากฐานข้อมูลกลางไม่สำเร็จ: "+activityRes.error.message);
  if(progressRes.error)toast("อ่านความก้าวหน้าไม่สำเร็จ โปรดลองโหลดหน้าใหม่");
  if(homeworkRes.error)toast("อ่านรายการการบ้านไม่สำเร็จ โปรดลองโหลดหน้าใหม่");
+ await loadReplayVideos();
  const displayName=profile.display_name||user.user_metadata?.display_name||user.email?.split("@")[0]||"ผู้เรียน";
  document.getElementById("zoomAttendanceNav").hidden=!["teacher","admin"].includes(profile.role);
  document.getElementById("courseAdminNav").hidden=!["teacher","admin"].includes(profile.role);
