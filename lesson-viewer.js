@@ -54,7 +54,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       zh:["zh","[tʂ]","เสียงกักเสียดแทรก ม้วนลิ้น ไม่พ่นลม","zhi1","zhī"],
       ch:["ch","[tʂʰ]","เสียงกักเสียดแทรก ม้วนลิ้น พ่นลม","chi1","chī"],
       sh:["sh","[ʂ]","เสียงเสียดแทรก ม้วนลิ้น","shi1","shī"],
-      r:["r","[ʐ]","เสียงเสียดแทรก ม้วนลิ้น ก้อง","ri4","rì"]
+      r:["r","[ʐ]","เสียงเสียดแทรก ม้วนลิ้น ก้อง","ri1","rī"]
     };
     const finalCatalog = {
       a:["a","a1","ā"],
@@ -84,7 +84,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       iong:["iong","yong1","iōng"],
       "-i (z/c/s)":["-i (z/c/s)","zi1","-i [ɿ]"],
       "-i (zh/ch/sh/r)":["-i (zh/ch/sh/r)","zhi1","-i [ʅ]"],
-      er:["er","er2|er4|er1","ér"],
+      er:["er","er1","ēr"],
       ua:["ua","wa1","uā"],
       uai:["uai","wai1","uāi"],
       "uei (ui)":["uei (ui)","wei1","uēi"],
@@ -133,14 +133,9 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     const renderInitialCards = keys => keys.map(k=>{
       const entry = initialCatalog[k];
       if (!entry) return "";
-      const [label,ipa,description,defaultSeq,defaultReadLabel] = entry;
-      // Chapter 2 uses only first-tone audio examples and does not display IPA.
-      const chapterTwoR = lessonNumber === 2 && label === "r";
-      const seq = chapterTwoR ? "ri1" : defaultSeq;
-      const readLabel = chapterTwoR ? "rī" : defaultReadLabel;
+      const [label,ipa,description,seq,readLabel] = entry;
       return '<article class="sound-chip phonetic-audio-card">'+
         '<div class="sound-symbol">'+esc(label)+'</div>'+
-        (lessonNumber === 2 ? '' : '<div class="pinyin" style="font-size:1.08rem;font-weight:700;margin:.25rem 0">'+esc(ipa)+'</div>')+
         '<div class="meaning" style="font-size:.88rem;text-align:center">'+esc(description)+'</div>'+
         '<button class="sound-mini" type="button" data-audio-seq="'+esc(seq)+'" data-idle-text="🔊 ฟังเสียง '+esc(readLabel)+'" aria-label="ฟังเสียงอ่านพยัญชนะ '+esc(label)+' ('+esc(readLabel)+')">🔊 ฟังเสียง '+esc(readLabel)+'</button>'+
       '</article>';
@@ -148,11 +143,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     const renderFinalCards = keys => keys.map(k=>{
       const entry = finalCatalog[k];
       if (!entry) return "";
-      const [label,defaultSeq,defaultReadLabel] = entry;
-      // Only Chapter 2 forces the er final to first tone; other lessons stay unchanged.
-      const chapterTwoEr = lessonNumber === 2 && label === "er";
-      const seq = chapterTwoEr ? "er1" : defaultSeq;
-      const readLabel = chapterTwoEr ? "ēr" : defaultReadLabel;
+      const [label,seq,readLabel] = entry;
       return '<article class="sound-chip phonetic-audio-card">'+
         '<div class="sound-symbol">'+esc(label)+'</div>'+
         '<button class="sound-mini" type="button" data-audio-seq="'+esc(seq)+'" data-idle-text="🔊 ฟังเสียง '+esc(readLabel)+'" aria-label="ฟังเสียงสระ '+esc(label)+' ('+esc(readLabel)+')">🔊 ฟังเสียง '+esc(readLabel)+'</button>'+
@@ -161,9 +152,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
     const allInitialKeys = Object.keys(initialCatalog);
     const allFinalKeys = Object.keys(finalCatalog);
-    const chapterInitialNote = lessonNumber === 2
-      ? 'ปุ่มเสียงใช้ตัวอย่างพยางค์วรรณยุกต์ที่ 1 (เสียงสูงระดับ) จากไฟล์บันทึกเสียงมนุษย์จริง Audio-CMN (CC BY-SA 4.0) · พยัญชนะ r ใช้ตัวอย่าง rī ซึ่งเป็นเสียงวรรณยุกต์ที่ 1'
-      : 'IPA แสดงตำแหน่งและลักษณะเสียงจริง ปุ่มเสียงเล่นเสียงอ่านมาตรฐานแบบ 呼读音 จากไฟล์บันทึกเสียงมนุษย์จริง Audio-CMN (CC BY-SA 4.0)'+(chapterSet.initials.includes("r") ? ' · พยัญชนะ r ใช้เสียง 4 (rì) เนื่องจากพินอินไม่มีพยางค์ ri1 มาตรฐาน' : '');
+    const chapterInitialNote = 'แสดงตัวอักษรพินอินและคำอธิบายลักษณะเสียง โดยไม่แสดง IPA · ปุ่มเสียงใช้ตัวอย่างวรรณยุกต์ที่ 1 (เสียงสูงระดับ) จากไฟล์บันทึกเสียงมนุษย์จริง Audio-CMN (CC BY-SA 4.0)'+(chapterSet.initials.includes("r") ? ' · r ใช้ตัวอย่าง ri1 สำหรับฝึกเสียงวรรณยุกต์ที่ 1' : '');
     const chapterInitialsHtml = chapterSet.initials.length
       ? '<div class="phonetic-audio-group"><h3>声母 · Initials · พยัญชนะต้น</h3><div class="sound-grid phonetic-audio-grid">'+renderInitialCards(chapterSet.initials)+'</div><p class="sound-note">'+chapterInitialNote+'</p></div>'
       : '';
@@ -176,15 +165,13 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
         '<div style="margin-top:12px">'+
           '<h4>声母 · พยัญชนะต้นทั้งหมด (21 ตัว)</h4>'+
           '<div class="sound-grid phonetic-audio-grid">'+renderInitialCards(allInitialKeys)+'</div>'+
-          '<p class="sound-note">'+(lessonNumber === 2 ? 'พยัญชนะ r ใช้ตัวอย่างเสียงวรรณยุกต์ที่ 1 คือ rē' : 'พยัญชนะ r ใช้เสียง 4 (rì) ตามมาตรฐานเนื่องจากไม่มีพยางค์ ri1')+'</p>'+
+          '<p class="sound-note">r ใช้ตัวอย่างเสียง ri1 เพื่อฝึกวรรณยุกต์ที่ 1</p>'+
           '<h4 style="margin-top:16px">韵母 · สระและสระผสมทั้งหมด</h4>'+
           '<div class="sound-grid phonetic-audio-grid">'+renderFinalCards(allFinalKeys)+'</div>'+
         '</div>'+
       '</details>';
 
-    const introText = lessonNumber === 2
-      ? 'ฝึกพินอินตามหลักสัทศาสตร์ แสดงพยัญชนะต้นด้วยตัวอักษรพินอิน ไม่แสดง IPA และใช้เสียงตัวอย่างวรรณยุกต์ที่ 1 สำหรับการฝึกออกเสียงทุกตัว'
-      : 'ฝึกพินอินตามหลักสัทศาสตร์ แสดง IPA ของพยัญชนะต้นโดยไม่เติมสระ เสียงกัก b/p, d/t, g/k เป็นเสียงสั้นตามธรรมชาติ ส่วนสระและสระผสมใช้เสียงวรรณยุกต์ที่ 1 (จากไฟล์เสียงมนุษย์จริง ทำงานได้ทุกอุปกรณ์โดยไม่ต้องติดตั้งเสียง Windows)';
+    const introText = 'ฝึกพินอินตามหลักสัทศาสตร์ แสดงตัวอักษรพินอินของพยัญชนะต้น โดยไม่แสดง IPA พร้อมคำอธิบายลักษณะเสียง ใช้เสียงตัวอย่างวรรณยุกต์ที่ 1 (เสียงสูงระดับ) ทั้งพยัญชนะต้นและสระ/สระผสม จากไฟล์บันทึกเสียงมนุษย์จริง';
     return '<p class="sound-intro">'+introText+'</p>'+
       chapterInitialsHtml+
       chapterFinalsHtml+
