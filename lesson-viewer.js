@@ -217,13 +217,16 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       '</div><button class="sound" type="button" data-say="'+esc(voiceText)+'" data-pinyin="'+esc(x.p)+'" aria-label="ฟังเสียง">🔊</button></div>';
   }
 
-  function sectionNav() {
+  function sectionNav(lessonNumber) {
+    const sectionFiveLabel = lessonNumber >= 4
+      ? '5. 语法 | ไวยากรณ์'
+      : '5 · พินอิน';
     return '<nav class="lesson-topic-tabs" aria-label="เลือกหัวข้อในบทเรียน">'+
       '<a href="#topic-sentences">一 · 句子 ประโยคหลัก</a>'+
       '<a href="#topic-conversations">二 · 会话 บทสนทนา</a>'+
       '<a href="#topic-substitution">三 · 替换与扩展 แทนคำ/ขยาย</a>'+
       '<a href="#topic-vocabulary">四 · 生词 คำศัพท์</a>'+
-      '<a href="#phonetics">5 · พินอิน</a>'+
+      '<a href="#phonetics">'+sectionFiveLabel+'</a>'+
       '<a href="#exercises">六 · 练习 แบบฝึกหัด</a>'+
       '<a href="#topic-writing">✍️ ฝึกเขียน</a>'+
       '</nav>';
@@ -529,7 +532,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
         }).join("")+'</div>'
       : '';
 
-    const phonHtml = '<div class="phon"><b>PINYIN · สัทศาสตร์</b>'+
+    const phonHtml = '<div class="phon"><b>'+(lessonNumber >= 4 ? '语法 · ไวยากรณ์' : 'PINYIN · สัทศาสตร์')+'</b>'+
       renderPinyinBasics(lessonNumber, L.phon)+'</div>';
 
     const notesHtml = notes.length
@@ -610,7 +613,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       '</section>'+
       (showDraftPreview?'<div class="draft-banner" role="status">โหมดตรวจสอบบทเรียนฉบับร่าง · แสดงเฉพาะครูและผู้ดูแลระบบ · นักเรียนยังไม่สามารถเข้าถึงบทนี้ได้</div>':'')+
       learningButtons+
-      sectionNav()+
+      sectionNav(lessonNumber)+
       '<section class="panel"><h2>🎯 เป้าหมายการเรียนรู้</h2>'+goalHtml+'</section>'+
       '<section class="panel lesson-topic" id="topic-sentences"><h2>一 · 句子 Sentences | ประโยคหลัก</h2>'+
         '<p class="sub">ประโยค '+esc(sentenceRange)+' · ฟังเสียง อ่านพินอิน และฝึกใช้</p><div class="grid">'+sentenceHtml+'</div></section>'+
@@ -623,7 +626,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       '</section>'+
       '<section class="panel lesson-topic" id="topic-vocabulary"><h2>四 · 生词 New Words | คำศัพท์ใหม่</h2>'+
         '<p class="sub">แตะฟังเสียงเพื่อฝึกออกเสียงคำศัพท์ในบทนี้</p><div class="grid">'+vocabHtml+'</div>'+nameHtml+'</section>'+
-      '<section class="panel lesson-topic" id="phonetics"><h2>5 · PINYIN | สัทศาสตร์</h2>'+phonHtml+'</section>'+
+      '<section class="panel lesson-topic" id="phonetics"><h2>'+(lessonNumber >= 4 ? '5. 语法 | ไวยากรณ์' : '5 · PINYIN | สัทศาสตร์')+'</h2>'+phonHtml+'</section>'+
       (notes.length?'<section class="panel lesson-notes" id="lesson-notes"><h2>📝 ข้อควรจำ</h2>'+notesHtml+'</section>':'')+
       '<section class="panel lesson-topic" id="exercises"><h2>六 · 练习 Exercises | แบบฝึกหัด</h2>'+
         '<p class="sub">แบบฝึกหัดจากหนังสือเรียน ตามลำดับต้นฉบับ</p>'+
