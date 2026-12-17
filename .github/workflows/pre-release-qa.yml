@@ -1,0 +1,48 @@
+name: Pre-release QA
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, "qa/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regression-gate:
+    name: Regression gate before release
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      QA_SUPABASE_URL: ${{ secrets.QA_SUPABASE_URL }}
+      QA_SUPABASE_ANON_KEY: ${{ secrets.QA_SUPABASE_ANON_KEY }}
+      QA_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.QA_SUPABASE_SERVICE_ROLE_KEY }}
+      QA_STAFF_EMAIL: ${{ secrets.QA_STAFF_EMAIL }}
+      QA_STAFF_PASSWORD: ${{ secrets.QA_STAFF_PASSWORD }}
+      QA_STUDENT_A_EMAIL: ${{ secrets.QA_STUDENT_A_EMAIL }}
+      QA_STUDENT_A_PASSWORD: ${{ secrets.QA_STUDENT_A_PASSWORD }}
+      QA_STUDENT_B_EMAIL: ${{ secrets.QA_STUDENT_B_EMAIL }}
+      QA_STUDENT_B_PASSWORD: ${{ secrets.QA_STUDENT_B_PASSWORD }}
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install test dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Run unit and regression contract tests
+        run: npm run test:unit
+
+      - name: Install Chromium for browser tests
+        run: npx playwright install --with-deps chromium
+
+      - name: Run live Supabase and browser integration tests
+        run: npm run test:integration
+
