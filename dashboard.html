@@ -851,13 +851,16 @@ function reportSourceCards(chapterData,learnerId,attendance,homeworkRows,selecte
  const tests=chapterData.flatMap(x=>x.testRows),games=chapterData.flatMap(x=>x.gameRows),speaking=chapterData.flatMap(x=>x.speechRows),vocabulary=chapterData.flatMap(x=>x.vocabularyRows||[]);
  const studied=chapterData.filter(x=>x.hasActivity||x.courseRow).length;
  const avgTest=progressAverage(tests,x=>x.percent),avgGame=progressAverage(games,x=>x.percent),avgSpeech=progressAverage(speaking,x=>x.score);
+ const listeningTests=tests.filter(x=>x.category==="listening");
+ const listeningGames=games.filter(x=>x&&x.game_type==="listening"&&Number(x.max_score)>0&&x.score!==null&&x.score!==undefined&&Number.isFinite(Number(x.score))).map(x=>Number(x.score)/Number(x.max_score)*100);
+ const listeningAverage=progressAverage([...listeningTests.map(x=>x.percent),...listeningGames],x=>x);
  const known=vocabulary.filter(x=>x.status==="known").length,reviewed=vocabulary.filter(x=>x.status==="known"||x.status==="review").length;
  const homework=homeworkRows.filter(x=>x.assignment&&x.assignment.is_published!==false),submitted=homework.filter(x=>x.status==="submitted").length;
  const cards=[
   ["📘","บทเรียน",studied+"/"+(selected==="all"?TOTAL_COURSE_LESSONS:1)+" บท", "มีประวัติกิจกรรมหรือคะแนนบทเรียน "+studied+" บท"],
   ["📝","แบบทดสอบ",tests.length+" ครั้ง", "คะแนนเฉลี่ย "+(avgTest===null?"—":avgTest+"%")+" · นับจากผลสอบที่บันทึก"],
   ["🎮","เกมและทบทวน",games.length+" เกม · "+reviewed+" คำ","เกมเฉลี่ย "+(avgGame===null?"—":avgGame+"%")+" · จำได้ "+known+"/"+reviewed+" คำ"+(reviewed?" ("+Math.round(known/reviewed*100)+"%)":"")],
-  ["🎧","ฝึกฟังและพูด",speaking.length+" ครั้ง","คะแนนฝึกพูดเฉลี่ย "+(avgSpeech===null?"—":avgSpeech+"/100")],
+  ["🎧","ฝึกฟังและพูด","ฟัง "+(listeningTests.length+listeningGames.length)+" · พูด "+speaking.length,"คะแนนฟังเฉลี่ย "+(listeningAverage===null?"—":listeningAverage+"%")+" · คะแนนพูดเฉลี่ย "+(avgSpeech===null?"—":avgSpeech+"/100")],
   ["🕒","Zoom และการบ้าน",durationThai(attendance.totalSeconds),"เข้าเรียน "+attendance.attendedDays+" วัน · ผ่าน "+attendance.passedDays+" วัน · ส่งการบ้าน "+submitted+"/"+homework.length]
  ];
  return '<section class="learning-source-section"><div class="learning-source-heading"><h2>สรุปข้อมูลจาก 5 ระบบ</h2><p>ใช้รหัสบัญชี Supabase เดียวกันเป็นตัวเชื่อมทุกกิจกรรม</p></div><div class="learning-source-grid">'+cards.map(x=>'<article class="learning-source-card"><div class="source-icon">'+x[0]+'</div><small>'+x[1]+'</small><strong>'+x[2]+'</strong><span>'+x[3]+'</span></article>').join("")+'</div></section>';
