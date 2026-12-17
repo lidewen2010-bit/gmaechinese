@@ -84,7 +84,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       iong:["iong","yong1","iōng"],
       "-i (z/c/s)":["-i (z/c/s)","zi1","-i [ɿ]"],
       "-i (zh/ch/sh/r)":["-i (zh/ch/sh/r)","zhi1","-i [ʅ]"],
-      er:["er","er1","ēr"],
+      er:["er","er2|er4|er1","ér"],
       ua:["ua","wa1","uā"],
       uai:["uai","wai1","uāi"],
       "uei (ui)":["uei (ui)","wei1","uēi"],
@@ -145,12 +145,19 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
         '<button class="sound-mini" type="button" data-audio-seq="'+esc(seq)+'" data-idle-text="🔊 ฟังเสียง '+esc(readLabel)+'" aria-label="ฟังเสียงอ่านพยัญชนะ '+esc(label)+' ('+esc(readLabel)+')">🔊 ฟังเสียง '+esc(readLabel)+'</button>'+
       '</article>';
     }).join("");
-    const renderFinalCards = keys => keys.map(k => finalCatalog[k]).filter(Boolean).map(([label,seq,readLabel])=>
-      '<article class="sound-chip phonetic-audio-card">'+
+    const renderFinalCards = keys => keys.map(k=>{
+      const entry = finalCatalog[k];
+      if (!entry) return "";
+      const [label,defaultSeq,defaultReadLabel] = entry;
+      // Only Chapter 2 forces the er final to first tone; other lessons stay unchanged.
+      const chapterTwoEr = lessonNumber === 2 && label === "er";
+      const seq = chapterTwoEr ? "er1" : defaultSeq;
+      const readLabel = chapterTwoEr ? "ēr" : defaultReadLabel;
+      return '<article class="sound-chip phonetic-audio-card">'+
         '<div class="sound-symbol">'+esc(label)+'</div>'+
         '<button class="sound-mini" type="button" data-audio-seq="'+esc(seq)+'" data-idle-text="🔊 ฟังเสียง '+esc(readLabel)+'" aria-label="ฟังเสียงสระ '+esc(label)+' ('+esc(readLabel)+')">🔊 ฟังเสียง '+esc(readLabel)+'</button>'+
-      '</article>'
-    ).join("");
+      '</article>';
+    }).join("");
 
     const allInitialKeys = Object.keys(initialCatalog);
     const allFinalKeys = Object.keys(finalCatalog);
