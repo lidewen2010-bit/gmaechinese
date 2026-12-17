@@ -1103,19 +1103,22 @@ function openProgressActivity(view,lessonId){
  }
 }
 function renderProgress(){
- const selected=progressFilter||"all";
  const staffView=["teacher","admin"].includes(profile?.role);
+ const reportableLessons=lessons.filter(l=>l.status==="published");
+ const requestedSelection=progressFilter||"all";
+ const selected=(requestedSelection==="all"||reportableLessons.some(l=>l.id===requestedSelection))?requestedSelection:"all";
  const learnerId=staffView?(progressStudentId||studentProfiles[0]?.id||""):user.id;
  const learnerProfile=staffView?studentProfiles.find(x=>x.id===learnerId):profile;
- const chapterData=lessons.filter(l=>selected==="all"||l.id===selected).map(l=>progressLessonData(l.id,learnerId));
+ const reportableLessonIds=new Set(reportableLessons.map(l=>l.id));
+ const chapterData=reportableLessons.filter(l=>selected==="all"||l.id===selected).map(l=>progressLessonData(l.id,learnerId));
  const allTestRows=chapterData.flatMap(x=>x.testRows);
  const allGameRows=chapterData.flatMap(x=>x.gameRows);
  const allSpeechRows=chapterData.flatMap(x=>x.speechRows);
  const courseRows=selected==="all"
-  ?progress.filter(x=>x&&x.user_id===learnerId&&x.lesson_id&&Number(x.max_score)>0&&Number.isFinite(Number(x.score)))
+  ?progress.filter(x=>x&&x.user_id===learnerId&&reportableLessonIds.has(x.lesson_id)&&Number(x.max_score)>0&&Number.isFinite(Number(x.score)))
   :chapterData.map(x=>x.courseRow).filter(x=>x&&Number(x.max_score)>0&&Number.isFinite(Number(x.score)));
  const studiedIds=new Set(chapterData.filter(x=>x.hasActivity||x.courseRow).map(x=>x.lessonId));
- const lessonDenominator=selected==="all"?TOTAL_COURSE_LESSONS:1;
+ const lessonDenominator=selected==="all"?chapterData.length:1;
  const completedLessons=Math.min(lessonDenominator,studiedIds.size);
  const courseProgress=lessonDenominator?Math.min(100,Math.round(completedLessons/lessonDenominator*100)):null;
  const courseEarned=courseRows.reduce((n,x)=>n+Math.max(0,Number(x.score)||0),0);
@@ -1152,7 +1155,7 @@ function renderProgress(){
  ];
  const metricIcons=["▣","🏆","▥","★","▦"];
  const metricHtml=metricCards.map((x,i)=>'<article class="learning-metric-card tone-'+i+'"><span class="learning-metric-icon" aria-hidden="true">'+metricIcons[i]+'</span><div class="learning-metric-copy"><small>'+x[0]+'</small><strong>'+x[1]+'</strong><span>'+x[2]+'</span></div></article>').join("");
- const filterOptions='<option value="all" '+(selected==="all"?"selected":"")+'>ภาพรวมทุกบท</option>'+lessons.map(l=>'<option value="'+escapeHTML(l.id)+'" '+(selected===l.id?"selected":"")+'>'+"บทที่ "+Number(l.number)+" · "+escapeHTML(l.title)+'</option>').join("");
+ const filterOptions='<option value="all" '+(selected==="all"?"selected":"")+'>ภาพรวมทุกบท</option>'+reportableLessons.map(l=>'<option value="'+escapeHTML(l.id)+'" '+(selected===l.id?"selected":"")+'>'+"บทที่ "+Number(l.number)+" · "+escapeHTML(l.title)+'</option>').join("");
  const attendanceUnavailable=!attendanceTrackingAvailable;
  const statistics=[
   ["เวลาเรียนสะสม",attendanceUnavailable?"—":durationThai(attendance.totalSeconds),attendanceUnavailable?"รอติดตั้งระบบรายงาน Zoom":"รวมเวลาหลัง 19:00 น. ทุกวันที่นำเข้า"],
