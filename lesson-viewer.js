@@ -324,16 +324,18 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     };
 
     const renderGenericSubstitutionOptions = variantsText => {
-      const groupsText = String(variantsText || "").split(/[；;]/).map(x=>x.trim()).filter(Boolean);
-      if (!groupsText.length) return '<span>—</span>';
-      return '<div class="substitution-variant-list">'+groupsText.map((groupText, groupIndex)=>{
+      const groupsText = String(variantsText || "").split(/[；;\n]+/).map(x=>x.trim()).filter(Boolean);
+      if (!groupsText.length) return '<div class="guided-substitution-empty">ไม่มีตัวเลือกเพิ่มเติมในข้อมูลบทนี้</div>';
+      return '<div class="guided-substitution-choice-groups">'+groupsText.map((groupText, groupIndex)=>{
         const options = groupText.split(/\s*\/\s*/).map(x=>x.trim()).filter(Boolean);
-        return '<div class="substitution-option-group" data-group="'+(groupIndex+1)+'">'+
+        return '<div class="guided-substitution-choice-group" data-group="'+(groupIndex+1)+'">'+
           options.map(option=>{
             const target = getAudioTarget(option);
-            return '<div class="substitution-variant-row">'+
-              '<span class="substitution-variant-sentence" lang="zh">'+esc(option)+'</span>'+
-              audioButton(option, option)+
+            const pinyin = target ? getAudioPinyin(target) : "";
+            return '<div class="guided-substitution-choice">'+
+              '<span class="guided-substitution-choice-text" lang="zh">'+esc(option)+'</span>'+
+              (target ? audioButton(option,option) : '')+
+              (pinyin ? '<small class="guided-substitution-choice-pinyin">'+esc(pinyin)+'</small>' : '')+
             '</div>';
           }).join("")+
         '</div>';
@@ -387,30 +389,45 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       '</article>';
     };
 
-    const substitutionHtml = subs.length
-      ? subs.map(item=>{
-          if (!Array.isArray(item) && item?.kind === "guided-substitution") {
-            return renderGuidedSubstitution(item);
-          }
-          const base = Array.isArray(item) ? item[0] : (item?.base || item?.h || "");
-          const variants = Array.isArray(item) ? item[1] : (item?.variants || item?.m || "");
-          const note = Array.isArray(item) ? (item[2] || "") : (item?.note || "");
-          const phrase = String(base || "");
-          const variantsText = String(variants || "");
-          const basePinyin = lessonNumber === 1 ? "" : getAudioPinyin(phrase);
-          const basePinyinAttr = basePinyin ? ' data-pinyin="'+esc(basePinyin)+'"' : "";
+    const renderStandardSubstitution = (item,index) => {
+      const base = Array.isArray(item) ? item[0] : (item?.base || item?.h || "");
+      const variants = Array.isArray(item) ? item[1] : (item?.variants || item?.m || "");
+      const note = Array.isArray(item) ? (item[2] || "") : (item?.note || "");
+      const number = item?.number || (String(index+1)+".");
+      const underline = item?.underline || "";
+      const basePinyin = item?.basePinyin || getAudioPinyin(base);
+      const baseLine = '<div class="guided-substitution-line">'+
+        '<span class="guided-substitution-hanzi" lang="zh">'+highlightSubstitutionTerm(base,underline)+'</span>'+
+        audioButton(base,"ประโยคต้นแบบ")+
+      '</div>'+
+      (basePinyin ? '<div class="guided-substitution-pinyin">'+esc(basePinyin)+'</div>' : '');
+      const instruction = note || item?.instruction || "คำหรือวลีที่ใช้แทน";
+      return '<article class="guided-substitution-card">'+
+        '<div class="guided-substitution-heading">'+esc(number)+'</div>'+
+        baseLine+
+        '<div class="guided-substitution-instruction">'+esc(instruction)+'</div>'+
+        renderGenericSubstitutionOptions(variants)+
+      '</article>';
+    };
 
-          // Keep the locked Chapter 1 and Chapter 2 substitution renderers unchanged.
+    const substitutionHtml = subs.length
+      ? subs.map((item,index)=>{
+          // Chapters 1 and 2 are locked reference lessons; preserve their current view.
           if (lessonNumber === 1) {
+            const phrase = Array.isArray(item) ? item[0] : (item?.base || item?.h || "");
+            const variantsText = Array.isArray(item) ? item[1] : (item?.variants || item?.m || "");
+            const note = Array.isArray(item) ? (item[2] || "") : (item?.note || "");
             return '<div class="item"><b lang="zh">'+esc(phrase)+'</b>'+
               '<span>→ '+esc(variantsText)+'</span>'+
               (note ? '<small>'+esc(note)+'</small>' : '')+
-              '<div class="audio-variants"><button type="button" class="sound-mini" data-say="'+esc(phrase)+'"'+
-                basePinyinAttr+'>🔊 ฟังประโยค</button></div></div>';
+              '<div class="audio-variants"><button type="button" class="sound-mini" data-say="'+esc(phrase)+'">🔊 ฟังประโยค</button></div></div>';
           }
-          if (lessonNumber === 2 && phrase.startsWith("你")) {
-            const variantParts = variantsText.split(/\s*\/\s*/).map(value=>value.trim()).filter(Boolean);
-            const variantSentences = variantParts.map(part=>phrase.replace(/^你/,part));
+          if (lessonNumber === 2) {
+            const phrase = Array.isArray(item) ? item[0] : (item?.base || item?.h || "");
+            const variantsText = Array.isArray(item) ? item[1] : (item?.variants || item?.m || "");
+            const note = Array.isArray(item) ? (item[2] || "") : (item?.note || "");
+            const variantParts = String(variantsText || "").split(/\s*\/\s*/).map(value=>value.trim()).filter(Boolean);
+            const variantSentences = variantParts.map(part=>String(phrase || "").replace(/^你/,part));
             const variantHtml = '<div class="substitution-variant-list">'+variantSentences.map(variantPhrase=>{
               const variantPinyin = chapterTwoSubstitutionPinyin[variantPhrase] || "";
               const variantPinyinAttr = variantPinyin ? ' data-pinyin="'+esc(variantPinyin)+'"' : "";
@@ -424,35 +441,50 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
               variantHtml+
               (note ? '<small>'+esc(note)+'</small>' : '')+
               '<div class="audio-variants"><button type="button" class="sound-mini" data-say="'+esc(phrase)+'"'+
-                basePinyinAttr+' aria-label="ฟังประโยคต้นแบบ '+esc(phrase)+'">🔊 ฟังประโยคต้นแบบ</button></div></div>';
+                ' aria-label="ฟังประโยคต้นแบบ '+esc(phrase)+'">🔊 ฟังประโยคต้นแบบ</button></div></div>';
           }
-          return '<div class="item substitution-practice-item"><b lang="zh">'+esc(phrase)+'</b>'+
-            '<div class="audio-variants">'+audioButton(phrase,"ประโยคต้นแบบ")+'</div>'+
-            renderGenericSubstitutionOptions(variantsText)+
-            (note ? '<small>'+esc(note)+'</small>' : '')+
-          '</div>';
+          if (!Array.isArray(item) && item?.kind === "guided-substitution") {
+            return renderGuidedSubstitution(item);
+          }
+          return renderStandardSubstitution(item,index);
         }).join("")
       : '<div class="empty-note">ยังไม่มีตัวอย่างการแทนคำในบทนี้</div>';
 
     const extensionHtml = extensions.length
       ? (lessonNumber === 2 ? '<h4>日期 · Dates | การบอกวันที่</h4>' : '')+
-        extensions.map(item=>{
-          const x=asTriple(item);
-          return '<div class="item extension-practice-item"><b lang="zh">'+esc(x.h)+'</b>'+
-            (x.p ? '<span class="pinyin">'+esc(x.p)+'</span>' : '')+
-            (x.m ? '<small>'+esc(x.m)+'</small>' : '')+
-            audioButton(x.h,x.h)+
-          '</div>';
-        }).join("")
+        (lessonNumber <= 2
+          ? extensions.map(item=>{
+              const x=asTriple(item);
+              return '<div class="item extension-practice-item"><b lang="zh">'+esc(x.h)+'</b>'+
+                (x.p ? '<span class="pinyin">'+esc(x.p)+'</span>' : '')+
+                (x.m ? '<small>'+esc(x.m)+'</small>' : '')+
+                audioButton(x.h,x.h)+
+              '</div>';
+            }).join("")
+          : '<div class="guided-substitution-extension-grid">'+extensions.map((item,index)=>{
+              const x=asTriple(item);
+              return '<article class="guided-substitution-card guided-extension-card">'+
+                '<div class="guided-substitution-heading">'+(index+1)+'.</div>'+
+                '<div class="guided-substitution-line">'+
+                  '<span class="guided-substitution-hanzi" lang="zh">'+esc(x.h)+'</span>'+
+                  audioButton(x.h,x.h)+
+                '</div>'+
+                (x.p ? '<div class="guided-substitution-pinyin">'+esc(x.p)+'</div>' : '')+
+                (x.m ? '<div class="guided-extension-translation">'+esc(x.m)+'</div>' : '')+
+              '</article>';
+            }).join("")+'</div>')
       : '';
 
     const extensionDialogueHtml = extensionGroups.length
-      ? extensionGroups.filter(group=>Array.isArray(group) && group.length).map((group,index)=>
-          '<article class="dialogue extension-dialogue">'+
-            '<h3>บทสนทนาขยายชุดที่ '+(index+1)+'</h3>'+
-            group.map(dialogueLine).join("")+
-          '</article>'
-        ).join("")
+      ? extensionGroups.filter(group=>Array.isArray(group) && group.length).map((group,index)=>{
+          const lines = group.map(dialogueLine).join("");
+          return lessonNumber <= 2
+            ? '<article class="dialogue extension-dialogue"><h3>บทสนทนาขยายชุดที่ '+(index+1)+'</h3>'+lines+'</article>'
+            : '<article class="guided-substitution-card guided-extension-dialogue">'+
+                '<div class="guided-substitution-heading">บทสนทนาขยายชุดที่ '+(index+1)+'</div>'+
+                '<div class="guided-extension-dialogue-lines">'+lines+'</div>'+
+              '</article>';
+        }).join("")
       : '';
 
     const vocabHtml = vocabWords.length
