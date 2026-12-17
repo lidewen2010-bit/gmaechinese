@@ -336,8 +336,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
         '<p class="sub">อ่านตามบทบาท ฟังเสียง และฝึกถาม–ตอบกับเพื่อนหรือครู</p>'+dialogueHtml+'</section>'+
       '<section class="panel lesson-topic" id="topic-substitution"><h2>三 · 替换与扩展 | การแทนคำและขยายประโยค</h2>'+
         '<h3>替换 Substitution · การแทนคำ</h3>'+substitutionHtml+
-        '<h3>扩展 Extension · การขยายประโยค</h3>'+extensionDialogueHtml+
-        (extensions.length ? '<h3>ประโยคขยายเพิ่มเติม</h3>'+extensionHtml : '')+'</section>'+
+        '<h3>扩展 Extension · การขยายประโยค</h3>'+extensionDialogueHtml+'</section>'+
       '<section class="panel lesson-topic" id="topic-vocabulary"><h2>四 · 生词 New Words | คำศัพท์ใหม่</h2>'+
         '<p class="sub">แตะฟังเสียงเพื่อฝึกออกเสียงคำศัพท์ในบทนี้</p><div class="grid">'+vocabHtml+'</div>'+nameHtml+'</section>'+
       '<section class="panel lesson-topic" id="phonetics"><h2>5 · PINYIN | สัทศาสตร์</h2>'+phonHtml+'</section>'+
