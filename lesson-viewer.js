@@ -410,41 +410,39 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       '</article>';
     };
 
+    const renderChapterTwoSubstitution = (item,index) => {
+      const phrase = Array.isArray(item) ? item[0] : (item?.base || item?.h || "");
+      const variantsText = String(Array.isArray(item) ? item[1] : (item?.variants || item?.m || ""));
+      const note = Array.isArray(item) ? (item[2] || "") : (item?.note || "");
+      const variantParts = variantsText.split(/\s*\/\s*/).map(value=>value.trim()).filter(Boolean);
+      const variantSentences = variantParts.map(part=>String(phrase || "").replace(/^你/,part));
+      const basePinyin = getAudioPinyin(phrase);
+      return '<article class="guided-substitution-card">'+
+        '<div class="guided-substitution-heading">'+(index+1)+'.</div>'+
+        '<div class="guided-substitution-line">'+
+          '<span class="guided-substitution-hanzi" lang="zh">'+esc(phrase)+'</span>'+
+          audioButton(phrase,"ประโยคต้นแบบ")+
+        '</div>'+
+        (basePinyin ? '<div class="guided-substitution-pinyin">'+esc(basePinyin)+'</div>' : '')+
+        '<div class="guided-substitution-instruction">'+(note ? esc(note) : 'ใช้คำแทนในตัวอย่าง:')+
+          ' '+variantParts.map(value=>'<strong lang="zh">'+esc(value)+'</strong>').join(' <span>/</span> ')+
+        '</div>'+
+        '<div class="guided-substitution-results">'+variantSentences.map(variantPhrase=>{
+          const variantPinyin = chapterTwoSubstitutionPinyin[variantPhrase] || "";
+          return '<div class="guided-substitution-result">'+
+            '<span class="guided-substitution-hanzi" lang="zh">'+esc(variantPhrase)+'</span>'+
+            (variantPinyin ? '<span class="guided-substitution-pinyin">'+esc(variantPinyin)+'</span>' : '')+
+            '<button type="button" class="sound-mini guided-substitution-audio" data-say="'+esc(variantPhrase)+'"'+
+              (variantPinyin ? ' data-pinyin="'+esc(variantPinyin)+'"' : '')+
+              ' aria-label="ฟังเสียง '+esc(variantPhrase)+'">🔊 ฟังเสียง</button>'+
+          '</div>';
+        }).join("")+'</div>'+
+      '</article>';
+    };
+
     const substitutionHtml = subs.length
       ? subs.map((item,index)=>{
-          // Chapters 1 and 2 are locked reference lessons; preserve their current view.
-          if (lessonNumber === 1) {
-            const phrase = Array.isArray(item) ? item[0] : (item?.base || item?.h || "");
-            const variantsText = Array.isArray(item) ? item[1] : (item?.variants || item?.m || "");
-            const note = Array.isArray(item) ? (item[2] || "") : (item?.note || "");
-            return '<div class="item"><b lang="zh">'+esc(phrase)+'</b>'+
-              '<span>→ '+esc(variantsText)+'</span>'+
-              (note ? '<small>'+esc(note)+'</small>' : '')+
-              '<div class="audio-variants"><button type="button" class="sound-mini" data-say="'+esc(phrase)+'">🔊 ฟังประโยค</button></div></div>';
-          }
-          if (lessonNumber === 2) {
-            const phrase = Array.isArray(item) ? item[0] : (item?.base || item?.h || "");
-            const variantsText = Array.isArray(item) ? item[1] : (item?.variants || item?.m || "");
-            const note = Array.isArray(item) ? (item[2] || "") : (item?.note || "");
-            const variantParts = String(variantsText || "").split(/\s*\/\s*/).map(value=>value.trim()).filter(Boolean);
-            const variantSentences = variantParts.map(part=>String(phrase || "").replace(/^你/,part));
-            const variantHtml = '<div class="substitution-variant-list">'+variantSentences.map(variantPhrase=>{
-              const variantPinyin = chapterTwoSubstitutionPinyin[variantPhrase] || "";
-              const variantPinyinAttr = variantPinyin ? ' data-pinyin="'+esc(variantPinyin)+'"' : "";
-              return '<div class="substitution-variant-row">'+
-                '<span class="substitution-variant-sentence" lang="zh">→ '+esc(variantPhrase)+'</span>'+
-                '<button type="button" class="sound-mini substitution-variant-sound" data-say="'+esc(variantPhrase)+'"'+
-                  variantPinyinAttr+' aria-label="ฟังเสียง '+esc(variantPhrase)+'">🔊 ฟังเสียง</button>'+
-              '</div>';
-            }).join("")+'</div>';
-            const basePinyin = getAudioPinyin(phrase);
-            const basePinyinAttr = basePinyin ? ' data-pinyin="'+esc(basePinyin)+'"' : "";
-            return '<div class="item"><b lang="zh">'+esc(phrase)+'</b>'+
-              variantHtml+
-              (note ? '<small>'+esc(note)+'</small>' : '')+
-              '<div class="audio-variants"><button type="button" class="sound-mini" data-say="'+esc(phrase)+'"'+basePinyinAttr+
-                ' aria-label="ฟังประโยคต้นแบบ '+esc(phrase)+'">🔊 ฟังประโยคต้นแบบ</button></div></div>';
-          }
+          if (lessonNumber === 2) return renderChapterTwoSubstitution(item,index);
           if (!Array.isArray(item) && item?.kind === "guided-substitution") {
             return renderGuidedSubstitution(item);
           }
@@ -454,39 +452,27 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
     const extensionHtml = extensions.length
       ? (lessonNumber === 2 ? '<h4>日期 · Dates | การบอกวันที่</h4>' : '')+
-        (lessonNumber <= 2
-          ? extensions.map(item=>{
-              const x=asTriple(item);
-              return '<div class="item extension-practice-item"><b lang="zh">'+esc(x.h)+'</b>'+
-                (x.p ? '<span class="pinyin">'+esc(x.p)+'</span>' : '')+
-                (x.m ? '<small>'+esc(x.m)+'</small>' : '')+
-                audioButton(x.h,x.h)+
-              '</div>';
-            }).join("")
-          : '<div class="guided-substitution-extension-grid">'+extensions.map((item,index)=>{
-              const x=asTriple(item);
-              return '<article class="guided-substitution-card guided-extension-card">'+
-                '<div class="guided-substitution-heading">'+(index+1)+'.</div>'+
-                '<div class="guided-substitution-line">'+
-                  '<span class="guided-substitution-hanzi" lang="zh">'+esc(x.h)+'</span>'+
-                  audioButton(x.h,x.h)+
-                '</div>'+
-                (x.p ? '<div class="guided-substitution-pinyin">'+esc(x.p)+'</div>' : '')+
-                (x.m ? '<div class="guided-extension-translation">'+esc(x.m)+'</div>' : '')+
-              '</article>';
-            }).join("")+'</div>')
+        '<div class="guided-substitution-extension-grid">'+extensions.map((item,index)=>{
+          const x=asTriple(item);
+          return '<article class="guided-substitution-card guided-extension-card">'+
+            '<div class="guided-substitution-heading">'+(index+1)+'.</div>'+
+            '<div class="guided-substitution-line">'+
+              '<span class="guided-substitution-hanzi" lang="zh">'+esc(x.h)+'</span>'+
+              audioButton(x.h,x.h)+
+            '</div>'+
+            (x.p ? '<div class="guided-substitution-pinyin">'+esc(x.p)+'</div>' : '')+
+            (x.m ? '<div class="guided-extension-translation">'+esc(x.m)+'</div>' : '')+
+          '</article>';
+        }).join("")+'</div>'
       : '';
 
     const extensionDialogueHtml = extensionGroups.length
-      ? extensionGroups.filter(group=>Array.isArray(group) && group.length).map((group,index)=>{
-          const lines = group.map(dialogueLine).join("");
-          return lessonNumber <= 2
-            ? '<article class="dialogue extension-dialogue"><h3>บทสนทนาขยายชุดที่ '+(index+1)+'</h3>'+lines+'</article>'
-            : '<article class="guided-substitution-card guided-extension-dialogue">'+
-                '<div class="guided-substitution-heading">บทสนทนาขยายชุดที่ '+(index+1)+'</div>'+
-                '<div class="guided-extension-dialogue-lines">'+lines+'</div>'+
-              '</article>';
-        }).join("")
+      ? extensionGroups.filter(group=>Array.isArray(group) && group.length).map((group,index)=>
+          '<article class="guided-substitution-card guided-extension-dialogue">'+
+            '<div class="guided-substitution-heading">บทสนทนาขยายชุดที่ '+(index+1)+'</div>'+
+            '<div class="guided-extension-dialogue-lines">'+group.map(dialogueLine).join("")+'</div>'+
+          '</article>'
+        ).join("")
       : '';
 
     const vocabHtml = vocabWords.length
@@ -588,7 +574,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       '<section class="panel lesson-topic" id="topic-substitution"><h2>三 · 替换与扩展 | การแทนคำและขยายประโยค</h2>'+
         '<h3>替换 Substitution · การแทนคำ</h3>'+substitutionHtml+
         '<h3>扩展 Extension · การขยายประโยค</h3>'+
-        (lessonNumber === 1 ? extensionDialogueHtml : (extensionHtml + extensionDialogueHtml || '<div class="empty-note">ยังไม่มีเนื้อหา Extension ในบทนี้</div>'))+
+        (extensionHtml + extensionDialogueHtml || '<div class="empty-note">ยังไม่มีเนื้อหา Extension ในบทนี้</div>')+
       '</section>'+
       '<section class="panel lesson-topic" id="topic-vocabulary"><h2>四 · 生词 New Words | คำศัพท์ใหม่</h2>'+
         '<p class="sub">แตะฟังเสียงเพื่อฝึกออกเสียงคำศัพท์ในบทนี้</p><div class="grid">'+vocabHtml+'</div>'+nameHtml+'</section>'+
