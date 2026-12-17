@@ -389,6 +389,47 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       '</article>';
     };
 
+    const renderGuidedSubstitutionAudioSet = item => {
+      const base = String(item.base || "");
+      const basePinyin = String(item.basePinyin || "");
+      const choices = Array.isArray(item.choices) ? item.choices : [];
+      const sentences = Array.isArray(item.sentences) ? item.sentences : [];
+      const choiceCards = choices.map(choice=>{
+        const hanzi = typeof choice === "string" ? choice : String(choice.hanzi || "");
+        const pinyin = typeof choice === "string" ? getAudioPinyin(hanzi) : String(choice.pinyin || "");
+        return '<div class="chapter4-choice-card">'+
+          '<span class="chapter4-choice-hanzi" lang="zh">'+esc(hanzi)+'</span>'+
+          (pinyin ? '<span class="chapter4-choice-pinyin">'+esc(pinyin)+'</span>' : '')+
+          renderGuidedSubstitutionAudio(hanzi,pinyin,hanzi)+
+        '</div>';
+      }).join("");
+      const sentenceCards = sentences.map(sentence=>
+        '<div class="chapter4-sentence-card">'+
+          '<span class="chapter4-sentence-hanzi" lang="zh">'+esc(sentence.hanzi || "")+'</span>'+
+          (sentence.pinyin ? '<span class="chapter4-sentence-pinyin">'+esc(sentence.pinyin)+'</span>' : '')+
+          renderGuidedSubstitutionAudio(sentence.hanzi,sentence.pinyin,sentence.hanzi)+
+        '</div>'
+      ).join("");
+      const pinyinLine = basePinyin
+        ? '<div class="guided-substitution-pinyin">'+
+            (item.speakerPinyin ? '<span class="chapter4-speaker-pinyin">'+esc(item.speakerPinyin)+'</span> ' : '')+
+            esc(basePinyin)+
+          '</div>'
+        : '';
+      return '<article class="guided-substitution-card chapter4-audio-substitution">'+
+        '<div class="guided-substitution-heading">'+esc(item.number || "")+'</div>'+
+        '<div class="guided-substitution-line">'+
+          '<span class="guided-substitution-label">'+esc(item.questionLabel || "")+'</span>'+
+          '<span class="guided-substitution-hanzi" lang="zh">'+highlightSubstitutionTerm(base,item.underline)+'</span>'+
+          renderGuidedSubstitutionAudio(base,basePinyin,base)+
+        '</div>'+
+        pinyinLine+
+        '<div class="guided-substitution-instruction">'+esc(item.instruction || "คำหรือวลีที่ใช้แทน")+'</div>'+
+        '<div class="chapter4-choice-grid">'+choiceCards+'</div>'+
+        '<div class="chapter4-sentence-list">'+sentenceCards+'</div>'+
+      '</article>';
+    };
+
     const renderStandardSubstitution = (item,index) => {
       const base = Array.isArray(item) ? item[0] : (item?.base || item?.h || "");
       const variants = Array.isArray(item) ? item[1] : (item?.variants || item?.m || "");
@@ -443,6 +484,9 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     const substitutionHtml = subs.length
       ? subs.map((item,index)=>{
           if (lessonNumber === 2) return renderChapterTwoSubstitution(item,index);
+          if (!Array.isArray(item) && item?.kind === "guided-substitution-audio") {
+            return renderGuidedSubstitutionAudioSet(item);
+          }
           if (!Array.isArray(item) && item?.kind === "guided-substitution") {
             return renderGuidedSubstitution(item);
           }
