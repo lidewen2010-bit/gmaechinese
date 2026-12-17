@@ -219,3 +219,23 @@
   .chapter4-choice-card,.chapter4-sentence-card{grid-template-columns:minmax(0,1fr)}
   .chapter4-choice-card .guided-substitution-audio,.chapter4-sentence-card .guided-substitution-audio{grid-column:1;grid-row:auto;margin-left:0;width:max-content}
 }
+
+
+/* Section 5 grammar cards for Chapters 4-20 */
+.grammar-section-list{display:grid;gap:16px}
+.grammar-section-card{border:1px solid var(--line);border-radius:16px;background:#fbfefd;padding:16px}
+.grammar-section-heading{display:flex;flex-wrap:wrap;align-items:baseline;gap:7px;margin-bottom:11px}
+.grammar-section-number{font-size:20px;font-weight:900;color:var(--teal)}
+.grammar-section-title{font-size:20px;font-weight:900;color:var(--ink)}
+.grammar-section-title-en{font-size:15px;font-weight:700;color:var(--muted)}
+.grammar-explanation-zh{font-size:17px;line-height:1.9;color:var(--ink);margin:8px 0}
+.grammar-explanation-en{font-size:14px;line-height:1.7;color:var(--muted);margin:7px 0}
+.grammar-explanation-th{font-size:14px;line-height:1.8;color:var(--teal);margin:7px 0 13px}
+.grammar-example-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
+.grammar-example-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:9px;align-items:center;border:1px solid var(--line);border-radius:12px;background:#fff;padding:11px}
+.grammar-example-number{font-size:16px;font-weight:900;color:var(--teal)}
+.grammar-example-hanzi{font-size:19px;font-weight:850;color:var(--ink);line-height:1.5}
+.grammar-example-pinyin{font-size:13px;color:var(--teal);margin-top:3px}
+.grammar-example-reference{font-size:11px;color:var(--muted);margin-top:3px}
+.grammar-example-audio{margin:0;white-space:nowrap}
+@media(max-width:650px){.grammar-example-grid{grid-template-columns:1fr}.grammar-example-card{grid-template-columns:auto minmax(0,1fr)}.grammar-example-audio{grid-column:2;justify-self:start}}
