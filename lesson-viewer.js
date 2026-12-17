@@ -288,7 +288,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     const sectionAudioPinyin = new Map();
     const rememberAudioPinyin = item => {
       const x = asTriple(item);
-      const hanzi = chineseOnly(x.h).replace(/[\s：:]/g,"");
+      const hanzi = (chineseOnly(x.h).match(/[\u3400-\u9fff]+/g) || []).join("");
       if (hanzi && x.p) sectionAudioPinyin.set(hanzi, x.p);
     };
     [sentences, dialogues, words, extensions].forEach(list=>{
