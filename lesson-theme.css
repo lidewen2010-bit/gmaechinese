@@ -136,3 +136,9 @@
 .phonetic-practice-hanzi{font-size:25px;font-weight:850;line-height:1.35}
 @media(max-width:700px){.phonetic-pair-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.phonetic-practice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:390px){.phonetic-pair-grid{grid-template-columns:1fr}}
+
+
+/* Chapter 1 phonetic drill audio controls */
+.phonetic-practice-card{gap:7px}
+.phonetic-practice-sound{margin-top:3px;padding:7px 10px;font-size:12px;line-height:1.35;width:100%;white-space:nowrap}
+.phonetic-practice-sound[aria-busy=true]{opacity:.65;cursor:wait}
