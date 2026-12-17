@@ -586,7 +586,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     const categoryHtml = categories.length
       ? '<div class="exercise-category-grid">'+categories.map(key=>{
           const info=testLabels[key];
-          return '<article class="exercise-category"><b>'+esc(info[0])+'</b><small>'+esc(info[1])+' · '+tests[key].length+' ข้อ</small><a href="dashboard.html?view=tests&lesson='+actionId+'">เริ่มทำแบบฝึกหัด →</a></article>';
+          return '<article class="exercise-category"><b>'+esc(info[0])+'</b><small>'+esc(info[1])+' · '+tests[key].length+' ข้อ</small><a href="dashboard.html?view=tests&lesson='+actionId+'" data-assessment-entry="1">เริ่มทำแบบฝึกหัด →</a></article>';
         }).join("")+'</div>'
       : '<div class="empty-note">ยังไม่มีแบบทดสอบของบทนี้</div>';
 
@@ -628,7 +628,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       : '<div class="empty-note">ยังไม่ได้ระบุเป้าหมายการเรียนรู้</div>';
 
     const learningButtons = '<div class="lesson-action-row">'+
-      '<a href="dashboard.html?view=tests&lesson='+actionId+'">▣ แบบทดสอบ</a>'+
+      '<a href="dashboard.html?view=tests&lesson='+actionId+'" data-assessment-entry="1">▣ แบบทดสอบ</a>'+
       '<a class="secondary" href="dashboard.html?view=games&lesson='+actionId+'">♧ เกมการเรียนรู้ ('+(Array.isArray(game.fill)?game.fill.length:0)+' ข้อ)</a>'+
       '<a class="secondary" href="dashboard.html?view=speaking&lesson='+actionId+'">♬ ฝึกพูด</a>'+
       '<a class="secondary" href="dashboard.html?view=review&lesson='+actionId+'">◌ ทบทวนคำศัพท์</a>'+
@@ -668,6 +668,11 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
         '<p class="sub">แบบฝึกหัดจากหนังสือเรียน ตามลำดับต้นฉบับ</p>'+
         '<div class="book-exercise"><h3>'+(lessonNumber === 3 ? '课本练习 · Textbook exercises | แบบฝึกหัดจากหนังสือ' : '语音练习 · Phonetic drills | แบบฝึกเสียง')+'</h3>'+bookExerciseHtml+'</div>'+
         '<div class="book-exercise"><h3>แบบทดสอบท้ายบท · Chapter assessment</h3>'+categoryHtml+'</div>'+
+        '<div class="lesson-completion-box" style="margin-top:18px;padding:18px;border:1px solid #cfe5dc;border-radius:16px;background:#f3faf6">'+
+          '<h3>ยืนยันการเรียนบทนี้</h3><p>เมื่อนักเรียนเข้าไปเรียนรู้ในหน้าแบบทดสอบท้ายบทแล้ว จึงกลับมากดยืนยันว่าเรียนบทนี้เสร็จแล้ว</p>'+
+          '<button type="button" class="btn" id="confirmLessonCompletion">ยืนยันว่าเรียนบทนี้แล้ว</button>'+
+          '<span id="lessonCompletionStatus" role="status" style="display:block;margin-top:10px"></span>'+
+        '</div>'+
       '</section>'+
       '<section class="panel lesson-topic" id="topic-writing"><h2>✍️ ฝึกเขียนอักษรจีนด้วยมือ</h2>'+
         '<p class="sub">ใช้นิ้วมือ เมาส์ หรือปากกาสัมผัสเขียนอักษรบนกระดาน แล้วล้างเพื่อฝึกใหม่ได้</p>'+
@@ -780,6 +785,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     if(!window.BirdCourseStore){root.innerHTML='<div class="error">ไม่พบระบบโหลดหลักสูตรกลาง</div>';return;}
     const course=await window.BirdCourseStore.configure(db,session.user);
     if(!course.ok){root.innerHTML='<div class="error">โหลดหลักสูตรไม่สำเร็จ: '+esc(course.error?.message||"")+'</div>';return;}
+    if(window.BirdActivityStore){const activitySetup=await window.BirdActivityStore.configure(db,session.user);if(!activitySetup?.ok)console.warn("Activity store not ready",activitySetup?.error);}
     const params=new URLSearchParams(location.search);
     const lessonId=params.get("lesson")||"lesson-01";
     const row=window.BirdCourseStore.get(lessonId);
@@ -794,6 +800,21 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     const availableRows=visibleRows.slice().sort((a,b)=>Number(a.lesson_number)-Number(b.lesson_number));
     document.title="บทที่ "+row.lesson_number+" "+row.title_zh+" | BIRD CHINESE CLASS AI";
     render(row,showDraftPreview,availableRows);
+    const visitKey="bird-assessment-visited-v1-"+session.user.id+"-"+row.id;
+    const confirmButton=root.querySelector("#confirmLessonCompletion");
+    const completionStatus=root.querySelector("#lessonCompletionStatus");
+    root.querySelectorAll("[data-assessment-entry]").forEach(link=>link.addEventListener("click",()=>{try{localStorage.setItem(visitKey,new Date().toISOString());}catch{}}));
+    const alreadyConfirmed=window.BirdActivityStore?await window.BirdActivityStore.list("lesson_completion",row.id).then(rows=>rows.length>0).catch(()=>false):false;
+    const hasVisited=!!localStorage.getItem(visitKey);
+    if(alreadyConfirmed){confirmButton.disabled=true;confirmButton.textContent="ยืนยันแล้ว ✓";completionStatus.textContent="บันทึกการยืนยันเรียนบทนี้แล้ว";}
+    else if(!hasVisited){confirmButton.disabled=true;completionStatus.textContent="กรุณาเข้าไปที่แบบทดสอบท้ายบทก่อน แล้วกลับมากดยืนยัน";}
+    confirmButton?.addEventListener("click",async()=>{
+      if(!localStorage.getItem(visitKey)){completionStatus.textContent="ยังไม่ได้เข้าไปเรียนรู้ในหน้าแบบทดสอบท้ายบท";return;}
+      confirmButton.disabled=true;completionStatus.textContent="กำลังบันทึกผลการเรียน…";
+      const saved=await window.BirdActivityStore?.save("lesson_completion",{lesson_id:row.id,activity_key:"lesson-completion",activity_name:"ยืนยันเรียนบทนี้แล้ว",category:"lesson_completion",status:"confirmed",details:{assessment_accessed:true,confirmed_at:new Date().toISOString(),lesson_number:row.lesson_number,lesson_title:row.title_zh}});
+      if(saved?.ok){confirmButton.textContent="ยืนยันแล้ว ✓";completionStatus.textContent="บันทึกการยืนยันแล้ว และส่งเข้ารายงานผลการเรียนเรียบร้อย";}
+      else{confirmButton.disabled=false;completionStatus.textContent="บันทึกไม่สำเร็จ: "+(saved?.error?.message||"กรุณาลองใหม่");}
+    });
   }
 
   start().catch(error=>{
