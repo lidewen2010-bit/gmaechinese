@@ -279,10 +279,16 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
           const note = Array.isArray(item) ? (item[2] || "") : (item?.note || "");
           const phrase = String(base || "");
           const variantsText = String(variants || "");
+          // Chapter 2 substitution audio uses the source sentence's verified Pinyin
+          // as a fallback when the device has no installed Mandarin TTS voice.
+          const phrasePinyin = lessonNumber === 2
+            ? (sentences.map(asTriple).find(sentence => sentence.h === phrase)?.p || "")
+            : "";
+          const pinyinAttr = phrasePinyin ? ' data-pinyin="'+esc(phrasePinyin)+'"' : "";
           return '<div class="item"><b lang="zh">'+esc(phrase)+'</b>'+
             '<span>→ '+esc(variantsText)+'</span>'+
             (note ? '<small>'+esc(note)+'</small>' : '')+
-            '<div class="audio-variants"><button type="button" class="sound-mini" data-say="'+esc(phrase)+'">🔊 ฟังประโยค</button></div></div>';
+            '<div class="audio-variants"><button type="button" class="sound-mini" data-say="'+esc(phrase)+'"'+pinyinAttr+' aria-label="ฟังประโยค '+esc(phrase)+'">🔊 ฟังประโยค</button></div></div>';
         }).join("")
       : '<div class="empty-note">ยังไม่มีตัวอย่างการแทนคำในบทนี้</div>';
 
