@@ -272,6 +272,16 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
         '</article>').join("")
       : '<div class="empty-note">บทนี้ยังไม่มีบทสนทนาในฐานข้อมูล</div>';
 
+    const chapterTwoSubstitutionPinyin = {
+      "您早！":"Nín zǎo!",
+      "你们早！":"Nǐ men zǎo!",
+      "张老师早！":"Zhāng lǎo shī zǎo!",
+      "李老师早！":"Lǐ lǎo shī zǎo!",
+      "他身体好吗？":"Tā shēn tǐ hǎo ma?",
+      "你们身体好吗？":"Nǐ men shēn tǐ hǎo ma?",
+      "他们身体好吗？":"Tā men shēn tǐ hǎo ma?",
+      "王老师身体好吗？":"Wáng lǎo shī shēn tǐ hǎo ma?"
+    };
     const substitutionHtml = subs.length
       ? subs.map(item=>{
           const base = Array.isArray(item) ? item[0] : (item?.base || item?.h || "");
@@ -279,16 +289,28 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
           const note = Array.isArray(item) ? (item[2] || "") : (item?.note || "");
           const phrase = String(base || "");
           const variantsText = String(variants || "");
-          // Chapter 2 substitution audio uses the source sentence's verified Pinyin
-          // as a fallback when the device has no installed Mandarin TTS voice.
           const phrasePinyin = lessonNumber === 2
             ? (sentences.map(asTriple).find(sentence => sentence.h === phrase)?.p || "")
             : "";
           const pinyinAttr = phrasePinyin ? ' data-pinyin="'+esc(phrasePinyin)+'"' : "";
+          const variantParts = lessonNumber === 2 && phrase.startsWith("你")
+            ? variantsText.split(/\\s*\\/\\s*/).map(value=>value.trim()).filter(Boolean)
+            : [];
+          const variantSentences = variantParts.map(part=>phrase.replace(/^你/,part));
+          const variantHtml = variantSentences.length
+            ? '<div class="substitution-variant-list">'+variantSentences.map(variantPhrase=>{
+                const variantPinyin = chapterTwoSubstitutionPinyin[variantPhrase] || "";
+                const variantPinyinAttr = variantPinyin ? ' data-pinyin="'+esc(variantPinyin)+'"' : "";
+                return '<div class="substitution-variant-row">'+
+                  '<span class="substitution-variant-sentence" lang="zh">→ '+esc(variantPhrase)+'</span>'+
+                  '<button type="button" class="sound-mini substitution-variant-sound" data-say="'+esc(variantPhrase)+'"'+variantPinyinAttr+' aria-label="ฟังเสียง '+esc(variantPhrase)+'">🔊 ฟังเสียง</button>'+
+                '</div>';
+              }).join("")+'</div>'
+            : '<span>→ '+esc(variantsText)+'</span>';
           return '<div class="item"><b lang="zh">'+esc(phrase)+'</b>'+
-            '<span>→ '+esc(variantsText)+'</span>'+
+            variantHtml+
             (note ? '<small>'+esc(note)+'</small>' : '')+
-            '<div class="audio-variants"><button type="button" class="sound-mini" data-say="'+esc(phrase)+'"'+pinyinAttr+' aria-label="ฟังประโยค '+esc(phrase)+'">🔊 ฟังประโยค</button></div></div>';
+            '<div class="audio-variants"><button type="button" class="sound-mini" data-say="'+esc(phrase)+'"'+pinyinAttr+' aria-label="ฟังประโยคต้นแบบ '+esc(phrase)+'">🔊 ฟังประโยคต้นแบบ</button></div></div>';
         }).join("")
       : '<div class="empty-note">ยังไม่มีตัวอย่างการแทนคำในบทนี้</div>';
 
