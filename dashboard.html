@@ -1309,11 +1309,11 @@ function renderProgress(){
  const courseProgress=lessonDenominator?Math.min(100,Math.round(completedLessons/lessonDenominator*100)):null;
  const courseEarned=courseRows.reduce((n,x)=>n+Math.max(0,Number(x.score)||0),0);
  const coursePossible=courseRows.reduce((n,x)=>n+Math.max(0,Number(x.max_score)||0),0);
- const assessmentRows=chapterData.flatMap(x=>x.latestAssessmentRows||[]);
- const assessmentEarned=assessmentRows.reduce((sum,row)=>sum+(Number.isFinite(Number(row.score))?Number(row.score):0),0);
- const assessmentPossible=assessmentRows.reduce((sum,row)=>sum+(Number.isFinite(Number(row.max_score))?Number(row.max_score):0),0);
- const assessmentAverage=assessmentPossible?Math.round(assessmentEarned/assessmentPossible*100):null;
- const courseAverage=coursePossible?Math.round(courseEarned/coursePossible*100):assessmentAverage;
+ const latestScoreRows=chapterData.flatMap(x=>x.latestAssessmentRows||[]);
+ const activityAssessmentEarned=latestScoreRows.reduce((sum,row)=>sum+(Number.isFinite(Number(row.score))?Number(row.score):0),0);
+ const activityAssessmentPossible=latestScoreRows.reduce((sum,row)=>sum+(Number.isFinite(Number(row.max_score))?Number(row.max_score):0),0);
+ const activityAssessmentAverage=activityAssessmentPossible?Math.round(activityAssessmentEarned/activityAssessmentPossible*100):null;
+ const courseAverage=coursePossible?Math.round(courseEarned/coursePossible*100):activityAssessmentAverage;
  const latestTest=progressLatestRow(allTestRows,"completed_at");
  const testAverage=progressAverage(allTestRows,x=>x.percent);
  const attendance=attendanceSummary(attendanceRecords.filter(x=>x.user_id===learnerId));
@@ -1340,7 +1340,7 @@ function renderProgress(){
   ["บทเรียนที่มีประวัติ",completedLessons+"/"+lessonDenominator+" บท",selected==="all"?"นับบทที่มีคะแนนหรือกิจกรรม":"นับบทเรียนที่เลือก"],
   ["คะแนนแบบทดสอบล่าสุด",latestTest?Number(latestTest.percent)+"%":"—",latestTest?escapeHTML(latestTest.category_name||PROGRESS_CATEGORY_LABELS[latestTest.category]||"แบบทดสอบ")+" · "+progressDate(latestTest.completed_at):"ยังไม่มีผลแบบทดสอบ"],
   ["ความครอบคลุมการเรียน",courseProgress===null?"—":courseProgress+"%",completedLessons+" จาก "+lessonDenominator+" บทมีประวัติ"],
-  ["คะแนนเฉลี่ยบทเรียน",courseAverage===null?"—":Math.round(courseAverage)+"% ",courseRows.length?"คำนวณจากตารางคะแนนบทเรียน":assessmentPossible?"คำนวณจากผลล่าสุดของแต่ละหมวดแบบทดสอบ":"ยังไม่มีผลสอบที่บันทึก"],
+  ["คะแนนเฉลี่ยบทเรียน",courseAverage===null?"—":Math.round(courseAverage)+"% ",courseRows.length?"คำนวณจากตารางคะแนนบทเรียน":activityAssessmentPossible?"คำนวณจากผลล่าสุดของแต่ละหมวดแบบทดสอบ":"ยังไม่มีผลสอบที่บันทึก"],
   ["กิจกรรมที่บันทึก",String(activityCount)+" ครั้ง","สอบ "+allTestRows.length+" · เกม "+allGameRows.length+" · ทบทวน "+allVocabularyRows.length+" · พูด "+allSpeechRows.length]
  ];
  const metricIcons=["▣","🏆","▥","★","▦"];
