@@ -42,8 +42,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
   function renderPinyinBasics() {
     const initials = [
-      ["b","initial-b","bō"],["p","initial-p","pō"],["m","initial-m","mō"],["f","initial-f","fō"],
-      ["d","initial-d","dē"],["t","initial-t","tē"],["n","initial-n","nē"],["l","initial-l","lē"],
+      ["b","initial-b","bō"],["p","initial-p","pō"],["m","initial-m","mō"],["f","initial-f","fēi"],
+      ["d","initial-d","dā"],["t","initial-t","tī"],["n","initial-n","nī"],["l","initial-l","lā"],
       ["g","initial-g","gē"],["k","initial-k","kē"],["h","initial-h","hē"]
     ];
     const finals = [
@@ -58,7 +58,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
         '<button class="sound-mini" type="button" aria-label="ฟังเสียง '+syllable+'" data-audio-key="'+key+'">🔊 ฟังเสียง '+syllable+'</button>'+
       '</article>'
     ).join("");
-    return '<p class="sound-intro">ฝึกออกเสียงพินอินมาตรฐาน ไม่มีอักษรจีนหรือคำศัพท์ประกอบ ปุ่มพยัญชนะใช้สระช่วยเพื่อให้ได้ยินเสียงต้นชัดเจน เช่น bō, pō, mō, fō และ dē, tē, nē, lē โดยใช้วรรณยุกต์ที่ 1</p>'+
+    return '<p class="sound-intro">ฝึกเสียงพยัญชนะต้นโดยใช้พยางค์ภาษาจีนกลางที่ออกเสียงได้จริงเป็นตัวช่วยฟัง เสียงตัวอย่างเลือกวรรณยุกต์ที่ 1 และไม่แสดงอักษรจีนบนหน้าจอ</p>'+
       '<div class="phonetic-audio-group"><h3>声母 · Initials · พยัญชนะต้น</h3><div class="sound-grid phonetic-audio-grid">'+cards(initials)+'</div></div>'+
       '<div class="phonetic-audio-group"><h3>韵母 · Finals · สระและสระผสม</h3><div class="sound-grid phonetic-audio-grid">'+cards(finals)+'</div></div>'+
       '<p class="sound-note" data-audio-status aria-live="polite">กดปุ่มเพื่อฟังเสียงตัวอย่างพินอินภาษาจีนกลาง เสียงที่ 1</p>';
