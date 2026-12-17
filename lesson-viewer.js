@@ -532,8 +532,44 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
         }).join("")+'</div>'
       : '';
 
-    const phonHtml = '<div class="phon"><b>'+(lessonNumber >= 4 ? '语法 · ไวยากรณ์' : 'PINYIN · สัทศาสตร์')+'</b>'+
+    // Section 5: Chapters 1-3 retain Pinyin; Chapters 4-20 show grammar data only.
+    const phonHtml = '<div class="phon"><b>PINYIN · สัทศาสตร์</b>'+
       renderPinyinBasics(lessonNumber, L.phon)+'</div>';
+
+    const grammarSections = Array.isArray(L.grammar_sections) ? L.grammar_sections : [];
+    const grammarHtml = grammarSections.length
+      ? '<div class="grammar-section-list">'+grammarSections.map((section,index)=>{
+          const examples = Array.isArray(section.examples) ? section.examples : [];
+          return '<article class="grammar-section-card">'+
+            '<div class="grammar-section-heading">'+
+              '<span class="grammar-section-number">'+esc(section.number || (index+1)+'.')+'</span>'+
+              '<span class="grammar-section-title" lang="zh">'+esc(section.titleZh || '')+'</span>'+
+              (section.titleEn ? '<span class="grammar-section-title-en">'+esc(section.titleEn)+'</span>' : '')+
+            '</div>'+
+            (section.explanationZh ? '<p class="grammar-explanation-zh" lang="zh">'+esc(section.explanationZh)+'</p>' : '')+
+            (section.explanationEn ? '<p class="grammar-explanation-en">'+esc(section.explanationEn)+'</p>' : '')+
+            (section.explanationTh ? '<p class="grammar-explanation-th">'+esc(section.explanationTh)+'</p>' : '')+
+            '<div class="grammar-example-grid">'+examples.map((example,exampleIndex)=>{
+              const hanzi = String(example.hanzi || '');
+              const cleanAudio = hanzi.replace(/（[^）]*）/g,'').replace(/\([^)]*\)/g,'').trim();
+              const reference = [example.reference,example.referenceTh].filter(Boolean).join(' · ');
+              return '<article class="grammar-example-card">'+
+                '<div class="grammar-example-number">'+(Array.from('①②③④⑤⑥⑦⑧⑨⑩')[exampleIndex] || (exampleIndex+1)+'.')+'</div>'+
+                '<div class="grammar-example-content">'+
+                  '<div class="grammar-example-hanzi" lang="zh">'+esc(hanzi)+'</div>'+
+                  (example.pinyin ? '<div class="grammar-example-pinyin">'+esc(example.pinyin)+'</div>' : '')+
+                  (reference ? '<div class="grammar-example-reference">'+esc(reference)+'</div>' : '')+
+                '</div>'+
+                '<button type="button" class="sound-mini grammar-example-audio" data-say="'+esc(cleanAudio)+'" aria-label="ฟังเสียง '+esc(cleanAudio)+'">🔊 ฟังเสียง</button>'+
+              '</article>';
+            }).join('')+'</div>'+
+          '</article>';
+        }).join('')+'</div>'
+      : '<div class="empty-note">ยังไม่มีเนื้อหาไวยากรณ์ของบทนี้</div>';
+
+    const sectionFiveHtml = lessonNumber >= 4
+      ? '<section class="panel lesson-topic" id="phonetics"><h2>5. 语法 | ไวยากรณ์</h2>'+grammarHtml+'</section>'
+      : '<section class="panel lesson-topic" id="phonetics"><h2>5 · PINYIN | สัทศาสตร์</h2>'+phonHtml+'</section>';
 
     const notesHtml = notes.length
       ? '<div class="hint-box"><b>ข้อควรจำ</b><ul>'+notes.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></div>'
@@ -626,7 +662,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       '</section>'+
       '<section class="panel lesson-topic" id="topic-vocabulary"><h2>四 · 生词 New Words | คำศัพท์ใหม่</h2>'+
         '<p class="sub">แตะฟังเสียงเพื่อฝึกออกเสียงคำศัพท์ในบทนี้</p><div class="grid">'+vocabHtml+'</div>'+nameHtml+'</section>'+
-      '<section class="panel lesson-topic" id="phonetics"><h2>'+(lessonNumber >= 4 ? '5. 语法 | ไวยากรณ์' : '5 · PINYIN | สัทศาสตร์')+'</h2>'+phonHtml+'</section>'+
+      sectionFiveHtml+
       (notes.length?'<section class="panel lesson-notes" id="lesson-notes"><h2>📝 ข้อควรจำ</h2>'+notesHtml+'</section>':'')+
       '<section class="panel lesson-topic" id="exercises"><h2>六 · 练习 Exercises | แบบฝึกหัด</h2>'+
         '<p class="sub">แบบฝึกหัดจากหนังสือเรียน ตามลำดับต้นฉบับ</p>'+
