@@ -437,10 +437,12 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
                   variantPinyinAttr+' aria-label="ฟังเสียง '+esc(variantPhrase)+'">🔊 ฟังเสียง</button>'+
               '</div>';
             }).join("")+'</div>';
+            const basePinyin = getAudioPinyin(phrase);
+            const basePinyinAttr = basePinyin ? ' data-pinyin="'+esc(basePinyin)+'"' : "";
             return '<div class="item"><b lang="zh">'+esc(phrase)+'</b>'+
               variantHtml+
               (note ? '<small>'+esc(note)+'</small>' : '')+
-              '<div class="audio-variants"><button type="button" class="sound-mini" data-say="'+esc(phrase)+'"'+
+              '<div class="audio-variants"><button type="button" class="sound-mini" data-say="'+esc(phrase)+'"'+basePinyinAttr+
                 ' aria-label="ฟังประโยคต้นแบบ '+esc(phrase)+'">🔊 ฟังประโยคต้นแบบ</button></div></div>';
           }
           if (!Array.isArray(item) && item?.kind === "guided-substitution") {
