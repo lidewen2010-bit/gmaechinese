@@ -177,3 +177,20 @@
 .guided-substitution-result .guided-substitution-pinyin{grid-column:1;margin:0;font-size:13px}
 .guided-substitution-result .guided-substitution-audio{grid-column:2;grid-row:1 / span 2}
 @media(max-width:520px){.guided-substitution-line{align-items:flex-start}.guided-substitution-line .guided-substitution-audio{margin-left:0}.guided-substitution-result{grid-template-columns:minmax(0,1fr)}.guided-substitution-result .guided-substitution-audio{grid-column:1;grid-row:auto;margin-left:0}.guided-substitution-result .guided-substitution-pinyin{grid-column:1}}
+
+
+/* Section 3 shared card layout for lessons 3-20 */
+.guided-substitution-choice-groups{display:grid;gap:8px;margin-top:8px}
+.guided-substitution-choice-group{display:flex;flex-wrap:wrap;gap:8px}
+.guided-substitution-choice{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:9px 11px;border:1px solid var(--line);border-radius:11px;background:#fff}
+.guided-substitution-choice-text{font-size:17px;font-weight:750;color:var(--ink)}
+.guided-substitution-choice .sound-mini{margin:0}
+.guided-substitution-choice-pinyin{width:100%;color:var(--teal);font-size:12px}
+.guided-substitution-empty{color:var(--muted);font-size:13px}
+.guided-substitution-extension-grid{display:grid;gap:10px}
+.guided-extension-card{margin:10px 0}
+.guided-extension-translation{margin:6px 0 0 36px;color:var(--muted);font-size:14px;line-height:1.6}
+.guided-extension-dialogue-lines{display:grid;gap:4px}
+.guided-extension-dialogue .line{padding:10px 0;border-bottom:1px solid var(--line)}
+.guided-extension-dialogue .line:last-child{border-bottom:0}
+.guided-extension-dialogue .line b{font-size:18px}
