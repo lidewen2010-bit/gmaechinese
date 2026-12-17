@@ -89,6 +89,9 @@ function editorHtml(){
  textarea("ตัวอย่างประโยค (中文 | Pinyin | คำแปล)","caSentences",displayTriples(L.sentences),"你好！ | Nǐ hǎo! | สวัสดี","ประโยคจะนำไปใช้ทั้งหน้าเรียนและฝึกพูด")+
  textarea("บทสนทนา (ข้อความจีน | Pinyin | คำแปล)","caDialogues",displayTriples(L.dialogues),"大卫：你好！ | Dàwèi: Nǐ hǎo! | ต้าเว่ย: สวัสดี","หนึ่งบรรทัดต่อหนึ่งช่วงบทสนทนา")+
  textarea("หลักไวยากรณ์ / คำอธิบายเพิ่มเติม (หนึ่งข้อ ต่อหนึ่งบรรทัด)","caSub",displayLines((L.sub||[]).map(x=>x.join(" → "))),"你好吗？ → 你们 / 她 / 他","สรุปคำหรือรูปแบบที่ควรสังเกต")+
+ '<div class="ca-help-line"><b>扩展 Extension · การขยายประโยค</b><br>กรอกบทสนทนาให้ครบ 2 ชุดต่อบท โดยหนึ่งบรรทัดต่อหนึ่งช่วงบทพูด ใช้รูปแบบ 中文 | Pinyin | คำแปลไทย</div>'+
+ textarea("Extension · บทสนทนาชุดที่ 1","caExtension1",displayTriples(L.extension_dialogues?.[0]||[]),"A：你们好吗？ | Nǐmen hǎo ma? | พวกคุณสบายดีไหม","ใส่บทพูด A/B เรียงตามลำดับ")+
+ textarea("Extension · บทสนทนาชุดที่ 2","caExtension2",displayTriples(L.extension_dialogues?.[1]||[]),"A：你来吗？ | Nǐ lái ma? | คุณมาไหม","ใส่บทพูด A/B เรียงตามลำดับ")+
  '<label class="ca-field ca-field-full"><span>เนื้อหาพินอิน / การออกเสียง</span><textarea id="caPhon" rows="3" placeholder="พยัญชนะต้นและสระที่เรียน">'+esc(L.phon||"")+'</textarea></label>'+
  textarea("ข้อควรจำ (หนึ่งข้อ ต่อหนึ่งบรรทัด)","caNotes",displayLines(L.notes),"ข้อควรจำของบทเรียน","แสดงเป็นหมายเหตุทบทวน")+
  textarea("ประโยคฝึกออกเสียง (หนึ่งรายการ ต่อหนึ่งบรรทัด)","caDrills",displayLines(L.drills),"nǐ hǎo","ใช้ปุ่มเสียงอ่านภาษาจีน")+
@@ -148,6 +151,7 @@ function collectContent(row){
   dialogues,
   sub:(oldLearning.sub||[]),
   ext:(oldLearning.ext||[]),
+  extension_dialogues:[parseTriples(val("#caExtension1")),parseTriples(val("#caExtension2"))],
   phon:val("#caPhon"),
   notes,
   drills
@@ -178,6 +182,8 @@ function validateToPublish(payload){
  if((l.goals||[]).length<1)missing.push("จุดประสงค์การเรียนรู้");
  if(wordCount<4)missing.push("คำศัพท์อย่างน้อย 4 คำ");
  if(sentenceCount<2)missing.push("ประโยคตัวอย่างอย่างน้อย 2 ประโยค");
+ const extensionGroups=Array.isArray(l.extension_dialogues)?l.extension_dialogues:[];
+ if(extensionGroups.length!==2||extensionGroups.some(group=>!Array.isArray(group)||group.length<2))missing.push("บทสนทนา Extension ให้ครบ 2 ชุด (ชุดละอย่างน้อย 2 ช่วงบทพูด)");
  if(testCount<1)missing.push("แบบทดสอบอย่างน้อย 1 ข้อ");
  return missing;
 }
