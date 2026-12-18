@@ -1020,14 +1020,14 @@ function calculateLearnerDashboardMetrics(learnerId,publishedLessons,publishedNo
  const courseAverage=possible?Math.round(earned/possible*100):null;
 
  const topics=[
-  {key:"reading",label:"การอ่าน 阅读",icon:"📖",percent:readingPercent,note:readingExpected?"คะแนนเฉลี่ยจากแบบทดสอบการอ่าน · ทำแล้ว "+readingCompleted+" / "+readingExpected+" บท":"ยังไม่มีแบบทดสอบการอ่านในบทที่เปิดเรียน",view:"tests"},
   {key:"lesson_activity",label:"ประวัติกิจกรรมบทเรียน",icon:"📘",percent:lessonActivityPercent,note:"มีคะแนนหรือกิจกรรมจริง "+recordedLessons+" / "+publishedLessons.length+" บท",view:"progress"},
   {key:"lesson_completion",label:"ยืนยันเรียนจบบท",icon:"✅",percent:lessonCompletionPercent,note:"ยืนยันผ่านปุ่มแล้ว "+completedLessonCount+" / "+publishedLessons.length+" บท",view:"lessons"},
-  {key:"vocabulary",label:"ทบทวนคำศัพท์",icon:"🔤",percent:vocabularyPercent,note:"จำได้ "+vocabularyKnown+" / "+vocabularyTotal+" คำ · ต้องทบทวน "+vocabularyNeeds+" คำ",view:"review"},
-  {key:"games",label:"เกมการเรียนรู้",icon:"🎮",percent:gamePercent,note:"คะแนนรวม 5 เกม · ทำแล้ว "+gameCompleted+" / "+gameExpected+" โหมด · แต่ละเกมน้ำหนัก 20%",view:"games"},
+  {key:"tests",label:"แบบทดสอบ",icon:"📝",percent:assessmentPercent,note:"ทำแล้ว "+assessmentCompleted+" / "+assessmentExpected+" หมวด · คะแนนเฉลี่ย "+(assessmentAverageScore===null?"—":Math.round(assessmentAverageScore)+"%"),view:"tests"},
+  {key:"reading",label:"การอ่าน 阅读",icon:"📖",percent:readingPercent,note:readingExpected?"คะแนนเฉลี่ยจากแบบทดสอบการอ่าน · ทำแล้ว "+readingCompleted+" / "+readingExpected+" บท":"ยังไม่มีแบบทดสอบการอ่านในบทที่เปิดเรียน",view:"tests"},
   {key:"listening",label:"แบบทดสอบการฟัง",icon:"🎧",percent:listeningPercent,note:"คะแนนแบบทดสอบฟังเฉลี่ย "+(listeningQuizAverage===null?"—":Math.round(listeningQuizAverage)+"%")+" · ความครอบคลุม "+(listeningCoverage===null?"—":listeningCoverage+"%")+" ("+listenedPhrases.size+" / "+phraseTotal+" ประโยค)",view:"speaking"},
   {key:"speaking",label:"แบบทดสอบการพูด",icon:"🎙️",percent:speakingPercent,note:"คะแนนเฉลี่ยแบบทดสอบพูด "+(speakingTestRows.length?"จาก "+speakingTestRows.length+" ครั้ง":"ยังไม่มีผลสอบ")+" · ความครอบคลุม "+(speakingCoverage===null?"—":speakingCoverage+"%")+" ("+spokenPhrases.size+" / "+phraseTotal+" ประโยค)",view:"speaking"},
-  {key:"tests",label:"แบบทดสอบ",icon:"📝",percent:assessmentPercent,note:"ทำแล้ว "+assessmentCompleted+" / "+assessmentExpected+" หมวด · คะแนนเฉลี่ย "+(assessmentAverageScore===null?"—":Math.round(assessmentAverageScore)+"%"),view:"tests"},
+  {key:"games",label:"เกมการเรียนรู้",icon:"🎮",percent:gamePercent,note:"คะแนนรวม 5 เกม · ทำแล้ว "+gameCompleted+" / "+gameExpected+" โหมด · แต่ละเกมน้ำหนัก 20%",view:"games"},
+  {key:"vocabulary",label:"ทบทวนคำศัพท์",icon:"🔤",percent:vocabularyPercent,note:"จำได้ "+vocabularyKnown+" / "+vocabularyTotal+" คำ · ต้องทบทวน "+vocabularyNeeds+" คำ",view:"review"},
   {key:"zoom",label:"เวลาเรียน Zoom",icon:"🕒",percent:zoomPercent,note:zoomSessions.length?"ผ่านเกณฑ์ "+zoomPassed+" / "+zoomSessions.length+" ครั้ง · เกณฑ์อย่างน้อย 30 นาที":"ยังไม่มีข้อมูลวันที่นำเข้า Zoom",view:"progress"}
  ];
  const measurable=topics.map(x=>x.percent).filter(x=>x!==null&&x!==undefined&&Number.isFinite(Number(x)));
@@ -1059,7 +1059,7 @@ function homeDashboardMetrics(){
   return {...own,isClassSummary:false,studentCount:0,activeStudents:0};
  }
 
- const topicKeys=["reading","lesson_activity","lesson_completion","vocabulary","games","listening","speaking","tests","zoom"];
+ const topicKeys=["lesson_activity","lesson_completion","tests","reading","listening","speaking","games","vocabulary","zoom"];
  const topicTemplates=individual[0].topics;
  const topics=topicKeys.map(key=>{
   const template=topicTemplates.find(x=>x.key===key);
@@ -1386,21 +1386,21 @@ function reportSourceCards(chapterData,learnerId,attendance,homeworkRows,selecte
  const attendanceHomeworkScores=[zoomPercent,homeworkPercent].filter(x=>x!==null&&Number.isFinite(Number(x)));
  const zoomHomeworkPercent=attendanceHomeworkScores.length?Math.round(attendanceHomeworkScores.reduce((sum,x)=>sum+Number(x),0)/attendanceHomeworkScores.length):0;
  const cards=[
-  ["📖","การอ่าน 阅读",readingAverage===null?"—":Math.round(Number(readingAverage))+"%",readingExpected?(latestReadingResults.length?"คะแนนเฉลี่ยจากแบบทดสอบการอ่าน · ทำแล้ว "+readingCompleted+" / "+readingExpected+" บท":"ยังไม่มีผลแบบทดสอบการอ่าน · ทำแล้ว 0 / "+readingExpected+" บท"):"ยังไม่มีแบบทดสอบการอ่านในบทที่เลือก"],
   ["📘","ประวัติกิจกรรม",lessonCoveragePercent+"%",studied+" / "+lessonTotal+" บทมีคะแนนหรือกิจกรรมจริง"],
   ["✅","ยืนยันเรียนจบ",lessonCompletionPercent+"%",completedLessonCount+" / "+lessonTotal+" บทยืนยันผ่านปุ่มยืนยัน"],
   ["📝","แบบทดสอบ",testPercent+"%",tests.length?"ทำแบบทดสอบ "+tests.length+" ครั้ง · ค่าเฉลี่ยผลล่าสุด "+latestTestResults.length+" หมวด · "+testPercent+"%":"ยังไม่มีผลแบบทดสอบที่บันทึก"],
-  ["🎮","เกมการเรียนรู้",gamePercent+"%",games.length?"คะแนนรวม 5 เกม · ทำแล้ว "+gameSummary.played+" / "+gameSummary.expected+" รูปแบบ · แต่ละเกมน้ำหนัก 20%":"ยังไม่มีผลเกมที่บันทึก"],
-  ["🔤","ทบทวนคำศัพท์",vocabularyPercent+"%","จำได้ "+known+"/"+totalWords+" คำ · ต้องทบทวน "+needsReview+" · ยังไม่ประเมิน "+unassessedWords],
+  ["📖","การอ่าน 阅读",readingAverage===null?"—":Math.round(Number(readingAverage))+"%",readingExpected?(latestReadingResults.length?"คะแนนเฉลี่ยจากแบบทดสอบการอ่าน · ทำแล้ว "+readingCompleted+" / "+readingExpected+" บท":"ยังไม่มีผลแบบทดสอบการอ่าน · ทำแล้ว 0 / "+readingExpected+" บท"):"ยังไม่มีแบบทดสอบการอ่านในบทที่เลือก"],
   ["🎧","แบบทดสอบการฟัง",listeningPercent+"%","คะแนนเฉลี่ยจากแบบทดสอบฟัง · ความครอบคลุม "+listeningCoverage+"% ("+listeningUnique+"/"+listeningExpected+" ประโยค) · ประวัติฟัง "+listening.length+" ครั้ง"],
   ["🎙️","แบบทดสอบการพูด",speakingPercent+"%","คะแนนเฉลี่ย "+(speakingTests.length?"จากแบบทดสอบพูด":"Recognition จากการฝึก") +" · ความครอบคลุม "+speakingCoverage+"% ("+speakingUnique+"/"+speakingExpected+" ประโยค) · ประเมิน "+(speakingTests.length?speakingTests.length:speaking.length)+" ครั้ง"],
+  ["🎮","เกมการเรียนรู้",gamePercent+"%",games.length?"คะแนนรวม 5 เกม · ทำแล้ว "+gameSummary.played+" / "+gameSummary.expected+" รูปแบบ · แต่ละเกมน้ำหนัก 20%":"ยังไม่มีผลเกมที่บันทึก"],
+  ["🔤","ทบทวนคำศัพท์",vocabularyPercent+"%","จำได้ "+known+"/"+totalWords+" คำ · ต้องทบทวน "+needsReview+" · ยังไม่ประเมิน "+unassessedWords],
   ["🕒","Zoom และการบ้าน",zoomHomeworkPercent+"%",[
     zoomSessionsAvailable?(zoomSessionCount?"เข้า Zoom ผ่าน "+attendance.passedDays+"/"+zoomSessionCount+" วัน ("+zoomPercent+"%)":"ยังไม่มีวันเรียน Zoom ที่นำเข้า"):"ยังอ่านข้อมูลวันเรียน Zoom ไม่ได้",
     homework.length?"ส่งการบ้าน "+submitted+"/"+homework.length+" งาน ("+homeworkPercent+"%)":"ยังไม่มีงานการบ้านที่กำหนด",
     "เวลาเรียนสะสม "+durationThai(attendance.totalSeconds)
   ].join(" · ")]
  ];
- return '<section class="learning-source-section"><div class="learning-source-heading"><h2>ความก้าวหน้า 9 หัวข้อ</h2><p>ประวัติการฟังและการพูดแยกกัน · ตัวเลขหลักเป็นเปอร์เซ็นต์ทั้งหมด</p></div><div class="learning-source-grid">'+cards.map(x=>'<article class="learning-source-card"><div class="source-icon">'+x[0]+'</div><small>'+x[1]+'</small><strong>'+x[2]+'</strong><span>'+x[3]+'</span></article>').join("")+'</div></section>';
+ return '<section class="learning-source-section"><div class="learning-source-heading"><h2>ความก้าวหน้า 9 หัวข้อ</h2><p>เรียงจากความคืบหน้าหลักสูตร → ผลประเมินทักษะ → กิจกรรมฝึกเสริม → เวลาเรียนและการบ้าน</p></div><div class="learning-source-grid">'+cards.map(x=>'<article class="learning-source-card"><div class="source-icon">'+x[0]+'</div><small>'+x[1]+'</small><strong>'+x[2]+'</strong><span>'+x[3]+'</span></article>').join("")+'</div></section>';
 }
 function studentHomeworkSection(selected="all",learnerId=null){
  const lessonNumber=selected==="all"?null:Number(String(selected).match(/\d+/)?.[0]||0);
