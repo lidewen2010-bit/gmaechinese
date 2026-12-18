@@ -1,0 +1,50 @@
+name: Install BIRD Chinese logo
+on:
+  push:
+    paths:
+      - 'logo-upload-chunks/**'
+      - '.github/workflows/install-bird-logo.yml'
+permissions:
+  contents: write
+jobs:
+  install-logo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild high-resolution logo
+        shell: bash
+        run: |
+          cat logo-upload-chunks/*.b64 | tr -d '\r\n' | base64 --decode > bird-chinese-ai-logo-new.webp
+          python - <<'PY'
+          from PIL import Image
+          image = Image.open("bird-chinese-ai-logo-new.webp")
+          if image.size != (96, 88):
+              raise SystemExit(f"Unexpected logo dimensions: {image.size}")
+          if image.mode not in ("RGBA", "RGB"):
+              raise SystemExit(f"Unexpected logo mode: {image.mode}")
+          print(f"Verified logo: {image.size}, {image.mode}")
+          PY
+      - name: Replace the two small logo placements only
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          path = Path("dashboard.html")
+          source = path.read_text(encoding="utf-8")
+          old = '<img src="bird-chinese-ai-logo.webp" alt="BIRD CHINESE AI">'
+          new = '<img src="bird-chinese-ai-logo-new.webp?v=logo-20261218" alt="BIRD CHINESE AI">'
+          count = source.count(old)
+          if count != 2:
+              raise SystemExit(f"Expected exactly two small logo placements; found {count}")
+          source = source.replace(old, new)
+          path.write_text(source, encoding="utf-8")
+          print("Updated exactly the header and sidebar logos; Hero banner unchanged.")
+          PY
+      - name: Commit and push website assets
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dashboard.html bird-chinese-ai-logo-new.webp
+          git commit -m "Replace header and sidebar BIRD Chinese logos"
+          git push
