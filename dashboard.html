@@ -870,7 +870,7 @@ window.addEventListener("bird-activity-updated",event=>{
 function percent(row){return row&&Number(row.max_score)>0?Math.max(0,Math.min(100,Math.round(Number(row.score)/Number(row.max_score)*100))):0;}
 function getRow(id,learnerId=user?.id){return progress.find(x=>x.lesson_id===id&&x.user_id===learnerId);}
 const DASHBOARD_GAME_MODES=["flashcards","matching","fill","builder","writing"];
-const DASHBOARD_TEST_CATEGORIES=["vocabulary","sentences","conversation","reading"];
+const DASHBOARD_TEST_CATEGORIES=["vocabulary","sentences","listening","conversation","reading"];
 
 function averageNumber(values){
  const nums=(values||[]).map(Number).filter(Number.isFinite);
@@ -889,6 +889,13 @@ function latestActivityRows(rows,keyOf){
   seen.add(key);result.push(row);
  });
  return result;
+}
+function latestAssessmentRows(rows){
+ const eligible=(rows||[]).filter(row=>DASHBOARD_TEST_CATEGORIES.includes(row.category||row.details?.category));
+ return latestActivityRows(eligible,row=>{
+  const category=row.category||row.details?.category||"";
+  return String(row.lesson_id||"")+"|"+String(category);
+ });
 }
 function activityPercent(row){
  if(row?.percent!==null&&row?.percent!==undefined&&row?.percent!==""&&Number.isFinite(Number(row.percent))){
@@ -981,7 +988,7 @@ function calculateLearnerDashboardMetrics(learnerId,publishedLessons,publishedNo
  const assessmentExpected=publishedLessons.reduce((sum,lesson)=>{
   const module=window.BirdCourseStore?.moduleData(lesson.id,"assessment");
   const categories=module?.tests&&typeof module.tests==="object"?Object.keys(module.tests):[];
-  return sum+(categories.filter(category=>!["listening","speaking"].includes(category)).length||DASHBOARD_TEST_CATEGORIES.length);
+  return sum+(categories.filter(category=>DASHBOARD_TEST_CATEGORIES.includes(category)).length||DASHBOARD_TEST_CATEGORIES.length);
  },0);
  const testRows=learnerActivities.filter(x=>x.activity_type==="assessment"&&DASHBOARD_TEST_CATEGORIES.includes(x.category||x.details?.category));
  const latestTestRows=latestActivityRows(testRows,row=>row.lesson_id+"|"+(row.category||row.details?.category||""));
@@ -1244,7 +1251,7 @@ function reportAccountSummary(student){
  const rows=activityRecords.filter(x=>x.user_id===id);
  const courseRows=progress.filter(x=>x.user_id===id);
  const allAssessments=rows.filter(x=>x.activity_type==="assessment"&&x.percent!==null&&Number.isFinite(Number(x.percent)));
- const tests=allAssessments.filter(x=>!["listening","speaking"].includes(x.category));
+ const tests=allAssessments.filter(x=>DASHBOARD_TEST_CATEGORIES.includes(x.category));
  const speakingTests=allAssessments.filter(x=>x.category==="speaking");
  const games=rows.filter(x=>x.activity_type==="game");
  const vocabulary=rows.filter(x=>x.activity_type==="vocabulary_review");
@@ -1266,12 +1273,13 @@ function reportAccountSummary(student){
  const homework=homeworkRowsForStudent(id).filter(x=>x.assignment&&x.assignment.is_published!==false);
  const submitted=homework.filter(x=>x.status==="submitted").length;
  const studied=new Set([...courseRows.map(x=>x.lesson_id),...rows.map(x=>x.lesson_id)].filter(Boolean));
+ const latestTests=latestAssessmentRows(tests);
  const gameLessonIds=reportLessons.filter(x=>!!window.BirdCourseStore?.moduleData(x.id,"game")).map(x=>x.id);
  const gameSummary=gamePerformanceSummary(games,gameLessonIds);
  return {
   id,name:student.display_name||student.email||"ผู้เรียน",email:student.email||"",
   studied:studied.size,courseRows:courseRows.length,
-  tests:tests.length,testAverage:progressAverage(tests,x=>x.percent),
+  tests:tests.length,testAverage:progressAverage(latestTests,x=>x.percent),
   games:games.length,gameAverage:gameSummary.percent,gamePlayed:gameSummary.played,gameExpected:gameSummary.expected,
   vocab:reviewed,vocabKnown:known,vocabTotal:vocabularyTotal,vocabAccuracy:reviewed&&vocabularyTotal?Math.min(100,Math.round(known/vocabularyTotal*100)):null,
   listening:listening.length,listeningUnique:listenedKeys.size,listeningTotal:phraseTotal,listeningCoverage:phraseTotal?Math.min(100,Math.round(listenedKeys.size/phraseTotal*100)):0,listeningAverage:listeningAccuracy,listeningPercent:listeningAccuracy===null?0:Math.round(listeningAccuracy),
@@ -1296,11 +1304,12 @@ function renderClassOverview(){
 }
 function reportSourceCards(chapterData,learnerId,attendance,homeworkRows,selected){
  const allAssessments=chapterData.flatMap(x=>x.testRows);
- const tests=allAssessments.filter(x=>!["listening","speaking"].includes(x.category));
+ const tests=allAssessments.filter(x=>DASHBOARD_TEST_CATEGORIES.includes(x.category));
  const speakingTests=allAssessments.filter(x=>x.category==="speaking");
  const games=chapterData.flatMap(x=>x.gameRows),speaking=chapterData.flatMap(x=>x.speechRows),listening=chapterData.flatMap(x=>x.listeningRows||[]),vocabulary=chapterData.flatMap(x=>x.vocabularyRows||[]);
  const studied=chapterData.filter(x=>x.hasActivity||x.courseRow).length;
- const avgTest=progressAverage(tests,x=>x.percent);
+ const latestTestResults=latestAssessmentRows(tests);
+ const avgTest=progressAverage(latestTestResults,x=>x.percent);
  const gameLessonIds=chapterData.filter(x=>!!window.BirdCourseStore?.moduleData(x.lessonId,"game")).map(x=>x.lessonId);
  const gameSummary=gamePerformanceSummary(games,gameLessonIds);
  const avgGame=gameSummary.percent;
@@ -1338,7 +1347,7 @@ function reportSourceCards(chapterData,learnerId,attendance,homeworkRows,selecte
  const zoomHomeworkPercent=attendanceHomeworkScores.length?Math.round(attendanceHomeworkScores.reduce((sum,x)=>sum+Number(x),0)/attendanceHomeworkScores.length):0;
  const cards=[
   ["📘","บทเรียน",lessonPercent+"%",studied+" / "+lessonTotal+" บทมีประวัติกิจกรรมหรือคะแนน"],
-  ["📝","แบบทดสอบ",testPercent+"%",tests.length?"ทำแบบทดสอบ "+tests.length+" ครั้ง · คะแนนเฉลี่ย "+testPercent+"%":"ยังไม่มีผลแบบทดสอบที่บันทึก"],
+  ["📝","แบบทดสอบ",testPercent+"%",tests.length?"ทำแบบทดสอบ "+tests.length+" ครั้ง · ค่าเฉลี่ยผลล่าสุด "+latestTestResults.length+" หมวด · "+testPercent+"%":"ยังไม่มีผลแบบทดสอบที่บันทึก"],
   ["🎮","เกมการเรียนรู้",gamePercent+"%",games.length?"คะแนนรวม 5 เกม · ทำแล้ว "+gameSummary.played+" / "+gameSummary.expected+" รูปแบบ · แต่ละเกมน้ำหนัก 20%":"ยังไม่มีผลเกมที่บันทึก"],
   ["🔤","ทบทวนคำศัพท์",vocabularyPercent+"%","จำได้ "+known+"/"+totalWords+" คำ · ต้องทบทวน "+needsReview+" · ยังไม่ประเมิน "+unassessedWords],
   ["🎧","แบบทดสอบการฟัง",listeningPercent+"%","คะแนนเฉลี่ยจากแบบทดสอบฟัง · ความครอบคลุม "+listeningCoverage+"% ("+listeningUnique+"/"+listeningExpected+" ประโยค) · ประวัติฟัง "+listening.length+" ครั้ง"],
@@ -1513,7 +1522,7 @@ function progressLessonData(lessonId,learnerId=user?.id){
  const lessonConfirmed=completionRows.length>0;
  // ความก้าวหน้ารายบทสะท้อนผลกิจกรรมที่บันทึกจริง รวมทักษะฟังและพูดแยกกัน
  const vocabularyPercent=reviewTotal>0?Math.min(100,Math.round(reviewKnown/reviewTotal*100)):(reviewKnown+reviewNeeds>0?Math.min(100,Math.round(reviewKnown/(reviewKnown+reviewNeeds)*100)):0);
- const assessmentCategories=["vocabulary","sentences","conversation","reading"];
+ const assessmentCategories=DASHBOARD_TEST_CATEGORIES;
  const assessmentCategoryCount=assessmentCategories.filter(category=>!!latestTests[category]).length;
  const testProgressPercent=Math.round(assessmentCategoryCount/assessmentCategories.length*100);
  const speakingTestRows=testRows.filter(x=>x.category==="speaking");
@@ -1534,7 +1543,7 @@ function progressLessonData(lessonId,learnerId=user?.id){
   lessonConfirmed,completionAt:completionRows[0]?.occurred_at||null,
   hasActivity:rows.length>0,activityCount:rows.length,vocabularyRows:reviewRows,
   reviewTotal,reviewKnown,reviewNeeds,reviewAssessed,vocabularyPercent,reviewUnassessed:Math.max(0,reviewTotal-reviewAssessed),
-  testRows,latestTests,latestTest,testCount:testRows.length,
+  testRows,latestTests,latestTest,testCount:testRows.filter(x=>DASHBOARD_TEST_CATEGORIES.includes(x.category)).length,
   gameRows,gameCount:gameRows.length,gamePercent:gameSummary.percent,gamePlayed:gameSummary.played,gameExpected:gameSummary.expected,
   listeningRows,listeningCount:listeningRows.length,listeningTotal,listeningUnique:listeningUnique.size,listeningPercent,listeningCoverage,listeningQuizRows,listeningQuizAverage,lastListening,
   speechRows,speechCount:speechRows.length,lastSpeech,
@@ -1554,7 +1563,7 @@ function progressSkillRows(chapterData){
  const reviewTotal=chapterData.reduce((n,x)=>n+x.reviewTotal,0);
  const reviewKnown=chapterData.reduce((n,x)=>n+x.reviewKnown,0);
  const reviewAssessed=chapterData.reduce((n,x)=>n+x.reviewAssessed,0);
- const allTests=chapterData.flatMap(x=>x.testRows);
+ const allTests=chapterData.flatMap(x=>Object.values(x.latestTests||{}));
  const allGames=chapterData.flatMap(x=>x.gameRows);
  const allSpeech=chapterData.flatMap(x=>x.speechRows);
  const allSpeakingTests=chapterData.flatMap(x=>x.testRows).filter(x=>x.category==="speaking");
