@@ -5,6 +5,7 @@
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   display_name text not null default '',
+  avatar_key text not null default 'panda' check (avatar_key in ('panda','rabbit','fox','cat','bear','tiger','frog','monkey','koala','lion','penguin','unicorn')),
   role text not null default 'student' check (role in ('student','teacher')),
   created_at timestamptz not null default now()
 );
@@ -55,7 +56,8 @@ $$;
 
 drop policy if exists "Profiles: student can update own name" on public.profiles;
 drop policy if exists "Profiles: user can update own name" on public.profiles;
-create policy "Profiles: user can update own name"
+drop policy if exists "Profiles: user can update own name and avatar" on public.profiles;
+create policy "Profiles: user can update own name and avatar"
 on public.profiles for update
 to authenticated
 using (id = auth.uid())
@@ -63,6 +65,16 @@ with check (
   id = auth.uid()
   and role = public.current_gmae_role()
 );
+
+-- Upgrade existing installations: preserve each member's name and add a default cartoon avatar.
+alter table public.profiles
+  add column if not exists avatar_key text not null default 'panda';
+alter table public.profiles
+  drop constraint if exists profiles_avatar_key_check;
+alter table public.profiles
+  add constraint profiles_avatar_key_check
+  check (avatar_key in ('panda','rabbit','fox','cat','bear','tiger','frog','monkey','koala','lion','penguin','unicorn'));
+grant update (display_name, avatar_key) on public.profiles to authenticated;
 
 create policy "Progress: student reads own or teacher reads all"
 on public.learning_progress for select
