@@ -38,6 +38,12 @@
 .za-rules b{display:block;font-size:18px;color:#2d714b}
 .za-rules small{font-size:9px;color:#738575}
 .za-import-form{display:grid;grid-template-columns:200px minmax(0,1fr);gap:10px;align-items:end}
+.za-import-lesson-row{grid-column:1/-1;display:grid;grid-template-columns:minmax(220px,1fr) auto;gap:8px 12px;align-items:end;padding:10px 12px;border:1px solid #dce9dd;border-radius:10px;background:#f5faf4}
+.za-import-lesson-row label{display:grid;gap:5px}
+.za-import-lesson-row select{width:100%;min-width:0;border:1px solid #d9e5db;border-radius:9px;padding:9px 10px;background:#fff;color:#345641;font-size:11px}
+.za-import-lesson-row button{white-space:nowrap}
+.za-import-lesson-row small{grid-column:1/-1;color:#829589;font-size:9px;line-height:1.45}
+@media(max-width:640px){.za-import-lesson-row{grid-template-columns:1fr}.za-import-lesson-row button{width:100%}}
 .za-import-form .za-help{grid-column:1/-1;margin:0}.za-file-status{grid-column:2/-1;margin:-3px 0 0;padding:8px 10px;border:1px dashed #bed5c3;border-radius:8px;background:#f5faf5;color:#28745d;font-size:10px;overflow-wrap:anywhere}.za-file-status:empty{display:none}.za-drop-zone{grid-column:2/-1;display:grid;gap:3px;padding:10px 12px;border:1px dashed #a9cbb1;border-radius:9px;background:#f7fbf6;color:#3d7251;font-size:10px;line-height:1.5}.za-drop-zone small{color:#829589;font-size:9px}.za-drop-zone.drag-over{border-color:#28745d;background:#eaf6ed}.za-import-form input[type=file]{width:100%;max-width:100%;padding:9px;background:#fff;border:1px solid #d9e5db;border-radius:9px;color:#345641;font-size:11px}
 .za-file-label input{padding:7px}
 .za-help{font-size:9px;color:#8a978d;line-height:1.6}
