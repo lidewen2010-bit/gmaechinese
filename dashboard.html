@@ -387,6 +387,15 @@ footer{text-align:center;color:#8a9992;font-size:10px;padding:22px}
 .learning-recommendation{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fffdf3;border:1px solid #f1ebc9;border-radius:13px;padding:11px 12px}
 .learning-recommendation b{display:block;color:#5f5435;font-size:11px}
 .learning-recommendation small{display:block;color:#8b8269;font-size:9px;margin-top:3px;line-height:1.45}
+.learning-recommendation.learning-recommendation-group{display:grid;align-items:stretch;gap:9px;padding:12px}
+.learning-recommendation-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:8px;border-bottom:1px solid #eee8d4}
+.learning-recommendation-task-list{display:grid;gap:6px}
+.learning-recommendation-task{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 9px;background:#fff;border:1px solid #eee9dc;border-radius:10px;min-width:0}
+.learning-recommendation-task>div{min-width:0;flex:1}
+.learning-recommendation-task b{font-size:10px;color:#416252}
+.learning-recommendation-task small{font-size:8px;line-height:1.5}
+.learning-recommendation-task button{flex-shrink:0}
+@media(max-width:720px){.learning-recommendation-task{align-items:flex-start}.learning-recommendation-task button{font-size:8px;padding:7px 8px;white-space:normal}}
 .learning-recommendation button,.learning-text-link{border:0;border-radius:10px;background:#119889;color:#fff;padding:9px 12px;font-size:10px;font-weight:850;white-space:nowrap}
 .learning-no-recommendation{padding:16px;text-align:center;background:#f3fbf6;border-radius:12px;color:#658477;font-size:11px}
 .learning-test-detail{margin-top:12px}
@@ -1588,7 +1597,7 @@ function progressLessonData(lessonId,learnerId=user?.id){
   hasActivity:learningActivityRows.length>0||!!courseRow,activityCount:learningActivityRows.length+(courseRow?1:0),vocabularyRows:reviewRows,
   reviewTotal,reviewKnown,reviewNeeds,reviewAssessed,vocabularyPercent,reviewUnassessed:Math.max(0,reviewTotal-reviewAssessed),
   testRows,latestTests,latestTest,testCount:testRows.filter(x=>DASHBOARD_TEST_CATEGORIES.includes(x.category)).length,
-  gameRows,gameCount:gameRows.length,gamePercent:gameSummary.percent,gamePlayed:gameSummary.played,gameExpected:gameSummary.expected,
+  gameRows,gameCount:gameRows.length,gamePercent:gameSummary.percent,gamePlayed:gameSummary.played,gameExpected:gameSummary.expected,gameModeScores:gameSummary.modeScores,
   listeningRows,listeningCount:listeningRows.length,listeningTotal,listeningUnique:listeningUnique.size,listeningPercent,listeningCoverage,listeningQuizRows,listeningQuizAverage,lastListening,
   speechRows,speechCount:speechRows.length,lastSpeech,
   speechAverage:speechAverageRaw===null?null:Math.round(speechAverageRaw),
@@ -1644,26 +1653,106 @@ function progressChapterCard(data){
  rows.push(["กิจกรรมที่ทำ",data.activityCount?data.activityCount+" รายการ":"ยังไม่มีประวัติกิจกรรม"]);
  return '<article class="learning-chapter-card"><div class="learning-chapter-head"><div><span>LESSON '+escapeHTML(l.number)+'</span><h3 lang="zh">'+escapeHTML(l.title)+'</h3><small>'+escapeHTML(l.description||"")+'</small></div><div class="learning-chapter-score"><strong>'+(data.coursePercent!==null?data.coursePercent+"%":data.assessmentPercent!==null?data.assessmentPercent+"%":data.hasActivity?"เริ่มแล้ว":"—")+'</strong><small>'+(data.coursePercent!==null?"คะแนนบทเรียน":data.assessmentPercent!==null?"คะแนนแบบทดสอบล่าสุด":status)+'</small></div></div><div class="learning-chapter-progress-label"><span>ความก้าวหน้าจากกิจกรรมการเรียน 5 ด้าน (ไม่รวมการกดยืนยัน)</span><strong>'+data.progressPercent+'%</strong></div><div class="learning-chapter-progress-track"><span style="width:'+data.progressPercent+'%"></span></div><div class="learning-chapter-list">'+rows.map(x=>'<div><span>'+escapeHTML(x[0])+'</span><b>'+escapeHTML(x[1])+'</b></div>').join("")+'</div><div class="learning-chapter-actions"><button type="button" data-progress-open="review" data-lesson-id="'+escapeHTML(data.lessonId)+'">ทบทวนคำศัพท์</button><button type="button" data-progress-open="tests" data-lesson-id="'+escapeHTML(data.lessonId)+'">ทำแบบทดสอบ</button><button type="button" data-progress-open="games" data-lesson-id="'+escapeHTML(data.lessonId)+'">เล่นเกม</button><button type="button" data-progress-open="speaking" data-lesson-id="'+escapeHTML(data.lessonId)+'">ฝึกพูด</button><a href="'+escapeHTML(l.url||"#")+'">เปิดบทเรียน</a></div></article>';
 }
-function progressRecommendations(chapterData,skills){
+function progressRecommendations(chapterData){
+ const gameLabels={flashcards:"บัตรคำศัพท์",matching:"จับคู่ความหมาย",fill:"เติมคำในประโยค",builder:"เรียงประโยค",writing:"ฝึกเขียนอักษรจีน"};
  const items=[];
- const chosen=chapterData.find(x=>x.reviewNeeds>0)||chapterData.find(x=>x.reviewUnassessed>0);
- if(chosen){
-  const quantity=chosen.reviewNeeds?chosen.reviewNeeds+" คำที่ต้องทบทวน":chosen.reviewUnassessed+" คำที่ยังไม่ได้ประเมิน";
-  items.push({lessonId:chosen.lessonId,view:"review",title:"ทบทวนคำศัพท์",detail:quantity+" ใน "+chosen.lesson.title,button:"ไปที่คลังคำศัพท์"});
- }
- const missingTests=chapterData.find(x=>["vocabulary","sentences","listening","conversation","reading"].some(k=>!x.latestTests[k]));
- if(missingTests){
-  const missing=["vocabulary","sentences","listening","conversation","reading"].filter(k=>!missingTests.latestTests[k]).map(k=>PROGRESS_CATEGORY_LABELS[k]).join(" · ");
-  items.push({lessonId:missingTests.lessonId,view:"tests",title:"ทำแบบทดสอบให้ครบ",detail:"ยังไม่มีผลล่าสุดในหมวด "+missing,button:"ไปที่แบบทดสอบ"});
- }
- const noSpeech=chapterData.find(x=>!x.speechCount);
- if(noSpeech)items.push({lessonId:noSpeech.lessonId,view:"speaking",title:"ฝึกฟังและพูด",detail:"ยังไม่มีประวัติการฝึกพูดใน "+noSpeech.lesson.title,button:"ไปที่ Speaking"});
- const lowSkill=skills.find(x=>x.value!==null&&x.value<70);
- if(lowSkill&&items.length<3){
-  const candidate=chapterData.find(x=>x.latestTests[lowSkill.id])||chapterData[0];
-  items.push({lessonId:candidate.lessonId,view:lowSkill.view,title:"เสริมทักษะ"+lowSkill.label,detail:"ผลล่าสุด "+lowSkill.value+"% · ลองฝึกซ้ำเพื่อเพิ่มความแม่นยำ",button:"ฝึกอีกครั้ง"});
- }
- return items.slice(0,3);
+ (chapterData||[]).forEach(data=>{
+  const lesson=data.lesson||{number:"",title:data.lessonId};
+  const lessonLabel="บทที่ "+(lesson.number??"")+" · "+(lesson.title||data.lessonId);
+  const tasks=[];
+  const addTask=(score,title,detail,view,button)=>tasks.push({
+   score:Number.isFinite(Number(score))?Number(score):0,
+   title,detail,view,button,lessonId:data.lessonId
+  });
+
+  if(data.reviewTotal>0&&data.vocabularyPercent<100){
+   const remaining=Math.max(0,data.reviewTotal-data.reviewKnown);
+   const parts=[];
+   if(data.reviewNeeds>0)parts.push("ต้องทบทวน "+data.reviewNeeds+" คำ");
+   if(data.reviewUnassessed>0)parts.push("ยังไม่ประเมิน "+data.reviewUnassessed+" คำ");
+   addTask(
+    data.vocabularyPercent,
+    "ทบทวนคำศัพท์ 词汇",
+    "จำได้ "+data.reviewKnown+"/"+data.reviewTotal+" คำ ("+data.vocabularyPercent+"%) · ยังต้องทำให้จำได้อีก "+remaining+" คำ"+(parts.length?" · "+parts.join(" · "):"")+" · เป้าหมาย "+data.reviewTotal+"/"+data.reviewTotal+" คำ",
+    "review",
+    "ทบทวนคำศัพท์"
+   );
+  }
+
+  const missingTests=DASHBOARD_TEST_CATEGORIES.filter(category=>!data.latestTests?.[category]);
+  if(missingTests.length){
+   const completed=DASHBOARD_TEST_CATEGORIES.length-missingTests.length;
+   const testPercent=Math.round(completed/DASHBOARD_TEST_CATEGORIES.length*100);
+   addTask(
+    testPercent,
+    "ทำแบบทดสอบให้ครบ",
+    "มีผลแล้ว "+completed+"/"+DASHBOARD_TEST_CATEGORIES.length+" หมวด · ยังขาด "+missingTests.map(category=>PROGRESS_CATEGORY_LABELS[category]||category).join("、")+" · เป้าหมาย "+DASHBOARD_TEST_CATEGORIES.length+"/"+DASHBOARD_TEST_CATEGORIES.length+" หมวด",
+    "tests",
+    "ไปทำแบบทดสอบ"
+   );
+  }
+
+  const modeScores=Array.isArray(data.gameModeScores)?data.gameModeScores:[];
+  if(data.gameExpected>0&&data.gamePercent!==null&&data.gamePercent<100){
+   const notPlayed=modeScores.filter(mode=>!mode.played);
+   const belowFull=modeScores.filter(mode=>mode.played&&Number(mode.score)<100);
+   const gameDetails=[];
+   if(notPlayed.length)gameDetails.push("ยังไม่เล่น: "+notPlayed.map(mode=>gameLabels[mode.mode]||mode.mode).join("、"));
+   if(belowFull.length)gameDetails.push("คะแนนยังไม่เต็ม: "+belowFull.map(mode=>(gameLabels[mode.mode]||mode.mode)+" "+Math.round(Number(mode.score)||0)+"%").join("、"));
+   addTask(
+    data.gamePercent,
+    "เล่นเกมการเรียนรู้ให้ครบ",
+    "ทำแล้ว "+data.gamePlayed+"/"+data.gameExpected+" รูปแบบ · คะแนนรวม "+Math.round(data.gamePercent)+"%"+(gameDetails.length?" · "+gameDetails.join(" · "):"")+" · เป้าหมายเล่นครบทุกเกมและเพิ่มคะแนนให้ถึง 100%",
+    "games",
+    "ไปเล่นเกม"
+   );
+  }
+
+  const listeningTestMissing=missingTests.includes("listening");
+  if(!listeningTestMissing&&(data.listeningPercent===null||data.listeningPercent<100)){
+   const score=data.listeningPercent===null?0:data.listeningPercent;
+   addTask(
+    score,
+    "ฝึกฟังและทำแบบทดสอบ 听力",
+    data.listeningPercent===null
+     ?"ยังไม่มีคะแนนแบบทดสอบการฟัง · เริ่มทำแบบทดสอบเพื่อบันทึกผล · เป้าหมาย 100%"
+     :"คะแนนเฉลี่ยปัจจุบัน "+data.listeningPercent+"% จาก "+(data.listeningQuizRows?.length||0)+" ผล · ทำซ้ำเพื่อเพิ่มคะแนนเฉลี่ยให้ใกล้ 100%",
+    "tests",
+    "ฝึกทักษะการฟัง"
+   );
+  }
+
+  if(data.speakingProgressPercent<100){
+   addTask(
+    data.speakingProgressPercent,
+    "ฝึกพูด 口语",
+    data.speechCount
+     ?"คะแนน Speech Recognition เฉลี่ย "+data.speakingProgressPercent+"% จาก "+data.speechCount+" ครั้ง · ฝึกพูดซ้ำเพื่อเพิ่มความแม่นยำให้ใกล้ 100%"
+     :"ยังไม่มีคะแนนฝึกพูดในบทนี้ · ฝึกอ่านออกเสียงและบันทึกผลครั้งแรก · เป้าหมาย 100%",
+    "speaking",
+    "ไปฝึกพูด"
+   );
+  }
+
+  if(tasks.length){
+   tasks.sort((a,b)=>a.score-b.score);
+   const exactProgress=(Array.isArray(data.progressParts)&&data.progressParts.length)
+    ?data.progressParts.reduce((sum,value)=>sum+Number(value||0),0)/data.progressParts.length
+    :Number(data.progressPercent||0);
+   items.push({
+    lessonId:data.lessonId,
+    title:lessonLabel,
+    detail:"ความก้าวหน้ากิจกรรม "+exactProgress.toFixed(1)+"% · เป้าหมาย 100% · ยังมีงานไม่เต็ม "+tasks.length+" ด้าน",
+    tasks
+   });
+  }
+ });
+ items.sort((a,b)=>{
+  const aScore=a.tasks.reduce((sum,task)=>sum+task.score,0)/Math.max(1,a.tasks.length);
+  const bScore=b.tasks.reduce((sum,task)=>sum+task.score,0)/Math.max(1,b.tasks.length);
+  return aScore-bScore;
+ });
+ return items;
 }
 function openProgressActivity(view,lessonId){
  render(view);
@@ -1721,7 +1810,7 @@ function renderProgress(){
  const reviewedWords=knownWords+reviewWords;
  const learnerHomework=homeworkRowsForStudent(learnerId).filter(x=>x.assignment&&x.assignment.is_published!==false&&(!selected.match(/^lesson-/)||Number(x.assignment.lesson_number)===Number(String(selected).replace("lesson-",""))));
  const homeworkSubmitted=learnerHomework.filter(x=>x.status==="submitted").length;
- const recommendations=progressRecommendations(chapterData,progressSkillRows(chapterData));
+ const recommendations=progressRecommendations(chapterData);
  const metricCards=[
   ["บทเรียนที่มีประวัติ",completedLessons+"/"+lessonDenominator+" บท",selected==="all"?"นับบทที่มีคะแนนหรือกิจกรรม":"นับบทเรียนที่เลือก"],
   ["คะแนนแบบทดสอบล่าสุด",latestTest?Number(latestTest.percent)+"%":"—",latestTest?escapeHTML(latestTest.category_name||PROGRESS_CATEGORY_LABELS[latestTest.category]||"แบบทดสอบ")+" · "+progressDate(latestTest.completed_at):"ยังไม่มีผลแบบทดสอบ"],
@@ -1763,7 +1852,7 @@ function renderProgress(){
   '<section class="learning-report-overview"><div class="learning-report-section-head"><div><h2>ความก้าวหน้าการเรียน</h2><p>ภาพรวมจากข้อมูลที่บันทึกจริง · '+(selected==="all"?"หลักสูตรภาษาจีน":"บทเรียนที่เลือก")+'</p></div></div><div class="learning-metric-grid">'+metricHtml+'</div></section>'+
   '<section class="learning-stat-grid">'+statsHtml+'</section>'+studentHomeworkSection(selected,learnerId)+
    '<div class="learning-report-grid learning-report-grid-single">'+
-  '<section class="learning-report-panel learning-advice-panel"><div class="learning-panel-title"><div><h2>💡 คำแนะนำการเรียนรู้</h2><p>แนะนำจากข้อมูลคำศัพท์ แบบทดสอบ และกิจกรรมที่บันทึกไว้</p></div></div><div class="learning-recommendations">'+(recommendations.length?recommendations.map(x=>'<article class="learning-recommendation"><div><b>'+escapeHTML(x.title)+'</b><small>'+escapeHTML(x.detail)+'</small></div><button type="button" data-progress-open="'+escapeHTML(x.view)+'" data-lesson-id="'+escapeHTML(x.lessonId)+'">'+escapeHTML(x.button)+'</button></article>').join(""):'<div class="learning-no-recommendation">ยังไม่มีคำแนะนำเฉพาะจากข้อมูลปัจจุบัน ลองทำกิจกรรมในบทเรียนที่เปิดให้เรียน</div>')+'</div></section></div>'+
+   '<div class="learning-recommendations">'+(recommendations.length?recommendations.map(group=>'<article class="learning-recommendation learning-recommendation-group"><div class="learning-recommendation-head"><div><b>'+escapeHTML(group.title)+'</b><small>'+escapeHTML(group.detail)+'</small></div></div><div class="learning-recommendation-task-list">'+group.tasks.map(task=>'<div class="learning-recommendation-task"><div><b>'+escapeHTML(task.title)+'</b><small>'+escapeHTML(task.detail)+'</small></div><button type="button" data-progress-open="'+escapeHTML(task.view)+'" data-lesson-id="'+escapeHTML(task.lessonId)+'">'+escapeHTML(task.button)+'</button></div>').join("")+'</div></article>').join(""):'<div class="learning-no-recommendation">กิจกรรมหลักของบทเรียนที่เลือกครบ 100% แล้ว ไม่มีงานค้างที่ต้องแนะนำ</div>')+'</div></section></div>'+
    '<div class="learning-report-bottom-grid learning-report-bottom-grid-single">'+
   '<section class="learning-chapters-section learning-report-panel"><div class="section-title"><div><h2>ความก้าวหน้าแยกตามบทเรียน</h2><p>ดูผลคะแนน คำศัพท์ แบบทดสอบ เกม และฝึกพูด พร้อมเข้าสู่กิจกรรมในแต่ละบท</p></div></div><div class="learning-chapter-grid">'+chapterHtml+'</div></section>'+
   '</div><p class="learning-data-note">ผลแบบทดสอบ เกม ฝึกพูด และสถานะทบทวนคำศัพท์บันทึกในฐานข้อมูลกลางของ Supabase ผูกกับบัญชีผู้เรียนและบทเรียน ครูสามารถเลือกดูรายบุคคลได้ · เวลาเรียนคำนวณจากรายงาน Zoom ที่ครูนำเข้า เริ่มนับหลัง 19:00 น. และนับเป็นวันที่ผ่านเมื่อเวลาเรียนตั้งแต่ 30 นาทีขึ้นไป</p>'+
