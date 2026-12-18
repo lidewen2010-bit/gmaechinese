@@ -1693,16 +1693,17 @@ function progressRecommendations(chapterData){
   }
 
   const modeScores=Array.isArray(data.gameModeScores)?data.gameModeScores:[];
-  if(data.gameExpected>0&&data.gamePercent!==null&&data.gamePercent<100){
+  const gamePercent=data.gamePercent===null?0:Math.round(Number(data.gamePercent)||0);
+  if(data.gameExpected>0&&(data.gamePercent===null||data.gamePercent<100)){
    const notPlayed=modeScores.filter(mode=>!mode.played);
    const belowFull=modeScores.filter(mode=>mode.played&&Number(mode.score)<100);
    const gameDetails=[];
    if(notPlayed.length)gameDetails.push("ยังไม่เล่น: "+notPlayed.map(mode=>gameLabels[mode.mode]||mode.mode).join("、"));
    if(belowFull.length)gameDetails.push("คะแนนยังไม่เต็ม: "+belowFull.map(mode=>(gameLabels[mode.mode]||mode.mode)+" "+Math.round(Number(mode.score)||0)+"%").join("、"));
    addTask(
-    data.gamePercent,
+    gamePercent,
     "เล่นเกมการเรียนรู้ให้ครบ",
-    "ทำแล้ว "+data.gamePlayed+"/"+data.gameExpected+" รูปแบบ · คะแนนรวม "+Math.round(data.gamePercent)+"%"+(gameDetails.length?" · "+gameDetails.join(" · "):"")+" · เป้าหมายเล่นครบทุกเกมและเพิ่มคะแนนให้ถึง 100%",
+    "ทำแล้ว "+data.gamePlayed+"/"+data.gameExpected+" รูปแบบ · คะแนนรวม "+gamePercent+"%"+(gameDetails.length?" · "+gameDetails.join(" · "):"")+" · เป้าหมายเล่นครบทุกเกมและเพิ่มคะแนนให้ถึง 100%",
     "games",
     "ไปเล่นเกม"
    );
