@@ -60,6 +60,9 @@
   let flash = null, matching = null, fill = null, builder = null;
   let remoteAttempts=null,activitySyncWarning="";
   let writingChar = "", writerScriptPromise = null;
+  let writingChars = [], writingCharsLessonId = "", writingPreparing = false, writingPreparationError = "", writingPreparationToken = 0;
+  let writingStrokeCounts = {};
+  try { const stored=JSON.parse(localStorage.getItem("bird-writing-stroke-counts-v1")||"{}"); if(stored&&typeof stored==="object"&&!Array.isArray(stored))writingStrokeCounts=stored; } catch {}
 
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const shuffle = (arr) => {
@@ -161,12 +164,102 @@
       (builder.checked?'<div class="game-feedback '+(builder.correct?'correct':'incorrect')+'">'+(builder.correct?'✓ เรียงประโยคถูกต้อง':'ลองเรียงใหม่อีกครั้ง')+'</div><button class="game-primary next-game-question" data-action="next-builder">'+(builder.index===qs.length-1?'ดูผลคะแนน':'ประโยคถัดไป →')+'</button>':'');
   }
 
+  function writingLessonData(id) {
+    return window.BirdCourseStore?.moduleData(id,"game") || COURSE[id] || null;
+  }
+  function writingLessonNumber(row) {
+    const fromRow=Number(row?.number??row?.lesson_number);
+    if(Number.isFinite(fromRow)&&fromRow>0)return fromRow;
+    const match=String(row?.id||"").match(/(\d+)/);
+    return match?Number(match[1]):0;
+  }
+  function writingVocabularyCharacters(data) {
+    const seen=new Set(),chars=[];
+    (Array.isArray(data?.vocab)?data.vocab:[]).forEach(word=>{
+      for(const ch of [...String(word?.h||"")]){
+        if(/[\u3400-\u9fff]/.test(ch)&&!seen.has(ch)){
+          seen.add(ch);chars.push(ch);
+        }
+      }
+    });
+    return chars;
+  }
+  async function writingCharacterStrokeCount(ch) {
+    const cached=Number(writingStrokeCounts[ch]);
+    if(Number.isInteger(cached)&&cached>0)return cached;
+    if(!window.HanziWriter?.loadCharacterData)throw new Error("ระบบข้อมูลลำดับขีดยังไม่พร้อม");
+    const data=await window.HanziWriter.loadCharacterData(ch);
+    const count=Array.isArray(data?.strokes)?data.strokes.length:0;
+    if(!Number.isInteger(count)||count<1)throw new Error("ไม่พบจำนวนขีดของอักษร "+ch);
+    writingStrokeCounts[ch]=count;
+    return count;
+  }
+  async function rankWritingCharacters(chars) {
+    const ranked=[];
+    for(let start=0;start<chars.length;start+=8){
+      const batch=chars.slice(start,start+8);
+      const results=await Promise.all(batch.map(async(ch,offset)=>{
+        try{return {char:ch,strokes:await writingCharacterStrokeCount(ch),order:start+offset};}
+        catch{return null;}
+      }));
+      ranked.push(...results.filter(Boolean));
+    }
+    try{localStorage.setItem("bird-writing-stroke-counts-v1",JSON.stringify(writingStrokeCounts));}catch{}
+    return ranked.sort((a,b)=>a.strokes-b.strokes||a.order-b.order);
+  }
+  async function prepareWritingCharacters() {
+    const targetId=lessonId;
+    if(writingCharsLessonId===targetId&&writingChars.length===5)return true;
+    if(writingPreparing)return false;
+    const token=++writingPreparationToken;
+    writingPreparing=true;writingPreparationError="";writingChars=[];writingCharsLessonId="";writingChar="";
+    try{
+      const ok=await loadWriterScript();
+      if(!ok||!window.HanziWriter?.loadCharacterData)throw new Error("โหลดข้อมูลลำดับขีดไม่ได้ กรุณาตรวจอินเทอร์เน็ต");
+      const ordered=[...availableLessons].sort((a,b)=>writingLessonNumber(a)-writingLessonNumber(b));
+      const target=ordered.find(x=>x.id===targetId)||{id:targetId,number:writingLessonNumber({id:targetId})};
+      const targetNumber=writingLessonNumber(target);
+      const chapters=ordered.filter(x=>writingLessonNumber(x)<=targetNumber);
+      if(!chapters.some(x=>x.id===targetId))chapters.push(target);
+      chapters.sort((a,b)=>writingLessonNumber(a)-writingLessonNumber(b));
+      const used=new Set();
+      let selected=[];
+      for(const chapter of chapters){
+        const candidates=writingVocabularyCharacters(writingLessonData(chapter.id)).filter(ch=>!used.has(ch));
+        const ranked=await rankWritingCharacters(candidates);
+        const chosen=ranked.slice(0,5);
+        if(chosen.length<5)throw new Error("บทที่ "+writingLessonNumber(chapter)+" มีอักษรใหม่พร้อมข้อมูลลำดับขีดเพียง "+chosen.length+" ตัว ไม่ครบ 5 ตัว");
+        chosen.forEach(item=>used.add(item.char));
+        if(chapter.id===targetId)selected=chosen;
+        if(token!==writingPreparationToken||targetId!==lessonId)return false;
+      }
+      if(selected.length!==5)throw new Error("ไม่พบชุดอักษรสำหรับบทเรียนนี้");
+      writingChars=selected;
+      writingChar=selected[0].char;
+      writingCharsLessonId=targetId;
+      writingPreparing=false;
+      render();
+      return true;
+    }catch(error){
+      if(token===writingPreparationToken){
+        writingPreparing=false;
+        writingPreparationError=error?.message||"จัดชุดอักษรสำหรับฝึกเขียนไม่สำเร็จ";
+        render();
+      }
+      return false;
+    }
+  }
   function renderWriting() {
-    const chars=[...new Set(lesson().vocab.flatMap(w=>[...w.h].filter(ch=>/[\u3400-\u9fff]/.test(ch))))];
-    if(!writingChar||!chars.includes(writingChar)) writingChar=chars[0]||"你";
-    return headerHtml("Chinese Writing · ฝึกเขียนอักษรจีน","เลือกอักษรจากคำศัพท์บทนี้ แล้วดูหรือฝึกลำดับขีด","เลือกได้ "+chars.length+" ตัว")+
-      '<div class="writing-game-layout"><div class="writing-char-list">'+chars.map(ch=>'<button class="writing-char '+(ch===writingChar?'active':'')+'" data-action="writing-char" data-char="'+ch+'">'+ch+'</button>').join("")+'</div>'+
-      '<div class="writing-stage"><div class="writing-stage-char" id="birdGameWriterChar">'+writingChar+'</div><div class="writing-stage-controls"><button class="game-secondary" data-action="writing-show">▶ ดูลำดับขีด</button><button class="game-primary" data-action="writing-quiz">✍️ ลองเขียน</button></div><div class="writing-writer" id="birdGameWriter"></div><p class="game-small-note" id="birdGameWriterStatus">เลือกอักษรแล้วกดดูตัวอย่างลำดับขีด</p><a class="game-content-link" href="game.html">เปิดเกมฝึกเขียนแบบเต็ม ↗</a></div></div>';
+    if(writingPreparing||writingCharsLessonId!==lessonId){
+      return headerHtml("Chinese Writing · ฝึกเขียนอักษรจีน","คัดอักษรจากคำศัพท์บทนี้ 5 ตัว เรียงจากจำนวนขีดน้อยไปมาก","กำลังเตรียมชุดอักษร")+
+        '<div class="writing-loading">'+(writingPreparationError?'<b>เตรียมชุดอักษรไม่สำเร็จ</b><p>'+esc(writingPreparationError)+'</p><button class="game-secondary" data-action="writing-retry">ลองอีกครั้ง</button>':'กำลังตรวจจำนวนขีดและจัดลำดับอักษรจากง่ายไปยาก…')+'</div>';
+    }
+    const selected=writingChars.find(item=>item.char===writingChar)||writingChars[0];
+    if(!selected)return headerHtml("Chinese Writing · ฝึกเขียนอักษรจีน","คำศัพท์ในบทนี้ยังไม่มีชุดอักษรสำหรับฝึกเขียน","0 / 5 ตัว");
+    if(writingChar!==selected.char)writingChar=selected.char;
+    return headerHtml("Chinese Writing · ฝึกเขียนอักษรจีน","อักษร 5 ตัวจากคำศัพท์บทนี้ · ไม่ซ้ำกับบทก่อนหน้า · เรียงขีดน้อยไปมาก","5 ตัว")+
+      '<div class="writing-game-layout"><div class="writing-char-list">'+writingChars.map((item,index)=>'<button class="writing-char '+(item.char===writingChar?'active':'')+'" data-action="writing-char" data-char="'+item.char+'" title="'+item.strokes+' ขีด"><span>'+item.char+'</span><small>'+(index+1)+'. '+item.strokes+' ขีด</small></button>').join("")+'</div>'+
+      '<div class="writing-stage"><div class="writing-stage-char" id="birdGameWriterChar">'+writingChar+'</div><div class="writing-stage-strokes">'+selected.strokes+' ขีด · '+(writingChars.findIndex(item=>item.char===writingChar)+1)+' / 5</div><div class="writing-stage-controls"><button class="game-secondary" data-action="writing-show">▶ ดูลำดับขีด</button><button class="game-primary" data-action="writing-quiz">✍️ ลองเขียน</button></div><div class="writing-writer" id="birdGameWriter"></div><p class="game-small-note" id="birdGameWriterStatus">เลือกอักษรแล้วกดดูตัวอย่างลำดับขีด</p><a class="game-content-link" href="game.html">เปิดเกมฝึกเขียนแบบเต็ม ↗</a></div></div>';
   }
 
   function gameHtml() {
@@ -205,14 +298,16 @@
     root.innerHTML=gameHtml();
     const select=root.querySelector("#birdGameLesson");
     select.addEventListener("change",()=>{
-      lessonId=select.value;flash=null;matching=null;fill=null;builder=null;writingChar="";
+      lessonId=select.value;flash=null;matching=null;fill=null;builder=null;writingChar="";writingChars=[];writingCharsLessonId="";writingPreparing=false;writingPreparationError="";writingPreparationToken++;
       render();
     });
     root.querySelectorAll("[data-game-mode]").forEach(btn=>btn.addEventListener("click",()=>{
       mode=btn.dataset.gameMode;render();
-      if(mode==="writing")initWriter("animate");
     }));
-    if(mode==="writing")initWriter("animate");
+    if(mode==="writing"){
+      if(writingCharsLessonId===lessonId&&writingChar)initWriter("animate");
+      else if(!writingPreparing&&!writingPreparationError)prepareWritingCharacters();
+    }
   }
 
   function handleAction(event) {
@@ -270,7 +365,8 @@
       return;
     }
     if(action==="restart-builder"){builder=null;render();return;}
-    if(action==="writing-char"){writingChar=btn.dataset.char;render();initWriter("animate");return;}
+    if(action==="writing-char"){writingChar=btn.dataset.char;render();return;}
+    if(action==="writing-retry"){writingPreparationError="";writingPreparing=false;writingCharsLessonId="";render();return;}
     if(action==="writing-show"){initWriter("animate");return;}
     if(action==="writing-quiz"){initWriter("quiz");return;}
   }
