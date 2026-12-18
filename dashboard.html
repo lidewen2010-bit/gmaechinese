@@ -847,7 +847,6 @@ function calculateLearnerDashboardMetrics(learnerId,publishedLessons,publishedNo
  const courseRows=progress.filter(x=>x&&x.user_id===learnerId&&publishedIds.has(x.lesson_id)&&Number(x.max_score)>0&&Number.isFinite(Number(x.score)));
  const recordedLessons=chapterData.filter(x=>x.hasActivity||x.courseRow).length;
  const passedLessons=chapterData.filter(x=>x.coursePercent!==null&&x.coursePercent>=80).length;
-
  const completionRows=learnerActivities.filter(x=>x.activity_type==="lesson_completion"&&x.status==="confirmed");
  const completedLessonIds=new Set(completionRows.map(x=>x.lesson_id));
  courseRows.filter(x=>Number(x.score)>=Number(x.max_score)).forEach(x=>completedLessonIds.add(x.lesson_id));
@@ -863,36 +862,36 @@ function calculateLearnerDashboardMetrics(learnerId,publishedLessons,publishedNo
  const gameExpected=gameLessons.length*DASHBOARD_GAME_MODES.length;
  const allGameRows=learnerActivities.filter(x=>x.activity_type==="game");
  const latestGameRows=latestActivityRows(allGameRows,row=>row.lesson_id+"|"+(row.category||row.details?.game_type||"game"));
- const playedGameKeys=new Set(latestGameRows
-  .map(row=>row.lesson_id+"|"+(row.category||row.details?.game_type||""))
-  .filter(key=>DASHBOARD_GAME_MODES.some(mode=>key.endsWith("|"+mode))));
+ const playedGameKeys=new Set(latestGameRows.map(row=>row.lesson_id+"|"+(row.category||row.details?.game_type||"")).filter(key=>DASHBOARD_GAME_MODES.some(mode=>key.endsWith("|"+mode))));
  const gameCompleted=Math.min(gameExpected,playedGameKeys.size);
  const gamePercent=gameExpected?Math.round(gameCompleted/gameExpected*100):null;
- const latestGameScores=latestGameRows.map(activityPercent).filter(x=>x!==null);
- const gameAverageScore=averageNumber(latestGameScores);
+ const gameAverageScore=averageNumber(latestGameRows.map(activityPercent).filter(x=>x!==null));
 
- const speakingExpected=publishedLessons.reduce((sum,lesson)=>{
+ const phraseTotal=publishedLessons.reduce((sum,lesson)=>{
   const module=window.BirdCourseStore?.moduleData(lesson.id,"speaking");
   return sum+(Array.isArray(module?.phrases)?module.phrases.length:0);
  },0);
+ const listeningRows=learnerActivities.filter(x=>x.activity_type==="listening");
+ const listeningLatest=latestActivityRows(listeningRows,row=>row.lesson_id+"|"+String(row.details?.phrase_key||row.details?.phrase||row.activity_name||""));
+ const listenedPhrases=new Set(listeningLatest.map(row=>row.lesson_id+"|"+String(row.details?.phrase_key||row.details?.phrase||row.activity_name||"")).filter(key=>!key.endsWith("|")));
+ const listeningPercent=phraseTotal?Math.min(100,Math.round(listenedPhrases.size/phraseTotal*100)):null;
+ const listeningQuizRows=[
+  ...latestGameRows.filter(row=>(row.category||row.details?.game_type)==="listening"),
+  ...latestActivityRows(learnerActivities.filter(row=>row.activity_type==="assessment"&&(row.category||row.details?.category)==="listening"),row=>row.lesson_id+"|listening")
+ ];
+ const listeningQuizAverage=averageNumber(listeningQuizRows.map(activityPercent).filter(x=>x!==null));
+
  const speakingRows=learnerActivities.filter(x=>x.activity_type==="speaking"&&activityPercent(x)!==null);
  const latestSpeakingRows=latestActivityRows(speakingRows,row=>{
   const phrase=row.details?.phrase||row.activity_name||row.activity_key;
   return row.lesson_id+"|"+phrase;
  });
- const speakingKeys=new Set(latestSpeakingRows.map(row=>{
+ const spokenPhrases=new Set(latestSpeakingRows.map(row=>{
   const phrase=row.details?.phrase||row.activity_name||row.activity_key;
   return row.lesson_id+"|"+phrase;
  }));
- const listeningLessons=gameLessons.filter(lesson=>{
-  const module=window.BirdCourseStore?.moduleData(lesson.id,"game");
-  return Array.isArray(module?.sentences)&&module.sentences.length>0;
- });
- const listeningRows=latestGameRows.filter(row=>(row.category||row.details?.game_type)==="listening");
- const listeningCompletedLessons=new Set(listeningRows.map(row=>row.lesson_id));
- const practiceExpected=speakingExpected+listeningLessons.length;
- const practiceCompleted=Math.min(practiceExpected,speakingKeys.size+listeningCompletedLessons.size);
- const practicePercent=practiceExpected?Math.round(practiceCompleted/practiceExpected*100):null;
+ const speakingPercent=phraseTotal?Math.min(100,Math.round(spokenPhrases.size/phraseTotal*100)):null;
+ const speakingAccuracy=averageNumber(latestSpeakingRows.map(activityPercent).filter(x=>x!==null));
 
  const assessmentExpected=publishedLessons.reduce((sum,lesson)=>{
   const module=window.BirdCourseStore?.moduleData(lesson.id,"assessment");
@@ -915,7 +914,6 @@ function calculateLearnerDashboardMetrics(learnerId,publishedLessons,publishedNo
   return seconds>=threshold;
  }).length;
  const zoomPercent=zoomSessions.length?Math.round(zoomPassed/zoomSessions.length*100):null;
-
  const earned=courseRows.reduce((sum,row)=>sum+Math.max(0,Number(row.score)||0),0);
  const possible=courseRows.reduce((sum,row)=>sum+Math.max(0,Number(row.max_score)||0),0);
  const courseAverage=possible?Math.round(earned/possible*100):null;
@@ -924,7 +922,8 @@ function calculateLearnerDashboardMetrics(learnerId,publishedLessons,publishedNo
   {key:"lessons",label:"บทเรียน",icon:"📘",percent:lessonPercent,note:"ยืนยันเรียนแล้ว "+completedLessonCount+" / "+publishedLessons.length+" บท",view:"lessons"},
   {key:"vocabulary",label:"ทบทวนคำศัพท์",icon:"🔤",percent:vocabularyPercent,note:"จำได้ "+vocabularyKnown+" / "+vocabularyTotal+" คำ · ต้องทบทวน "+vocabularyNeeds+" คำ",view:"review"},
   {key:"games",label:"เกมการเรียนรู้",icon:"🎮",percent:gamePercent,note:"เล่นแล้ว "+gameCompleted+" / "+gameExpected+" โหมด · คะแนนเฉลี่ย "+(gameAverageScore===null?"—":Math.round(gameAverageScore)+"%"),view:"games"},
-  {key:"practice",label:"ฝึกฟังและพูด",icon:"🎙️",percent:practicePercent,note:"พูด "+speakingKeys.size+" / "+speakingExpected+" ประโยค · ฟัง "+listeningCompletedLessons.size+" / "+listeningLessons.length+" บท",view:"speaking"},
+  {key:"listening",label:"ฝึกฟัง",icon:"🎧",percent:listeningPercent,note:"ฟังแล้ว "+listenedPhrases.size+" / "+phraseTotal+" ประโยค · คะแนนแบบทดสอบฟังเฉลี่ย "+(listeningQuizAverage===null?"—":Math.round(listeningQuizAverage)+"%"),view:"speaking"},
+  {key:"speaking",label:"ฝึกพูด",icon:"🎙️",percent:speakingPercent,note:"ฝึกแล้ว "+spokenPhrases.size+" / "+phraseTotal+" ประโยค · คะแนนเฉลี่ย Speech Recognition "+(speakingAccuracy===null?"—":Math.round(speakingAccuracy)+"%"),view:"speaking"},
   {key:"tests",label:"แบบทดสอบ",icon:"📝",percent:assessmentPercent,note:"ทำแล้ว "+assessmentCompleted+" / "+assessmentExpected+" หมวด · คะแนนเฉลี่ย "+(assessmentAverageScore===null?"—":Math.round(assessmentAverageScore)+"%"),view:"tests"},
   {key:"zoom",label:"เวลาเรียน Zoom",icon:"🕒",percent:zoomPercent,note:zoomSessions.length?"ผ่านเกณฑ์ "+zoomPassed+" / "+zoomSessions.length+" ครั้ง · เกณฑ์อย่างน้อย 30 นาที":"ยังไม่มีข้อมูลวันที่นำเข้า Zoom",view:"progress"}
  ];
@@ -933,10 +932,11 @@ function calculateLearnerDashboardMetrics(learnerId,publishedLessons,publishedNo
  return {
   learnerId,publishedLessons:publishedLessons.length,publishedNote,recordedLessons,passedLessons,
   averageScore:courseAverage,assessmentAverageScore,overall:overallPercent===null?0:Math.round(overallPercent),
-  overallSections:measurable.length,overallNote:"เฉลี่ยจาก "+measurable.length+" / 6 หัวข้อที่มีข้อมูล",
-  topics,assessmentCompleted,assessmentExpected,practiceCompleted,practiceExpected,
-  activityCount:learnerActivities.length,completedLessonCount,vocabularyKnown,vocabularyTotal,
-  gameCompleted,gameExpected,zoomPassed,zoomSessions:zoomSessions.length
+  overallSections:measurable.length,overallNote:"เฉลี่ยจาก "+measurable.length+" / 7 หัวข้อที่มีข้อมูล",
+  topics,assessmentCompleted,assessmentExpected,activityCount:learnerActivities.length,
+  completedLessonCount,vocabularyKnown,vocabularyTotal,gameCompleted,gameExpected,
+  zoomPassed,zoomSessions:zoomSessions.length,listeningUnique:listenedPhrases.size,
+  listeningExpected:phraseTotal,speakingUnique:spokenPhrases.size,speakingExpected:phraseTotal
  };
 }
 function homeDashboardMetrics(){
@@ -956,7 +956,7 @@ function homeDashboardMetrics(){
   return {...own,isClassSummary:false,studentCount:0,activeStudents:0};
  }
 
- const topicKeys=["lessons","vocabulary","games","practice","tests","zoom"];
+ const topicKeys=["lessons","vocabulary","games","listening","speaking","tests","zoom"];
  const topicTemplates=individual[0].topics;
  const topics=topicKeys.map(key=>{
   const template=topicTemplates.find(x=>x.key===key);
@@ -975,7 +975,7 @@ function homeDashboardMetrics(){
   averageScore:classAssessmentAverage,assessmentAverageScore:classAssessmentAverage,
   overall:classOverall===null?0:Math.round(classOverall),
   overallSections:topics.filter(x=>x.percent!==null).length,
-  overallNote:"เฉลี่ยความก้าวหน้าของนักเรียนทั้งชั้น · "+topics.filter(x=>x.percent!==null).length+" / 6 หัวข้อ",
+  overallNote:"เฉลี่ยความก้าวหน้าของนักเรียนทั้งชั้น · "+topics.filter(x=>x.percent!==null).length+" / 7 หัวข้อ",
   topics,activityCount:individual.reduce((sum,x)=>sum+x.activityCount,0)
  };
 }
@@ -1300,7 +1300,7 @@ function renderHome(){
    '</section>';
  return '<section class="welcome"><div class="welcome-left"><div class="welcome-icon">🔔</div><div><h1>สวัสดี, '+escapeHTML(profile?.display_name||user.user_metadata?.display_name||user.email?.split("@")[0]||"ผู้เรียน")+'</h1><p>ยินดีต้อนรับกลับเข้าสู่ห้องเรียน · '+currentDate()+'</p></div></div><div class="progress-box"><div class="progress-head"><span>'+summaryLabel+'</span><strong>'+metrics.overall+'%</strong></div><div class="progress-track"><div class="progress-fill" style="width:'+metrics.overall+'%"></div></div><small class="dashboard-overall-note">'+escapeHTML(metrics.isClassSummary?metrics.overallNote:metrics.overallNote)+'</small></div></section>'+
  statsHtml+
- '<div class="section-title"><div><h2>ความก้าวหน้าแยกตามหัวข้อ</h2><p>สรุปทั้ง 6 ระบบเป็นเปอร์เซ็นต์และรวมเป็นภาพรวมบน Dashboard</p></div></div>'+
+ '<div class="section-title"><div><h2>ความก้าวหน้าแยกตามหัวข้อ</h2><p>สรุปทั้ง 7 ระบบเป็นเปอร์เซ็นต์และรวมเป็นภาพรวมบน Dashboard</p></div></div>'+
  dashboardTopicGrid(metrics.topics)+
  studentHomeworkSection("all")+
  '<div class="section-title"><div><h2>เมนูการเรียนรู้หลัก</h2><p>เลือกกิจกรรมที่ต้องการฝึกฝน</p></div></div>'+
