@@ -1744,7 +1744,7 @@ function progressRecommendations(chapterData){
    const exactProgress=(Array.isArray(data.progressParts)&&data.progressParts.length)
     ?data.progressParts.reduce((sum,value)=>sum+Number(value||0),0)/data.progressParts.length
     :Number(data.progressPercent||0);
-   const lessonNumber=Number(lesson.number??lesson.lesson_number??String(data.lessonId).match(/\\d+/)?.[0]??0);
+   const lessonNumber=Number(lesson.number??lesson.lesson_number??String(data.lessonId).match(/\d+/)?.[0]??0);
    items.push({
     lessonId:data.lessonId,
     lessonNumber:Number.isFinite(lessonNumber)?lessonNumber:0,
