@@ -1305,7 +1305,7 @@ function renderClassOverview(){
  const warning=(unlinkedZoom||unlinkedHomework)?'<div class="learning-link-warning">ยังมีรายการที่ไม่ผูกกับรหัสบัญชี: Zoom '+unlinkedZoom+' รายการ · การบ้าน '+unlinkedHomework+' รายการ รายการเหล่านี้จะไม่นำไปคิดในรายงานรายบุคคลจนกว่าจะจับคู่ด้วยอีเมลหรือครูยืนยันตัวตนในเมนูจัดการเวลาเรียน <a href="#" data-view="zoom">เปิดจัดการเวลาเรียน</a></div>':"";
  return '<section class="learning-report-panel learning-class-overview"><div class="learning-class-head"><div><h2>ภาพรวมผลการเรียนทั้งชั้น</h2><p>สรุปรวมจากบัญชีผู้เรียนจริง · เลือก “ดูรายงาน” เพื่อเปิดข้อมูลรายบุคคล</p></div><span class="learning-report-eyebrow">'+summaries.length+' บัญชีผู้เรียน</span></div><div class="learning-class-stats"><article class="learning-class-stat"><small>บัญชีนักเรียน</small><strong>'+summaries.length+'</strong></article><article class="learning-class-stat"><small>นักเรียนที่มีข้อมูลการเรียน</small><strong>'+active+'</strong></article><article class="learning-class-stat"><small>คะแนนทดสอบเฉลี่ยของชั้น</small><strong>'+(testRows.length?progressAverage(testRows,x=>x.testAverage)+"%":"—")+'</strong></article><article class="learning-class-stat"><small>เวลา Zoom รวม</small><strong>'+durationThai(zoomTotal)+'</strong></article></div><div class="learning-report-table-wrap"><table class="learning-report-table"><thead><tr><th>นักเรียน / รหัสบัญชี</th><th>ประวัติกิจกรรม</th><th>ยืนยันเรียนจบ</th><th>แบบทดสอบ</th><th>เกม</th><th>คำศัพท์</th><th>ฟัง</th><th>พูด</th><th>Zoom</th><th>การบ้าน</th><th>รายงาน</th></tr></thead><tbody>'+body+'</tbody></table></div><p class="learning-chart-note">การบ้านส่งแล้ว '+homeworkSubmitted+'/'+homeworkTotal+' รายการ · แสดงเฉพาะบัญชี role=student ที่มีใน Supabase Auth · </p>'+warning+'</section>';
 }
-function reportSourceCards(chapterData,learnerId,attendance,homeworkRows,selected){
+function reportSourceCards(chapterData,learnerId,attendance){
  const allAssessments=chapterData.flatMap(x=>x.testRows);
  const tests=allAssessments.filter(x=>DASHBOARD_TEST_CATEGORIES.includes(x.category));
  const speakingTests=allAssessments.filter(x=>x.category==="speaking");
@@ -1804,25 +1804,12 @@ function renderProgress(){
  const knownWords=chapterData.reduce((n,x)=>n+x.reviewKnown,0);
  const reviewWords=chapterData.reduce((n,x)=>n+x.reviewNeeds,0);
  const reviewedWords=knownWords+reviewWords;
- const learnerHomework=homeworkRowsForStudent(learnerId).filter(x=>x.assignment&&x.assignment.is_published!==false&&(!selected.match(/^lesson-/)||Number(x.assignment.lesson_number)===Number(String(selected).replace("lesson-",""))));
- const homeworkSubmitted=learnerHomework.filter(x=>x.status==="submitted").length;
  // Apply the same lesson-unlock rule used by the lesson menu.
  // A teacher/admin viewing a student's report sees that student's actual unlock state.
  const learnerUnlockedLessonIds=unlockedLessonIdsForLearner(learnerId,staffView&&learnerId===user?.id);
  const recommendationChapterData=chapterData.filter(item=>learnerUnlockedLessonIds.has(item.lessonId));
  const recommendations=progressRecommendations(recommendationChapterData);
  const filterOptions='<option value="all" '+(selected==="all"?"selected":"")+'>ภาพรวมทุกบท</option>'+reportableLessons.map(l=>'<option value="'+escapeHTML(l.id)+'" '+(selected===l.id?"selected":"")+'>'+"บทที่ "+Number(l.number)+" · "+escapeHTML(l.title)+'</option>').join("");
- const attendanceUnavailable=!attendanceTrackingAvailable;
- const statistics=[
-  ["เวลาเรียนสะสม",attendanceUnavailable?"—":durationThai(attendance.totalSeconds),attendanceUnavailable?"รอติดตั้งระบบรายงาน Zoom":"รวมเวลาหลัง 19:00 น. ทุกวันที่นำเข้า"],
-  ["เวลาเรียนวันนี้",attendanceUnavailable?"—":durationThai(attendance.todaySeconds),attendanceUnavailable?"รอติดตั้งระบบรายงาน Zoom":"คำนวณจากรายงาน Zoom ของวันนี้"],
-  ["จำนวนครั้งเข้าเรียน",attendanceUnavailable?"—":attendance.attendedDays+" วัน",attendanceUnavailable?"ยังไม่มีข้อมูลเวลาเรียน":"วันที่มีเวลาเรียนหลัง 19:00 น."],
-  ["วันที่ผ่านเกณฑ์",attendanceUnavailable?"—":attendance.passedDays+" วัน","เวลาเรียนตั้งแต่ 30 นาทีขึ้นไป"],
-  ["จำนวนแบบทดสอบ",allTestRows.length+" ครั้ง","ผลที่บันทึกในฐานข้อมูลกลาง"],
-  ["การบ้านที่ส่งแล้ว",homeworkSubmitted+"/"+learnerHomework.length,"เฉพาะรายการที่ผูกกับบัญชีนี้"]
- ];
- const statIcons=["◷","↔","☑","∿","📝","📚"];
- const statsHtml=statistics.map((x,i)=>'<article class="learning-stat-card stat-'+i+'"><span class="learning-stat-icon" aria-hidden="true">'+statIcons[i]+'</span><div><small>'+x[0]+'</small><strong>'+x[1]+'</strong><span>'+x[2]+'</span></div></article>').join("");
  const progressChapterData=chapterData.filter(item=>learnerUnlockedLessonIds.has(item.lessonId)).slice().sort((a,b)=>{
   const numberA=Number(a.lesson?.number??a.lesson?.lesson_number??String(a.lessonId).match(/\d+/)?.[0]??0);
   const numberB=Number(b.lesson?.number??b.lesson?.lesson_number??String(b.lessonId).match(/\d+/)?.[0]??0);
@@ -1843,14 +1830,14 @@ function renderProgress(){
  const linkableZoom=attendanceRecords.filter(x=>!x.user_id).length;
  const linkableHomework=homeworkItems.filter(x=>!x.user_id).length;
  const unmatchedNote=staffView&&(linkableZoom||linkableHomework)?'<div class="learning-link-warning">ยังมีข้อมูลที่ไม่ได้ผูกกับบัญชี: Zoom '+linkableZoom+' รายการ · การบ้าน '+linkableHomework+' รายการ ข้อมูลเหล่านี้จะไม่ถูกรวมในรายงานรายบุคคลจนกว่าจะจับคู่ด้วยอีเมลที่ไม่ซ้ำ หรือครูยืนยันตัวตนใน <a href="#" data-view="zoom">จัดการเวลาเรียน</a></div>':"";
- const sourceCards=reportSourceCards(chapterData,learnerId,attendance,learnerHomework,selected);
+ const sourceCards=reportSourceCards(chapterData,learnerId,attendance);
  return '<div class="learning-report-page">'+
   classOverview+
   '<section class="learning-report-header"><div><span class="learning-report-eyebrow">学习报告 · STUDENT LEARNING REPORT</span><h1>รายงานผลการเรียนรายบุคคล</h1><p>ผู้เรียน: '+reportName+' · '+reportEmail+' · '+filterLabel+'</p></div><div class="learning-report-filters">'+learnerFilter+'<label for="progressChapterFilter">เลือกรายวิชา / บทเรียน<select id="progressChapterFilter">'+filterOptions+'</select></label></div></section>'+
   '<section class="learning-account-id"><span>รหัสบัญชีเดียวที่ใช้เชื่อมข้อมูลทุกระบบ · Supabase Auth UUID</span><code>'+reportAccountId+'</code></section>'+
   sourceCards+unmatchedNote+
    '<section class="learning-chapters-section learning-report-panel"><div class="learning-panel-title"><div><h2>ความก้าวหน้าแยกตามบทเรียน</h2></div></div><div class="learning-lesson-progress-list">'+(chapterHtml||'<div class="learning-no-recommendation">ยังไม่มีบทเรียนที่ปลดล็อก</div>')+'</div></section>'+
-  '<section class="learning-stat-grid">'+statsHtml+'</section>'+studentHomeworkSection(selected,learnerId)+
+  studentHomeworkSection(selected,learnerId)+
    '<div class="learning-report-grid learning-report-grid-single">'+
    '<section class="learning-report-panel learning-advice-panel"><div class="learning-panel-title"><div><h2>💡 คำแนะนำการเรียนรู้</h2><p>แสดงเฉพาะกิจกรรมที่ยังไม่สมบูรณ์ของแต่ละบท เพื่อเพิ่มความก้าวหน้ารายบทให้ถึง 100%</p></div></div><div class="learning-recommendations">'+(recommendations.length?recommendations.map(group=>'<article class="learning-recommendation learning-recommendation-group"><div class="learning-recommendation-head"><div><b>'+escapeHTML(group.title)+'</b><small>'+escapeHTML(group.detail)+'</small></div></div><div class="learning-recommendation-task-list">'+group.tasks.map(task=>'<div class="learning-recommendation-task"><div><b>'+escapeHTML(task.title)+'</b><small>'+escapeHTML(task.detail)+'</small></div><button type="button" data-progress-open="'+escapeHTML(task.view)+'" data-lesson-id="'+escapeHTML(task.lessonId)+'">'+escapeHTML(task.button)+'</button></div>').join("")+'</div></article>').join(""):'<div class="learning-no-recommendation">ไม่พบกิจกรรมที่ยังไม่สมบูรณ์จากข้อมูลล่าสุดของบทเรียนที่เลือก</div>')+'</div></section></div>'+
   '<p class="learning-data-note">ผลแบบทดสอบ เกม ฝึกพูด และสถานะทบทวนคำศัพท์บันทึกในฐานข้อมูลกลางของ Supabase ผูกกับบัญชีผู้เรียนและบทเรียน ครูสามารถเลือกดูรายบุคคลได้ · เวลาเรียนคำนวณจากรายงาน Zoom ที่ครูนำเข้า เริ่มนับหลัง 19:00 น. และนับเป็นวันที่ผ่านเมื่อเวลาเรียนตั้งแต่ 30 นาทีขึ้นไป</p>'+
