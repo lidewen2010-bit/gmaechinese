@@ -41,7 +41,7 @@ button,a,input{font:inherit}a{color:inherit;text-decoration:none}button{cursor:p
 footer{text-align:center;color:#8a9992;font-size:10px;padding:22px}
 @media(max-width:980px){.shell{grid-template-columns:190px minmax(0,1fr)}.quick-grid,.dashboard-topic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){.top-inner{min-height:60px;width:94%}.brand-name{font-size:13px}.brand-mark{width:34px;height:34px}.top-btn.back-site{display:none}.top-actions{gap:5px}.user-chip{min-width:0;padding:5px 7px}.user-chip small{display:none}.logout{padding:7px 8px;font-size:10px}.shell{display:block;width:94%;margin-top:10px}.mobile-menu{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 11px;margin-bottom:9px;font-weight:800;color:var(--teal-dark)}.sidebar{position:fixed;z-index:60;top:0;bottom:0;left:0;width:min(285px,84vw);border-radius:0 17px 17px 0;overflow-y:auto;transform:translateX(-105%);transition:transform .22s}.sidebar.open{transform:translateX(0)}.overlay.show{display:block;position:fixed;inset:0;background:#112d2780;z-index:55}.welcome{padding:14px;align-items:flex-start;flex-direction:column}.progress-box{width:100%}.stats{gap:8px}.stat{padding:11px}.stat-value{font-size:19px}.lesson-grid,.replay-grid,.simple-grid{grid-template-columns:1fr}.quick-grid,.dashboard-topic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-topic-card{padding:12px}.quick-card{padding:10px;min-height:68px}.quick-icon{width:37px;height:37px;flex-basis:37px}.quick-card strong{font-size:11px}.section-title{align-items:flex-start;flex-direction:column}}
-@media(max-width:390px){.brand-sub{display:none}.top-btn.lang-btn{display:none}.quick-grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
+@media(max-width:390px){.brand-sub{display:none}.top-btn.lang-btn{display:none}.quick-grid,.dashboard-topic-grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
 
 /* Lesson-selectable Chinese game centre */
 .game-center-panel{background:#fff;border:1px solid #d8eee5;border-radius:20px;padding:17px;box-shadow:var(--shadow)}
@@ -963,7 +963,7 @@ function homeDashboardMetrics(){
   const values=individual.map(student=>student.topics.find(x=>x.key===key)?.percent)
    .filter(value=>value!==null&&value!==undefined&&Number.isFinite(Number(value)));
   const average=averageNumber(values);
-  return {...template,percent:average===null?null:Math.round(average),note:"ค่าเฉลี่ยจากนักเรียน "+individual.length+" คน"};
+  return {...template,percent:average===null?null:Math.round(average),label:key==="zoom"?"จัดการเวลาเรียน Zoom":template.label,view:key==="zoom"?"zoom":template.view,note:"ค่าเฉลี่ยจากนักเรียน "+individual.length+" คน"};
  });
  const classOverall=averageNumber(individual.map(x=>x.overall));
  const classAssessmentAverage=averageNumber(individual.map(x=>x.assessmentAverageScore).filter(x=>x!==null));
@@ -975,7 +975,7 @@ function homeDashboardMetrics(){
   averageScore:classAssessmentAverage,assessmentAverageScore:classAssessmentAverage,
   overall:classOverall===null?0:Math.round(classOverall),
   overallSections:topics.filter(x=>x.percent!==null).length,
-  overallNote:"เฉลี่ยความก้าวหน้าของนักเรียนทั้งชั้น",
+  overallNote:"เฉลี่ยความก้าวหน้าของนักเรียนทั้งชั้น · "+topics.filter(x=>x.percent!==null).length+" / 6 หัวข้อ",
   topics,activityCount:individual.reduce((sum,x)=>sum+x.activityCount,0)
  };
 }
