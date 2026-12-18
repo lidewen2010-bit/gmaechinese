@@ -97,6 +97,15 @@ footer{text-align:center;color:#8a9992;font-size:10px;padding:22px}
 .writing-char-list{display:flex;flex-wrap:wrap;gap:7px}
 .writing-char{width:42px;height:42px;background:#fff;border:1px solid #d9e8e0;border-radius:10px;font-size:21px;color:#315c53}
 .writing-char.active{background:#0f9789;color:#fff;border-color:#0f9789}
+.writing-char{width:58px;height:62px;padding:4px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.writing-char>span{font-size:22px;line-height:1.05}
+.writing-char>small{font-size:8px;line-height:1.1;color:#7b9289;white-space:nowrap}
+.writing-char.active>small{color:#e4f7f1}
+.writing-stage-strokes{margin-top:3px;color:#75877f;font-size:10px;font-weight:750}
+.writing-loading{padding:22px;background:#fff;border:1px solid #d8eee5;border-radius:14px;color:#517168;font-size:12px;text-align:center}
+.writing-loading p{margin:6px 0 10px;color:#9a6b36}
+@media(max-width:720px){.writing-game-layout{grid-template-columns:1fr}.writing-char-list{justify-content:flex-start}.writing-stage{min-width:0}}
+
 .writing-stage{background:#fff;border:1px solid #d8eee5;border-radius:15px;padding:12px;text-align:center}
 .writing-stage-char{font-size:22px;font-weight:850;color:#1b6559}
 .writing-stage-controls{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin:8px}
@@ -822,7 +831,7 @@ footer{text-align:center;color:#8a9992;font-size:10px;padding:22px}
 <script src="chinese-audio.js?v=20261218-listening-history-1"></script>
 <script src="course-lessons.js?v=20261216-2"></script>
 <script src="student-activity.js?v=20261218-listening-history-1"></script>
-<script src="games.js?v=20261218-no-listening-quiz"></script>
+<script src="games.js?v=20261218-writing-five-unique-stroke-order"></script>
 <script src="review.js?v=20261218-vocab-percent-sync-1"></script>
 <script src="speaking.js?v=20261218-separated-skill-tests-6"></script>
 <script src="tests.js?v=20261216-central-4"></script>
