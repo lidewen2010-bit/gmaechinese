@@ -782,6 +782,17 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     const db=createClient(cfg.url,cfg.anonKey);
     const {data:{session},error}=await db.auth.getSession();
     if(error||!session?.user){window.location.replace("member.html");return;}
+    const {data:profileRow,error:profileError}=await db.from("profiles").select("role").eq("id",session.user.id).maybeSingle();
+    const isStaff=!profileError&&["teacher","admin"].includes(profileRow?.role);
+    const {data:membershipStatus,error:membershipError}=await db.rpc("membership_access_status");
+    if(!isStaff&&(membershipError||!membershipStatus?.has_access)){
+      if(window.BirdMembership){
+        window.BirdMembership.renderGate(root,db,session.user,membershipError?{has_access:false,status:"verify_error"}:membershipStatus,()=>window.location.reload());
+      }else{
+        root.innerHTML='<section class="error" style="max-width:650px;margin:35px auto;padding:28px;border:1px solid #e6dfca;border-radius:18px;background:#fff9e9"><h2>ต้องเปิดใช้งานสมาชิกก่อนเข้าเรียน</h2><p>กรุณากลับไปหน้า Dashboard เพื่อกรอกรหัสสมาชิก 4 หลัก</p><a href="dashboard.html">กลับไปเปิดใช้งานสมาชิก</a></section>';
+      }
+      return;
+    }
     if(!window.BirdCourseStore){root.innerHTML='<div class="error">ไม่พบระบบโหลดหลักสูตรกลาง</div>';return;}
     const course=await window.BirdCourseStore.configure(db,session.user);
     if(!course.ok){root.innerHTML='<div class="error">โหลดหลักสูตรไม่สำเร็จ: '+esc(course.error?.message||"")+'</div>';return;}
@@ -789,8 +800,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     const params=new URLSearchParams(location.search);
     const lessonId=params.get("lesson")||"lesson-01";
     const row=window.BirdCourseStore.get(lessonId);
-    const {data:profileRow,error:profileError}=await db.from("profiles").select("role").eq("id",session.user.id).maybeSingle();
-    const canReviewDraft=!profileError&&["teacher","admin"].includes(profileRow?.role);
+    const canReviewDraft=isStaff;
     const showDraftPreview=!!row&&row.status!=="published"&&canReviewDraft;
     if(!row||(row.status!=="published"&&!canReviewDraft)){
       root.innerHTML='<div class="error">บทเรียนนี้ยังไม่เปิดให้เรียน กรุณาติดต่อครูผู้สอน</div>';
