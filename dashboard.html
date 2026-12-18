@@ -410,6 +410,12 @@ footer{text-align:center;color:#8a9992;font-size:10px;padding:22px}
 .learning-lesson-progress-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .learning-lesson-progress-top span{font-size:10px;font-weight:750;color:#496456;min-width:0}
 .learning-lesson-progress-top strong{font-size:12px;font-weight:900;color:#28745d;font-variant-numeric:tabular-nums;white-space:nowrap}
+.learning-lesson-zoom-top{margin-top:3px}
+.learning-lesson-zoom-top span{font-size:9px;font-weight:650;color:#73877b}
+.learning-lesson-zoom-top small{display:block;font-size:8px;font-weight:450;color:#91a098;margin-top:2px}
+.learning-lesson-zoom-top strong{font-size:11px}
+.learning-lesson-zoom-track{height:7px;background:#f0f3ed}
+.learning-lesson-zoom-track span{background:linear-gradient(90deg,#559b79,#a4d8a8)}
 .learning-lesson-progress-track{height:9px;background:#edf2ee;border:1px solid #e1ebe4;border-radius:99px;overflow:hidden}
 .learning-lesson-progress-track span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#28745d,#36b78e 55%,#a9dfad);transition:width .4s ease}
 .learning-data-note{background:#f3f7f4;border:1px solid #e2ebe5;border-radius:12px;padding:10px 12px}
@@ -973,13 +979,9 @@ function calculateLearnerDashboardMetrics(learnerId,publishedLessons,publishedNo
 
  const learnerAttendance=attendanceRecords.filter(x=>x.user_id===learnerId);
  const zoomSessions=zoomClassSessionsAvailable?zoomClassSessions:[];
- const zoomPassed=zoomSessions.filter(session=>{
-  const sameDay=learnerAttendance.filter(row=>row.meeting_date===session.meeting_date);
-  const seconds=attendanceMergeSeconds(sameDay);
-  const threshold=Math.max(1,Number(session.pass_threshold_minutes)||30)*60;
-  return seconds>=threshold;
- }).length;
- const zoomPercent=zoomSessions.length?Math.round(zoomPassed/zoomSessions.length*100):null;
+ const zoomSummary=zoomAttendanceSummary(zoomSessions,learnerAttendance);
+ const zoomPassed=zoomSummary.passed;
+ const zoomPercent=zoomSummary.percent;
  const earned=courseRows.reduce((sum,row)=>sum+Math.max(0,Number(row.score)||0),0);
  const possible=courseRows.reduce((sum,row)=>sum+Math.max(0,Number(row.max_score)||0),0);
  const courseAverage=possible?Math.round(earned/possible*100):null;
@@ -1348,16 +1350,15 @@ function reportSourceCards(chapterData,learnerId,attendance,homeworkRows,selecte
  const totalWords=chapterData.reduce((sum,x)=>sum+Math.max(0,Number(x.reviewTotal)||0),0);
  const unassessedWords=Math.max(0,totalWords-reviewed);
  const vocabularyPercent=totalWords?Math.min(100,Math.round(known/totalWords*100)):0;
- const homework=homeworkRows.filter(x=>x.assignment&&x.assignment.is_published!==false),submitted=homework.filter(x=>x.status==="submitted").length;
  const lessonCoveragePercent=lessonActivityPercent;
  const testPercent=avgTest===null?0:Math.max(0,Math.min(100,Math.round(Number(avgTest))));
  const gamePercent=avgGame===null?0:Math.max(0,Math.min(100,Math.round(Number(avgGame))));
  const zoomSessionsAvailable=typeof zoomClassSessionsAvailable!=="undefined"&&zoomClassSessionsAvailable;
  const zoomSessionCount=zoomSessionsAvailable&&Array.isArray(zoomClassSessions)?zoomClassSessions.length:0;
- const zoomPercent=attendanceTrackingAvailable&&zoomSessionsAvailable&&zoomSessionCount>0?Math.min(100,Math.round(attendance.passedDays/zoomSessionCount*100)):null;
- const homeworkPercent=homework.length?Math.min(100,Math.round(submitted/homework.length*100)):null;
- const attendanceHomeworkScores=[zoomPercent,homeworkPercent].filter(x=>x!==null&&Number.isFinite(Number(x)));
- const zoomHomeworkPercent=attendanceHomeworkScores.length?Math.round(attendanceHomeworkScores.reduce((sum,x)=>sum+Number(x),0)/attendanceHomeworkScores.length):0;
+ const zoomSummary=attendanceTrackingAvailable&&zoomSessionsAvailable
+  ?zoomAttendanceSummary(zoomClassSessions,attendanceRecords.filter(x=>x.user_id===learnerId))
+  :null;
+ const zoomPercent=zoomSummary?.percent??null;
  const cards=[
   ["📘","ประวัติกิจกรรม",lessonCoveragePercent+"%",studied+" / "+lessonTotal+" บทมีคะแนนหรือกิจกรรมจริง"],
   ["✅","ยืนยันเรียนจบ",lessonCompletionPercent+"%",completedLessonCount+" / "+lessonTotal+" บทยืนยันผ่านปุ่มยืนยัน"],
@@ -1367,13 +1368,13 @@ function reportSourceCards(chapterData,learnerId,attendance,homeworkRows,selecte
   ["🎙️","แบบทดสอบการพูด",speakingPercent+"%","คะแนนเฉลี่ย "+(speakingTests.length?"จากแบบทดสอบพูด":"Recognition จากการฝึก") +" · ความครอบคลุม "+speakingCoverage+"% ("+speakingUnique+"/"+speakingExpected+" ประโยค) · ประเมิน "+(speakingTests.length?speakingTests.length:speaking.length)+" ครั้ง"],
   ["🎮","เกมการเรียนรู้",gamePercent+"%",games.length?"คะแนนรวม 5 เกม · ทำแล้ว "+gameSummary.played+" / "+gameSummary.expected+" รูปแบบ · แต่ละเกมน้ำหนัก 20%":"ยังไม่มีผลเกมที่บันทึก"],
   ["🔤","ทบทวนคำศัพท์",vocabularyPercent+"%","จำได้ "+known+"/"+totalWords+" คำ · ต้องทบทวน "+needsReview+" · ยังไม่ประเมิน "+unassessedWords],
-  ["🕒","Zoom และการบ้าน",zoomHomeworkPercent+"%",[
-    zoomSessionsAvailable?(zoomSessionCount?"เข้า Zoom ผ่าน "+attendance.passedDays+"/"+zoomSessionCount+" วัน ("+zoomPercent+"%)":"ยังไม่มีวันเรียน Zoom ที่นำเข้า"):"ยังอ่านข้อมูลวันเรียน Zoom ไม่ได้",
-    homework.length?"ส่งการบ้าน "+submitted+"/"+homework.length+" งาน ("+homeworkPercent+"%)":"ยังไม่มีงานการบ้านที่กำหนด",
-    "เวลาเรียนสะสม "+durationThai(attendance.totalSeconds)
+  ["🕒","เวลาเรียน Zoom",zoomPercent===null?"—":zoomPercent+"%",[
+    zoomSessionsAvailable?(zoomSessionCount?"ผ่านเกณฑ์ "+zoomSummary.passed+"/"+zoomSessionCount+" ครั้ง · ครั้งละอย่างน้อย 30 นาที":"ยังไม่มีวันเรียน Zoom ที่นำเข้า"):"ยังอ่านข้อมูลวันเรียน Zoom ไม่ได้",
+    "เวลาเรียนสะสม "+durationThai(attendance.totalSeconds),
+    "เริ่มนับเวลา 19:00 น. · ผ่านคิดเป็น 100%"
   ].join(" · ")]
  ];
- return '<section class="learning-source-section"><div class="learning-source-heading"><h2>ความก้าวหน้า 9 หัวข้อ</h2><p>เรียงจากความคืบหน้าหลักสูตร → ผลประเมินทักษะ → กิจกรรมฝึกเสริม → เวลาเรียนและการบ้าน</p></div><div class="learning-source-grid">'+cards.map(x=>'<article class="learning-source-card"><div class="source-icon">'+x[0]+'</div><small>'+x[1]+'</small><strong>'+x[2]+'</strong><span>'+x[3]+'</span></article>').join("")+'</div></section>';
+ return '<section class="learning-source-section"><div class="learning-source-heading"><h2>ความก้าวหน้า 9 หัวข้อ</h2><p>เรียงจากความคืบหน้าหลักสูตร → ผลประเมินทักษะ → กิจกรรมฝึกเสริม → เวลาเรียน Zoom</p></div><div class="learning-source-grid">'+cards.map(x=>'<article class="learning-source-card"><div class="source-icon">'+x[0]+'</div><small>'+x[1]+'</small><strong>'+x[2]+'</strong><span>'+x[3]+'</span></article>').join("")+'</div></section>';
 }
 function studentHomeworkSection(selected="all",learnerId=null){
  const lessonNumber=selected==="all"?null:Number(String(selected).match(/\d+/)?.[0]||0);
@@ -1470,6 +1471,37 @@ function attendanceMergeSeconds(rows){
  let start=intervals[0][0],end=intervals[0][1],total=0;
  for(let i=1;i<intervals.length;i++){const x=intervals[i];if(x[0]<=end)end=Math.max(end,x[1]);else{total+=end-start;start=x[0];end=x[1];}}
  return Math.max(0,Math.floor((total+end-start)/1000));
+}
+function zoomSessionAttendanceResults(sessions=[],rows=[]){
+ const rowsByDate=new Map();
+ (rows||[]).forEach(row=>{
+  if(!row.meeting_date)return;
+  if(!rowsByDate.has(row.meeting_date))rowsByDate.set(row.meeting_date,[]);
+  rowsByDate.get(row.meeting_date).push(row);
+ });
+ return (sessions||[]).map(session=>{
+  const seconds=attendanceMergeSeconds(rowsByDate.get(session.meeting_date)||[]);
+  const thresholdSeconds=Math.max(1,Number(session.pass_threshold_minutes)||30)*60;
+  return {...session,seconds,thresholdSeconds,passed:seconds>=thresholdSeconds};
+ });
+}
+function zoomAttendanceSummary(sessions=[],rows=[]){
+ const results=zoomSessionAttendanceResults(sessions,rows);
+ const passed=results.filter(x=>x.passed).length;
+ return {sessions:results,total:results.length,passed,percent:results.length?Math.round(passed/results.length*100):null};
+}
+function zoomAttendanceByLesson(sessions=[],rows=[]){
+ const summaries=new Map();
+ zoomSessionAttendanceResults(sessions,rows).forEach(session=>{
+  const lessonNumber=Number(session.lesson_number);
+  if(!Number.isInteger(lessonNumber)||lessonNumber<1||lessonNumber>20)return;
+  if(!summaries.has(lessonNumber))summaries.set(lessonNumber,{lessonNumber,total:0,passed:0,percent:null});
+  const item=summaries.get(lessonNumber);
+  item.total++;
+  if(session.passed)item.passed++;
+  item.percent=Math.round(item.passed/item.total*100);
+ });
+ return summaries;
 }
 function attendanceSummary(rows=attendanceRecords){
  const byDate=new Map();
@@ -1599,13 +1631,21 @@ function progressSkillRows(chapterData){
   {id:"vocabulary",label:"คำศัพท์ 词汇",value:vocabulary,note:reviewAssessed?reviewKnown+" จาก "+reviewTotal+" คำที่มีสถานะจำได้":"ยังไม่มีการประเมินสถานะคำศัพท์",view:"review"}
  ];
 }
-function progressChapterBar(data){
+function progressChapterBar(data,zoomSummary){
  const lesson=data.lesson||{number:data.lessonId,title:data.lessonId};
  const lessonNumber=Number(lesson.number??lesson.lesson_number??String(data.lessonId).match(/\d+/)?.[0]??0);
  const percentValue=Math.max(0,Math.min(100,Math.round(Number(data.progressPercent)||0)));
  const label="บทที่ "+String(lessonNumber).padStart(2,"0")+" · "+(lesson.title||data.lessonId);
- return '<div class="learning-lesson-progress-item"><div class="learning-lesson-progress-top"><span>'+escapeHTML(label)+'</span><strong>'+percentValue+'%</strong></div><div class="learning-lesson-progress-track" role="progressbar" aria-label="'+escapeHTML(label)+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+percentValue+'"><span style="width:'+percentValue+'%"></span></div></div>';
+ const zoomPercent=zoomSummary?zoomSummary.percent:null;
+ const zoomLabel=zoomSummary?"ผ่าน "+zoomSummary.passed+"/"+zoomSummary.total+" ครั้ง · ครั้งละอย่างน้อย 30 นาที":"ยังไม่มีวันที่เรียน Zoom ที่ผูกกับบทนี้";
+ return '<div class="learning-lesson-progress-item">'+
+  '<div class="learning-lesson-progress-top"><span>'+escapeHTML(label)+' · ความก้าวหน้ากิจกรรม</span><strong>'+percentValue+'%</strong></div>'+
+  '<div class="learning-lesson-progress-track" role="progressbar" aria-label="'+escapeHTML(label)+' ความก้าวหน้ากิจกรรม" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+percentValue+'"><span style="width:'+percentValue+'%"></span></div>'+
+  '<div class="learning-lesson-progress-top learning-lesson-zoom-top"><span>เวลาเรียน Zoom <small>'+escapeHTML(zoomLabel)+'</small></span><strong>'+(zoomPercent===null?"—":zoomPercent+"%")+'</strong></div>'+
+  '<div class="learning-lesson-progress-track learning-lesson-zoom-track" role="progressbar" aria-label="'+escapeHTML(label)+' เวลาเรียน Zoom" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+(zoomPercent===null?0:zoomPercent)+'"><span style="width:"+(zoomPercent===null?0:zoomPercent)+'%"></span></div>'+
+ '</div>';
 }
+
 function progressRecommendations(chapterData){
  const gameLabels={flashcards:"บัตรคำศัพท์",matching:"จับคู่ความหมาย",fill:"เติมคำในประโยค",builder:"เรียงประโยค",writing:"ฝึกเขียนอักษรจีน"};
  const items=[];
@@ -1788,7 +1828,11 @@ function renderProgress(){
   const numberB=Number(b.lesson?.number??b.lesson?.lesson_number??String(b.lessonId).match(/\d+/)?.[0]??0);
   return numberA-numberB;
  });
- const chapterHtml=progressChapterData.map(progressChapterBar).join("");
+  const zoomByLesson=zoomAttendanceByLesson(zoomClassSessionsAvailable?zoomClassSessions:[],attendanceRecords.filter(row=>row.user_id===learnerId));
+  const chapterHtml=progressChapterData.map(data=>{
+   const number=Number(data.lesson?.number??data.lesson?.lesson_number??String(data.lessonId).match(/\d+/)?.[0]??0);
+   return progressChapterBar(data,zoomByLesson.get(number)||null);
+  }).join("");
  const reportName=escapeHTML(learnerProfile?.display_name||learnerProfile?.email||"ผู้เรียน");
  const reportEmail=escapeHTML(learnerProfile?.email||"");
  const reportAccountId=escapeHTML(learnerId||"ยังไม่มีรหัสบัญชี");
@@ -1884,7 +1928,7 @@ async function loadData(){
   supabase.from("zoom_homework_submissions").select("id,assignment_id,roster_id,user_id,student_name,student_email,status,note,submitted_at,checked_at,assignment:zoom_homework_assignments!inner(id,meeting_date,lesson_number,lesson_title,homework_title,instructions,sample_file_path,sample_file_name,sample_content_type,is_published,created_at)").order("checked_at",{ascending:false}),
   supabase.from("zoom_attendance_student_roster").select("id",{count:"exact",head:true}),
   supabase.from("student_activity_records").select("id,user_id,lesson_id,activity_type,activity_key,activity_name,category,score,max_score,percent,status,details,occurred_at").order("occurred_at",{ascending:false}),
-  supabase.from("zoom_class_sessions").select("meeting_date,pass_threshold_minutes").order("meeting_date",{ascending:true})
+  supabase.from("zoom_class_sessions").select("meeting_date,pass_threshold_minutes,lesson_number").order("meeting_date",{ascending:true})
  ]);
  const profileRows=profilesRes.data||[];
  allProfiles=profileRows;
