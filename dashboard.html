@@ -844,8 +844,8 @@ window.addEventListener("bird-activity-updated",event=>{
 });
 function percent(row){return row&&Number(row.max_score)>0?Math.max(0,Math.min(100,Math.round(Number(row.score)/Number(row.max_score)*100))):0;}
 function getRow(id,learnerId=user?.id){return progress.find(x=>x.lesson_id===id&&x.user_id===learnerId);}
-const DASHBOARD_GAME_MODES=["flashcards","matching","fill","listening","builder","writing"];
-const DASHBOARD_TEST_CATEGORIES=["vocabulary","sentences","listening","conversation","reading"];
+const DASHBOARD_GAME_MODES=["flashcards","matching","fill","builder","writing"];
+const DASHBOARD_TEST_CATEGORIES=["vocabulary","sentences","conversation","reading"];
 
 function averageNumber(values){
  const nums=(values||[]).map(Number).filter(Number.isFinite);
@@ -1499,6 +1499,7 @@ function progressSkillRows(chapterData){
  const allTests=chapterData.flatMap(x=>x.testRows);
  const allGames=chapterData.flatMap(x=>x.gameRows);
  const allSpeech=chapterData.flatMap(x=>x.speechRows);
+ const allSpeakingTests=chapterData.flatMap(x=>x.testRows).filter(x=>x.category==="speaking");
  const allListening=chapterData.flatMap(x=>x.listeningRows||[]);
  const listeningExpected=chapterData.reduce((sum,x)=>sum+Math.max(0,Number(x.listeningTotal)||0),0);
  const listeningKeys=new Set(allListening.map(x=>String(x.lesson_id)+"|"+String(x.phrase_key||x.phrase||x.activity_name||"")).filter(x=>!x.endsWith("|")));
@@ -1509,8 +1510,8 @@ function progressSkillRows(chapterData){
  const writingGames=allGames.filter(x=>x&&x.game_type==="writing"&&Number(x.max_score)>0&&x.score!==null&&x.score!==undefined&&x.score!==""&&Number.isFinite(Number(x.score))).map(x=>Number(x.score)/Number(x.max_score)*100);
  const vocabulary=reviewTotal&&reviewAssessed?Math.round(reviewKnown/reviewTotal*100):null;
  return [
-  {id:"listening",label:"ความครอบคลุมการฟัง 听力",value:listeningCoverage,note:"ฟังแล้ว "+listeningKeys.size+" / "+listeningExpected+" ประโยค · คะแนนแบบทดสอบฟังเฉลี่ย "+(listeningAccuracy===null?"—":listeningAccuracy+"%"),view:"speaking"},
-  {id:"speaking",label:"คะแนนเฉลี่ยการพูด 口语",value:progressAverage(allSpeech,x=>x.score),note:allSpeech.length?"คะแนนเฉลี่ยจาก Speech Recognition "+allSpeech.length+" ครั้ง":"ยังไม่มีประวัติฝึกพูด",view:"speaking"},
+  {id:"listening",label:"คะแนนแบบทดสอบการฟัง 听力",value:listeningAccuracy,note:"คะแนนแบบทดสอบฟัง · ความครอบคลุม "+(listeningCoverage===null?"—":listeningCoverage+"%")+" · ฟังแล้ว "+listeningKeys.size+" / "+listeningExpected+" ประโยค",view:"speaking"},
+  {id:"speaking",label:"คะแนนแบบทดสอบการพูด 口语",value:allSpeakingTests.length?progressAverage(allSpeakingTests,x=>x.percent):progressAverage(allSpeech,x=>x.score),note:allSpeakingTests.length?"คะแนนเฉลี่ยแบบทดสอบพูด "+allSpeakingTests.length+" ครั้ง · Recognition":"คะแนนเฉลี่ย Speech Recognition "+allSpeech.length+" ครั้ง",view:"speaking"},
   {id:"reading",label:"การอ่าน 阅读",value:progressAverage(allTests.filter(x=>x.category==="reading"),x=>x.percent),note:allTests.filter(x=>x.category==="reading").length?"คะแนนเฉลี่ยจากแบบทดสอบการอ่านจับใจความ "+allTests.filter(x=>x.category==="reading").length+" ครั้ง":"ยังไม่มีผลแบบทดสอบการอ่าน · สามารถเริ่มสอบได้ในหน้าแบบทดสอบ",view:"tests"},
   {id:"vocabulary",label:"คำศัพท์ 词汇",value:vocabulary,note:reviewAssessed?reviewKnown+" จาก "+reviewTotal+" คำที่มีสถานะจำได้":"ยังไม่มีการประเมินสถานะคำศัพท์",view:"review"}
  ];
