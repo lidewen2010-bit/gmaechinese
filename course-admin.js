@@ -84,11 +84,12 @@ function textarea(label,id,value,placeholder,help){
 function editorHtml(){
  const row=current();if(!row)return '<div class="ca-empty">ไม่พบรายการบทเรียน</div>';
  const L=getLearning(row),assessment=row.content?.assessment||{},game=row.content?.game||{};
- const publicationActions=profile?.role==="admin"
-  ?(current()?.status==="published"
+ const isAdmin=profile?.role==="admin";
+ const publicationActions=isAdmin
+  ?(row.status==="published"
     ?'<button type="button" class="ca-button ca-unpublish" data-ca-unpublish>ปิดการเผยแพร่</button>'
     :'<button type="button" class="ca-button ca-publish" data-ca-publish>เผยแพร่บทเรียน</button>')
-  :"";
+  :'<small style="color:#8b6f3f;font-size:11px;font-weight:800">การเผยแพร่และปิดบทเรียนทำได้เฉพาะ Admin</small>';
  return '<div class="ca-editor-head"><div><span class="ca-eyebrow">LESSON '+String(row.lesson_number).padStart(2,"0")+'</span><h2>แก้ไขเนื้อหาบทเรียน</h2><p>แก้ไขและบันทึกลงฐานข้อมูลกลาง บทเรียนที่ยังเป็นฉบับร่างจะไม่แสดงให้นักเรียนเห็น</p></div><span class="ca-status ca-large '+esc(row.status)+'">'+(row.status==="published"?"เผยแพร่แล้ว":row.status==="archived"?"เก็บถาวร":"ฉบับร่าง")+'</span></div>'+
  '<div class="ca-form-grid">'+
   '<label class="ca-field"><span>ชื่อบทเรียนภาษาจีน *</span><input id="caTitleZh" value="'+esc(row.title_zh)+'" placeholder="例如：你好"></label>'+
