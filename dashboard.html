@@ -848,6 +848,113 @@ footer{text-align:center;color:#8a9992;font-size:10px;padding:22px}
 .replay-info{flex:1;display:flex;flex-direction:column;align-items:flex-start}
 .replay-info p{flex:1}
 @media(max-width:680px){.replay-admin-head{align-items:flex-start;flex-direction:column}.replay-form-grid{grid-template-columns:1fr}.replay-form-full{grid-column:1}.replay-grid{grid-template-columns:1fr}.replay-cover-preview img{width:116px}}
+/* BIRD CHINESE AI HOME 2.0 — brand palette and responsive home layout */
+body.home-redesign{--ink:#203449;--muted:#6f7d83;--teal:#2e7d32;--teal-dark:#205f2e;--mint:#edf5e8;--cream:#fff6e8;--paper:#fffefa;--line:#efdfc8;--sky:#e7f5ff;--amber:#fff0c9;--rose:#fff0ed;--shadow:0 8px 24px rgba(86,57,24,.08);background:#fff7eb}
+body.home-redesign .topbar{background:#fffaf1f2;border-bottom-color:#efdfc8}
+body.home-redesign .brand-name{color:#173f6c;font-size:18px;letter-spacing:.2px}
+body.home-redesign .brand-sub{color:#78847e;font-size:10.5px}
+body.home-redesign .brand-mark{width:58px;height:58px;flex-basis:58px}
+body.home-redesign .user-chip{background:#f1f7ef;border-color:#dbe9d4;border-radius:999px;padding:7px 12px}
+body.home-redesign .avatar{background:#e3f0ff}
+body.home-redesign .shell{display:block;width:min(1500px,97%);margin:14px auto 26px}
+body.home-redesign .sidebar,body.home-redesign .mobile-menu,body.home-redesign .overlay{display:none!important}
+body.home-redesign .content{width:100%;min-width:0;padding:0}
+body.home-redesign footer{color:#8a8172;padding:18px}
+.home-page{display:grid;gap:14px;min-width:0}
+.home-nav{display:flex;align-items:center;gap:7px;padding:8px 10px;background:#fffdf8;border:1px solid #efdfc8;border-radius:16px;box-shadow:0 4px 16px rgba(86,57,24,.05);overflow-x:auto;scrollbar-width:thin}
+.home-nav button{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;border:1px solid transparent;background:transparent;color:#40566a;border-radius:999px;padding:9px 14px;font-size:12px;font-weight:850;transition:.16s}
+.home-nav button:hover{background:#fff0e3;border-color:#f2d5bd;color:#b63831}
+.home-nav button.active{background:linear-gradient(135deg,#ed3d35,#cf241f);color:#fff;box-shadow:0 4px 12px #da302b35}
+.home-nav .home-nav-icon{font-size:16px;line-height:1}
+.home-hero{position:relative;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(230px,.7fr);align-items:center;gap:12px;min-height:300px;padding:30px 34px;overflow:hidden;border:1px solid #e8d8bd;border-radius:25px;background:radial-gradient(circle at 78% 24%,#dff4ff 0 18%,transparent 42%),linear-gradient(115deg,#fff0dd 0%,#fffaf0 48%,#eaf6ff 100%);box-shadow:0 10px 28px rgba(93,59,22,.09)}
+.home-hero:before{content:' ';position:absolute;left:-55px;bottom:-105px;width:360px;height:220px;border-radius:50%;background:linear-gradient(135deg,#fff4d6,#f6c58b);opacity:.6}
+.home-hero:after{content:' ';position:absolute;right:20%;bottom:-115px;width:420px;height:180px;border-radius:50%;background:#fff1d4;opacity:.75}
+.home-hero-decor{position:absolute;inset:0;pointer-events:none;font-size:29px;opacity:.78}
+.home-hero-decor .lantern-a{position:absolute;left:25px;top:28px;transform:rotate(-8deg);font-size:38px}
+.home-hero-decor .blossom-a{position:absolute;right:28px;top:14px;color:#df5c56;font-size:33px}
+.home-hero-decor .blossom-b{position:absolute;left:44%;bottom:17px;color:#e56b62;font-size:22px}
+.home-hero-copy{position:relative;z-index:2;max-width:760px}
+.home-hero-kicker{display:inline-flex;align-items:center;gap:8px;padding:6px 13px;border-radius:999px;background:#fff8e9;border:1px solid #f0d7a9;color:#a33c32;font-size:12px;font-weight:900;letter-spacing:.3px}
+.home-hero h1{margin:12px 0 7px;font-size:clamp(30px,3.1vw,48px);line-height:1.13;letter-spacing:-.7px;color:#b9302c;font-weight:950}
+.home-hero h1 span{display:block;color:#1f5739;text-shadow:0 2px 0 #ffffffa8}
+.home-hero-copy>p{max-width:620px;margin:9px 0 15px;color:#4f6876;font-size:14px;line-height:1.7;font-weight:650}
+.home-hero-skills{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 18px}
+.home-hero-skills span{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;background:#fffdfa;border:1px solid #e8e2ce;color:#344f62;font-size:11px;font-weight:850}
+.home-hero-actions{display:flex;flex-wrap:wrap;gap:10px}
+.home-hero-primary,.home-hero-secondary{display:inline-flex;align-items:center;justify-content:center;gap:9px;border-radius:999px;padding:12px 22px;font-size:14px;font-weight:950;min-height:46px}
+.home-hero-primary{background:linear-gradient(135deg,#f04a40,#c91f24);color:white;border:1px solid #be2824;box-shadow:0 5px 14px #d83b3335}
+.home-hero-secondary{background:#fffdf8;color:#205f45;border:1px solid #c8d7b7}
+.home-hero-art{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;min-width:0;min-height:230px}
+.home-hero-art:before{content:' ';position:absolute;width:min(90%,300px);aspect-ratio:1;border-radius:50%;background:linear-gradient(140deg,#fff5d8,#dcefff);box-shadow:inset 0 0 0 10px #ffffff70}
+.home-hero-art img{position:relative;width:min(100%,310px);max-height:270px;object-fit:contain;filter:drop-shadow(0 9px 10px rgba(40,59,67,.13))}
+.home-course-badge{position:absolute;z-index:3;right:20px;top:18px;padding:9px 14px;border-radius:18px;background:#fffdf6;border:2px solid #eac66d;color:#7b4b22;text-align:center;box-shadow:0 4px 14px #8a64351a}
+.home-course-badge strong{display:block;font-size:19px;line-height:1.1;color:#ae362b}.home-course-badge small{font-size:10px;font-weight:800}
+.home-grid{display:grid;grid-template-columns:minmax(220px,1fr) minmax(380px,1.7fr) minmax(245px,1fr);grid-template-areas:'progress course continue' 'tasks skills summary' 'replay replay notice';gap:13px;align-items:stretch}
+.home-panel{min-width:0;background:#fffefa;border:1px solid #eddfc9;border-radius:20px;box-shadow:0 5px 18px rgba(86,57,24,.06);overflow:hidden}
+.home-panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px 10px;border-bottom:1px solid #f2eadc;background:linear-gradient(120deg,#fff3d9,#fffdf8)}
+.home-panel-title{display:flex;align-items:center;gap:9px;color:#214c3a;font-weight:950;font-size:16px;line-height:1.3}
+.home-panel-icon{width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;border-radius:10px;background:#fff0d2;color:#d65b2c;font-size:19px}
+.home-panel-head a,.home-panel-head button{border:0;background:transparent;color:#bd332b;font-size:11px;font-weight:900;white-space:nowrap}
+.home-panel-body{padding:13px 15px}
+.home-progress-panel{grid-area:progress}.home-course-panel{grid-area:course}.home-continue-panel{grid-area:continue}.home-tasks-panel{grid-area:tasks}.home-skills-panel{grid-area:skills}.home-summary-panel{grid-area:summary}.home-replay-panel{grid-area:replay}.home-notice-panel{grid-area:notice}
+.home-progress-main{display:flex;align-items:center;gap:14px}
+.home-progress-ring{width:126px;height:126px;flex:0 0 126px;display:grid;place-items:center;border-radius:50%;background:conic-gradient(#2e8f53 var(--home-progress,0%),#f0e6d6 0);position:relative}
+.home-progress-ring:before{content:' ';position:absolute;inset:11px;border-radius:50%;background:#fffefa}
+.home-progress-ring-inner{position:relative;z-index:1;text-align:center;display:grid;gap:1px}
+.home-progress-ring strong{font-size:29px;line-height:1;color:#236b43}
+.home-progress-ring small{font-size:10px;color:#7b8b80;font-weight:800}
+.home-progress-details{display:grid;gap:8px;min-width:0;flex:1}
+.home-progress-detail{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border-radius:10px;background:#fbf7ed;font-size:11px}
+.home-progress-detail span{color:#52656a;font-weight:750}.home-progress-detail strong{color:#254f3a;font-size:13px}
+.home-course-count{color:#9a6b32;font-size:10px;font-weight:850}
+.home-course-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.home-course-tile{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:7px;min-width:0;min-height:138px;padding:10px 7px;border:1px solid #eddfbd;border-radius:15px;background:linear-gradient(160deg,#fff8e7,#fffdfa);text-align:center;transition:.15s}
+.home-course-tile:hover{transform:translateY(-2px);border-color:#e8b96a;box-shadow:0 4px 14px #c28b3222}
+.home-course-tile.active{background:linear-gradient(160deg,#fff0ec,#fffdfa);border:1.5px solid #e76b58}
+.home-course-tile.locked{background:#f8f8f5;color:#8b9490;border-color:#e7e9e4}
+.home-course-tile .lesson-no{align-self:flex-start;padding:3px 8px;border-radius:999px;background:#2e7d4e;color:white;font-size:10px;font-weight:950}
+.home-course-tile.active .lesson-no{background:#df4037}.home-course-tile .lesson-emoji{font-size:28px;line-height:1.1}
+.home-course-tile strong{display:block;font-size:14px;line-height:1.2;color:#254637;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.home-course-tile small{display:block;font-size:10px;color:#748078;line-height:1.3}
+.home-course-tile .lesson-state{font-size:9px;font-weight:900;color:#2c8450}
+.home-course-tile.locked .lesson-state{color:#89928e}
+.home-continue-card{display:grid;gap:10px}
+.home-continue-cover{display:flex;align-items:center;justify-content:center;min-height:104px;border-radius:14px;background:linear-gradient(135deg,#e4f4ff,#fff0d6);font-size:48px;position:relative;overflow:hidden}
+.home-continue-cover:after{content:' ';position:absolute;width:130px;height:130px;border-radius:50%;background:#fff8;right:-22px;top:-45px}
+.home-continue-copy .lesson-badge{display:inline-block;padding:4px 8px;border-radius:999px;background:#fff0d9;color:#b34a30;font-size:10px;font-weight:950}
+.home-continue-copy h3{margin:7px 0 2px;color:#1c3e4c;font-size:19px;line-height:1.25}
+.home-continue-copy p{margin:0;color:#738078;font-size:11px}
+.home-continue-progress{display:flex;align-items:center;gap:8px;font-size:10px;color:#697a72;font-weight:850}
+.home-continue-progress .track{height:8px;flex:1;background:#eee7d9;border-radius:999px;overflow:hidden}
+.home-continue-progress .track span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#2f8a50,#84c66a)}
+.home-continue-button{display:flex;align-items:center;justify-content:center;padding:10px;border-radius:999px;background:linear-gradient(135deg,#258c54,#176c42);color:white;font-size:12px;font-weight:950}
+.home-task-list{display:grid;gap:8px}
+.home-task-row{display:flex;align-items:center;gap:9px;padding:9px 10px;border:1px solid #eee5d7;border-radius:12px;background:#fffdfa;min-width:0}
+.home-task-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:10px;background:#fff0e6;color:#cc4737;font-size:17px}
+.home-task-row:nth-child(2) .home-task-icon{background:#e7f3ff;color:#2675bd}.home-task-row:nth-child(3) .home-task-icon{background:#fff2d2;color:#a56d20}
+.home-task-copy{min-width:0;flex:1}.home-task-copy strong{display:block;font-size:11px;color:#334e49;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.home-task-copy small{display:block;font-size:9px;color:#849087}
+.home-task-pill{padding:4px 7px;border-radius:999px;background:#fff0ed;color:#bf4137;font-size:9px;font-weight:900;white-space:nowrap}
+.home-skill-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.home-skill-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:104px;border:1px solid #e7e6da;border-radius:15px;padding:10px 6px;background:#fff;text-align:center;transition:.15s}
+.home-skill-card:hover{transform:translateY(-2px);box-shadow:0 5px 14px #9c9a801d}
+.home-skill-card .skill-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;font-size:24px}
+.home-skill-card strong{font-size:11px;color:#304c45}.home-skill-card small{font-size:9px;color:#7e8880}
+.home-skill-card:nth-child(1){background:#fff4f0}.home-skill-card:nth-child(1) .skill-icon{background:#ffe0d9}
+.home-skill-card:nth-child(2){background:#edf6ff}.home-skill-card:nth-child(2) .skill-icon{background:#d8edff}
+.home-skill-card:nth-child(3){background:#fff7df}.home-skill-card:nth-child(3) .skill-icon{background:#ffebaa}
+.home-skill-card:nth-child(4){background:#eef8f0}.home-skill-card:nth-child(4) .skill-icon{background:#d6eedb}
+.home-skill-card:nth-child(5){background:#f2efff}.home-skill-card:nth-child(5) .skill-icon{background:#e3dcff}
+.home-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.home-summary-item{display:grid;justify-items:center;gap:5px;padding:10px 5px;border-radius:13px;border:1px solid #f0e8d9;background:#fff}
+.home-summary-item span{font-size:22px}.home-summary-item small{font-size:9px;color:#718078;text-align:center}.home-summary-item strong{font-size:16px;line-height:1.1;color:#1d5c3c}
+.home-notice-copy{display:flex;align-items:flex-start;gap:10px;color:#586a65;font-size:11px;line-height:1.6}
+.home-notice-copy .notice-icon{font-size:23px;line-height:1}
+.home-notice-copy strong{display:block;color:#254f3d;font-size:13px;margin-bottom:2px}
+.home-replay-panel .home-panel-body{padding-top:12px}.home-replay-panel .replay-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.home-replay-panel .replay-card{display:grid;grid-template-columns:140px minmax(0,1fr);align-items:stretch}.home-replay-panel .replay-media{aspect-ratio:4/3}.home-replay-panel .replay-info{padding:9px}
+.home-empty{padding:14px;border:1px dashed #e6dbc7;border-radius:12px;background:#fffdf7;text-align:center;color:#7a857e;font-size:11px;line-height:1.6}
+@media(max-width:1120px){.home-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:'progress continue' 'course course' 'tasks summary' 'skills skills' 'notice notice' 'replay replay'}.home-hero{grid-template-columns:1.2fr .8fr}.home-hero-art img{max-height:230px}.home-course-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:720px){body.home-redesign .top-inner{width:96%;min-height:58px;gap:8px}body.home-redesign .brand-mark{width:43px;height:43px;flex-basis:43px}body.home-redesign .brand-name{font-size:13px}body.home-redesign .brand-sub{display:none}body.home-redesign .top-actions{gap:5px}body.home-redesign .top-btn.back-site{display:none}body.home-redesign .user-chip{min-width:0;padding:5px 7px}body.home-redesign .user-chip small{display:none}body.home-redesign .shell{width:96%;margin:9px auto 18px}body.home-redesign .content{padding:0}.home-page{gap:10px}.home-nav{border-radius:13px;padding:6px;gap:4px}.home-nav button{font-size:10px;padding:8px 11px}.home-hero{grid-template-columns:1fr;min-height:0;padding:22px 18px 14px;border-radius:20px}.home-hero h1{font-size:30px;margin-top:9px}.home-hero-copy>p{font-size:12px;margin:8px 0 12px}.home-hero-art{min-height:110px;max-height:145px;justify-content:flex-end;position:absolute;right:8px;bottom:4px;width:135px;opacity:.98}.home-hero-art:before{width:110px}.home-hero-art img{max-height:145px;max-width:135px}.home-hero-copy{padding-right:65px}.home-course-badge{right:12px;top:12px;padding:6px 9px}.home-course-badge strong{font-size:14px}.home-course-badge small{font-size:8px}.home-hero-skills{gap:5px}.home-hero-skills span{font-size:9px;padding:4px 7px}.home-hero-primary,.home-hero-secondary{font-size:11px;padding:9px 13px;min-height:38px}.home-hero-actions{gap:6px}.home-grid{grid-template-columns:1fr;grid-template-areas:'progress' 'continue' 'course' 'tasks' 'skills' 'summary' 'notice' 'replay';gap:10px}.home-panel{border-radius:16px}.home-panel-head{padding:11px 12px 8px}.home-panel-title{font-size:14px}.home-panel-body{padding:11px}.home-progress-ring{width:105px;height:105px;flex-basis:105px}.home-progress-ring strong{font-size:25px}.home-course-tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.home-course-tile{min-height:116px;padding:8px 4px}.home-course-tile .lesson-emoji{font-size:22px}.home-course-tile strong{font-size:11px}.home-course-tile small{font-size:8px}.home-skill-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.home-skill-card{min-height:88px;padding:7px 3px}.home-skill-card .skill-icon{width:34px;height:34px;font-size:20px}.home-skill-card strong{font-size:9px}.home-skill-card small{font-size:8px}.home-summary-item{padding:8px 3px}.home-summary-item strong{font-size:14px}.home-replay-panel .replay-grid{grid-template-columns:1fr}.home-replay-panel .replay-card{grid-template-columns:112px minmax(0,1fr)}.home-replay-panel .replay-info h3{font-size:10px}.home-replay-panel .replay-info p{font-size:9px}}
+@media(max-width:390px){.home-hero-copy{padding-right:44px}.home-hero h1{font-size:25px}.home-course-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.home-skill-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.home-hero-art{width:100px;opacity:.7}.home-progress-main{gap:8px}.home-progress-ring{width:88px;height:88px;flex-basis:88px}.home-progress-ring strong{font-size:21px}.home-course-badge{display:none}}
 </style>
 <link rel="stylesheet" href="course-admin.css?v=20261218-admin-publish-toggle-1">
 </head>
@@ -1513,39 +1620,93 @@ function dashboardTopicGrid(topics){
    '<small class="dashboard-topic-note">'+escapeHTML(topic.note)+'</small></button>';
  }).join("")+'</section>';
 }
+function homePublishedLessons(){
+ return lessons.filter(x=>x&&x.status==="published").slice().sort((a,b)=>Number(a.number??a.lesson_number)-Number(b.number??b.lesson_number));
+}
+function homeSafeLessonUrl(lesson){
+ const value=String(lesson?.url||("lesson.html?lesson="+encodeURIComponent(lesson?.id||"")));
+ return /^([a-zA-Z0-9._/-]+(\?[^\s\"']*)?|https?:\/\/[^\s\"']+)$/.test(value)?escapeHTML(value):"#";
+}
+function homeCoursePreview(){
+ const published=homePublishedLessons(),staff=["teacher","admin"].includes(profile?.role),unlocked=unlockedLessonIdsForLearner(user?.id,staff);
+ if(!published.length)return '<div class="home-empty">ยังไม่มีบทเรียนที่เผยแพร่ในขณะนี้</div>';
+ return '<div class="home-course-tiles">'+published.slice(0,4).map((lesson,index)=>{
+  const number=Number(lesson.number??lesson.lesson_number)||index+1,row=getRow(lesson.id),isUnlocked=unlocked.has(lesson.id),score=row?percent(row):0;
+  const state=isUnlocked?(row?'เรียนแล้ว':'พร้อมเรียน'):'ยังไม่ปลดล็อก';
+  const icon=["🏮","🐼","📚","👫"][index%4];
+  const title=lesson.title_zh||lesson.title||("บทที่ "+number),thai=lesson.title_th||lesson.en||lesson.description||"ภาษาจีนพื้นฐาน";
+  const card='<span class="lesson-no">'+String(number).padStart(2,"0")+'</span><span class="lesson-emoji">'+icon+'</span><strong lang="zh">'+escapeHTML(title)+'</strong><small>'+escapeHTML(thai)+'</small><span class="lesson-state">'+(isUnlocked?(row?score+"% · "+state:"✓ "+state):"🔒 "+state)+'</span>';
+  return isUnlocked?'<a class="home-course-tile '+(row?'active':'')+'" href="'+homeSafeLessonUrl(lesson)+'">'+card+'</a>':'<div class="home-course-tile locked">'+card+'</div>';
+ }).join("")+'</div>';
+}
+function homeContinueCard(metrics){
+ const staff=["teacher","admin"].includes(profile?.role),published=homePublishedLessons(),unlocked=unlockedLessonIdsForLearner(user?.id,staff);
+ const ownProgress=progress.filter(row=>staff||row.user_id===user?.id),latest=progressLatestRow(ownProgress,"completed_at");
+ const recent=latest?published.find(lesson=>lesson.id===latest.lesson_id):null;
+ const lesson=recent||published.find(item=>unlocked.has(item.id)&&!getRow(item.id))||published.find(item=>unlocked.has(item.id))||published[0];
+ if(!lesson)return '<div class="home-empty">เมื่อมีบทเรียนที่เผยแพร่ บทเรียนจะแสดงตรงนี้</div>';
+ const row=getRow(lesson.id,staff&&latest?latest.user_id:user?.id),score=row?percent(row):0,number=Number(lesson.number??lesson.lesson_number)||1;
+ const title=lesson.title_zh||lesson.title||("บทที่ "+number),thai=lesson.title_th||lesson.en||lesson.description||"ภาษาจีนพื้นฐาน";
+ const label=staff?"บทเรียนล่าสุดที่มีผลบันทึก":"เรียนต่อจากบทเรียนล่าสุด";
+ return '<div class="home-continue-card"><div class="home-continue-cover"><span>📖 🐦</span></div><div class="home-continue-copy"><span class="lesson-badge">LESSON '+String(number).padStart(2,"0")+' · '+label+'</span><h3 lang="zh">'+escapeHTML(title)+'</h3><p>'+escapeHTML(thai)+'</p></div><div class="home-continue-progress"><span>ความก้าวหน้า</span><div class="track"><span style="width:'+score+'%"></span></div><strong>'+score+'%</strong></div><a class="home-continue-button" href="'+homeSafeLessonUrl(lesson)+'">'+(staff?'เปิดดูบทเรียน':'เรียนต่อ')+'　→</a></div>';
+}
+function homeTasksCard(metrics){
+ const staff=["teacher","admin"].includes(profile?.role);
+ if(staff){
+  const grouped=new Map();
+  homeworkItems.filter(row=>row.assignment&&row.assignment.is_published!==false).forEach(row=>{const a=row.assignment;if(!grouped.has(a.id))grouped.set(a.id,{assignment:a,rows:[]});grouped.get(a.id).rows.push(row);});
+  const items=[...grouped.values()].sort((a,b)=>String(b.assignment.meeting_date).localeCompare(String(a.assignment.meeting_date))).slice(0,3);
+  if(!items.length)return '<div class="home-empty">ยังไม่มีรายการการบ้านที่เผยแพร่</div>';
+  return '<div class="home-task-list">'+items.map(item=>{const done=item.rows.filter(x=>x.status==="submitted").length,total=Math.max(homeworkRosterCount,item.rows.length);return '<div class="home-task-row"><span class="home-task-icon">📝</span><span class="home-task-copy"><strong>บทที่ '+Number(item.assignment.lesson_number)+' · '+escapeHTML(item.assignment.homework_title||"การบ้าน")+'</strong><small>'+escapeHTML(progressDate(item.assignment.meeting_date))+' · ส่งแล้ว '+done+'/'+total+' คน</small></span><span class="home-task-pill">'+Math.max(0,total-done)+' ค้าง</span></div>';}).join("")+'</div><button class="home-continue-button" data-view="zoom" style="margin-top:10px;width:100%">ตรวจการบ้านและเวลาเรียน →</button>';
+ }
+ const pending=homeworkItems.filter(row=>row.user_id===user?.id&&row.assignment&&row.assignment.is_published!==false&&row.status!=="submitted").sort((a,b)=>String(a.assignment.meeting_date).localeCompare(String(b.assignment.meeting_date))).slice(0,3);
+ if(pending.length)return '<div class="home-task-list">'+pending.map(row=>'<div class="home-task-row"><span class="home-task-icon">📋</span><span class="home-task-copy"><strong>บทที่ '+Number(row.assignment.lesson_number)+' · '+escapeHTML(row.assignment.homework_title||"การบ้าน")+'</strong><small>กำหนดจากชั้นเรียน '+escapeHTML(progressDate(row.assignment.meeting_date))+'</small></span><span class="home-task-pill">รอส่ง</span></div>').join("")+'</div><button class="home-continue-button" data-view="progress" style="margin-top:10px;width:100%">ดูรายละเอียดการบ้าน →</button>';
+ return '<div class="home-task-list"><div class="home-task-row"><span class="home-task-icon">✅</span><span class="home-task-copy"><strong>ยังไม่มีการบ้านค้างส่ง</strong><small>เมื่อครูมอบหมาย งานจะแสดงในส่วนนี้</small></span><span class="home-task-pill" style="background:#eaf5e9;color:#2e7d32">เรียบร้อย</span></div><div class="home-task-row"><span class="home-task-icon">🎯</span><span class="home-task-copy"><strong>ฝึกทักษะเพิ่มเติม</strong><small>ทบทวนคำศัพท์และทำแบบทดสอบ</small></span><span class="home-task-pill">ฝึกต่อ</span></div></div><button class="home-continue-button" data-view="review" style="margin-top:10px;width:100%">ไปทบทวนคำศัพท์ →</button>';
+}
+function homeSummaryCard(metrics){
+ if(metrics.isClassSummary)return '<div class="home-summary-grid"><div class="home-summary-item"><span>👥</span><small>นักเรียนในระบบ</small><strong>'+Number(metrics.studentCount||0)+'</strong></div><div class="home-summary-item"><span>📚</span><small>เริ่มเรียนแล้ว</small><strong>'+Number(metrics.activeStudents||0)+'</strong></div><div class="home-summary-item"><span>📝</span><small>กิจกรรมบันทึก</small><strong>'+Number(metrics.activityCount||0)+'</strong></div></div>';
+ const average=metrics.averageScore===null||metrics.averageScore===undefined?'—':Math.round(metrics.averageScore)+'%';
+ return '<div class="home-summary-grid"><div class="home-summary-item"><span>✅</span><small>ยืนยันเรียนจบ</small><strong>'+Number(metrics.completedLessonCount||0)+' บท</strong></div><div class="home-summary-item"><span>🏆</span><small>คะแนนเฉลี่ย</small><strong>'+average+'</strong></div><div class="home-summary-item"><span>🕒</span><small>Zoom ผ่านเกณฑ์</small><strong>'+Number(metrics.zoomPassed||0)+'/'+Number(metrics.zoomSessions||0)+'</strong></div></div>';
+}
+function homeSkillLinks(){
+ const items=[
+  {icon:'🔤',name:'คำศัพท์',desc:'ทบทวนคำศัพท์',view:'review'},
+  {icon:'🎧',name:'ฝึกฟัง',desc:'ฟังและเข้าใจ',view:'speaking'},
+  {icon:'🎙️',name:'ฝึกพูด',desc:'ออกเสียงภาษาจีน',view:'speaking'},
+  {icon:'📖',name:'ฝึกอ่าน',desc:'อ่านประโยค',view:'tests'},
+  {icon:'✍️',name:'ฝึกเขียน',desc:'ฝึกเขียนและเกม',view:'games'}
+ ];
+ return '<div class="home-skill-grid">'+items.map(x=>'<button class="home-skill-card" data-view="'+x.view+'"><span class="skill-icon">'+x.icon+'</span><strong>'+x.name+'</strong><small>'+x.desc+'</small></button>').join("")+'</div>';
+}
 function renderHome(){
- const metrics=homeDashboardMetrics();
- const averageLabel=metrics.averageScore===null?"—":metrics.averageScore+"%";
- const summaryLabel=metrics.isClassSummary?"ความก้าวหน้าเฉลี่ยของชั้น":"ความก้าวหน้าโดยรวม";
- const statsHtml=metrics.isClassSummary
-  ?'<section class="stats">'+
-    statCard("นักเรียนในระบบ",metrics.studentCount+" คน","บัญชีสมาชิกที่มีสิทธิ์นักเรียน","👥")+
-    statCard("นักเรียนที่เริ่มเรียน",metrics.activeStudents+" / "+metrics.studentCount+" คน","มีประวัติกิจกรรมหรือการยืนยันอย่างน้อยหนึ่งรายการ","▤")+
-    statCard("ประวัติกิจกรรมรวม",metrics.recordedLessons+" / "+metrics.recordedLessonPossible+" บท-คน","บทที่มีคะแนนหรือกิจกรรมจริง","📘")+
-    statCard("ยืนยันเรียนจบรวม",metrics.completedLessonCount+" / "+metrics.completedLessonPossible+" บท-คน","นับเฉพาะการกดยืนยันการเรียนแล้ว","✅")+
-   '</section>'
-  :'<section class="stats">'+
-    statCard("บทเรียนที่เปิดให้เรียน",metrics.publishedLessons+" บท",metrics.publishedNote,"📚")+
-    statCard("บทเรียนที่มีประวัติกิจกรรม",metrics.recordedLessons+" / "+metrics.publishedLessons+" บท","มีคะแนนหรือกิจกรรมจริงในรายงานผล","▤")+
-    statCard("บทเรียนที่ยืนยันเรียนแล้ว",metrics.completedLessonCount+" / "+metrics.publishedLessons+" บท","นับเฉพาะการกดยืนยันการเรียนบทนี้","✅")+
-    statCard("คะแนนเฉลี่ยสะสม",averageLabel,"คะแนนบทเรียนที่เผยแพร่ ตามรายงานผลรายบุคคล","★")+
-   '</section>';
- return '<section class="welcome"><div class="welcome-left"><div class="welcome-icon">🔔</div><div><h1>สวัสดี, '+escapeHTML(profile?.display_name||user.user_metadata?.display_name||user.email?.split("@")[0]||"ผู้เรียน")+'</h1><p>ยินดีต้อนรับกลับเข้าสู่ห้องเรียน · '+currentDate()+'</p></div></div><div class="progress-box"><div class="progress-head"><span>'+summaryLabel+'</span><strong>'+metrics.overall+'%</strong></div><div class="progress-track"><div class="progress-fill" style="width:'+metrics.overall+'%"></div></div><small class="dashboard-overall-note">'+escapeHTML(metrics.isClassSummary?metrics.overallNote:metrics.overallNote)+'</small></div></section>'+
- statsHtml+
- '<div class="section-title"><div><h2>ความก้าวหน้าแยกตามหัวข้อ</h2><p>สรุปทั้ง 9 หัวข้อเป็นเปอร์เซ็นต์และแยกประวัติกิจกรรมกับการยืนยันเรียนจบ</p></div></div>'+
- dashboardTopicGrid(metrics.topics)+
- studentHomeworkSection("all")+
- '<div class="section-title"><div><h2>เมนูการเรียนรู้หลัก</h2><p>เลือกกิจกรรมที่ต้องการฝึกฝน</p></div></div>'+
- '<section class="quick-grid">'+
- '<button class="quick-card" data-view="lessons"><span class="quick-icon">📖</span><span><strong>เรียนบทเรียน</strong><small>Sentences & Role Play</small></span></button>'+
- '<button class="quick-card" data-view="review"><span class="quick-icon">🔄</span><span><strong>ทบทวนคำศัพท์</strong><small>คำศัพท์และความหมาย</small></span></button>'+
- '<button class="quick-card" data-view="speaking"><span class="quick-icon">🎙️</span><span><strong>ฝึกฟังและพูด</strong><small>เสียงอ่านและออกเสียง</small></span></button>'+
- '<button class="quick-card" data-view="games"><span class="quick-icon">🎮</span><span><strong>เล่นเกมภาษาจีน</strong><small>Flashcards & Practice</small></span></button>'+
- '<button class="quick-card" data-view="tests"><span class="quick-icon">▣</span><span><strong>แบบทดสอบ</strong><small>แบบฝึกหัดในแต่ละบท</small></span></button>'+
- '<button class="quick-card" data-view="progress"><span class="quick-icon">📊</span><span><strong>รายงานผลการเรียน</strong><small>My Progress</small></span></button>'+
- '</section>'+
- '<div class="section-title"><div><h2>บทเรียนที่เปิดให้เรียน</h2><p>เลือกบทเรียนเพื่อเข้าเรียนต่อได้ทันที</p></div><a href="lessons.html">ดูบทเรียนทั้งหมด →</a></div><section class="panel">'+lessonCards()+'</section>'+
- '<div class="section-title"><div><h2>▷ วิดีโอเรียนย้อนหลัง (YouTube)</h2><p>ทบทวนบทเรียนผ่านวิดีโอที่ผู้สอนจัดเตรียมไว้</p></div><button class="top-btn" data-view="replay">ดูทั้งหมด ('+replayVideos.filter(x=>{const lesson=replayLesson(x);return x.is_published!==false&&lesson?.status==="published";}).length+') →</button></div><section class="panel replay-panel">'+replayCards()+'</section>';
+ const metrics=homeDashboardMetrics(),staff=!!metrics.isClassSummary,overall=Math.max(0,Math.min(100,Number(metrics.overall)||0));
+ const displayName=profile?.display_name||user.user_metadata?.display_name||user.email?.split("@")[0]||"ผู้เรียน";
+ const publishedCount=homePublishedLessons().length;
+ const nav=[
+  {view:'home',icon:'⌂',label:'หน้าหลัก'},
+  {view:'lessons',icon:'▤',label:'บทเรียน'},
+  {view:'review',icon:'词',label:'คำศัพท์'},
+  {view:'speaking',icon:'♬',label:'ฝึกฟัง–พูด'},
+  {view:'tests',icon:'▣',label:'แบบทดสอบ'},
+  {view:'games',icon:'♧',label:'เกมการเรียนรู้'},
+  {view:'progress',icon:'▥',label:'รายงานผล'}
+ ];
+ if(staff)nav.splice(2,0,{view:'courseAdmin',icon:'✎',label:'จัดการบทเรียน'});
+ if(staff)nav.push({view:'zoom',icon:'◷',label:'เวลาเรียน Zoom'});
+ return '<div class="home-page">'+
+  '<nav class="home-nav" aria-label="เมนูหลัก">'+nav.map(item=>'<button type="button" class="'+(item.view==='home'?'active':'')+'" data-view="'+item.view+'"><span class="home-nav-icon">'+item.icon+'</span>'+item.label+'</button>').join("")+'</nav>'+
+  '<section class="home-hero"><div class="home-hero-decor"><span class="lantern-a">🏮</span><span class="blossom-a">🌸</span><span class="blossom-b">🌸</span></div><div class="home-hero-copy"><span class="home-hero-kicker">你好！ 欢迎回来 · '+escapeHTML(displayName)+'</span><h1>เรียนภาษาจีน<span>ให้สนุกและมั่นใจ</span></h1><p>เรียนรู้ทีละขั้น ฝึกใช้ได้จริงครบ 4 ทักษะ พร้อมเกมและกิจกรรมช่วยให้การเรียนภาษาจีนเป็นเรื่องสนุก</p><div class="home-hero-skills"><span>🎧 ฟัง</span><span>🎙️ พูด</span><span>📖 อ่าน</span><span>✍️ เขียน</span><span>🎮 ฝึกผ่านเกม</span></div><div class="home-hero-actions"><button type="button" class="home-hero-primary" data-view="lessons">▶ เริ่มเรียนบทเรียน</button><button type="button" class="home-hero-secondary" data-view="review">▤ ฝึกคำศัพท์</button></div></div><div class="home-hero-art"><img src="bird-chinese-ai-logo.webp" alt="มาสคอต BIRD CHINESE AI"></div><div class="home-course-badge"><small>หลักสูตรภาษาจีน</small><strong>20 บทเรียน</strong><small>เรียนตามลำดับอย่างมั่นใจ</small></div></section>'+
+  '<div class="home-grid">'+
+   '<section class="home-panel home-progress-panel"><div class="home-panel-head"><div class="home-panel-title"><span class="home-panel-icon">▥</span>'+ (staff?'ความก้าวหน้าของชั้นเรียน':'ความก้าวหน้าของฉัน')+'</div><button type="button" data-view="progress">ดูรายงาน →</button></div><div class="home-panel-body"><div class="home-progress-main"><div class="home-progress-ring" style="--home-progress:'+overall+'%"><div class="home-progress-ring-inner"><strong>'+overall+'%</strong><small>ความก้าวหน้า</small></div></div><div class="home-progress-details"><div class="home-progress-detail"><span>📖 บทเรียนที่เปิด</span><strong>'+publishedCount+' / 20</strong></div><div class="home-progress-detail"><span>✅ ยืนยันเรียนจบ</span><strong>'+Number(metrics.completedLessonCount||0)+' บท</strong></div><div class="home-progress-detail"><span>📝 กิจกรรมจริง</span><strong>'+Number(metrics.activityCount||0)+' ครั้ง</strong></div></div></div></div></section>'+
+   '<section class="home-panel home-course-panel"><div class="home-panel-head"><div class="home-panel-title"><span class="home-panel-icon">📕</span>หลักสูตรภาษาจีน 20 บทเรียน</div><button type="button" data-view="lessons">ดูทั้งหมด →</button></div><div class="home-panel-body"><div class="home-course-count">เลือกบทเรียนที่เปิดให้เรียน · บทที่ยังไม่ปลดล็อกจะแสดงสถานะตามระบบ</div>'+homeCoursePreview()+'</div></section>'+
+   '<section class="home-panel home-continue-panel"><div class="home-panel-head"><div class="home-panel-title"><span class="home-panel-icon">▶</span>'+(staff?'บทเรียนล่าสุดของชั้นเรียน':'เรียนต่อจากครั้งล่าสุด')+'</div></div><div class="home-panel-body">'+homeContinueCard(metrics)+'</div></section>'+
+   '<section class="home-panel home-tasks-panel"><div class="home-panel-head"><div class="home-panel-title"><span class="home-panel-icon">📋</span>'+(staff?'ติดตามการบ้าน':'กิจกรรมที่ต้องทำ')+'</div><button type="button" data-view="'+(staff?'zoom':'progress')+'">ดูทั้งหมด →</button></div><div class="home-panel-body">'+homeTasksCard(metrics)+'</div></section>'+
+   '<section class="home-panel home-skills-panel"><div class="home-panel-head"><div class="home-panel-title"><span class="home-panel-icon">🎯</span>ห้องฝึกทักษะภาษาจีน</div><small style="font-size:10px;color:#8b897c">ฝึกฝนให้เก่งขึ้น</small></div><div class="home-panel-body">'+homeSkillLinks()+'</div></section>'+
+   '<section class="home-panel home-summary-panel"><div class="home-panel-head"><div class="home-panel-title"><span class="home-panel-icon">🏆</span>'+(staff?'สถิติชั้นเรียนโดยย่อ':'สถิติการเรียนโดยย่อ')+'</div></div><div class="home-panel-body">'+homeSummaryCard(metrics)+'</div></section>'+
+   '<section class="home-panel home-notice-panel"><div class="home-panel-head"><div class="home-panel-title"><span class="home-panel-icon">🏮</span>เคล็ดลับการเรียนวันนี้</div></div><div class="home-panel-body"><div class="home-notice-copy"><span class="notice-icon">🌸</span><div><strong>每天进步一点点 · เก่งขึ้นวันละนิด</strong>ฝึกภาษาจีนสั้น ๆ ทุกวัน เริ่มจากฟังคำศัพท์ อ่านประโยค และลองพูดตาม จะช่วยให้จำและใช้ภาษาได้มั่นใจขึ้น</div></div></div></section>'+
+   '<section class="home-panel home-replay-panel"><div class="home-panel-head"><div class="home-panel-title"><span class="home-panel-icon">▷</span>วิดีโอเรียนย้อนหลัง</div><button type="button" data-view="replay">ดูทั้งหมด →</button></div><div class="home-panel-body">'+replayCards(2)+'</div></section>'+
+  '</div>'+
+ '</div>';
 }
 
 function pageHead(title,desc){return '<div class="page-head"><h1>'+title+'</h1><p>'+desc+'</p></div>';}
@@ -1975,6 +2136,7 @@ function render(view=currentView){
  currentView=renderers[view]?view:"home";
  root.innerHTML=renderers[currentView]();
  document.body.classList.toggle("report-view",currentView==="progress");
+  document.body.classList.toggle("home-redesign",currentView==="home");
  document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===currentView));
  root.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>render(b.dataset.view)));
  attachVideoButtons();
