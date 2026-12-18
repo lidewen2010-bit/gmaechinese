@@ -104,6 +104,7 @@
         window.BirdPinyinAudio.playPinyinFallback(pinyinFallback,button).then(ok=>{
           if(ok){
             setStatus("เล่นเสียงพยางค์จาก Audio-CMN (อุปกรณ์นี้ไม่มีเสียง TTS ภาษาจีน)");
+            if(typeof opts.onStart==="function"){try{opts.onStart();}catch{}}
             report("เล่นเสียงพยางค์ภาษาจีนจาก Audio-CMN","info");
           }else{
             const msg="ไม่พบเสียงจีนกลางในอุปกรณ์ กรุณาติดตั้งเสียง Chinese (Mandarin / Simplified) หรือตรวจสอบอินเทอร์เน็ต";
@@ -128,7 +129,7 @@
       utterance.rate=(typeof opts.rate==="number"&&opts.rate>=0.5&&opts.rate<=1.5)?opts.rate:0.92;
       utterance.pitch=1.0;
       utterance.volume=1.0;
-      utterance.onstart=()=>{markButton(button,true);setStatus("เสียงอ่าน: "+voice.name+" · "+voice.lang);};
+      utterance.onstart=()=>{markButton(button,true);setStatus("เสียงอ่าน: "+voice.name+" · "+voice.lang);if(typeof opts.onStart==="function"){try{opts.onStart();}catch{}}};
       utterance.onend=()=>markButton(button,false);
       utterance.onerror=()=>{markButton(button,false);showToast("เสียงอ่านขัดข้อง กรุณาลองกดอีกครั้ง");};
       window.speechSynthesis.speak(utterance);
