@@ -122,6 +122,17 @@ footer{text-align:center;color:#8a9992;font-size:10px;padding:22px}
 .review-summary{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 4px 10px;color:#75847d;font-size:11px}
 .review-summary b{color:#126f64;font-size:13px}
 .review-summary .known-count{color:#17865d}.review-summary .review-count{color:#c4525d}
+.review-progress-panel{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(250px,.9fr);gap:18px;align-items:center;margin:0 0 13px;padding:15px 18px;background:#fff;border:1px solid #dcebe5;border-radius:16px;box-shadow:var(--shadow)}
+.review-progress-head{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#49665c;font-size:12px;font-weight:850}
+.review-progress-head strong{font-size:20px;color:#0f8f83;white-space:nowrap}
+.review-progress-track{height:9px;margin:9px 0 7px;background:#e8f0eb;border-radius:99px;overflow:hidden}
+.review-progress-track span{display:block;height:100%;background:linear-gradient(90deg,#61b99d,#0f8f83);border-radius:99px;transition:width .2s ease}
+.review-progress-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#7a8982;font-size:10px}
+.review-progress-meta b{color:#276e60}
+.review-progress-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.review-progress-stats>div{background:#f7faf8;border:1px solid #e8f0eb;border-radius:11px;padding:9px 10px;min-width:0}
+.review-progress-stats small{display:block;color:#77867f;font-size:9px;font-weight:750}
+.review-progress-stats b{display:block;margin-top:3px;color:#315f53;font-size:12px}
 .review-word-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
 .review-word-card{min-width:0;min-height:270px;background:#fff;border:1px solid #d8eee5;border-radius:19px;padding:17px 18px 14px;box-shadow:var(--shadow);display:flex;flex-direction:column}
 .review-word-card.is-known{border-color:#a4dfc1;background:#fcfffd}
@@ -142,7 +153,7 @@ footer{text-align:center;color:#8a9992;font-size:10px;padding:22px}
 .review-message{text-align:center;min-height:20px;margin:12px 0 3px;color:#22836e;font-size:11px;font-weight:750}
 .review-footnote{text-align:center;font-size:10px;color:#9aa69f;margin:5px 0 15px}
 @media(max-width:1050px){.review-word-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:720px){.review-head-panel{align-items:stretch;flex-direction:column;padding:14px}.review-head-controls{align-items:stretch}.review-head-controls label{width:100%}.review-head-controls select{width:100%;min-width:0}.review-tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.review-filter,.review-random{white-space:nowrap}.review-summary{align-items:flex-start;flex-direction:column;gap:4px}.review-word-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.review-word-card{padding:12px;min-height:245px;border-radius:15px}.review-hanzi{font-size:30px}.review-card-actions button{font-size:10px;padding:9px 3px}}
+@media(max-width:720px){.review-head-panel{align-items:stretch;flex-direction:column;padding:14px}.review-head-controls{align-items:stretch}.review-head-controls label{width:100%}.review-head-controls select{width:100%;min-width:0}.review-tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.review-filter,.review-random{white-space:nowrap}.review-summary{align-items:flex-start;flex-direction:column;gap:4px}.review-progress-panel{grid-template-columns:1fr;gap:10px;padding:13px}.review-progress-stats{gap:6px}.review-progress-stats>div{padding:8px}.review-word-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.review-word-card{padding:12px;min-height:245px;border-radius:15px}.review-hanzi{font-size:30px}.review-card-actions button{font-size:10px;padding:9px 3px}}
 @media(max-width:390px){.review-word-grid{grid-template-columns:1fr}.review-word-card{min-height:225px}}
 
 /* Microphone speaking practice */
@@ -1011,6 +1022,10 @@ function reportAccountSummary(student){
  const speaking=rows.filter(x=>x.activity_type==="speaking"&&x.score!==null&&Number.isFinite(Number(x.score)));
  const known=vocabulary.filter(x=>x.status==="known").length;
  const reviewed=vocabulary.filter(x=>x.status==="known"||x.status==="review").length;
+ const vocabularyTotal=lessons.filter(x=>x&&x.status==="published").reduce((sum,lesson)=>{
+  const words=window.BirdCourseStore?.moduleData(lesson.id,"review")?.words;
+  return sum+(Array.isArray(words)?words.length:Number(PROGRESS_REVIEW_TOTALS[lesson.id]||0));
+ },0);
  const attendance=attendanceSummary(attendanceRecords.filter(x=>x.user_id===id));
  const homework=homeworkRowsForStudent(id).filter(x=>x.assignment&&x.assignment.is_published!==false);
  const submitted=homework.filter(x=>x.status==="submitted").length;
@@ -1020,7 +1035,7 @@ function reportAccountSummary(student){
   studied:studied.size,courseRows:courseRows.length,
   tests:tests.length,testAverage:progressAverage(tests,x=>x.percent),
   games:games.length,gameAverage:progressAverage(games,x=>x.percent),
-  vocab:reviewed,vocabKnown:known,vocabAccuracy:reviewed?Math.round(known/reviewed*100):null,
+  vocab:reviewed,vocabKnown:known,vocabTotal:vocabularyTotal,vocabAccuracy:reviewed&&vocabularyTotal?Math.min(100,Math.round(known/vocabularyTotal*100)):null,
   speaking:speaking.length,speakingAverage:progressAverage(speaking,x=>x.score),
   zoomSeconds:attendance.totalSeconds,zoomDays:attendance.attendedDays,zoomPassed:attendance.passedDays,
   homeworkTotal:homework.length,homeworkSubmitted:submitted,
@@ -1036,7 +1051,7 @@ function renderClassOverview(){
  const homeworkSubmitted=summaries.reduce((n,x)=>n+x.homeworkSubmitted,0);
  const unlinkedZoom=attendanceRecords.filter(x=>!x.user_id).length;
  const unlinkedHomework=homeworkItems.filter(x=>!x.user_id).length;
- const body=summaries.length?summaries.map(x=>'<tr><td><strong>'+escapeHTML(x.name)+'</strong><small class="student-id">'+escapeHTML(x.id)+'</small></td><td>'+x.studied+'/'+TOTAL_COURSE_LESSONS+'</td><td>'+(x.testAverage===null?"—":x.testAverage+"%")+' <small>('+x.tests+')</small></td><td>'+(x.gameAverage===null?"—":x.gameAverage+"%")+' <small>('+x.games+')</small></td><td>'+(x.vocabAccuracy===null?"—":x.vocabAccuracy+"%")+' <small>('+x.vocabKnown+'/'+x.vocab+')</small></td><td>'+(x.speakingAverage===null?"—":x.speakingAverage+"%")+' <small>('+x.speaking+')</small></td><td>'+durationThai(x.zoomSeconds)+' <small>('+x.zoomDays+' วัน)</small></td><td>'+x.homeworkSubmitted+'/'+x.homeworkTotal+'</td><td><button type="button" data-progress-student="'+escapeHTML(x.id)+'">ดูรายงาน</button></td></tr>').join(""):'<tr><td colspan="9">ยังไม่มีบัญชีนักเรียนในระบบสมาชิก</td></tr>';
+ const body=summaries.length?summaries.map(x=>'<tr><td><strong>'+escapeHTML(x.name)+'</strong><small class="student-id">'+escapeHTML(x.id)+'</small></td><td>'+x.studied+'/'+TOTAL_COURSE_LESSONS+'</td><td>'+(x.testAverage===null?"—":x.testAverage+"%")+' <small>('+x.tests+')</small></td><td>'+(x.gameAverage===null?"—":x.gameAverage+"%")+' <small>('+x.games+')</small></td><td>'+(x.vocabAccuracy===null?"—":x.vocabAccuracy+"%")+' <small>('+x.vocabKnown+'/'+x.vocabTotal+' คำ)</small></td><td>'+(x.speakingAverage===null?"—":x.speakingAverage+"%")+' <small>('+x.speaking+')</small></td><td>'+durationThai(x.zoomSeconds)+' <small>('+x.zoomDays+' วัน)</small></td><td>'+x.homeworkSubmitted+'/'+x.homeworkTotal+'</td><td><button type="button" data-progress-student="'+escapeHTML(x.id)+'">ดูรายงาน</button></td></tr>').join(""):'<tr><td colspan="9">ยังไม่มีบัญชีนักเรียนในระบบสมาชิก</td></tr>';
  const warning=(unlinkedZoom||unlinkedHomework)?'<div class="learning-link-warning">ยังมีรายการที่ไม่ผูกกับรหัสบัญชี: Zoom '+unlinkedZoom+' รายการ · การบ้าน '+unlinkedHomework+' รายการ รายการเหล่านี้จะไม่นำไปคิดในรายงานรายบุคคลจนกว่าจะจับคู่ด้วยอีเมลหรือครูยืนยันตัวตนในเมนูจัดการเวลาเรียน <a href="#" data-view="zoom">เปิดจัดการเวลาเรียน</a></div>':"";
  return '<section class="learning-report-panel learning-class-overview"><div class="learning-class-head"><div><h2>ภาพรวมผลการเรียนทั้งชั้น</h2><p>สรุปรวมจากบัญชีผู้เรียนจริง · เลือก “ดูรายงาน” เพื่อเปิดข้อมูลรายบุคคล</p></div><span class="learning-report-eyebrow">'+summaries.length+' บัญชีผู้เรียน</span></div><div class="learning-class-stats"><article class="learning-class-stat"><small>บัญชีนักเรียน</small><strong>'+summaries.length+'</strong></article><article class="learning-class-stat"><small>มีประวัติกิจกรรม</small><strong>'+active+'</strong></article><article class="learning-class-stat"><small>คะแนนทดสอบเฉลี่ยของชั้น</small><strong>'+(testRows.length?progressAverage(testRows,x=>x.testAverage)+"%":"—")+'</strong></article><article class="learning-class-stat"><small>เวลา Zoom รวม</small><strong>'+durationThai(zoomTotal)+'</strong></article></div><div class="learning-report-table-wrap"><table class="learning-report-table"><thead><tr><th>นักเรียน / รหัสบัญชี</th><th>บทเรียน</th><th>แบบทดสอบ</th><th>เกม</th><th>คำศัพท์</th><th>พูด</th><th>Zoom</th><th>การบ้าน</th><th>รายงาน</th></tr></thead><tbody>'+body+'</tbody></table></div><p class="learning-chart-note">การบ้านส่งแล้ว '+homeworkSubmitted+'/'+homeworkTotal+' รายการ · แสดงเฉพาะบัญชี role=student ที่มีใน Supabase Auth · </p>'+warning+'</section>';
 }
@@ -1048,11 +1063,15 @@ function reportSourceCards(chapterData,learnerId,attendance,homeworkRows,selecte
  const listeningGames=games.filter(x=>x&&x.game_type==="listening"&&Number(x.max_score)>0&&x.score!==null&&x.score!==undefined&&Number.isFinite(Number(x.score))).map(x=>Number(x.score)/Number(x.max_score)*100);
  const listeningAverage=progressAverage([...listeningTests.map(x=>x.percent),...listeningGames],x=>x);
  const known=vocabulary.filter(x=>x.status==="known").length,reviewed=vocabulary.filter(x=>x.status==="known"||x.status==="review").length;
+ const needsReview=vocabulary.filter(x=>x.status==="review").length;
+ const totalWords=chapterData.reduce((sum,x)=>sum+Math.max(0,Number(x.reviewTotal)||0),0);
+ const unassessedWords=Math.max(0,totalWords-reviewed);
+ const vocabularyPercent=totalWords>0&&reviewed>0?Math.min(100,Math.round(known/totalWords*100)):null;
  const homework=homeworkRows.filter(x=>x.assignment&&x.assignment.is_published!==false),submitted=homework.filter(x=>x.status==="submitted").length;
  const cards=[
   ["📘","บทเรียน",studied+"/"+(selected==="all"?TOTAL_COURSE_LESSONS:1)+" บท", "มีประวัติกิจกรรมหรือคะแนนบทเรียน "+studied+" บท"],
   ["📝","แบบทดสอบ",tests.length+" ครั้ง", "คะแนนเฉลี่ย "+(avgTest===null?"—":avgTest+"%")+" · นับจากผลสอบที่บันทึก"],
-  ["🎮","เกมและทบทวน",games.length+" เกม · "+reviewed+" คำ","เกมเฉลี่ย "+(avgGame===null?"—":avgGame+"%")+" · จำได้ "+known+"/"+reviewed+" คำ"+(reviewed?" ("+Math.round(known/reviewed*100)+"%)":"")],
+  ["🎮","เกมและทบทวน",games.length+" เกม · คำศัพท์ "+(vocabularyPercent===null?"—":vocabularyPercent+"%"),"เกมเฉลี่ย "+(avgGame===null?"—":avgGame+"%")+" · จำได้ "+known+"/"+totalWords+" คำ · ต้องทบทวน "+needsReview+" · ยังไม่ประเมิน "+unassessedWords],
   ["🎧","ฝึกฟังและพูด","ฟัง "+(listeningTests.length+listeningGames.length)+" · พูด "+speaking.length,"คะแนนฟังเฉลี่ย "+(listeningAverage===null?"—":listeningAverage+"%")+" · คะแนนพูดเฉลี่ย "+(avgSpeech===null?"—":avgSpeech+"/100")],
   ["🕒","Zoom และการบ้าน",durationThai(attendance.totalSeconds),"เข้าเรียน "+attendance.attendedDays+" วัน · ผ่าน "+attendance.passedDays+" วัน · ส่งการบ้าน "+submitted+"/"+homework.length]
  ];
