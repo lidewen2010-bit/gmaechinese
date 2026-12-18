@@ -1208,7 +1208,7 @@ function reportAccountSummary(student){
   games:games.length,gameAverage:progressAverage(games,x=>x.percent),
   vocab:reviewed,vocabKnown:known,vocabTotal:vocabularyTotal,vocabAccuracy:reviewed&&vocabularyTotal?Math.min(100,Math.round(known/vocabularyTotal*100)):null,
   listening:listening.length,listeningUnique:listenedKeys.size,listeningTotal:phraseTotal,listeningPercent:phraseTotal?Math.min(100,Math.round(listenedKeys.size/phraseTotal*100)):0,listeningAverage:listeningAccuracy,
-  speaking:speaking.length,speakingUnique:spokenKeys.size,speakingTotal:phraseTotal,speakingPercent:phraseTotal?Math.min(100,Math.round(spokenKeys.size/phraseTotal*100)):0,speakingAverage:progressAverage(speaking,x=>x.score),
+  speaking:speaking.length,speakingUnique:spokenKeys.size,speakingTotal:phraseTotal,speakingCoverage:phraseTotal?Math.min(100,Math.round(spokenKeys.size/phraseTotal*100)):0,speakingAverage:progressAverage(speaking,x=>x.score),speakingPercent:speaking.length?Math.round(progressAverage(speaking,x=>x.score)):0,
   zoomSeconds:attendance.totalSeconds,zoomDays:attendance.attendedDays,zoomPassed:attendance.passedDays,
   homeworkTotal:homework.length,homeworkSubmitted:submitted,
   lastActivity:progressLatestRow(rows,"occurred_at")?.occurred_at||progressLatestRow(courseRows,"completed_at")?.completed_at||null
