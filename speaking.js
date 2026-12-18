@@ -24,6 +24,8 @@ const LESSONS={
 let root=null,userId="",lessonId="lesson-01",phraseIndex=0,remoteHistory=null,availableLessons=[];
 let stream=null,recorder=null,chunks=[],recognition=null;
 let remoteListeningHistory=null,remoteListeningGames=[],remoteListeningTests=[],historyLoadToken=0;
+let listeningQuiz=null;
+let speakingTest={active:false,done:false,awaitingNext:false,lessonId:"",scores:[],resultScore:null,saved:false};
 let isRecording=false,starting=false,processing=false,finalizing=false,recognitionDone=true,recorderDone=true,recognitionError="";
 let recognizedText="",audioUrl="",audioBlob=null,lastScore=null;
 let currentAttemptId=0;
@@ -474,7 +476,7 @@ function render(){
  '<div class="speaking-assessment-intro"><h2>แบบทดสอบแยกตามทักษะ</h2><p>คะแนนการฟังและคะแนนการพูดจะบันทึกแยกกันในรายงานผลการเรียน</p></div>'+renderListeningQuiz()+renderSpeakingTestPanel()+'<section class="speaking-phrase-panel"><div class="speaking-phrase-label">เลือกประโยคที่ต้องการฝึก</div><div class="speaking-phrase-tabs">'+lesson().phrases.map((x,i)=>'<button type="button" class="speaking-phrase-tab '+(i===phraseIndex?'active':'')+'" data-phrase-index="'+i+'" '+(starting||isRecording||processing||speakingTest.active?'disabled':'')+'">'+esc(x.h)+'</button>').join("")+'</div></section>'+
  '<section class="speaking-practice-card"><div class="speaking-target-label">'+(speakingTest.active?'แบบทดสอบการพูด · ข้อ '+(phraseIndex+1)+' / '+lesson().phrases.length:esc(current.n)+' · ฝึกพูดรายประโยค')+'</div><div class="speaking-target-hanzi" lang="zh">'+esc(current.h)+'</div><div class="speaking-target-pinyin">'+esc(current.p)+'</div><div class="speaking-target-meaning">'+esc(current.m)+'</div>'+
  '<div class="speaking-action-row"><button class="speaking-example-button" type="button" data-speaking-action="example">🔊 ฟังเสียงตัวอย่าง</button>'+
- (starting?'<button class="speaking-record-button" type="button" disabled>กำลังขอสิทธิ์ไมโครโฟน…</button>':isRecording?'<button class="speaking-stop-button" type="button" data-speaking-action="stop">■ หยุดบันทึก</button>':'<button class="speaking-record-button" type="button" data-speaking-action="record" '+(processing?'disabled':'')+'>'+(processing?'กำลังประเมินเสียง…':'🎙️ อนุญาตไมค์ / บันทึกเสียง')+'</button>')+'</div>'+
+ (starting?'<button class="speaking-record-button" type="button" disabled>กำลังขอสิทธิ์ไมโครโฟน…</button>':isRecording?'<button class="speaking-stop-button" type="button" data-speaking-action="stop">■ หยุดบันทึก</button>':'<button class="speaking-record-button" type="button" data-speaking-action="record" '+(processing||(speakingTest.active&&speakingTest.awaitingNext)?'disabled':'')+'>'+(processing?'กำลังประเมินเสียง…':'🎙️ อนุญาตไมค์ / บันทึกเสียง')+'</button>')+'</div>'+
  '<div class="speaking-status" data-speaking-status role="status" aria-live="polite">กด “อนุญาตไมค์ / บันทึกเสียง” แล้วพูดตามประโยคตัวอย่าง</div>'+
  '<div class="speaking-live-transcript"><small>ข้อความที่ระบบกำลังฟัง</small><div data-live-transcript>'+(recognizedText?esc(recognizedText):'รอเริ่มบันทึกเสียง')+'</div></div>'+
  selectedText+
