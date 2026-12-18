@@ -1220,8 +1220,8 @@ function reportAccountSummary(student){
   tests:tests.length,testAverage:progressAverage(tests,x=>x.percent),
   games:games.length,gameAverage:progressAverage(games,x=>x.percent),
   vocab:reviewed,vocabKnown:known,vocabTotal:vocabularyTotal,vocabAccuracy:reviewed&&vocabularyTotal?Math.min(100,Math.round(known/vocabularyTotal*100)):null,
-  listening:listening.length,listeningUnique:listenedKeys.size,listeningTotal:phraseTotal,listeningPercent:phraseTotal?Math.min(100,Math.round(listenedKeys.size/phraseTotal*100)):0,listeningAverage:listeningAccuracy,
-  speaking:speaking.length,speakingUnique:spokenKeys.size,speakingTotal:phraseTotal,speakingCoverage:phraseTotal?Math.min(100,Math.round(spokenKeys.size/phraseTotal*100)):0,speakingAverage:progressAverage(speaking,x=>x.score),speakingPercent:speaking.length?Math.round(progressAverage(speaking,x=>x.score)):0,
+  listening:listening.length,listeningUnique:listenedKeys.size,listeningTotal:phraseTotal,listeningCoverage:phraseTotal?Math.min(100,Math.round(listenedKeys.size/phraseTotal*100)):0,listeningAverage:listeningAccuracy,listeningPercent:listeningAccuracy===null?0:Math.round(listeningAccuracy),
+  speaking:speaking.length,speakingTests:speakingTests.length,speakingUnique:spokenKeys.size,speakingTotal:phraseTotal,speakingCoverage:phraseTotal?Math.min(100,Math.round(spokenKeys.size/phraseTotal*100)):0,speakingAverage:speakingTests.length?progressAverage(speakingTests,x=>x.percent):progressAverage(speaking,x=>x.score),speakingPercent:(speakingTests.length?progressAverage(speakingTests,x=>x.percent):progressAverage(speaking,x=>x.score))===null?0:Math.round(speakingTests.length?progressAverage(speakingTests,x=>x.percent):progressAverage(speaking,x=>x.score)),
   zoomSeconds:attendance.totalSeconds,zoomDays:attendance.attendedDays,zoomPassed:attendance.passedDays,
   homeworkTotal:homework.length,homeworkSubmitted:submitted,
   lastActivity:progressLatestRow(rows,"occurred_at")?.occurred_at||progressLatestRow(courseRows,"completed_at")?.completed_at||null
