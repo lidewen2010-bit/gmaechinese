@@ -84,6 +84,11 @@ function textarea(label,id,value,placeholder,help){
 function editorHtml(){
  const row=current();if(!row)return '<div class="ca-empty">ไม่พบรายการบทเรียน</div>';
  const L=getLearning(row),assessment=row.content?.assessment||{},game=row.content?.game||{};
+ const publicationActions=profile?.role==="admin"
+  ?(current()?.status==="published"
+    ?'<button type="button" class="ca-button ca-unpublish" data-ca-unpublish>ปิดการเผยแพร่</button>'
+    :'<button type="button" class="ca-button ca-publish" data-ca-publish>เผยแพร่บทเรียน</button>')
+  :"";
  return '<div class="ca-editor-head"><div><span class="ca-eyebrow">LESSON '+String(row.lesson_number).padStart(2,"0")+'</span><h2>แก้ไขเนื้อหาบทเรียน</h2><p>แก้ไขและบันทึกลงฐานข้อมูลกลาง บทเรียนที่ยังเป็นฉบับร่างจะไม่แสดงให้นักเรียนเห็น</p></div><span class="ca-status ca-large '+esc(row.status)+'">'+(row.status==="published"?"เผยแพร่แล้ว":row.status==="archived"?"เก็บถาวร":"ฉบับร่าง")+'</span></div>'+
  '<div class="ca-form-grid">'+
   '<label class="ca-field"><span>ชื่อบทเรียนภาษาจีน *</span><input id="caTitleZh" value="'+esc(row.title_zh)+'" placeholder="例如：你好"></label>'+
@@ -116,7 +121,7 @@ function editorHtml(){
  '<details class="ca-section"><summary>3. เกมเติมคำ</summary><div class="ca-section-body">'+
  textarea("โจทย์เกมเติมคำ (หนึ่งข้อ ต่อหนึ่งบรรทัด)","caFill",displayFill(game.fill),"你 ____！ | 好 | 好 | 早 | 谢 | เป็นคำทักทาย","รูปแบบ: ประโยค | คำตอบ | ตัวเลือก1 | ตัวเลือก2 | ตัวเลือก3 | คำใบ้")+
  '</div></details>'+
- '<div class="ca-editor-actions"><a class="ca-button ca-secondary" href="lesson.html?lesson='+encodeURIComponent(row.id)+'&preview=1" target="_blank" rel="noopener">ดูตัวอย่างบทเรียน ↗</a><button type="button" class="ca-button ca-secondary" data-ca-draft>บันทึกเป็นฉบับร่าง</button><button type="button" class="ca-button ca-primary" data-ca-save>บันทึกการแก้ไข</button><button type="button" class="ca-button ca-publish" data-ca-publish>บันทึกและเผยแพร่</button></div>'+
+  '<div class="ca-editor-actions"><a class="ca-button ca-secondary" href="lesson.html?lesson='+encodeURIComponent(row.id)+'&preview=1" target="_blank" rel="noopener">ดูตัวอย่างบทเรียน ↗</a>'+publicationActions+'<button type="button" class="ca-button ca-primary" data-ca-save>บันทึกการแก้ไข</button></div>'+
  '<div class="ca-feedback" data-ca-feedback role="status" aria-live="polite"></div>';
 }
 function render(){
@@ -133,8 +138,8 @@ function bindLessonList(){
 function bind(){
  bindLessonList();
  root.querySelector("[data-ca-save]")?.addEventListener("click",()=>save("keep"));
- root.querySelector("[data-ca-draft]")?.addEventListener("click",()=>save("draft"));
- root.querySelector("[data-ca-publish]")?.addEventListener("click",()=>save("published"));
+  root.querySelector("[data-ca-unpublish]")?.addEventListener("click",()=>save("unpublish"));
+  root.querySelector("[data-ca-publish]")?.addEventListener("click",()=>save("published"));
 }
 function renderListOnly(position){
  const input=root.querySelector("#caSearch");const start=input?.selectionStart??position;
@@ -201,6 +206,10 @@ function validateToPublish(payload){
 }
 async function save(action){
  if(busy)return;
+ if(["published","unpublish"].includes(action)&&profile?.role!=="admin"){
+  feedback("เฉพาะ Admin เท่านั้นที่เปลี่ยนสถานะเผยแพร่บทเรียนได้","error");
+  return;
+ }
  const row=current();if(!row)return;
  busy=true;
  const buttons=root.querySelectorAll(".ca-button");buttons.forEach(x=>x.disabled=true);
@@ -220,7 +229,7 @@ async function save(action){
    lesson_date:val("#caDate")||null,
    video_id:val("#caVideo").trim()||null,
    content,
-   status:action==="draft"?"draft":action==="published"?"published":row.status,
+    status:action==="draft"||action==="unpublish"?"draft":action==="published"?"published":row.status,
    updated_by:user.id
   };
   if(action==="published"){
@@ -231,7 +240,7 @@ async function save(action){
   if(error)throw error;
   const i=rows.findIndex(x=>x.id===data.id);if(i>=0)rows[i]=data;else rows.push(data);
   rows.sort((a,b)=>Number(a.lesson_number)-Number(b.lesson_number));
-  feedback(action==="published"?"เผยแพร่บทเรียนสำเร็จ นักเรียนสามารถเข้าเรียนได้แล้ว":action==="draft"?"บันทึกเป็นฉบับร่างแล้ว":"บันทึกการแก้ไขแล้ว", "success");
+  feedback(action==="published"?"เผยแพร่บทเรียนสำเร็จ นักเรียนสามารถเข้าเรียนได้แล้ว":action==="unpublish"?"ปิดการเผยแพร่แล้ว นักเรียนจะไม่เห็นบทเรียนนี้":"บันทึกการแก้ไขแล้ว", "success");
   if(window.BirdCourseStore)await window.BirdCourseStore.reload();
   if(typeof onSaved==="function")await onSaved();
   render();
