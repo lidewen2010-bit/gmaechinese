@@ -1724,12 +1724,15 @@ function progressRecommendations(chapterData){
    );
   }
 
+  const speakingTestCount=(data.testRows||[]).filter(row=>row.category==="speaking").length;
+  const speakingResultCount=speakingTestCount||data.speechCount||0;
   if(data.speakingProgressPercent<100){
+   const speakingSource=speakingTestCount?"แบบทดสอบพูด":"Speech Recognition";
    addTask(
     data.speakingProgressPercent,
     "ฝึกพูด 口语",
-    data.speechCount
-     ?"คะแนน Speech Recognition เฉลี่ย "+data.speakingProgressPercent+"% จาก "+data.speechCount+" ครั้ง · ฝึกพูดซ้ำเพื่อเพิ่มความแม่นยำให้ใกล้ 100%"
+    speakingResultCount
+     ?"คะแนน "+speakingSource+" เฉลี่ย "+data.speakingProgressPercent+"% จาก "+speakingResultCount+" ครั้ง · ฝึกซ้ำเพื่อเพิ่มความแม่นยำให้ใกล้ 100%"
      :"ยังไม่มีคะแนนฝึกพูดในบทนี้ · ฝึกอ่านออกเสียงและบันทึกผลครั้งแรก · เป้าหมาย 100%",
     "speaking",
     "ไปฝึกพูด"
@@ -1854,7 +1857,7 @@ function renderProgress(){
   '<section class="learning-report-overview"><div class="learning-report-section-head"><div><h2>ความก้าวหน้าการเรียน</h2><p>ภาพรวมจากข้อมูลที่บันทึกจริง · '+(selected==="all"?"หลักสูตรภาษาจีน":"บทเรียนที่เลือก")+'</p></div></div><div class="learning-metric-grid">'+metricHtml+'</div></section>'+
   '<section class="learning-stat-grid">'+statsHtml+'</section>'+studentHomeworkSection(selected,learnerId)+
    '<div class="learning-report-grid learning-report-grid-single">'+
-   '<section class="learning-report-panel learning-advice-panel"><div class="learning-panel-title"><div><h2>💡 คำแนะนำการเรียนรู้</h2><p>แสดงเฉพาะกิจกรรมที่ยังไม่สมบูรณ์ของแต่ละบท เพื่อเพิ่มความก้าวหน้ารายบทให้ถึง 100%</p></div></div><div class="learning-recommendations">'+(recommendations.length?recommendations.map(group=>'<article class="learning-recommendation learning-recommendation-group"><div class="learning-recommendation-head"><div><b>'+escapeHTML(group.title)+'</b><small>'+escapeHTML(group.detail)+'</small></div></div><div class="learning-recommendation-task-list">'+group.tasks.map(task=>'<div class="learning-recommendation-task"><div><b>'+escapeHTML(task.title)+'</b><small>'+escapeHTML(task.detail)+'</small></div><button type="button" data-progress-open="'+escapeHTML(task.view)+'" data-lesson-id="'+escapeHTML(task.lessonId)+'">'+escapeHTML(task.button)+'</button></div>').join("")+'</div></article>').join(""):'<div class="learning-no-recommendation">กิจกรรมหลักของบทเรียนที่เลือกครบ 100% แล้ว ไม่มีงานค้างที่ต้องแนะนำ</div>')+'</div></section></div>'+
+   '<section class="learning-report-panel learning-advice-panel"><div class="learning-panel-title"><div><h2>💡 คำแนะนำการเรียนรู้</h2><p>แสดงเฉพาะกิจกรรมที่ยังไม่สมบูรณ์ของแต่ละบท เพื่อเพิ่มความก้าวหน้ารายบทให้ถึง 100%</p></div></div><div class="learning-recommendations">'+(recommendations.length?recommendations.map(group=>'<article class="learning-recommendation learning-recommendation-group"><div class="learning-recommendation-head"><div><b>'+escapeHTML(group.title)+'</b><small>'+escapeHTML(group.detail)+'</small></div></div><div class="learning-recommendation-task-list">'+group.tasks.map(task=>'<div class="learning-recommendation-task"><div><b>'+escapeHTML(task.title)+'</b><small>'+escapeHTML(task.detail)+'</small></div><button type="button" data-progress-open="'+escapeHTML(task.view)+'" data-lesson-id="'+escapeHTML(task.lessonId)+'">'+escapeHTML(task.button)+'</button></div>').join("")+'</div></article>').join(""):'<div class="learning-no-recommendation">ไม่พบกิจกรรมที่ยังไม่สมบูรณ์จากข้อมูลล่าสุดของบทเรียนที่เลือก</div>')+'</div></section></div>'+
    '<div class="learning-report-bottom-grid learning-report-bottom-grid-single">'+
   '<section class="learning-chapters-section learning-report-panel"><div class="section-title"><div><h2>ความก้าวหน้าแยกตามบทเรียน</h2><p>ดูผลคะแนน คำศัพท์ แบบทดสอบ เกม และฝึกพูด พร้อมเข้าสู่กิจกรรมในแต่ละบท</p></div></div><div class="learning-chapter-grid">'+chapterHtml+'</div></section>'+
   '</div><p class="learning-data-note">ผลแบบทดสอบ เกม ฝึกพูด และสถานะทบทวนคำศัพท์บันทึกในฐานข้อมูลกลางของ Supabase ผูกกับบัญชีผู้เรียนและบทเรียน ครูสามารถเลือกดูรายบุคคลได้ · เวลาเรียนคำนวณจากรายงาน Zoom ที่ครูนำเข้า เริ่มนับหลัง 19:00 น. และนับเป็นวันที่ผ่านเมื่อเวลาเรียนตั้งแต่ 30 นาทีขึ้นไป</p>'+
