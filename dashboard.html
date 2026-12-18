@@ -932,14 +932,12 @@ function calculateLearnerDashboardMetrics(learnerId,publishedLessons,publishedNo
  const vocabularyNeeds=chapterData.reduce((sum,x)=>sum+Math.max(0,Number(x.reviewNeeds)||0),0);
  const vocabularyPercent=vocabularyTotal?Math.min(100,Math.round(vocabularyKnown/vocabularyTotal*100)):null;
 
- const gameLessons=publishedLessons.filter(x=>!!window.BirdCourseStore?.moduleData(x.id,"game"));
- const gameExpected=gameLessons.length*DASHBOARD_GAME_MODES.length;
  const allGameRows=learnerActivities.filter(x=>x.activity_type==="game");
- const latestGameRows=latestActivityRows(allGameRows,row=>row.lesson_id+"|"+(row.category||row.details?.game_type||"game"));
- const playedGameKeys=new Set(latestGameRows.map(row=>row.lesson_id+"|"+(row.category||row.details?.game_type||"")).filter(key=>DASHBOARD_GAME_MODES.some(mode=>key.endsWith("|"+mode))));
- const gameCompleted=Math.min(gameExpected,playedGameKeys.size);
- const gamePercent=gameExpected?Math.round(gameCompleted/gameExpected*100):null;
- const gameAverageScore=averageNumber(latestGameRows.map(activityPercent).filter(x=>x!==null));
+ const gameSummary=gamePerformanceSummary(allGameRows,publishedLessons.map(x=>x.id));
+ const gameExpected=gameSummary.expected;
+ const gameCompleted=gameSummary.played;
+ const gamePercent=gameSummary.percent;
+ const gameAverageScore=gameSummary.percent;
 
  const phraseTotal=publishedLessons.reduce((sum,lesson)=>{
   const module=window.BirdCourseStore?.moduleData(lesson.id,"speaking");
@@ -998,7 +996,7 @@ function calculateLearnerDashboardMetrics(learnerId,publishedLessons,publishedNo
  const topics=[
   {key:"lessons",label:"บทเรียน",icon:"📘",percent:lessonPercent,note:"ยืนยันเรียนแล้ว "+completedLessonCount+" / "+publishedLessons.length+" บท",view:"lessons"},
   {key:"vocabulary",label:"ทบทวนคำศัพท์",icon:"🔤",percent:vocabularyPercent,note:"จำได้ "+vocabularyKnown+" / "+vocabularyTotal+" คำ · ต้องทบทวน "+vocabularyNeeds+" คำ",view:"review"},
-  {key:"games",label:"เกมการเรียนรู้",icon:"🎮",percent:gamePercent,note:"เล่นแล้ว "+gameCompleted+" / "+gameExpected+" โหมด · คะแนนเฉลี่ย "+(gameAverageScore===null?"—":Math.round(gameAverageScore)+"%"),view:"games"},
+  {key:"games",label:"เกมการเรียนรู้",icon:"🎮",percent:gamePercent,note:"คะแนนรวม 5 เกม · ทำแล้ว "+gameCompleted+" / "+gameExpected+" โหมด · แต่ละเกมน้ำหนัก 20%",view:"games"},
   {key:"listening",label:"แบบทดสอบการฟัง",icon:"🎧",percent:listeningPercent,note:"คะแนนแบบทดสอบฟังเฉลี่ย "+(listeningQuizAverage===null?"—":Math.round(listeningQuizAverage)+"%")+" · ความครอบคลุม "+(listeningCoverage===null?"—":listeningCoverage+"%")+" ("+listenedPhrases.size+" / "+phraseTotal+" ประโยค)",view:"speaking"},
   {key:"speaking",label:"แบบทดสอบการพูด",icon:"🎙️",percent:speakingPercent,note:"คะแนนเฉลี่ยแบบทดสอบพูด "+(speakingTestRows.length?"จาก "+speakingTestRows.length+" ครั้ง":"ยังไม่มีผลสอบ")+" · ความครอบคลุม "+(speakingCoverage===null?"—":speakingCoverage+"%")+" ("+spokenPhrases.size+" / "+phraseTotal+" ประโยค)",view:"speaking"},
   {key:"tests",label:"แบบทดสอบ",icon:"📝",percent:assessmentPercent,note:"ทำแล้ว "+assessmentCompleted+" / "+assessmentExpected+" หมวด · คะแนนเฉลี่ย "+(assessmentAverageScore===null?"—":Math.round(assessmentAverageScore)+"%"),view:"tests"},
