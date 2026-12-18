@@ -13,6 +13,31 @@ button,a,input{font:inherit}a{color:inherit;text-decoration:none}button{cursor:p
 .top-inner{width:min(1440px,96%);min-height:66px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:14px}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}.brand-mark{width:39px;height:39px;border-radius:13px;background:#dff3ec;color:var(--teal-dark);display:grid;place-items:center;font-size:21px}.brand-name{font-weight:900;font-size:17px;letter-spacing:.1px;white-space:nowrap}.brand-sub{font-size:10px;color:var(--muted);font-weight:550}
 .top-actions{display:flex;align-items:center;gap:8px}.top-btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 11px;color:#52635d;font-size:12px;font-weight:750}.user-chip{display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid #d8eee5;background:#f3fbf7;border-radius:12px;min-width:115px}.avatar{width:29px;height:29px;border-radius:50%;background:#dff3ec;display:grid;place-items:center}.user-chip strong{display:block;font-size:12px}.user-chip small{display:block;font-size:10px;color:var(--muted)}
+.profile-editor-panel{display:grid;gap:20px;padding:22px}
+.profile-editor-intro{display:flex;align-items:center;gap:14px;padding:15px 16px;background:#f2f8f2;border:1px solid #dfebdf;border-radius:16px}
+.profile-avatar-preview{width:64px;height:64px;flex:0 0 64px;display:grid;place-items:center;border-radius:18px;background:#dff1e5;font-size:38px;box-shadow:inset 0 0 0 1px #d1e6d7}
+.profile-editor-intro h2{margin:0 0 3px;font-size:18px;color:#254b39}
+.profile-editor-intro p{margin:0;color:#718277;font-size:12px;line-height:1.55}
+.profile-edit-field{display:grid;gap:7px;max-width:560px;color:#50695b;font-weight:800;font-size:13px}
+.profile-edit-field input{width:100%;padding:12px 14px;border:1px solid #d9e6dc;border-radius:12px;background:#fffefa;color:#263f32;font:inherit;font-weight:600;outline:none}
+.profile-edit-field input:focus{border-color:#73a98b;box-shadow:0 0 0 3px #e4f1e7}
+.profile-avatar-picker{display:grid;gap:11px}
+.profile-avatar-picker-head b{font-size:14px;color:#365847}
+.profile-avatar-picker-head p{margin:3px 0 0;color:#859389;font-size:11px}
+.profile-avatar-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.profile-avatar-option{display:grid;justify-items:center;gap:6px;min-height:92px;padding:10px 6px;border:1px solid #e2eae2;border-radius:14px;background:#fff;transition:transform .15s,border-color .15s,background .15s}
+.profile-avatar-option:hover{transform:translateY(-2px);border-color:#9cc4a8}
+.profile-avatar-option.selected{background:#eef7ef;border:2px solid #32815f;box-shadow:0 3px 12px #28745d16}
+.profile-avatar-option span{font-size:31px;line-height:1.2}
+.profile-avatar-option small{font-size:11px;color:#5f7467;font-weight:750}
+.profile-save-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.profile-save-button{border:0;border-radius:12px;padding:11px 20px;background:#28745d;color:white;font-weight:850;font-size:13px;min-width:180px}
+.profile-save-button:disabled{opacity:.6;cursor:wait}
+.profile-save-status{font-size:12px;color:#28745d}
+.profile-detail-list{border-top:1px solid #e8ece7;padding-top:8px}
+.profile-detail-list .profile-list{min-height:54px}
+@media(max-width:900px){.profile-avatar-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:520px){.profile-editor-panel{padding:15px}.profile-editor-intro{align-items:flex-start;padding:12px}.profile-avatar-preview{width:54px;height:54px;flex-basis:54px;font-size:32px}.profile-avatar-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.profile-save-button{width:100%}}
 .logout{border:1px solid #f4d8d6;background:#fff5f4;color:#c65d58;border-radius:10px;padding:8px 11px;font-size:12px;font-weight:800}
 .shell{width:min(1440px,96%);margin:16px auto 35px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;align-items:start}
 .sidebar{position:sticky;top:82px;background:#fff;border:1px solid var(--line);border-radius:17px;padding:9px;box-shadow:var(--shadow)}
@@ -902,6 +927,12 @@ const toastEl=document.getElementById("toast");
 let lessons=[],courseLessonRows=[],allProfiles=[],replayVideos=[];
 
 const TOTAL_COURSE_LESSONS=20;
+const PROFILE_AVATARS=[
+ {key:"panda",label:"แพนด้า",emoji:"🐼"},{key:"rabbit",label:"กระต่าย",emoji:"🐰"},{key:"fox",label:"จิ้งจอก",emoji:"🦊"},{key:"cat",label:"แมว",emoji:"🐱"},
+ {key:"bear",label:"หมี",emoji:"🐻"},{key:"tiger",label:"เสือ",emoji:"🐯"},{key:"frog",label:"กบ",emoji:"🐸"},{key:"monkey",label:"ลิง",emoji:"🐵"},
+ {key:"koala",label:"โคอาลา",emoji:"🐨"},{key:"lion",label:"สิงโต",emoji:"🦁"},{key:"penguin",label:"เพนกวิน",emoji:"🐧"},{key:"unicorn",label:"ยูนิคอร์น",emoji:"🦄"}
+];
+const profileAvatar=(key)=>PROFILE_AVATARS.find(x=>x.key===key)||PROFILE_AVATARS[0];
 const dashboardParams=new URLSearchParams(location.search);
 let requestedLessonId=dashboardParams.get("lesson")||"";
 let supabase,user,profile,progress=[],attendanceRecords=[],activityRecords=[],studentProfiles=[],homeworkItems=[],homeworkRosterCount=0,attendanceTrackingAvailable=false,attendanceLoadError=null,zoomClassSessions=[],zoomClassSessionsAvailable=false,currentView=dashboardParams.get("view")||"home",language="th",channel=null,progressFilter="all",progressStudentId="";
@@ -1920,8 +1951,20 @@ function renderProgress(){
  '</div>';
 }
 function renderProfile(){
- const name=profile?.display_name||user.user_metadata?.display_name||"ยังไม่ได้ตั้งชื่อ";
- return pageHead("โปรไฟล์สมาชิก","ข้อมูลบัญชีที่ใช้เข้าสู่ระบบ")+'<section class="panel"><div class="profile-list"><span>ชื่อที่แสดง</span><strong>'+escapeHTML(name)+'</strong></div><div class="profile-list"><span>อีเมล</span><strong>'+escapeHTML(user.email||"-")+'</strong></div><div class="profile-list"><span>ประเภทบัญชี</span><strong>'+(profile?.role==="teacher"?"ครูผู้สอน":profile?.role==="admin"?"ผู้ดูแลระบบ":"นักเรียน")+'</strong></div><div class="profile-list"><span>สมัครสมาชิกเมื่อ</span><strong>'+(profile?.created_at?new Date(profile.created_at).toLocaleDateString("th-TH"):"-")+'</strong></div><p class="stat-note">ระบบใช้ข้อมูลโปรไฟล์จาก Supabase ตามสิทธิ์บัญชีของคุณ</p></section>';
+ const name=profile?.display_name||user.user_metadata?.display_name||"";
+ const avatarKey=profileAvatar(profile?.avatar_key).key;
+ const selectedAvatar=profileAvatar(avatarKey);
+ const avatarChoices=PROFILE_AVATARS.map(item=>
+  '<button type="button" class="profile-avatar-option '+(item.key===avatarKey?"selected":"")+'" data-profile-avatar="'+item.key+'" aria-pressed="'+(item.key===avatarKey?"true":"false")+'" aria-label="เลือกอวตาร'+escapeHTML(item.label)+'"><span>'+item.emoji+'</span><small>'+escapeHTML(item.label)+'</small></button>'
+ ).join("");
+ return pageHead("โปรไฟล์สมาชิก","จัดการชื่อที่แสดงและรูปประจำตัวของคุณ")+
+  '<section class="panel profile-editor-panel"><form id="profileEditForm">'+
+   '<div class="profile-editor-intro"><div class="profile-avatar-preview" id="profileAvatarPreview">'+selectedAvatar.emoji+'</div><div><h2>ปรับแต่งโปรไฟล์ของคุณ</h2><p>เปลี่ยนชื่อที่แสดงและเลือกอวตารการ์ตูนที่ชอบได้ สามารถเปลี่ยนภายหลังได้</p></div></div>'+
+   '<label class="profile-edit-field" for="profileDisplayName">ชื่อที่แสดง<input id="profileDisplayName" name="display_name" type="text" maxlength="80" autocomplete="nickname" required value="'+escapeHTML(name)+'" placeholder="กรอกชื่อที่ต้องการให้แสดง"></label>'+
+   '<input type="hidden" id="profileAvatarKey" name="avatar_key" value="'+avatarKey+'">'+
+   '<div class="profile-avatar-picker"><div class="profile-avatar-picker-head"><b>เลือกอวตารการ์ตูน</b><p>เลือกได้ 1 แบบ · รูปนี้จะแสดงข้างชื่อของคุณในแถบด้านบน</p></div><div class="profile-avatar-grid">'+avatarChoices+'</div></div>'+
+   '<div class="profile-save-row"><button class="profile-save-button" id="profileSaveButton" type="submit">บันทึกโปรไฟล์</button><span class="profile-save-status" id="profileSaveStatus" role="status" aria-live="polite"></span></div>'+
+  '</form><div class="profile-detail-list"><div class="profile-list"><span>อีเมล</span><strong>'+escapeHTML(user.email||"-")+'</strong></div><div class="profile-list"><span>ประเภทบัญชี</span><strong>'+(profile?.role==="teacher"?"ครูผู้สอน":profile?.role==="admin"?"ผู้ดูแลระบบ":"นักเรียน")+'</strong></div><div class="profile-list"><span>สมัครสมาชิกเมื่อ</span><strong>'+(profile?.created_at?new Date(profile.created_at).toLocaleDateString("th-TH"):"-")+'</strong></div></div></section>';
 }
 const renderers={home:renderHome,lessons:renderLessons,courseAdmin:()=>'<div class="loading">กำลังโหลดตัวจัดการบทเรียน…</div>',replay:renderReplay,review:renderReview,games:renderGames,speaking:renderSpeaking,tests:renderTests,progress:renderProgress,profile:renderProfile,zoom:()=>'<div class="loading">กำลังเตรียมระบบจัดการเวลาเรียน…</div>'};
 function render(view=currentView){
@@ -1944,6 +1987,40 @@ function render(view=currentView){
  attachVideoButtons();
  if(currentView==="replay")attachReplayAdmin();
  root.querySelectorAll("[data-progress-open]").forEach(b=>b.addEventListener("click",()=>openProgressActivity(b.dataset.progressOpen,b.dataset.lessonId)));
+  if(currentView==="profile"){
+   const form=root.querySelector("#profileEditForm");
+   const avatarInput=root.querySelector("#profileAvatarKey");
+   const avatarPreview=root.querySelector("#profileAvatarPreview");
+   root.querySelectorAll("[data-profile-avatar]").forEach(button=>button.addEventListener("click",()=>{
+    const key=button.dataset.profileAvatar;
+    if(!PROFILE_AVATARS.some(item=>item.key===key))return;
+    avatarInput.value=key;
+    root.querySelectorAll("[data-profile-avatar]").forEach(option=>{const active=option.dataset.profileAvatar===key;option.classList.toggle("selected",active);option.setAttribute("aria-pressed",active?"true":"false");});
+    avatarPreview.textContent=profileAvatar(key).emoji;
+   }));
+   form?.addEventListener("submit",async event=>{
+    event.preventDefault();
+    const saveButton=root.querySelector("#profileSaveButton"),status=root.querySelector("#profileSaveStatus");
+    const displayName=root.querySelector("#profileDisplayName")?.value.trim()||"",avatarKey=avatarInput?.value||"panda";
+    if(!displayName||displayName.length>80){status.textContent="กรุณากรอกชื่อ 1–80 ตัวอักษร";return;}
+    if(!PROFILE_AVATARS.some(item=>item.key===avatarKey)){status.textContent="กรุณาเลือกอวตารจากรายการ";return;}
+    if(saveButton.disabled)return;
+    saveButton.disabled=true;status.textContent="กำลังบันทึก…";
+    try{
+     const {data,error}=await supabase.from("profiles").update({display_name:displayName,avatar_key:avatarKey}).eq("id",user.id).select("id,display_name,avatar_key,email,role,created_at").single();
+     if(error)throw error;
+     profile={...profile,...data};
+     allProfiles=allProfiles.map(item=>item.id===user.id?{...item,...data}:item);
+     document.getElementById("topName").textContent=displayName;
+     document.getElementById("topAvatar").textContent=profileAvatar(avatarKey).emoji;
+     status.textContent="บันทึกโปรไฟล์เรียบร้อยแล้ว";
+     toast("อัปเดตชื่อและรูปประจำตัวแล้ว");
+    }catch(error){
+     status.textContent="บันทึกไม่สำเร็จ: "+(error.message||"กรุณาลองใหม่");
+     toast("บันทึกโปรไฟล์ไม่สำเร็จ");
+    }finally{saveButton.disabled=false;}
+   });
+  }
  if(currentView==="progress"){
   const selector=root.querySelector("#progressChapterFilter");
   selector?.addEventListener("change",e=>{progressFilter=e.target.value;render("progress");});
@@ -1985,7 +2062,7 @@ async function loadData(){
  }
  if(window.BirdActivityStore){try{const sync=await window.BirdActivityStore.configure(supabase,user);if(sync&&!sync.ok)toast("ประวัติกิจกรรมบางส่วนยังซิงค์ไม่สำเร็จ ระบบจะลองอีกครั้งเมื่อเข้าใช้งานครั้งถัดไป");}catch(error){toast("ระบบซิงค์กิจกรรมยังไม่พร้อม: "+(error.message||String(error)));}}
  const [profilesRes,progressRes,attendanceRes,homeworkRes,homeworkRosterRes,activityRes,zoomSessionsRes]=await Promise.all([
-  supabase.from("profiles").select("id,display_name,email,role,created_at").order("created_at",{ascending:true}),
+  supabase.from("profiles").select("id,display_name,avatar_key,email,role,created_at").order("created_at",{ascending:true}),
   supabase.from("learning_progress").select("user_id,lesson_id,score,max_score,completed_at").order("completed_at",{ascending:false}),
   supabase.from("zoom_attendance_records").select("user_id,meeting_date,join_at,leave_at,eligible_seconds").order("meeting_date",{ascending:false}),
   supabase.from("zoom_homework_submissions").select("id,assignment_id,roster_id,user_id,student_name,student_email,status,note,submitted_at,checked_at,assignment:zoom_homework_assignments!inner(id,meeting_date,lesson_number,lesson_title,homework_title,instructions,sample_file_path,sample_file_name,sample_content_type,is_published,created_at)").order("checked_at",{ascending:false}),
@@ -1995,7 +2072,7 @@ async function loadData(){
  ]);
  const profileRows=profilesRes.data||[];
  allProfiles=profileRows;
- profile=profileRows.find(x=>x.id===user.id)||{id:user.id,display_name:user.user_metadata?.display_name||"",role:"student",created_at:user.created_at};
+ profile=profileRows.find(x=>x.id===user.id)||{id:user.id,display_name:user.user_metadata?.display_name||"",avatar_key:"panda",role:"student",created_at:user.created_at};
  studentProfiles=profileRows.filter(x=>x.role==="student");
  let linkedByEmail={attendanceLinked:0,homeworkLinked:0,errors:[]};
  if(["teacher","admin"].includes(profile.role)){
@@ -2044,6 +2121,7 @@ async function loadData(){
  document.getElementById("zoomAttendanceNav").hidden=!["teacher","admin"].includes(profile.role);
  document.getElementById("courseAdminNav").hidden=!["teacher","admin"].includes(profile.role);
  document.getElementById("topName").textContent=displayName;
+  document.getElementById("topAvatar").textContent=profileAvatar(profile.avatar_key).emoji;
  document.getElementById("topRole").textContent=profile.role==="teacher"?"ครูผู้สอน":profile.role==="admin"?"ผู้ดูแลระบบ":"นักเรียน";
  render(currentView);
 }
