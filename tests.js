@@ -2,80 +2,9 @@
 (function () {
   "use strict";
 
-  const TEST_BANK = {
-    "lesson-01": {
-      title: "你好",
-      pinyin: "Nǐ hǎo",
-      tests: {
-        vocabulary: [
-          {prompt:"คำว่า 你好 มีความหมายตรงกับข้อใด",choices:["สวัสดี","ขอบคุณ","ลาก่อน","อรุณสวัสดิ์"],answer:0,feedback:"你好 ใช้ทักทาย หมายถึง สวัสดี"},
-          {prompt:"คำว่า 你 หมายถึงอะไร",choices:["ฉัน","คุณ (หนึ่งคน)","พวกคุณ","เขา"],answer:1,feedback:"你 หมายถึง คุณ หรือเธอ เมื่อกล่าวถึงคนหนึ่งคน"},
-          {prompt:"คำว่า 好 มีความหมายใดในบทนี้",choices:["มา","ทั้งหมด","ดี / สบายดี","วันนี้"],answer:2,feedback:"好 มีความหมายว่า ดี หรือ สบายดี"},
-          {prompt:"คำว่า 吗 ใช้ทำหน้าที่ใด",choices:["ใช้แทนคำว่า ฉัน","ใช้บอกการมา","ใช้กล่าวลา","ใช้ท้ายประโยคคำถาม"],answer:3,feedback:"吗 เป็นคำช่วยที่ใช้วางท้ายประโยคคำถามแบบใช่หรือไม่"},
-          {prompt:"คำว่า 我 หมายถึงอะไร",choices:["ฉัน","คุณ","พวกเขา","แม่"],answer:0,feedback:"我 หมายถึง ฉัน หรือ ผม"}
-        ],
-        sentences: [
-          {hanzi:"你好！",pinyin:"Nǐ hǎo!",prompt:"ประโยค 001 แปลว่าอะไร",choices:["คุณสบายดีไหม","สวัสดี","ฉันสบายดี","ฉันก็สบายดี"],answer:1,feedback:"你好！ เป็นประโยคทักทาย หมายถึง สวัสดี"},
-          {hanzi:"你好吗？",pinyin:"Nǐ hǎo ma?",prompt:"ประโยค 002 แปลว่าอะไร",choices:["คุณสบายดีไหม","คุณชื่ออะไร","คุณมาจากไหน","คุณครูสบายดีไหม"],answer:0,feedback:"你好吗？ ใช้ถามว่า คุณสบายดีไหม"},
-          {hanzi:"（我）很好。",pinyin:"(Wǒ) hěn hǎo.",prompt:"ประโยค 003 มีความหมายว่าอะไร",choices:["ฉันก็สบายดี","คุณสบายดีไหม","(ฉัน) สบายดีมาก","ลาก่อน"],answer:2,feedback:"（我）很好。 หมายถึง (ฉัน) สบายดีมาก"},
-          {hanzi:"我也很好。",pinyin:"Wǒ yě hěn hǎo.",prompt:"ประโยค 004 แปลว่าอะไร",choices:["ฉันมาแล้ว","ฉันสบายดีมาก","พวกเราทุกคนมา","ฉันก็สบายดีเหมือนกัน"],answer:3,feedback:"我也很好。 หมายถึง ฉันก็สบายดีเหมือนกัน"}
-        ],
-        listening: [
-          {audio:"你好！",prompt:"ฟังเสียงภาษาจีน แล้วเลือกความหมายที่ได้ยิน",choices:["ลาก่อน","สวัสดี","ขอบคุณ","อรุณสวัสดิ์"],answer:1,feedback:"เสียงที่ได้ยินคือ 你好！ หมายถึง สวัสดี"},
-          {audio:"你好吗？",prompt:"ฟังเสียงภาษาจีน แล้วเลือกความหมายที่ได้ยิน",choices:["คุณสบายดีไหม","ฉันสบายดี","คุณมาไหม","คุณครูหรือไม่"],answer:0,feedback:"เสียงที่ได้ยินคือ 你好吗？ หมายถึง คุณสบายดีไหม"},
-          {audio:"我也很好。",prompt:"ฟังเสียงภาษาจีน แล้วเลือกความหมายที่ได้ยิน",choices:["ฉันไม่สบาย","คุณสบายดีมาก","ฉันก็สบายดีเหมือนกัน","พวกเขามาแล้ว"],answer:2,feedback:"เสียงที่ได้ยินคือ 我也很好。 หมายถึง ฉันก็สบายดีเหมือนกัน"}
-        ],
-        conversation: [
-          {prompt:"จากบทสนทนา 大卫：玛丽，你好！ 玛丽ควรตอบอย่างไร",choices:["再见！","你好，大卫！","谢谢！","你早！"],answer:1,feedback:"ในบทสนทนา 玛丽 ตอบว่า 你好，大卫！"},
-          {prompt:"เติมบทสนทนา: A：你好吗？ B：______。",choices:["我很好。","再见！","你早！","谢谢你。"],answer:0,feedback:"คำตอบตามรูปแบบบทสนทนาในบทที่ 1 คือ 我很好。"},
-          {prompt:"เติมบทสนทนา: 玛丽：你好吗？ 王兰：我很好。你好吗？ 玛丽：______。",choices:["他很好。","你们好吗？","我也很好。","大卫来了。"],answer:2,feedback:"ประโยคตอบรับที่อยู่ในบทสนทนาคือ 我也很好。"}
-        ],
-        reading: [
-          {passage:"大卫：玛丽，你好！\n玛丽：你好，大卫！\n王兰：你好吗？\n刘京：我很好。你好吗？\n王兰：我也很好。",prompt:"อ่านข้อความ ใครเป็นคนกล่าว 你好！ เพื่อทักทายเป็นคนแรก",choices:["大卫","玛丽","王兰","刘京"],answer:0,feedback:"บรรทัดแรกระบุว่า 大卫 เป็นผู้ทักทาย 玛丽 ก่อน"},
-          {passage:"大卫：玛丽，你好！\n玛丽：你好，大卫！\n王兰：你好吗？\n刘京：我很好。你好吗？\n王兰：我也很好。",prompt:"玛丽 ตอบ 大卫 ว่าอย่างไร",choices:["再见！","你好，大卫！","我很好。","谢谢！"],answer:1,feedback:"玛丽 ตอบว่า 你好，大卫！ คือ สวัสดี ต้าเว่ย"},
-          {passage:"大卫：玛丽，你好！\n玛丽：你好，大卫！\n王兰：你好吗？\n刘京：我很好。你好吗？\n王兰：我也很好。",prompt:"王兰 ใช้ประโยคใดถามสารทุกข์สุขดิบ",choices:["你好吗？","再见！","谢谢！","你早！"],answer:0,feedback:"王兰 ถามว่า 你好吗？ หมายถึง คุณสบายดีไหม"},
-          {passage:"大卫：玛丽，你好！\n玛丽：你好，大卫！\n王兰：你好吗？\n刘京：我很好。你好吗？\n王兰：我也很好。",prompt:"刘京 บอกความรู้สึกของตนเองว่าอย่างไร",choices:["我也很好。","你好吗？","我很好。","再见！"],answer:2,feedback:"刘京 พูดว่า 我很好。 หมายถึง ฉันสบายดี"},
-          {passage:"大卫：玛丽，你好！\n玛丽：你好，大卫！\n王兰：你好吗？\n刘京：我很好。你好吗？\n王兰：我也很好。",prompt:"ประโยค 我也很好。 เป็นคำตอบของใคร",choices:["大卫","玛丽","刘京","王兰"],answer:3,feedback:"王兰 ตอบว่า 我也很好。 หมายถึง ฉันก็สบายดีเหมือนกัน"}
-        ]
-      }
-    },
-    "lesson-02": {
-      title: "你身体好吗？",
-      pinyin: "Nǐ shēntǐ hǎo ma?",
-      tests: {
-        vocabulary: [
-          {prompt:"คำว่า 早 หมายถึงอะไร",choices:["ลาก่อน","เช้า / อรุณสวัสดิ์","ขอบคุณ","วันนี้"],answer:1,feedback:"早 ใช้ทักทายในตอนเช้า หมายถึง เช้า หรือ อรุณสวัสดิ์"},
-          {prompt:"คำว่า 身体 หมายถึงอะไร",choices:["คำทักทาย","คุณครู","ร่างกาย / สุขภาพ","วันที่"],answer:2,feedback:"身体 หมายถึง ร่างกาย หรือสุขภาพ"},
-          {prompt:"คำว่า 谢谢 มีความหมายว่าอะไร",choices:["ขอบคุณ","สวัสดี","ลาก่อน","สบายดี"],answer:0,feedback:"谢谢 หมายถึง ขอบคุณ"},
-          {prompt:"คำว่า 再见 ใช้เมื่อใด",choices:["เมื่อต้องการถามสุขภาพ","เมื่อต้องการขอบคุณ","เมื่อต้องการทักตอนเช้า","เมื่อต้องการกล่าวลา"],answer:3,feedback:"再见 หมายถึง ลาก่อน ใช้เมื่อจากกัน"},
-          {prompt:"คำว่า 老师 หมายถึงใคร",choices:["นักเรียน","คุณครู","พ่อ","เพื่อน"],answer:1,feedback:"老师 หมายถึง คุณครู"}
-        ],
-        sentences: [
-          {hanzi:"你早！",pinyin:"Nǐ zǎo!",prompt:"ประโยค 005 แปลว่าอะไร",choices:["ลาก่อน","ขอบคุณ","อรุณสวัสดิ์","คุณสบายดีไหม"],answer:2,feedback:"你早！ หมายถึง อรุณสวัสดิ์ หรือสวัสดีตอนเช้า"},
-          {hanzi:"你身体好吗？",pinyin:"Nǐ shēntǐ hǎo ma?",prompt:"ประโยค 006 ใช้ถามเรื่องใด",choices:["ถามว่าคุณสบายดีไหม","ถามชื่อของคุณ","ถามวันที่เท่าไร","ถามว่าคุณจะไปไหน"],answer:0,feedback:"你身体好吗？ ใช้ถามว่า คุณสบายดีไหม"},
-          {hanzi:"谢谢！",pinyin:"Xièxie!",prompt:"ประโยค 007 แปลว่าอะไร",choices:["สวัสดี","ขอบคุณ","ลาก่อน","อรุณสวัสดิ์"],answer:1,feedback:"谢谢！ หมายถึง ขอบคุณ"},
-          {hanzi:"再见！",pinyin:"Zàijiàn!",prompt:"ประโยค 008 แปลว่าอะไร",choices:["สบายดี","ขอบคุณ","คุณสบายดีไหม","ลาก่อน"],answer:3,feedback:"再见！ หมายถึง ลาก่อน"}
-        ],
-        listening: [
-          {audio:"你早！",prompt:"ฟังเสียงภาษาจีน แล้วเลือกความหมายที่ได้ยิน",choices:["ขอบคุณ","ลาก่อน","อรุณสวัสดิ์","คุณสบายดีไหม"],answer:2,feedback:"เสียงที่ได้ยินคือ 你早！ หมายถึง อรุณสวัสดิ์"},
-          {audio:"你身体好吗？",prompt:"ฟังเสียงภาษาจีน แล้วเลือกความหมายที่ได้ยิน",choices:["คุณสบายดีไหม","คุณชื่ออะไร","คุณเป็นครูหรือไม่","วันนี้วันที่เท่าไร"],answer:0,feedback:"เสียงที่ได้ยินคือ 你身体好吗？ หมายถึง คุณสบายดีไหม"},
-          {audio:"谢谢！",prompt:"ฟังเสียงภาษาจีน แล้วเลือกความหมายที่ได้ยิน",choices:["ลาก่อน","ขอบคุณ","อรุณสวัสดิ์","สวัสดี"],answer:1,feedback:"เสียงที่ได้ยินคือ 谢谢！ หมายถึง ขอบคุณ"}
-        ],
-        conversation: [
-          {prompt:"จากบทสนทนา เมื่อ 王老师 พูดว่า 你早！ 李老师 ถามต่อว่าอย่างไร",choices:["再见！","谢谢！","你身体好吗？","你好吗？"],answer:2,feedback:"บทสนทนาในบทที่ 2 ใช้ประโยค 你身体好吗？ เพื่อถามสารทุกข์สุขดิบ"},
-          {prompt:"เติมบทสนทนา: 李老师：你身体好吗？ 王老师：______。谢谢！",choices:["很好","再见","你早","今天"],answer:0,feedback:"คำตอบจากบทสนทนาคือ 很好。谢谢！"},
-          {prompt:"เติมบทสนทนา: 张老师：你们好吗？ 王兰：我们都很好。______？",choices:["再见！","您身体好吗？","你早！","谢谢！"],answer:1,feedback:"ในบทสนทนา 王兰 ถามต่อว่า 您身体好吗？"}
-        ],
-        reading: [
-          {passage:"王老师：你早！\n李老师：你身体好吗？\n王老师：很好。谢谢！\n张老师：你们好吗？\n王兰：我们都很好。您身体好吗？\n张老师：也很好。再见！\n刘京：再见！",prompt:"อ่านข้อความ ใครเป็นคนเริ่มทักทายด้วย 你早！",choices:["李老师","王老师","张老师","王兰"],answer:1,feedback:"บทสนทนาเริ่มด้วย 王老师 พูดว่า 你早！"},
-          {passage:"王老师：你早！\n李老师：你身体好吗？\n王老师：很好。谢谢！\n张老师：你们好吗？\n王兰：我们都很好。您身体好吗？\n张老师：也很好。再见！\n刘京：再见！",prompt:"李老师 ถาม 王老师 เกี่ยวกับเรื่องใด",choices:["ถามวันที่","ถามชื่อ","ถามสุขภาพ","ถามเวลา"],answer:2,feedback:"你身体好吗？ เป็นคำถามว่า คุณสบายดีไหม หรือสุขภาพเป็นอย่างไร"},
-          {passage:"王老师：你早！\n李老师：你身体好吗？\n王老师：很好。谢谢！\n张老师：你们好吗？\n王兰：我们都很好。您身体好吗？\n张老师：也很好。再见！\n刘京：再见！",prompt:"王兰 ตอบคำถาม 你们好吗？ ว่าอย่างไร",choices:["我们都很好。","再见！","谢谢！","你早！"],answer:0,feedback:"王兰 ตอบว่า 我们都很好。 หมายถึง พวกเราทุกคนสบายดี"},
-          {passage:"王老师：你早！\n李老师：你身体好吗？\n王老师：很好。谢谢！\n张老师：你们好吗？\n王兰：我们都很好。您身体好吗？\n张老师：也很好。再见！\n刘京：再见！",prompt:"王兰 ใช้คำใดถาม 张老师 อย่างสุภาพ",choices:["你身体好吗？","你们好吗？","您身体好吗？","你早！"],answer:2,feedback:"您 เป็นคำว่า คุณ/ท่าน ในรูปสุภาพ จึงใช้ 您身体好吗？"},
-          {passage:"王老师：你早！\n李老师：你身体好吗？\n王老师：很好。谢谢！\n张老师：你们好吗？\n王兰：我们都很好。您身体好吗？\n张老师：也很好。再见！\n刘京：再见！",prompt:"ช่วงท้าย 张老师 กล่าวคำใดเพื่อบอกลา",choices:["谢谢！","再见！","很好。","你早！"],answer:1,feedback:"再见！ หมายถึง ลาก่อน ใช้กล่าวลา"}
-        ]
-      }
-    }
-  };
+  // Assessment questions are loaded only from the authorized lesson record.
+  // Answer keys and answer feedback are kept server-side and returned only after submission.
+
 
   const CATEGORIES = [
     {id:"vocabulary",name:"ทดสอบคำศัพท์",en:"Vocabulary Test",icon:"book",description:"ทบทวนคำศัพท์จากบทเรียน",color:"teal"},
@@ -89,7 +18,7 @@
   let activeCategory=null, questionIndex=0, answers=[], locked=false, view="catalog";
 
   const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const chapter=()=>window.BirdCourseStore?.moduleData(lessonId,"assessment")||TEST_BANK[lessonId]||TEST_BANK["lesson-01"];
+  const chapter=()=>window.BirdCourseStore?.moduleData(lessonId,"assessment")||{title:"",tests:{}};
   const bank=()=>chapter().tests[activeCategory]||[];
   const lessonNumber=()=>Number(String(lessonId).replace("lesson-",""))||1;
   const storageKey=()=>"bird-assessment-history-v1-"+userId;
@@ -198,17 +127,17 @@
   }
   function chooseAnswer(index){
     if(locked)return;
-    const q=bank()[questionIndex],correct=index===q.answer;
-    answers[questionIndex]={selected:index,correct};
+    const q=bank()[questionIndex];
+    if(!q||!Array.isArray(q.choices)||index<0||index>=q.choices.length)return;
+    answers[questionIndex]={selected:index};
     locked=true;
     root.querySelectorAll("[data-answer]").forEach((button,i)=>{
       button.disabled=true;
-      if(i===q.answer)button.classList.add("is-correct");
-      else if(i===index)button.classList.add("is-wrong");
+      if(i===index)button.classList.add("is-selected");
     });
     const feedback=root.querySelector("[data-test-feedback]");
-    feedback.className="test-answer-feedback "+(correct?"correct":"incorrect");
-    feedback.textContent=(correct?"✓ ถูกต้อง · ":"✕ ยังไม่ถูก · ")+q.feedback;
+    feedback.className="test-answer-feedback";
+    feedback.textContent="บันทึกคำตอบแล้ว · กดข้อต่อไปเพื่อส่งคำตอบ";
     root.querySelector("[data-test-next]").disabled=false;
   }
   function nextQuestion(){
@@ -217,40 +146,51 @@
     finishTest();
   }
   async function finishTest(){
-    const questions=bank(),score=answers.filter(x=>x?.correct).length,max=questions.length;
-    const row={
-      id:Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8),
-      user_id:userId,lesson_id:lessonId,lesson_title:chapter().title,
-      category:activeCategory,category_name:CATEGORIES.find(c=>c.id===activeCategory)?.name,
-      score,max_score:max,percent:Math.round(score/max*100),
-      answers:answers.map((a,i)=>({question:questions[i].prompt,selected:questions[i].choices[a.selected],correct:a.correct})),
-      completed_at:new Date().toISOString()
-    };
-    const localRows=Array.isArray(remoteHistory)?remoteHistory.slice():readHistory();
-    localRows.unshift(row);
-    try{localStorage.setItem(storageKey(),JSON.stringify(localRows.slice(0,200)));}
-    catch(e){toast("บันทึกสำรองในอุปกรณ์ไม่สำเร็จ");}
-    remoteHistory=localRows;
-    const store=window.BirdActivityStore;
-    if(store?.isConfigured()){
-      const result=await store.save("assessment",row);
-      if(result.ok){
-        try{remoteHistory=await store.list("assessment");}
-        catch(error){remoteHistory=localRows;toast("บันทึกคะแนนแล้ว แต่โหลดประวัติกลับมาไม่สำเร็จ");}
-      }else toast("บันทึกคะแนนในเครื่องแล้ว แต่ซิงค์ฐานข้อมูลไม่สำเร็จ ระบบจะลองอีกครั้งเมื่อกลับเข้าเว็บไซต์");
+    const questions=bank();
+    if(!questions.length||answers.length!==questions.length||answers.some(item=>!Number.isInteger(item?.selected))){
+      toast("กรุณาตอบคำถามให้ครบก่อนส่งแบบทดสอบ");
+      return;
     }
+    const store=window.BirdActivityStore;
+    if(!store?.isConfigured()||typeof store.submitAssessment!=="function"){
+      toast("ระบบตรวจคะแนนยังไม่พร้อม กรุณาโหลดหน้าใหม่แล้วลองอีกครั้ง");
+      return;
+    }
+    const submitButton=root.querySelector("[data-test-next]");
+    if(submitButton){submitButton.disabled=true;submitButton.textContent="กำลังตรวจคำตอบอย่างปลอดภัย…";}
+    const result=await store.submitAssessment(lessonId,activeCategory,answers.map(item=>item.selected));
+    if(!result?.ok){
+      toast(result?.error?.message||"ส่งแบบทดสอบไม่สำเร็จ กรุณาลองอีกครั้ง");
+      if(submitButton){submitButton.disabled=false;submitButton.textContent="ส่งคำตอบอีกครั้ง";}
+      return;
+    }
+    const row={
+      ...result.data,
+      lesson_id:lessonId,
+      lesson_title:chapter().title,
+      category:activeCategory,
+      category_name:CATEGORIES.find(c=>c.id===activeCategory)?.name,
+      completed_at:result.data.completed_at||result.data.occurred_at||new Date().toISOString()
+    };
+    try{remoteHistory=await store.list("assessment");}catch{}
     renderResult(row);
   }
   function renderResult(row){
     view="result";
-    const passed=row.percent>=80;
-    const detail=bank().map((q,i)=>'<div class="test-result-row"><div><b>ข้อ '+(i+1)+'</b><span>'+esc(q.prompt)+'</span></div><strong class="'+(answers[i]?.correct?'correct':'incorrect')+'">'+(answers[i]?.correct?'ถูก':'ผิด')+'</strong></div>').join("");
+    const passed=row.passed===true||row.status==="passed"||Number(row.percent)>=80;
+    const answerResults=Array.isArray(row.answer_results)?row.answer_results:(Array.isArray(row.details?.answer_results)?row.details.answer_results:[]);
+    const detail=bank().map((q,i)=>{
+      const result=answerResults[i]||{};
+      const correct=result.correct===true;
+      const feedback=result.feedback||"";
+      return '<div class="test-result-row"><div><b>ข้อ '+(i+1)+'</b><span>'+esc(q.prompt)+'</span>'+(feedback?'<small>'+esc(feedback)+'</small>':"")+'</div><strong class="'+(correct?'correct':'incorrect')+'">'+(correct?'ถูก':'ผิด')+'</strong></div>';
+    }).join("");
     root.innerHTML='<section class="test-result-panel"><div class="test-result-icon">'+(passed?"🏆":"📘")+'</div><h1>'+(passed?"ยินดีด้วย!":"ทำแบบทดสอบเสร็จแล้ว")+'</h1><p>'+esc(row.category_name)+' · บทที่ '+(String(lessonNumber()))+' '+esc(row.lesson_title)+'</p>'+
       '<div class="test-score-circle"><strong>'+row.percent+'%</strong><span>'+row.score+' / '+row.max_score+' คะแนน</span></div>'+
       '<div class="test-result-status '+(passed?"passed":"needs-practice")+'">'+(passed?"ผ่านเกณฑ์ 80%":"ยังไม่ถึงเกณฑ์ 80% สามารถสอบซ้ำได้")+'</div>'+
       '<div class="test-result-review"><h2>สรุปคำตอบ</h2>'+detail+'</div>'+
       '<div class="test-result-actions"><button type="button" class="test-secondary-button" data-retry>สอบหมวดนี้อีกครั้ง</button><button type="button" class="test-primary-button" data-to-catalog>กลับหน้ารวมแบบทดสอบ</button></div>'+
-      '<p class="test-save-note">บันทึกประวัติการสอบในฐานข้อมูลกลาง ผูกกับบัญชีผู้เรียนและบทเรียน</p></section>';
+      '<p class="test-save-note">ระบบตรวจคำตอบและบันทึกคะแนนจากฐานข้อมูลกลาง คะแนนนี้ใช้ปลดล็อกบทถัดไปตามเกณฑ์ที่กำหนด</p></section>';
     root.querySelector("[data-retry]").addEventListener("click",()=>startTest(row.category));
     root.querySelector("[data-to-catalog]").addEventListener("click",renderCatalog);
   }
