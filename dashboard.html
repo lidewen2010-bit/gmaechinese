@@ -1535,7 +1535,7 @@ function progressLessonData(lessonId,learnerId=user?.id){
  const latestAssessmentRows=Object.values(latestTests);
  const assessmentEarned=latestAssessmentRows.reduce((sum,row)=>sum+(Number.isFinite(Number(row.score))?Number(row.score):0),0);
  const assessmentMaxScore=latestAssessmentRows.reduce((sum,row)=>sum+(Number.isFinite(Number(row.max_score))?Number(row.max_score):0),0);
- const assessmentPercent=assessmentMaxScore>0?Math.round(assessmentEarned/assessmentMaxScore*100):null;
+ const assessmentPercent=latestAssessmentRows.length?progressAverage(latestAssessmentRows,x=>x.percent):null;
  return {
   lessonId,lesson:lessons.find(x=>x.id===lessonId),courseRow,coursePercent:courseRow&&Number(courseRow.max_score)>0?percent(courseRow):null,
   progressPercent,progressParts,
@@ -1598,7 +1598,7 @@ function progressChapterCard(data){
  const courseSummary=data.coursePercent!==null
   ?data.courseRow.score+"/"+data.courseRow.max_score+" คะแนน · "+data.coursePercent+"%"
   :data.assessmentPercent!==null
-   ?data.assessmentEarned+"/"+data.assessmentMaxScore+" คะแนน · "+data.assessmentPercent+"% จากผลล่าสุด "+data.assessmentCategoryCount+"/5 หมวด"
+   ?"ค่าเฉลี่ยผลล่าสุด "+data.assessmentPercent+"% จาก "+data.assessmentCategoryCount+"/5 หมวด"
    :"ยังไม่มีผลแบบทดสอบที่บันทึก";
  const rows=[["สถานะยืนยันเรียน",data.lessonConfirmed?"ยืนยันแล้ว · "+progressDate(data.completionAt):"ยังไม่ได้ยืนยัน"],["ความก้าวหน้าบทเรียน",data.progressPercent+"% · รวม 6 ด้าน"],["คำศัพท์",data.reviewAssessed?data.reviewKnown+"/"+data.reviewTotal+" จำได้ · "+data.reviewNeeds+" คำต้องทบทวน":"ยังไม่มีข้อมูลการทบทวน"],["แบบทดสอบ",testSummary],["เกมฝึกทักษะ",gameSummary],["ฝึกฟัง",listeningSummary],["ฝึกพูด",speechSummary],["คะแนนสอบ",courseSummary]];
  const status=data.progressPercent>=100?"ทำกิจกรรมครบแล้ว":(data.progressPercent>0?"กำลังเรียน":"ยังไม่มีข้อมูล");
