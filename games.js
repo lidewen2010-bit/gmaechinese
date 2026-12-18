@@ -104,6 +104,36 @@
       (rows.length?'<div class="game-history-list">'+rows.map(x=>'<span>'+esc(TYPES.find(t=>t[0]===x.game_type)?.[2]||x.game_type)+' · '+x.score+'/'+x.max_score+'</span>').join("")+'</div>':'<p>ยังไม่มีประวัติการเล่นเกมในบทนี้</p>')+
       '<small>ผลเกมบันทึกในฐานข้อมูลกลางตามบัญชีผู้เรียนและบทเรียน'+(activitySyncWarning?' · '+esc(activitySyncWarning):'')+'</small></div>';
   }
+
+  function gameScoreValue(row) {
+    if(row?.percent!==null&&row?.percent!==undefined&&row?.percent!==""&&Number.isFinite(Number(row.percent)))return Math.max(0,Math.min(100,Number(row.percent)));
+    const score=Number(row?.score),max=Number(row?.max_score);
+    return Number.isFinite(score)&&Number.isFinite(max)&&max>0?Math.max(0,Math.min(100,score/max*100)):null;
+  }
+  function gameScoreSummary(rows) {
+    const scores=TYPES.map(([type,label])=>{
+      const matches=(rows||[]).filter(row=>(row.game_type||row.category||row.details?.game_type)===type&&gameScoreValue(row)!==null);
+      if(!matches.length)return {type,label,percent:0,played:false,attempts:0};
+      let percent=null;
+      if(type==="writing"){
+        const values=matches.map(gameScoreValue).filter(x=>x!==null);
+        percent=values.length?values.reduce((sum,x)=>sum+x,0)/values.length:0;
+      }else{
+        matches.sort((a,b)=>new Date(b.completed_at||b.occurred_at||b.created_at||0)-new Date(a.completed_at||a.occurred_at||a.created_at||0));
+        percent=gameScoreValue(matches[0]);
+      }
+      return {type,label,percent:Math.max(0,Math.min(100,percent||0)),played:true,attempts:matches.length};
+    });
+    const percent=Math.round(scores.reduce((sum,item)=>sum+item.percent,0)/TYPES.length);
+    return {percent,played:scores.filter(x=>x.played).length,total:TYPES.length,scores};
+  }
+  function gameScoreSummaryHtml() {
+    const summary=gameScoreSummary(attempts().filter(row=>row.lesson_id===lessonId));
+    return '<section class="game-overall-score"><div class="game-overall-score-head"><div><b>ความก้าวหน้ารวมเกมการเรียนรู้</b><small>รวมคะแนน 5 เกม · แต่ละเกมมีน้ำหนักเท่ากัน 20%</small></div><strong>'+summary.percent+'%</strong></div>'+
+      '<div class="game-overall-score-track"><span style="width:'+summary.percent+'%"></span></div>'+
+      '<div class="game-overall-score-detail">ทำแล้ว '+summary.played+' / '+summary.total+' รูปแบบ'+summary.scores.map(x=>' · '+x.label.replace(/^\d+\. /,"")+': '+Math.round(x.percent)+'%').join("")+'</div>'+
+      '<small class="game-overall-score-note">เกมที่ยังไม่เล่นจะนับเป็น 0% ในคะแนนรวม และคะแนนเกมเขียนใช้ค่าเฉลี่ยจากผลการเขียนที่บันทึกไว้</small></section>';
+  }
   function tabsHtml() {
     return '<div class="game-type-tabs">'+TYPES.map(t=>'<button type="button" class="game-type-tab '+(mode===t[0]?'active':'')+'" data-game-mode="'+t[0]+'"><b>'+t[1]+'</b><small>'+t[2]+'</small></button>').join("")+'</div>';
   }
@@ -269,7 +299,7 @@
     let body=mode==="flashcards"?renderFlash():mode==="matching"?renderMatching():mode==="fill"?renderFill():mode==="builder"?renderBuilder():renderWriting();
     return '<div class="page-head"><h1>เกมการเรียนรู้</h1><p>เลือกบทเรียนก่อน แล้วเลือกเกมที่ต้องการฝึก</p></div>'+
       '<section class="game-center-panel"><div class="game-center-head"><div><span>🎮 GAME CENTER</span><h2>เกมทบทวนภาษาจีน — <span lang="zh">'+esc(current.label)+'</span></h2><p>เกมทุกแบบใช้คำศัพท์และประโยคจากบทเรียนที่เลือก</p></div></div>'+
-      selectorHtml()+tabsHtml()+'<div class="game-play-area">'+body+'</div></section>'+historyHtml();
+      selectorHtml()+tabsHtml()+gameScoreSummaryHtml()+'<div class="game-play-area">'+body+'</div></section>'+historyHtml();
   }
 
   function loadWriterScript() {
