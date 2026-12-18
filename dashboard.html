@@ -1435,9 +1435,10 @@ function progressLessonData(lessonId,learnerId=user?.id){
  const speakingModule=window.BirdCourseStore?.moduleData(lessonId,"speaking");
  const listeningTotal=Array.isArray(speakingModule?.phrases)?speakingModule.phrases.length:0;
  const listeningUnique=new Set(listeningRows.map(x=>String(x.phrase_key||x.phrase||x.activity_name||"").trim()).filter(Boolean));
- const listeningPercent=listeningTotal?Math.min(100,Math.round(listeningUnique.size/listeningTotal*100)):null;
+ const listeningCoverage=listeningTotal?Math.min(100,Math.round(listeningUnique.size/listeningTotal*100)):null;
  const listeningQuizRows=[...testRows.filter(x=>x.category==="listening"),...gameRows.filter(x=>x.game_type==="listening")];
  const listeningQuizAverage=progressAverage(listeningQuizRows,x=>x.percent);
+ const listeningPercent=listeningQuizAverage===null?null:Math.round(listeningQuizAverage);
  const courseRow=getRow(lessonId,learnerId);
  const latestTests={};
  ["vocabulary","sentences","listening","conversation","reading"].forEach(category=>{
@@ -1454,14 +1455,15 @@ function progressLessonData(lessonId,learnerId=user?.id){
  const lessonConfirmed=completionRows.length>0;
  // ความก้าวหน้า 5 ด้าน ด้านละ 20% อิงกิจกรรมที่บันทึกจริง
  const vocabularyPercent=reviewTotal>0?Math.min(100,Math.round(reviewKnown/reviewTotal*100)):(reviewKnown+reviewNeeds>0?Math.min(100,Math.round(reviewKnown/(reviewKnown+reviewNeeds)*100)):0);
- const assessmentCategories=["vocabulary","sentences","listening","conversation","reading"];
+ const assessmentCategories=["vocabulary","sentences","conversation","reading"];
  const assessmentCategoryCount=assessmentCategories.filter(category=>!!latestTests[category]).length;
  const testProgressPercent=Math.round(assessmentCategoryCount/assessmentCategories.length*100);
- const speechAverageRaw=speechRows.length
-  ?speechRows.reduce((sum,row)=>sum+Number(row.score),0)/speechRows.length
-  :null;
+ const speakingTestRows=testRows.filter(x=>x.category==="speaking");
+ const speechAverageRaw=speakingTestRows.length
+  ?progressAverage(speakingTestRows,x=>x.percent)
+  :speechRows.length?speechRows.reduce((sum,row)=>sum+Number(row.score),0)/speechRows.length:null;
  const speakingProgressPercent=speechAverageRaw===null?0:Math.max(0,Math.min(100,speechAverageRaw));
- const progressParts=[lessonConfirmed?100:0,vocabularyPercent,testProgressPercent,gameRows.length?100:0,listeningPercent||0,speakingProgressPercent];
+ const progressParts=[lessonConfirmed?100:0,vocabularyPercent,testProgressPercent,gameRows.length?100:0,listeningPercent===null?0:listeningPercent,speakingProgressPercent];
  const progressPercent=Math.round(progressParts.reduce((sum,value)=>sum+value,0)/progressParts.length);
  const latestAssessmentRows=Object.values(latestTests);
  const assessmentEarned=latestAssessmentRows.reduce((sum,row)=>sum+(Number.isFinite(Number(row.score))?Number(row.score):0),0);
@@ -1476,7 +1478,7 @@ function progressLessonData(lessonId,learnerId=user?.id){
   reviewTotal,reviewKnown,reviewNeeds,reviewAssessed,vocabularyPercent,reviewUnassessed:Math.max(0,reviewTotal-reviewAssessed),
   testRows,latestTests,latestTest,testCount:testRows.length,
   gameRows,gameCount:gameRows.length,
-  listeningRows,listeningCount:listeningRows.length,listeningTotal,listeningUnique:listeningUnique.size,listeningPercent,listeningQuizRows,listeningQuizAverage,lastListening,
+  listeningRows,listeningCount:listeningRows.length,listeningTotal,listeningUnique:listeningUnique.size,listeningPercent,listeningCoverage,listeningQuizRows,listeningQuizAverage,lastListening,
   speechRows,speechCount:speechRows.length,lastSpeech,
   speechAverage:speechAverageRaw===null?null:Math.round(speechAverageRaw),
   speakingProgressPercent,
