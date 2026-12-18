@@ -979,7 +979,7 @@ function calculateLearnerDashboardMetrics(learnerId,publishedLessons,publishedNo
 
  const learnerAttendance=attendanceRecords.filter(x=>x.user_id===learnerId);
  const zoomSessions=zoomClassSessionsAvailable?zoomClassSessions:[];
- const zoomSummary=zoomAttendanceSummary(zoomSessions,learnerAttendance);
+ const zoomSummary=attendanceTrackingAvailable?zoomAttendanceSummary(zoomSessions,learnerAttendance):{passed:0,total:zoomSessions.length,percent:null};
  const zoomPassed=zoomSummary.passed;
  const zoomPercent=zoomSummary.percent;
  const earned=courseRows.reduce((sum,row)=>sum+Math.max(0,Number(row.score)||0),0);
@@ -1369,7 +1369,7 @@ function reportSourceCards(chapterData,learnerId,attendance,homeworkRows,selecte
   ["🎮","เกมการเรียนรู้",gamePercent+"%",games.length?"คะแนนรวม 5 เกม · ทำแล้ว "+gameSummary.played+" / "+gameSummary.expected+" รูปแบบ · แต่ละเกมน้ำหนัก 20%":"ยังไม่มีผลเกมที่บันทึก"],
   ["🔤","ทบทวนคำศัพท์",vocabularyPercent+"%","จำได้ "+known+"/"+totalWords+" คำ · ต้องทบทวน "+needsReview+" · ยังไม่ประเมิน "+unassessedWords],
   ["🕒","เวลาเรียน Zoom",zoomPercent===null?"—":zoomPercent+"%",[
-    zoomSessionsAvailable?(zoomSessionCount?"ผ่านเกณฑ์ "+zoomSummary.passed+"/"+zoomSessionCount+" ครั้ง · ครั้งละอย่างน้อย 30 นาที":"ยังไม่มีวันเรียน Zoom ที่นำเข้า"):"ยังอ่านข้อมูลวันเรียน Zoom ไม่ได้",
+    zoomSessionsAvailable?(zoomSessionCount?"ผ่านเกณฑ์ "+(zoomSummary?.passed??0)+"/"+zoomSessionCount+" ครั้ง · ครั้งละอย่างน้อย 30 นาที":"ยังไม่มีวันเรียน Zoom ที่นำเข้า"):"ยังอ่านข้อมูลวันเรียน Zoom ไม่ได้",
     "เวลาเรียนสะสม "+durationThai(attendance.totalSeconds),
     "เริ่มนับเวลา 19:00 น. · ผ่านคิดเป็น 100%"
   ].join(" · ")]
