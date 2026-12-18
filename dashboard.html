@@ -817,7 +817,7 @@ footer{text-align:center;color:#8a9992;font-size:10px;padding:22px}
 <script src="student-activity.js?v=20261218-listening-history-1"></script>
 <script src="games.js?v=20261218-no-listening-quiz"></script>
 <script src="review.js?v=20261218-vocab-percent-sync-1"></script>
-<script src="speaking.js?v=20261218-separated-skill-tests-3"></script>
+<script src="speaking.js?v=20261218-separated-skill-tests-4"></script>
 <script src="tests.js?v=20261216-central-4"></script>
 <script src="zoom-attendance.js?v=20261216-lesson-title-link-2"></script>
 <script src="course-admin.js?v=20261217-phonetic-reset-2"></script>
@@ -908,8 +908,8 @@ function calculateLearnerDashboardMetrics(learnerId,publishedLessons,publishedNo
  const listenedPhrases=new Set(listeningLatest.map(row=>row.lesson_id+"|"+String(row.details?.phrase_key||row.details?.phrase||row.activity_name||"")).filter(key=>!key.endsWith("|")));
  const listeningCoverage=phraseTotal?Math.min(100,Math.round(listenedPhrases.size/phraseTotal*100)):null;
  const listeningQuizRows=[
-  ...latestGameRows.filter(row=>(row.category||row.details?.game_type)==="listening"),
-  ...latestActivityRows(learnerActivities.filter(row=>row.activity_type==="assessment"&&(row.category||row.details?.category)==="listening"),row=>row.lesson_id+"|listening")
+  ...allGameRows.filter(row=>(row.category||row.details?.game_type)==="listening"),
+  ...learnerActivities.filter(row=>row.activity_type==="assessment"&&(row.category||row.details?.category)==="listening")
  ];
  const listeningQuizAverage=averageNumber(listeningQuizRows.map(activityPercent).filter(x=>x!==null));
  const listeningPercent=listeningQuizAverage===null?null:Math.max(0,Math.min(100,Math.round(listeningQuizAverage)));
@@ -1455,7 +1455,7 @@ function progressLessonData(lessonId,learnerId=user?.id){
  const lastActivity=dates.length?new Date(Math.max(...dates)).toISOString():null;
  const completionRows=rows.filter(x=>x.activity_type==="lesson_completion"&&x.status==="confirmed");
  const lessonConfirmed=completionRows.length>0;
- // ความก้าวหน้า 5 ด้าน ด้านละ 20% อิงกิจกรรมที่บันทึกจริง
+ // ความก้าวหน้ารายบทสะท้อนผลกิจกรรมที่บันทึกจริง รวมทักษะฟังและพูดแยกกัน
  const vocabularyPercent=reviewTotal>0?Math.min(100,Math.round(reviewKnown/reviewTotal*100)):(reviewKnown+reviewNeeds>0?Math.min(100,Math.round(reviewKnown/(reviewKnown+reviewNeeds)*100)):0);
  const assessmentCategories=["vocabulary","sentences","conversation","reading"];
  const assessmentCategoryCount=assessmentCategories.filter(category=>!!latestTests[category]).length;
