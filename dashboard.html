@@ -888,6 +888,32 @@ function activityPercent(row){
  const score=Number(row?.score),max=Number(row?.max_score);
  return Number.isFinite(score)&&Number.isFinite(max)&&max>0?Math.max(0,Math.min(100,score/max*100)):null;
 }
+function gamePerformanceSummary(rows,lessonIds){
+ const ids=[...new Set((lessonIds||[]).filter(Boolean))];
+ if(!ids.length)return {percent:null,played:0,expected:0,modeScores:[]};
+ const modeScores=DASHBOARD_GAME_MODES.map(mode=>{
+  let scoreTotal=0,played=0,attempts=0;
+  ids.forEach(lessonId=>{
+   const matches=(rows||[]).filter(row=>row.lesson_id===lessonId&&(row.game_type||row.category||row.details?.game_type)===mode&&activityPercent(row)!==null);
+   if(!matches.length)return;
+   played++;attempts+=matches.length;
+   let score;
+   if(mode==="writing"){
+    const values=matches.map(activityPercent).filter(x=>x!==null);
+    score=values.length?values.reduce((sum,x)=>sum+x,0)/values.length:0;
+   }else{
+    matches.sort((a,b)=>new Date(b.occurred_at||b.completed_at||b.created_at||0)-new Date(a.occurred_at||a.completed_at||a.created_at||0));
+    score=activityPercent(matches[0])??0;
+   }
+   scoreTotal+=score;
+  });
+  return {mode,score:scoreTotal/ids.length,played,attempts};
+ });
+ const played=modeScores.reduce((sum,x)=>sum+x.played,0);
+ const expected=ids.length*DASHBOARD_GAME_MODES.length;
+ const percent=played?Math.round(modeScores.reduce((sum,x)=>sum+x.score,0)/DASHBOARD_GAME_MODES.length):null;
+ return {percent,played,expected,modeScores};
+}
 function calculateLearnerDashboardMetrics(learnerId,publishedLessons,publishedNote){
  const publishedIds=new Set(publishedLessons.map(x=>x.id));
  const chapterData=publishedLessons.map(x=>progressLessonData(x.id,learnerId));
