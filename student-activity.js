@@ -8,6 +8,7 @@
     assessment:"bird-assessment-history-v1-",
     game:"bird-game-attempts-",
     speaking:"bird-speaking-history-v1-",
+    listening:"bird-listening-history-v1-",
     vocabulary_review:"bird-vocabulary-review-v1-"
   };
   const PENDING_PREFIX="bird-activity-pending-v1-";
@@ -60,6 +61,11 @@
       score=numberOrNull(row.score);maxScore=100;percent=score;
       status=score===null?null:"scored";
       occurredAt=row.created_at||row.occurred_at||new Date().toISOString();
+    }else if(type==="listening"){
+      category="example_audio";activityName="ฟังเสียงตัวอย่างภาษาจีน";
+      status="listened";
+      occurredAt=row.played_at||row.created_at||row.occurred_at||new Date().toISOString();
+      details={phrase:row.phrase||"",pinyin:row.pinyin||"",translation:row.translation||"",phrase_key:row.phrase_key||"",source:row.source||"speaking-example"};
     }else if(type==="lesson_completion"){
       category="lesson_completion";activityName="ยืนยันเรียนบทนี้แล้ว";status="confirmed";
       occurredAt=row.completed_at||row.occurred_at||new Date().toISOString();
@@ -208,6 +214,12 @@
       common.game_type=row.category||details.game_type;
     }else if(row.activity_type==="speaking"){
       common.score=numberOrNull(row.score);
+    }else if(row.activity_type==="listening"){
+      common.phrase=details.phrase||row.activity_name;
+      common.phrase_key=details.phrase_key||"";
+      common.pinyin=details.pinyin||"";
+      common.translation=details.translation||"";
+      common.played_at=row.occurred_at;
     }else if(row.activity_type==="vocabulary_review"){
       common.word=details.word||row.activity_name;
       common.status=row.status;
