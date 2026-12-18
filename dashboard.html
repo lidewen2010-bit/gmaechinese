@@ -1170,6 +1170,10 @@ button:not(.primary):not(.danger){border-color:#d2e2dc}
 .membership-state.unused,.membership-state.active{background:#e7f6eb;color:#2d8053}.membership-state.redeemed{background:#e5f1ff;color:#356b9a}.membership-state.revoked{background:#fff0eb;color:#a95748}.membership-state.expired{background:#fff2d3;color:#936b22}
 .membership-mini.danger{border-color:#efd2ca;color:#aa554a;background:#fff8f5}
 .membership-row-actions{display:flex;align-items:center;gap:5px;min-width:210px}.membership-row-actions select{width:80px;padding:7px;font-size:10px}
+.membership-bind-form{display:grid;grid-template-columns:minmax(135px,1fr) minmax(145px,auto) auto;align-items:center;gap:5px;min-width:420px}
+.membership-bind-form input{min-width:0;width:100%;padding:7px 8px;border:1px solid #d4e1da;border-radius:8px;background:#fffefa;color:#35534a;font:inherit;font-size:10px}
+.membership-bind-form button{white-space:nowrap}
+.membership-table-wrap td small{display:block;margin-top:4px;font-size:9px;color:#7b897f}
 .membership-mini:disabled{opacity:.5;cursor:wait}.membership-empty,.membership-admin-loading,.membership-admin-denied{padding:16px;text-align:center;color:#7d8a82;font-size:12px}
 @media(max-width:800px){.membership-generate-form{grid-template-columns:1fr 1fr}.membership-email-field{grid-column:1/-1}.membership-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.membership-generated-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:480px){.membership-gate-foot{align-items:flex-start;flex-direction:column}.membership-generate-form{grid-template-columns:1fr}.membership-email-field{grid-column:auto}.membership-generated-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.membership-admin-card{padding:12px}}
@@ -1240,15 +1244,15 @@ button:not(.primary):not(.danger){border-color:#d2e2dc}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="chinese-audio.js?v=20261218-listening-history-1"></script>
-<script src="course-lessons.js?v=20261216-2"></script>
-<script src="student-activity.js?v=20261218-listening-history-1"></script>
+<script src="course-lessons.js?v=20261218-secure-catalog-1"></script>
+<script src="student-activity.js?v=20261218-verified-assessments-1"></script>
 <script src="games.js?v=20261218-writing-five-no-reuse-combined-score-1"></script>
 <script src="review.js?v=20261218-vocab-percent-sync-1"></script>
 <script src="speaking.js?v=20261218-separated-skill-tests-6"></script>
-<script src="tests.js?v=20261218-latest-five-category-average-1"></script>
+<script src="tests.js?v=20261218-server-scored-1"></script>
 <script src="zoom-attendance.js?v=20261218-import-lesson-select-1"></script>
 <script src="course-admin.js?v=20261218-admin-only-publish-no-fill-3"></script>
-<script src="membership.js?v=20261218-membership-onetime-expiry-2"></script>
+<script src="membership.js?v=20261218-membership-email-binding-3"></script>
 <script src="supabase-config.js"></script>
 <script type="module">
 import {createClient} from "https://esm.sh/@supabase/supabase-js@2";
