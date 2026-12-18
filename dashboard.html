@@ -1290,7 +1290,9 @@ function reportSourceCards(chapterData,learnerId,attendance,homeworkRows,selecte
  const speakingTests=allAssessments.filter(x=>x.category==="speaking");
  const games=chapterData.flatMap(x=>x.gameRows),speaking=chapterData.flatMap(x=>x.speechRows),listening=chapterData.flatMap(x=>x.listeningRows||[]),vocabulary=chapterData.flatMap(x=>x.vocabularyRows||[]);
  const studied=chapterData.filter(x=>x.hasActivity||x.courseRow).length;
- const avgTest=progressAverage(tests,x=>x.percent),avgGame=progressAverage(games,x=>x.percent);
+ const avgTest=progressAverage(tests,x=>x.percent);
+ const gameSummary=gamePerformanceSummary(games,chapterData.map(x=>x.lessonId));
+ const avgGame=gameSummary.percent;
  const avgSpeechPractice=progressAverage(speaking,x=>x.score);
  const avgSpeech=speakingTests.length?progressAverage(speakingTests,x=>x.percent):avgSpeechPractice;
  const listeningTests=allAssessments.filter(x=>x.category==="listening");
@@ -1326,7 +1328,7 @@ function reportSourceCards(chapterData,learnerId,attendance,homeworkRows,selecte
  const cards=[
   ["📘","บทเรียน",lessonPercent+"%",studied+" / "+lessonTotal+" บทมีประวัติกิจกรรมหรือคะแนน"],
   ["📝","แบบทดสอบ",testPercent+"%",tests.length?"ทำแบบทดสอบ "+tests.length+" ครั้ง · คะแนนเฉลี่ย "+testPercent+"%":"ยังไม่มีผลแบบทดสอบที่บันทึก"],
-  ["🎮","เกมการเรียนรู้",gamePercent+"%",games.length?"เล่นเกม "+games.length+" ครั้ง · คะแนนเฉลี่ย "+gamePercent+"%":"ยังไม่มีผลเกมที่บันทึก"],
+  ["🎮","เกมการเรียนรู้",gamePercent+"%",games.length?"คะแนนรวม 5 เกม · ทำแล้ว "+gameSummary.played+" / "+gameSummary.expected+" รูปแบบ · แต่ละเกมน้ำหนัก 20%":"ยังไม่มีผลเกมที่บันทึก"],
   ["🔤","ทบทวนคำศัพท์",vocabularyPercent+"%","จำได้ "+known+"/"+totalWords+" คำ · ต้องทบทวน "+needsReview+" · ยังไม่ประเมิน "+unassessedWords],
   ["🎧","แบบทดสอบการฟัง",listeningPercent+"%","คะแนนเฉลี่ยจากแบบทดสอบฟัง · ความครอบคลุม "+listeningCoverage+"% ("+listeningUnique+"/"+listeningExpected+" ประโยค) · ประวัติฟัง "+listening.length+" ครั้ง"],
   ["🎙️","แบบทดสอบการพูด",speakingPercent+"%","คะแนนเฉลี่ย "+(speakingTests.length?"จากแบบทดสอบพูด":"Recognition จากการฝึก") +" · ความครอบคลุม "+speakingCoverage+"% ("+speakingUnique+"/"+speakingExpected+" ประโยค) · ประเมิน "+(speakingTests.length?speakingTests.length:speaking.length)+" ครั้ง"],
