@@ -637,6 +637,81 @@ footer{text-align:center;color:#8a9992;font-size:10px;padding:22px}
 }
 
 
+
+/* Desktop typography and spacing refinement for the learning report */
+@media (min-width:721px){
+ .report-view .shell{width:min(1680px,98%);grid-template-columns:228px minmax(0,1fr);gap:18px;margin:16px auto 30px}
+ .report-view .sidebar{padding:16px 12px;border-radius:19px}
+ .report-sidebar-brand{gap:7px;padding:11px 6px 17px;margin-bottom:11px}
+ .report-sidebar-book{width:52px;height:47px}
+ .report-sidebar-book svg{width:52px;height:45px}
+ .report-sidebar-brand strong{font-size:15px}
+ .report-sidebar-brand small{font-size:11px}
+ .report-view .sidebar .nav-title{padding:9px 10px 8px;font-size:11px;letter-spacing:.75px}
+ .report-view .sidebar .nav-item{min-height:43px;padding:9px 11px;gap:10px;margin:2px 0;border-radius:11px;font-size:13px;line-height:1.35}
+ .report-view .sidebar .nav-item .nav-icon{width:20px;flex:0 0 20px;font-size:17px}
+ .report-view .sidebar .nav-item small{font-size:10.5px;line-height:1.3;margin-top:2px}
+ .report-view .topbar .top-inner{min-height:50px}
+ .report-view .top-actions{gap:9px}
+ .report-view .top-btn,.report-view .logout{padding:9px 12px;font-size:12px}
+ .report-view .learning-report-page{gap:15px}
+ .report-view .learning-report-header{padding:8px 4px 10px;gap:18px}
+ .report-view .learning-report-eyebrow{font-size:12px;letter-spacing:.8px}
+ .report-view .learning-report-header h1{font-size:clamp(26px,2vw,34px);line-height:1.25;margin:5px 0 4px}
+ .report-view .learning-report-header p{font-size:14px;line-height:1.55}
+ .report-view .learning-report-header label{min-width:210px;font-size:13px;gap:7px}
+ .report-view .learning-report-header select{padding:11px 13px;font-size:14px;border-radius:12px}
+ .report-view .learning-report-overview,.report-view .learning-report-panel{padding:19px 20px;border-radius:19px}
+ .report-view .learning-report-section-head{margin-bottom:13px}
+ .report-view .learning-report-section-head h2,.report-view .learning-panel-title h2{font-size:18px;line-height:1.35}
+ .report-view .learning-report-section-head p,.report-view .learning-panel-title p{font-size:12px;line-height:1.55}
+ .report-view .learning-metric-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+ .report-view .learning-metric-card{min-height:100px;padding:14px 15px;gap:6px;border-radius:15px}
+ .report-view .learning-metric-icon{flex-basis:34px;width:34px;height:34px;font-size:21px;border-radius:10px}
+ .report-view .learning-metric-copy{gap:4px}
+ .report-view .learning-metric-card small{font-size:12px;line-height:1.4}
+ .report-view .learning-metric-card strong{font-size:28px;line-height:1.15}
+ .report-view .learning-metric-card .learning-metric-copy>span{font-size:11px;line-height:1.45}
+ .report-view .learning-report-grid{gap:14px}
+ .report-view .learning-report-panel{padding:18px 19px}
+ .report-view .learning-report-panel .learning-panel-title{margin-bottom:14px}
+ .report-view .learning-report-panel .learning-skill-chart{gap:13px}
+ .report-view .learning-report-panel .learning-skill-top{font-size:13px;line-height:1.45}
+ .report-view .learning-report-panel .learning-skill-top strong{font-size:15px}
+ .report-view .learning-report-panel .learning-skill-track{height:10px}
+ .report-view .learning-report-panel .learning-skill-row small{font-size:11px;line-height:1.5}
+ .report-view .learning-report-panel .learning-chart-note{font-size:11px;line-height:1.5;margin-top:8px}
+ .report-view .learning-report-panel .learning-recommendation{padding:12px 14px;border-radius:13px}
+ .report-view .learning-report-panel .learning-recommendation b{font-size:13px;line-height:1.4}
+ .report-view .learning-report-panel .learning-recommendation small{font-size:11px;line-height:1.5}
+ .report-view .learning-report-panel .learning-recommendation button{font-size:11px;padding:9px 12px}
+ .report-view .learning-assessment-list{gap:7px}
+ .report-view .learning-assessment-row{gap:11px;padding:10px 12px;border-radius:11px}
+ .report-view .learning-assessment-row b{font-size:13px;line-height:1.4}
+ .report-view .learning-assessment-row small{font-size:11px;line-height:1.45}
+ .report-view .learning-assessment-row strong{font-size:16px}
+ .report-view .learning-assessment-row span{font-size:10.5px}
+ .report-view .learning-lesson-progress-list{gap:15px}
+ .report-view .learning-lesson-progress-item{gap:7px}
+ .report-view .learning-lesson-progress-top span{font-size:13px;line-height:1.45}
+ .report-view .learning-lesson-progress-top strong{font-size:15px}
+ .report-view .learning-lesson-progress-track{height:10px}
+ .report-view .learning-lesson-zoom-top{margin-top:5px}
+ .report-view .learning-lesson-zoom-top span{font-size:12px}
+ .report-view .learning-lesson-zoom-top small{font-size:10px}
+ .report-view .learning-lesson-zoom-top strong{font-size:13px}
+ .report-view .learning-lesson-zoom-track{height:8px}
+ .report-view .learning-report-page .learning-data-note{font-size:11px;line-height:1.55;padding:11px 13px}
+}
+@media (min-width:721px) and (max-width:1100px){
+ .report-view .shell{grid-template-columns:200px minmax(0,1fr);gap:12px}
+ .report-view .learning-report-grid{grid-template-columns:1fr}
+ .report-view .learning-report-overview,.report-view .learning-report-panel{padding:15px}
+ .report-view .learning-metric-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .report-view .learning-metric-card{min-height:88px;padding:11px}
+ .report-view .learning-metric-card strong{font-size:24px}
+}
+
 .test-reading-passage{max-width:720px;margin:16px auto 12px;padding:16px 18px;background:#f4faf4;border:1px solid #d7e9d8;border-radius:15px;box-shadow:0 4px 12px rgba(40,100,65,.04)}
 .test-reading-label{font-size:11px;font-weight:900;color:#28745d;letter-spacing:.3px;margin-bottom:9px}
 .test-reading-passage p{margin:0;color:#243d30;font-size:clamp(17px,2.1vw,22px);line-height:1.9;font-weight:750;letter-spacing:.2px;overflow-wrap:anywhere}
