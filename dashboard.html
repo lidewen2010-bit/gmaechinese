@@ -609,6 +609,7 @@ footer{text-align:center;color:#8a9992;font-size:10px;padding:22px}
  .report-view .shell{grid-template-columns:145px minmax(0,1fr);width:99%;gap:7px}
  .report-view .learning-metric-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
  .report-view .learning-report-grid{grid-template-columns:minmax(0,1fr) minmax(0,.92fr)}
+.report-view .learning-report-grid.learning-report-grid-single,.report-view .learning-report-bottom-grid.learning-report-bottom-grid-single{grid-template-columns:minmax(0,1fr)}
  .report-view .learning-report-bottom-grid{grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr)}
  .report-view .learning-metric-card{gap:5px;padding:6px;min-width:0}
  .report-view .learning-metric-icon{flex-basis:20px;width:20px;height:20px;font-size:14px}
@@ -1626,11 +1627,6 @@ function progressSkillRows(chapterData){
   {id:"vocabulary",label:"คำศัพท์ 词汇",value:vocabulary,note:reviewAssessed?reviewKnown+" จาก "+reviewTotal+" คำที่มีสถานะจำได้":"ยังไม่มีการประเมินสถานะคำศัพท์",view:"review"}
  ];
 }
-function progressBar(skill){
- const hasValue=skill.value!==null&&skill.value!==undefined&&skill.value!==""&&Number.isFinite(Number(skill.value));
- const value=hasValue?Math.max(0,Math.min(100,Math.round(Number(skill.value)))):null;
- return '<div class="learning-skill-row"><div class="learning-skill-top"><span>'+escapeHTML(skill.label)+'</span><strong>'+(value===null?"ยังไม่มีข้อมูล":value+"%")+'</strong></div><div class="learning-skill-track" role="progressbar" aria-label="'+escapeHTML(skill.label)+'" aria-valuemin="0" aria-valuemax="100" '+(value===null?'aria-valuetext="ยังไม่มีข้อมูล"':'aria-valuenow="'+value+'"')+'><span style="width:'+(value===null?0:value)+'%"></span></div><small>'+escapeHTML(skill.note)+'</small></div>';
-}
 function progressChapterCard(data){
  const l=data.lesson||{number:data.lessonId,title:data.lessonId};
  const testAvg=progressAverage(Object.values(data.latestTests),x=>x.percent);
@@ -1747,23 +1743,6 @@ function renderProgress(){
  ];
  const statIcons=["◷","↔","☑","∿","📝","📚"];
  const statsHtml=statistics.map((x,i)=>'<article class="learning-stat-card stat-'+i+'"><span class="learning-stat-icon" aria-hidden="true">'+statIcons[i]+'</span><div><small>'+x[0]+'</small><strong>'+x[1]+'</strong><span>'+x[2]+'</span></div></article>').join("");
- const skillsHtml=progressSkillRows(chapterData).map(progressBar).join("");
- const allCategoryKeys=["vocabulary","sentences","listening","conversation","reading"];
- const latestByCategory={};
- allCategoryKeys.forEach(key=>latestByCategory[key]=progressLatestRow(allTestRows.filter(x=>x.category===key),"completed_at"));
- const latestSpeech=progressLatestRow(allSpeechRows,"created_at");
- const assessmentRows=[
-  {label:"การฟัง 听力",item:latestByCategory.listening,score:latestByCategory.listening?Number(latestByCategory.listening.percent):null,source:"แบบทดสอบการฟัง"},
-  {label:"การพูด 口语",item:latestSpeech,score:latestSpeech?Number(latestSpeech.score):null,source:"Speech Recognition · คะแนนความตรงกันของข้อความ"},
-  {label:"การอ่าน 阅读",item:latestByCategory.reading,score:latestByCategory.reading?Number(latestByCategory.reading.percent):null,source:"แบบทดสอบการอ่านจับใจความ"},
- ];
- const assessmentHtml=assessmentRows.map(x=>{
-  const has=x.score!==null&&x.score!==undefined&&x.score!==""&&Number.isFinite(Number(x.score));
-  const score=has?Math.max(0,Math.min(100,Math.round(Number(x.score))))+"%":"—";
-  const when=x.item?progressDate(x.item.completed_at||x.item.created_at):"ยังไม่มีวันที่บันทึก";
-  const state=x.item?(x.label.includes("口语")?"ผลฝึกพูด":"มีผลล่าสุด"):"ยังไม่มีข้อมูล";
-  return '<article class="learning-assessment-row"><div><b>'+escapeHTML(x.label)+'</b><small>'+escapeHTML(x.source)+' · '+escapeHTML(when)+'</small></div><strong class="'+(has?"has-score":"no-score")+'">'+score+'</strong><span>'+state+'</span></article>';
- }).join("");
  const chapterHtml=chapterData.map(progressChapterCard).join("");
  const reportName=escapeHTML(learnerProfile?.display_name||learnerProfile?.email||"ผู้เรียน");
  const reportEmail=escapeHTML(learnerProfile?.email||"");
@@ -1783,9 +1762,9 @@ function renderProgress(){
   sourceCards+unmatchedNote+
   '<section class="learning-report-overview"><div class="learning-report-section-head"><div><h2>ความก้าวหน้าการเรียน</h2><p>ภาพรวมจากข้อมูลที่บันทึกจริง · '+(selected==="all"?"หลักสูตรภาษาจีน":"บทเรียนที่เลือก")+'</p></div></div><div class="learning-metric-grid">'+metricHtml+'</div></section>'+
   '<section class="learning-stat-grid">'+statsHtml+'</section>'+studentHomeworkSection(selected,learnerId)+
-  '<div class="learning-report-grid"><section class="learning-report-panel"><div class="learning-panel-title"><div><h2>ความก้าวหน้าทักษะ (%)</h2><p>แสดงเฉพาะทักษะที่มีผลบันทึกจริง · ไม่มีข้อมูลจะแสดงเป็น “—”</p></div></div><div class="learning-skill-chart">'+skillsHtml+'</div><p class="learning-chart-note">คะแนนการพูดคำนวณจาก Speech Recognition ส่วนทักษะการอ่านแสดงเมื่อมีผลแบบทดสอบบันทึกในระบบ</p></section>'+
+   '<div class="learning-report-grid learning-report-grid-single">'+
   '<section class="learning-report-panel learning-advice-panel"><div class="learning-panel-title"><div><h2>💡 คำแนะนำการเรียนรู้</h2><p>แนะนำจากข้อมูลคำศัพท์ แบบทดสอบ และกิจกรรมที่บันทึกไว้</p></div></div><div class="learning-recommendations">'+(recommendations.length?recommendations.map(x=>'<article class="learning-recommendation"><div><b>'+escapeHTML(x.title)+'</b><small>'+escapeHTML(x.detail)+'</small></div><button type="button" data-progress-open="'+escapeHTML(x.view)+'" data-lesson-id="'+escapeHTML(x.lessonId)+'">'+escapeHTML(x.button)+'</button></article>').join(""):'<div class="learning-no-recommendation">ยังไม่มีคำแนะนำเฉพาะจากข้อมูลปัจจุบัน ลองทำกิจกรรมในบทเรียนที่เปิดให้เรียน</div>')+'</div></section></div>'+
-  '<div class="learning-report-bottom-grid"><section class="learning-report-panel learning-test-detail"><div class="learning-panel-title"><div><h2>ผลแบบทดสอบและกิจกรรมแยกตามทักษะ</h2><p>คะแนนล่าสุดและแหล่งที่มาของผล · กิจกรรมที่ไม่ใช่ข้อสอบจะแจ้งไว้ชัดเจน</p></div><button type="button" class="learning-text-link" data-progress-open="tests" data-lesson-id="'+escapeHTML(selected==="all"?(lessons[0]?.id||"lesson-01"):selected)+'">ไปหน้าแบบทดสอบ →</button></div><div class="learning-assessment-list">'+assessmentHtml+'</div><p class="learning-chart-note">แสดงผลการฟัง การพูด และการอ่านจากข้อมูลที่บันทึกจริงในระบบ</p></section>'+
+   '<div class="learning-report-bottom-grid learning-report-bottom-grid-single">'+
   '<section class="learning-chapters-section learning-report-panel"><div class="section-title"><div><h2>ความก้าวหน้าแยกตามบทเรียน</h2><p>ดูผลคะแนน คำศัพท์ แบบทดสอบ เกม และฝึกพูด พร้อมเข้าสู่กิจกรรมในแต่ละบท</p></div></div><div class="learning-chapter-grid">'+chapterHtml+'</div></section>'+
   '</div><p class="learning-data-note">ผลแบบทดสอบ เกม ฝึกพูด และสถานะทบทวนคำศัพท์บันทึกในฐานข้อมูลกลางของ Supabase ผูกกับบัญชีผู้เรียนและบทเรียน ครูสามารถเลือกดูรายบุคคลได้ · เวลาเรียนคำนวณจากรายงาน Zoom ที่ครูนำเข้า เริ่มนับหลัง 19:00 น. และนับเป็นวันที่ผ่านเมื่อเวลาเรียนตั้งแต่ 30 นาทีขึ้นไป</p>'+
  '</div>';
