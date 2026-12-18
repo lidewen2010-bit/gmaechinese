@@ -936,12 +936,11 @@ function calculateLearnerDashboardMetrics(learnerId,publishedLessons,publishedNo
  const learnerActivities=activityRecords.filter(x=>x.user_id===learnerId&&publishedIds.has(x.lesson_id));
  const courseRows=progress.filter(x=>x&&x.user_id===learnerId&&publishedIds.has(x.lesson_id)&&Number(x.max_score)>0&&Number.isFinite(Number(x.score)));
  const recordedLessons=chapterData.filter(x=>x.hasActivity||x.courseRow).length;
- const passedLessons=chapterData.filter(x=>x.coursePercent!==null&&x.coursePercent>=80).length;
  const completionRows=learnerActivities.filter(x=>x.activity_type==="lesson_completion"&&x.status==="confirmed");
  const completedLessonIds=new Set(completionRows.map(x=>x.lesson_id));
- courseRows.filter(x=>Number(x.score)>=Number(x.max_score)).forEach(x=>completedLessonIds.add(x.lesson_id));
  const completedLessonCount=Math.min(publishedLessons.length,completedLessonIds.size);
- const lessonPercent=publishedLessons.length?Math.round(completedLessonCount/publishedLessons.length*100):null;
+ const lessonActivityPercent=publishedLessons.length?Math.round(recordedLessons/publishedLessons.length*100):null;
+ const lessonCompletionPercent=publishedLessons.length?Math.round(completedLessonCount/publishedLessons.length*100):null;
 
  const vocabularyTotal=chapterData.reduce((sum,x)=>sum+Math.max(0,Number(x.reviewTotal)||0),0);
  const vocabularyKnown=chapterData.reduce((sum,x)=>sum+Math.max(0,Number(x.reviewKnown)||0),0);
@@ -1011,7 +1010,8 @@ function calculateLearnerDashboardMetrics(learnerId,publishedLessons,publishedNo
  const courseAverage=possible?Math.round(earned/possible*100):null;
 
  const topics=[
-  {key:"lessons",label:"บทเรียน",icon:"📘",percent:lessonPercent,note:"ยืนยันเรียนแล้ว "+completedLessonCount+" / "+publishedLessons.length+" บท",view:"lessons"},
+  {key:"lesson_activity",label:"ประวัติกิจกรรมบทเรียน",icon:"📘",percent:lessonActivityPercent,note:"มีคะแนนหรือกิจกรรมจริง "+recordedLessons+" / "+publishedLessons.length+" บท",view:"progress"},
+  {key:"lesson_completion",label:"ยืนยันเรียนจบบท",icon:"✅",percent:lessonCompletionPercent,note:"ยืนยันผ่านปุ่มแล้ว "+completedLessonCount+" / "+publishedLessons.length+" บท",view:"lessons"},
   {key:"vocabulary",label:"ทบทวนคำศัพท์",icon:"🔤",percent:vocabularyPercent,note:"จำได้ "+vocabularyKnown+" / "+vocabularyTotal+" คำ · ต้องทบทวน "+vocabularyNeeds+" คำ",view:"review"},
   {key:"games",label:"เกมการเรียนรู้",icon:"🎮",percent:gamePercent,note:"คะแนนรวม 5 เกม · ทำแล้ว "+gameCompleted+" / "+gameExpected+" โหมด · แต่ละเกมน้ำหนัก 20%",view:"games"},
   {key:"listening",label:"แบบทดสอบการฟัง",icon:"🎧",percent:listeningPercent,note:"คะแนนแบบทดสอบฟังเฉลี่ย "+(listeningQuizAverage===null?"—":Math.round(listeningQuizAverage)+"%")+" · ความครอบคลุม "+(listeningCoverage===null?"—":listeningCoverage+"%")+" ("+listenedPhrases.size+" / "+phraseTotal+" ประโยค)",view:"speaking"},
@@ -1024,7 +1024,7 @@ function calculateLearnerDashboardMetrics(learnerId,publishedLessons,publishedNo
  return {
   learnerId,publishedLessons:publishedLessons.length,publishedNote,recordedLessons,passedLessons,
   averageScore:courseAverage,assessmentAverageScore,overall:overallPercent===null?0:Math.round(overallPercent),
-  overallSections:measurable.length,overallNote:"เฉลี่ยจาก "+measurable.length+" / 7 หัวข้อที่มีข้อมูล",
+  overallSections:measurable.length,overallNote:"เฉลี่ยจาก "+measurable.length+" / 8 หัวข้อที่มีข้อมูล",
   topics,assessmentCompleted,assessmentExpected,activityCount:learnerActivities.length,
   completedLessonCount,vocabularyKnown,vocabularyTotal,gameCompleted,gameExpected,
   zoomPassed,zoomSessions:zoomSessions.length,listeningUnique:listenedPhrases.size,
@@ -1048,7 +1048,7 @@ function homeDashboardMetrics(){
   return {...own,isClassSummary:false,studentCount:0,activeStudents:0};
  }
 
- const topicKeys=["lessons","vocabulary","games","listening","speaking","tests","zoom"];
+ const topicKeys=["lesson_activity","lesson_completion","vocabulary","games","listening","speaking","tests","zoom"];
  const topicTemplates=individual[0].topics;
  const topics=topicKeys.map(key=>{
   const template=topicTemplates.find(x=>x.key===key);
@@ -1067,7 +1067,7 @@ function homeDashboardMetrics(){
   averageScore:classAssessmentAverage,assessmentAverageScore:classAssessmentAverage,
   overall:classOverall===null?0:Math.round(classOverall),
   overallSections:topics.filter(x=>x.percent!==null).length,
-  overallNote:"เฉลี่ยความก้าวหน้าของนักเรียนทั้งชั้น · "+topics.filter(x=>x.percent!==null).length+" / 7 หัวข้อ",
+  overallNote:"เฉลี่ยความก้าวหน้าของนักเรียนทั้งชั้น · "+topics.filter(x=>x.percent!==null).length+" / 8 หัวข้อ",
   topics,activityCount:individual.reduce((sum,x)=>sum+x.activityCount,0)
  };
 }
