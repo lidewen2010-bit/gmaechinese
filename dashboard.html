@@ -2566,7 +2566,7 @@ async function loadData(){
  if(window.BirdActivityStore){try{const sync=await window.BirdActivityStore.configure(supabase,user);if(sync&&!sync.ok)toast("ประวัติกิจกรรมบางส่วนยังซิงค์ไม่สำเร็จ ระบบจะลองอีกครั้งเมื่อเข้าใช้งานครั้งถัดไป");}catch(error){toast("ระบบซิงค์กิจกรรมยังไม่พร้อม: "+(error.message||String(error)));}}
  const [profilesRes,progressRes,attendanceRes,homeworkRes,homeworkRosterRes,activityRes,zoomSessionsRes]=await Promise.all([
   supabase.from("profiles").select("id,display_name,avatar_key,email,role,created_at").order("created_at",{ascending:true}),
-  supabase.from("learning_progress").select("user_id,lesson_id,score,max_score,completed_at").order("completed_at",{ascending:false}),
+  supabase.from("learning_progress").select("user_id,lesson_id,score,max_score,completed_at,server_verified").order("completed_at",{ascending:false}),
   supabase.from("zoom_attendance_records").select("user_id,meeting_date,join_at,leave_at,eligible_seconds").order("meeting_date",{ascending:false}),
   supabase.from("zoom_homework_submissions").select("id,assignment_id,roster_id,user_id,student_name,student_email,status,note,submitted_at,checked_at,assignment:zoom_homework_assignments!inner(id,meeting_date,lesson_number,lesson_title,homework_title,instructions,sample_file_path,sample_file_name,sample_content_type,is_published,created_at)").order("checked_at",{ascending:false}),
   supabase.from("zoom_attendance_student_roster").select("id",{count:"exact",head:true}),
@@ -2590,7 +2590,7 @@ async function loadData(){
  if(["teacher","admin"].includes(profile.role)&&!studentProfiles.some(x=>x.id===progressStudentId))progressStudentId=studentProfiles[0]?.id||"";
  else if(!["teacher","admin"].includes(profile.role))progressStudentId=user.id;
  homeworkRosterCount=homeworkRosterRes.error?0:Number(homeworkRosterRes.count||0);
- progress=progressRes.data||[];
+ progress=(progressRes.data||[]).filter(row=>row.server_verified===true);
  attendanceRecords=matchRowsToAccountsByEmail(attendanceRes.data||[],profileRows);
  activityRecords=activityRes.data||[];
  zoomClassSessions=zoomSessionsRes.data||[];
