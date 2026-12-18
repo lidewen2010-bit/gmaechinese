@@ -1510,13 +1510,15 @@ function currentDate(){return new Intl.DateTimeFormat("th-TH",{day:"numeric",mon
 function titleFor(id){const l=lessons.find(x=>x.id===id);return l?l.title:id;}
 function statCard(label,value,note,icon){return '<article class="stat"><div class="stat-label">'+label+'</div><div class="stat-value">'+value+'</div><div class="stat-note">'+note+'</div></article>';}
 function unlockedLessonIdsForLearner(learnerId=user?.id,staffOverride=false){
- // Teachers/admins may preview every curriculum item. Students follow the
- // same sequential rule as lesson 1: chapter 1 opens first; each next chapter
- // opens only after confirming the immediately previous published chapter.
+ // The signed-in learner's access flags come from the database catalogue RPC.
+ // Staff may preview all lessons; reports for other learners use only server-verified completion records.
  if(staffOverride)return new Set(lessons.map(lesson=>lesson.id));
+ if(learnerId===user?.id&&lessons.some(lesson=>typeof lesson.can_access==="boolean")){
+  return new Set(lessons.filter(lesson=>lesson.can_access===true).map(lesson=>lesson.id));
+ }
  const published=lessons.filter(lesson=>lesson&&lesson.status==="published");
  const confirmedLessonIds=new Set(activityRecords
-  .filter(row=>row.user_id===learnerId&&row.activity_type==="lesson_completion"&&row.status==="confirmed")
+  .filter(row=>row.user_id===learnerId&&row.activity_type==="lesson_completion"&&row.status==="confirmed"&&row.details?.server_verified===true)
   .map(row=>row.lesson_id));
  return new Set(published.filter(lesson=>{
   const lessonNumber=Number(lesson.number??lesson.lesson_number)||0;
@@ -1527,7 +1529,7 @@ function unlockedLessonIdsForLearner(learnerId=user?.id,staffOverride=false){
 }
 function dashboardAccessibleLessons(learnerId=user?.id){
  const staff=["teacher","admin"].includes(profile?.role);
- const unlocked=unlockedLessonIdsForLearner(learnerId,staff);
+ const unlocked=unlockedLessonIdsForLearner(learnerId,staff&&learnerId===user?.id);
  return lessons.filter(lesson=>unlocked.has(lesson.id)&&(staff||lesson.status==="published"));
 }
 function lessonCards(){
