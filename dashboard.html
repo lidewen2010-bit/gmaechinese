@@ -912,8 +912,9 @@ function calculateLearnerDashboardMetrics(learnerId,publishedLessons,publishedNo
   const phrase=row.details?.phrase||row.activity_name||row.activity_key;
   return row.lesson_id+"|"+phrase;
  }));
- const speakingPercent=phraseTotal?Math.min(100,Math.round(spokenPhrases.size/phraseTotal*100)):null;
- const speakingAccuracy=averageNumber(latestSpeakingRows.map(activityPercent).filter(x=>x!==null));
+ const speakingCoverage=phraseTotal?Math.min(100,Math.round(spokenPhrases.size/phraseTotal*100)):null;
+ const speakingAccuracy=averageNumber(speakingRows.map(activityPercent).filter(x=>x!==null));
+ const speakingPercent=speakingAccuracy===null?null:Math.max(0,Math.min(100,Math.round(speakingAccuracy)));
 
  const assessmentExpected=publishedLessons.reduce((sum,lesson)=>{
   const module=window.BirdCourseStore?.moduleData(lesson.id,"assessment");
