@@ -404,20 +404,14 @@ footer{text-align:center;color:#8a9992;font-size:10px;padding:22px}
 .learning-category-row{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:12px;border:1px solid #e8efeb;border-radius:11px;padding:10px 12px}
 .learning-category-row b{display:block;font-size:11px;color:#33584d}.learning-category-row small{display:block;font-size:9px;color:#8e9b94;margin-top:3px}
 .learning-category-row strong{font-size:15px;color:#148778}.learning-category-row>span{font-size:10px;color:#8b9891;white-space:nowrap}
-.learning-chapters-section{margin-top:15px}
-.learning-chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.learning-chapter-card{min-width:0;background:#fff;border:1px solid #cfeadf;border-radius:17px;padding:14px;box-shadow:var(--shadow)}
-.learning-chapter-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding-bottom:10px;border-bottom:1px solid #edf2ef}
-.learning-chapter-head span{font-size:9px;font-weight:900;color:#168b7c;background:#e7f7f0;border-radius:99px;padding:3px 7px}
-.learning-chapter-head h3{font-size:20px;margin:5px 0 0;color:#213b34}
-.learning-chapter-head small{display:block;font-size:9px;color:#89968f;margin-top:3px}
-.learning-chapter-head>strong{font-size:18px;color:#138a7d}
-.learning-chapter-list{display:grid;gap:0}
-.learning-chapter-list>div{display:grid;grid-template-columns:125px minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:1px solid #f0f3f1}
-.learning-chapter-list span{font-size:10px;color:#7b8982}.learning-chapter-list b{font-size:10px;color:#405b50;text-align:right}
-.learning-chapter-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
-.learning-chapter-actions button,.learning-chapter-actions a{border:1px solid #dcece5;border-radius:9px;background:#f2faf6;color:#14796c;padding:7px 9px;font-size:9px;font-weight:850}
-.learning-chapter-actions a{background:#119889;border-color:#119889;color:#fff}
+.learning-chapters-section{margin-top:0}
+.learning-lesson-progress-list{display:grid;gap:10px}
+.learning-lesson-progress-item{display:grid;gap:5px;min-width:0}
+.learning-lesson-progress-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.learning-lesson-progress-top span{font-size:10px;font-weight:750;color:#496456;min-width:0}
+.learning-lesson-progress-top strong{font-size:12px;font-weight:900;color:#28745d;font-variant-numeric:tabular-nums;white-space:nowrap}
+.learning-lesson-progress-track{height:9px;background:#edf2ee;border:1px solid #e1ebe4;border-radius:99px;overflow:hidden}
+.learning-lesson-progress-track span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#28745d,#36b78e 55%,#a9dfad);transition:width .4s ease}
 .learning-data-note{background:#f3f7f4;border:1px solid #e2ebe5;border-radius:12px;padding:10px 12px}
 @media(max-width:1050px){
  .learning-summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -434,9 +428,6 @@ footer{text-align:center;color:#8a9992;font-size:10px;padding:22px}
  .learning-activity-strip{gap:7px}.learning-activity-strip article{padding:10px}
  .learning-recommendation{align-items:flex-start;flex-direction:column}
  .learning-recommendation button{width:100%}
- .learning-chapter-grid{grid-template-columns:1fr}
- .learning-chapter-list>div{grid-template-columns:110px minmax(0,1fr)}
- .learning-chapter-actions button,.learning-chapter-actions a{flex:1;text-align:center}
  .learning-category-row{grid-template-columns:minmax(0,1fr) auto}
  .learning-category-row>span{grid-column:1/-1}
 }
@@ -501,26 +492,6 @@ footer{text-align:center;color:#8a9992;font-size:10px;padding:22px}
 .learning-chapters-section .section-title{margin:4px 2px 9px}
 .learning-chapters-section .section-title h2{font-size:13px;color:#284638}
 .learning-chapters-section .section-title p{font-size:9px}
-.learning-chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.learning-chapter-card{background:#fffefa;border:1px solid #d4e7dc;border-radius:15px;padding:12px;box-shadow:0 4px 14px rgba(29,72,54,.04);min-width:0}
-.learning-chapter-head{padding-bottom:8px}
-.learning-chapter-head span{background:#eaf5ed;color:#28745d}
-.learning-chapter-head h3{font-size:17px;color:#263d31}
-.learning-chapter-head small{font-size:8px}
-.learning-chapter-score{display:grid;justify-items:end;gap:3px}
-.learning-chapter-score strong{font-size:18px;color:#28745d}
-.learning-chapter-score small{font-size:8px;color:#829087}
-.learning-chapter-progress-label{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 5px;color:#718078;font-size:10px;font-weight:750}
-.learning-chapter-progress-label strong{font-size:15px;color:#087c6d;font-variant-numeric:tabular-nums}
-.learning-chapter-progress-track{height:13px;background:linear-gradient(90deg,#edf2ed,#f7f9f5);border:1px solid #e1ebe4;border-radius:99px;overflow:hidden;margin:0 0 5px;box-shadow:inset 0 1px 2px rgba(30,70,50,.06)}
-.learning-chapter-progress-track span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#0d8b7b 0%,#36b78e 55%,#b4e7a8 100%);box-shadow:0 1px 5px rgba(17,137,120,.25);transition:width .45s ease}
-.learning-chapter-progress-track.is-empty span{background:transparent;box-shadow:none}
-.learning-chapter-list>div{grid-template-columns:110px minmax(0,1fr);padding:7px 0}
-.learning-chapter-list span,.learning-chapter-list b{font-size:8px}
-.learning-chapter-actions{gap:5px;margin-top:9px}
-.learning-chapter-actions button,.learning-chapter-actions a{font-size:8px;padding:6px 7px;border-radius:8px}
-.learning-chapter-actions button{background:#f2f8f3;color:#28745d;border-color:#dbe9df}
-.learning-chapter-actions a{background:#28745d;border-color:#28745d}
 .learning-report-page .learning-data-note{font-size:8px;line-height:1.55;padding:9px 11px;color:#7e8a81;background:#f5f8f3;border:1px solid #e2e9df;border-radius:11px;margin:0}
 @media(max-width:1100px){
  .learning-metric-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -535,7 +506,6 @@ footer{text-align:center;color:#8a9992;font-size:10px;padding:22px}
  .learning-report-overview,.learning-report-panel{padding:11px;border-radius:14px}
  .learning-assessment-row{grid-template-columns:minmax(0,1fr) auto;gap:6px}
  .learning-assessment-row span{grid-column:1/-1}
- .learning-chapter-grid{grid-template-columns:1fr}
 }
 @media(max-width:420px){
  .learning-metric-grid,.learning-stat-grid{grid-template-columns:1fr}
@@ -595,21 +565,6 @@ footer{text-align:center;color:#8a9992;font-size:10px;padding:22px}
 .report-view .learning-chapters-section .section-title{margin:0 0 6px}
 .report-view .learning-chapters-section .section-title h2{font-size:12px}
 .report-view .learning-chapters-section .section-title p{font-size:7px}
-.report-view .learning-chapter-grid{grid-template-columns:1fr;gap:5px}
-.report-view .learning-chapter-card{padding:7px 8px;border-radius:10px;box-shadow:none}
-.report-view .learning-chapter-head{padding-bottom:5px;gap:5px}
-.report-view .learning-chapter-head span{font-size:7px;padding:2px 5px}
-.report-view .learning-chapter-head h3{font-size:13px;margin:2px 0 0}
-.report-view .learning-chapter-head small{font-size:7px;margin-top:1px}
-.report-view .learning-chapter-score strong{font-size:14px}
-.report-view .learning-chapter-score small{font-size:7px}
-.report-view .learning-chapter-progress-label{font-size:9px;margin:8px 0 4px}
-.learning-chapter-progress-label strong{font-size:13px}
-.learning-chapter-progress-track{height:10px;margin:0 0 4px}
-.report-view .learning-chapter-list>div{grid-template-columns:85px minmax(0,1fr);gap:5px;padding:3px 0}
-.report-view .learning-chapter-list span,.report-view .learning-chapter-list b{font-size:7px}
-.report-view .learning-chapter-actions{gap:4px;margin-top:5px}
-.report-view .learning-chapter-actions button,.report-view .learning-chapter-actions a{font-size:7px;padding:4px 6px}
 .report-view .learning-data-note{font-size:7px;padding:7px 9px}
 @media(max-width:1100px){
  .report-view .shell{grid-template-columns:170px minmax(0,1fr);gap:8px}
@@ -633,7 +588,6 @@ footer{text-align:center;color:#8a9992;font-size:10px;padding:22px}
  .report-view .learning-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .report-view .learning-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .report-view .learning-report-grid,.report-view .learning-report-bottom-grid{grid-template-columns:1fr}
- .report-view .learning-chapter-grid{grid-template-columns:1fr}
 }
 @media(max-width:420px){
  .report-view .learning-metric-grid,.report-view .learning-stat-grid{grid-template-columns:1fr 1fr}
@@ -1645,22 +1599,12 @@ function progressSkillRows(chapterData){
   {id:"vocabulary",label:"คำศัพท์ 词汇",value:vocabulary,note:reviewAssessed?reviewKnown+" จาก "+reviewTotal+" คำที่มีสถานะจำได้":"ยังไม่มีการประเมินสถานะคำศัพท์",view:"review"}
  ];
 }
-function progressChapterCard(data){
- const l=data.lesson||{number:data.lessonId,title:data.lessonId};
- const testAvg=progressAverage(Object.values(data.latestTests),x=>x.percent);
- const testSummary=data.testCount?data.testCount+" ครั้ง · ค่าเฉลี่ยหมวดล่าสุด "+(testAvg===null?"—":testAvg+"%"):"ยังไม่มีผลแบบทดสอบ";
- const gameSummary=data.gameCount?data.gameCount+" ครั้ง":"ยังไม่มีผลเกม";
- const speechSummary=data.speechCount?data.speechCount+" ครั้ง · คะแนนเฉลี่ย "+data.speechAverage+"%":"ยังไม่มีประวัติฝึกพูด";
- const listeningSummary=data.listeningCount?"ฟังแล้ว "+data.listeningUnique+"/"+data.listeningTotal+" ประโยค · ความครอบคลุม "+data.listeningPercent+"% · แบบทดสอบฟังเฉลี่ย "+(data.listeningQuizAverage===null?"—":data.listeningQuizAverage+"%"):"ยังไม่มีประวัติการฟัง";
- const courseSummary=data.coursePercent!==null
-  ?data.courseRow.score+"/"+data.courseRow.max_score+" คะแนน · "+data.coursePercent+"%"
-  :data.assessmentPercent!==null
-   ?"ค่าเฉลี่ยผลล่าสุด "+data.assessmentPercent+"% จาก "+data.assessmentCategoryCount+"/5 หมวด"
-   :"ยังไม่มีผลแบบทดสอบที่บันทึก";
- const rows=[["ประวัติกิจกรรม",data.hasActivity?"มีแล้ว · "+data.activityCount+" รายการ":"ยังไม่มีประวัติกิจกรรม"],["ยืนยันเรียนจบ",data.lessonConfirmed?"ยืนยันแล้ว · "+progressDate(data.completionAt):"ยังไม่ยืนยัน"],["ความก้าวหน้ากิจกรรม",data.progressPercent+"% · รวม 5 ด้าน"],["คำศัพท์",data.reviewAssessed?data.reviewKnown+"/"+data.reviewTotal+" จำได้ · "+data.reviewNeeds+" คำต้องทบทวน":"ยังไม่มีข้อมูลการทบทวน"],["แบบทดสอบ",testSummary],["เกมฝึกทักษะ",gameSummary],["ฝึกฟัง",listeningSummary],["ฝึกพูด",speechSummary],["คะแนนสอบ",courseSummary]];
- const status=data.progressPercent>=100?"ทำกิจกรรมครบแล้ว":(data.progressPercent>0?"กำลังเรียน":"ยังไม่มีข้อมูล");
- rows.push(["กิจกรรมที่ทำ",data.activityCount?data.activityCount+" รายการ":"ยังไม่มีประวัติกิจกรรม"]);
- return '<article class="learning-chapter-card"><div class="learning-chapter-head"><div><span>LESSON '+escapeHTML(l.number)+'</span><h3 lang="zh">'+escapeHTML(l.title)+'</h3><small>'+escapeHTML(l.description||"")+'</small></div><div class="learning-chapter-score"><strong>'+(data.coursePercent!==null?data.coursePercent+"%":data.assessmentPercent!==null?data.assessmentPercent+"%":data.hasActivity?"เริ่มแล้ว":"—")+'</strong><small>'+(data.coursePercent!==null?"คะแนนบทเรียน":data.assessmentPercent!==null?"คะแนนแบบทดสอบล่าสุด":status)+'</small></div></div><div class="learning-chapter-progress-label"><span>ความก้าวหน้าจากกิจกรรมการเรียน 5 ด้าน (ไม่รวมการกดยืนยัน)</span><strong>'+data.progressPercent+'%</strong></div><div class="learning-chapter-progress-track"><span style="width:'+data.progressPercent+'%"></span></div><div class="learning-chapter-list">'+rows.map(x=>'<div><span>'+escapeHTML(x[0])+'</span><b>'+escapeHTML(x[1])+'</b></div>').join("")+'</div><div class="learning-chapter-actions"><button type="button" data-progress-open="review" data-lesson-id="'+escapeHTML(data.lessonId)+'">ทบทวนคำศัพท์</button><button type="button" data-progress-open="tests" data-lesson-id="'+escapeHTML(data.lessonId)+'">ทำแบบทดสอบ</button><button type="button" data-progress-open="games" data-lesson-id="'+escapeHTML(data.lessonId)+'">เล่นเกม</button><button type="button" data-progress-open="speaking" data-lesson-id="'+escapeHTML(data.lessonId)+'">ฝึกพูด</button><a href="'+escapeHTML(l.url||"#")+'">เปิดบทเรียน</a></div></article>';
+function progressChapterBar(data){
+ const lesson=data.lesson||{number:data.lessonId,title:data.lessonId};
+ const lessonNumber=Number(lesson.number??lesson.lesson_number??String(data.lessonId).match(/\d+/)?.[0]??0);
+ const percentValue=Math.max(0,Math.min(100,Math.round(Number(data.progressPercent)||0)));
+ const label="บทที่ "+String(lessonNumber).padStart(2,"0")+" · "+(lesson.title||data.lessonId);
+ return '<div class="learning-lesson-progress-item"><div class="learning-lesson-progress-top"><span>'+escapeHTML(label)+'</span><strong>'+percentValue+'%</strong></div><div class="learning-lesson-progress-track" role="progressbar" aria-label="'+escapeHTML(label)+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+percentValue+'"><span style="width:'+percentValue+'%"></span></div></div>';
 }
 function progressRecommendations(chapterData){
  const gameLabels={flashcards:"บัตรคำศัพท์",matching:"จับคู่ความหมาย",fill:"เติมคำในประโยค",builder:"เรียงประโยค",writing:"ฝึกเขียนอักษรจีน"};
@@ -1839,7 +1783,12 @@ function renderProgress(){
  ];
  const statIcons=["◷","↔","☑","∿","📝","📚"];
  const statsHtml=statistics.map((x,i)=>'<article class="learning-stat-card stat-'+i+'"><span class="learning-stat-icon" aria-hidden="true">'+statIcons[i]+'</span><div><small>'+x[0]+'</small><strong>'+x[1]+'</strong><span>'+x[2]+'</span></div></article>').join("");
- const chapterHtml=chapterData.map(progressChapterCard).join("");
+ const progressChapterData=chapterData.filter(item=>learnerUnlockedLessonIds.has(item.lessonId)).slice().sort((a,b)=>{
+  const numberA=Number(a.lesson?.number??a.lesson?.lesson_number??String(a.lessonId).match(/\d+/)?.[0]??0);
+  const numberB=Number(b.lesson?.number??b.lesson?.lesson_number??String(b.lessonId).match(/\d+/)?.[0]??0);
+  return numberA-numberB;
+ });
+ const chapterHtml=progressChapterData.map(progressChapterBar).join("");
  const reportName=escapeHTML(learnerProfile?.display_name||learnerProfile?.email||"ผู้เรียน");
  const reportEmail=escapeHTML(learnerProfile?.email||"");
  const reportAccountId=escapeHTML(learnerId||"ยังไม่มีรหัสบัญชี");
@@ -1856,12 +1805,11 @@ function renderProgress(){
   '<section class="learning-report-header"><div><span class="learning-report-eyebrow">学习报告 · STUDENT LEARNING REPORT</span><h1>รายงานผลการเรียนรายบุคคล</h1><p>ผู้เรียน: '+reportName+' · '+reportEmail+' · '+filterLabel+'</p></div><div class="learning-report-filters">'+learnerFilter+'<label for="progressChapterFilter">เลือกรายวิชา / บทเรียน<select id="progressChapterFilter">'+filterOptions+'</select></label></div></section>'+
   '<section class="learning-account-id"><span>รหัสบัญชีเดียวที่ใช้เชื่อมข้อมูลทุกระบบ · Supabase Auth UUID</span><code>'+reportAccountId+'</code></section>'+
   sourceCards+unmatchedNote+
+   '<section class="learning-chapters-section learning-report-panel"><div class="learning-panel-title"><div><h2>ความก้าวหน้าแยกตามบทเรียน</h2></div></div><div class="learning-lesson-progress-list">'+(chapterHtml||'<div class="learning-no-recommendation">ยังไม่มีบทเรียนที่ปลดล็อก</div>')+'</div></section>'+
   '<section class="learning-stat-grid">'+statsHtml+'</section>'+studentHomeworkSection(selected,learnerId)+
    '<div class="learning-report-grid learning-report-grid-single">'+
    '<section class="learning-report-panel learning-advice-panel"><div class="learning-panel-title"><div><h2>💡 คำแนะนำการเรียนรู้</h2><p>แสดงเฉพาะกิจกรรมที่ยังไม่สมบูรณ์ของแต่ละบท เพื่อเพิ่มความก้าวหน้ารายบทให้ถึง 100%</p></div></div><div class="learning-recommendations">'+(recommendations.length?recommendations.map(group=>'<article class="learning-recommendation learning-recommendation-group"><div class="learning-recommendation-head"><div><b>'+escapeHTML(group.title)+'</b><small>'+escapeHTML(group.detail)+'</small></div></div><div class="learning-recommendation-task-list">'+group.tasks.map(task=>'<div class="learning-recommendation-task"><div><b>'+escapeHTML(task.title)+'</b><small>'+escapeHTML(task.detail)+'</small></div><button type="button" data-progress-open="'+escapeHTML(task.view)+'" data-lesson-id="'+escapeHTML(task.lessonId)+'">'+escapeHTML(task.button)+'</button></div>').join("")+'</div></article>').join(""):'<div class="learning-no-recommendation">ไม่พบกิจกรรมที่ยังไม่สมบูรณ์จากข้อมูลล่าสุดของบทเรียนที่เลือก</div>')+'</div></section></div>'+
-   '<div class="learning-report-bottom-grid learning-report-bottom-grid-single">'+
-  '<section class="learning-chapters-section learning-report-panel"><div class="section-title"><div><h2>ความก้าวหน้าแยกตามบทเรียน</h2><p>ดูผลคะแนน คำศัพท์ แบบทดสอบ เกม และฝึกพูด พร้อมเข้าสู่กิจกรรมในแต่ละบท</p></div></div><div class="learning-chapter-grid">'+chapterHtml+'</div></section>'+
-  '</div><p class="learning-data-note">ผลแบบทดสอบ เกม ฝึกพูด และสถานะทบทวนคำศัพท์บันทึกในฐานข้อมูลกลางของ Supabase ผูกกับบัญชีผู้เรียนและบทเรียน ครูสามารถเลือกดูรายบุคคลได้ · เวลาเรียนคำนวณจากรายงาน Zoom ที่ครูนำเข้า เริ่มนับหลัง 19:00 น. และนับเป็นวันที่ผ่านเมื่อเวลาเรียนตั้งแต่ 30 นาทีขึ้นไป</p>'+
+  '<p class="learning-data-note">ผลแบบทดสอบ เกม ฝึกพูด และสถานะทบทวนคำศัพท์บันทึกในฐานข้อมูลกลางของ Supabase ผูกกับบัญชีผู้เรียนและบทเรียน ครูสามารถเลือกดูรายบุคคลได้ · เวลาเรียนคำนวณจากรายงาน Zoom ที่ครูนำเข้า เริ่มนับหลัง 19:00 น. และนับเป็นวันที่ผ่านเมื่อเวลาเรียนตั้งแต่ 30 นาทีขึ้นไป</p>'+
  '</div>';
 }
 function renderProfile(){
