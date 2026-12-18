@@ -253,7 +253,7 @@ async function recordListeningPlay(){
    else sayStatus("บันทึกประวัติการฟังในอุปกรณ์แล้ว แต่ยังซิงค์ฐานข้อมูลไม่สำเร็จ","warning");
   }catch(error){sayStatus("เก็บประวัติการฟังในอุปกรณ์แล้ว · "+(error.message||"รอซิงค์ฐานข้อมูล"),"warning");}
  }
- dispatchActivityUpdate(savedRecord,"listening",row);render();
+ dispatchActivityUpdate(savedRecord,"listening",row);refreshListeningUi();
 }
 function speakingHistoryHtml(){
  const rows=recentHistory();
@@ -269,7 +269,32 @@ function listeningHistoryHtml(){
   '<div class="speaking-listening-submetrics"><div><small>คะแนนเฉลี่ยแบบทดสอบฟัง</small><strong>'+(stats.quizAverage===null?"—":stats.quizAverage+"%")+'</strong></div><div><small>แบบทดสอบที่มีผล</small><strong>'+stats.quizzes.length+' ครั้ง</strong></div></div>'+
   '<h3>ประวัติการเปิดเสียงตัวอย่าง</h3>'+playbackRows+
   (quizRows?'<h3>ประวัติผลแบบทดสอบการฟัง</h3><div class="speaking-history-list">'+quizRows+'</div>':'')+'</section>';
+}function listeningHistoryHtml(){
+ const stats=listeningStats(),rows=recentListeningHistory();
+ const playbackRows=rows.length?'<div class="speaking-history-list">'+rows.map(x=>'<div class="speaking-history-row"><div><b lang="zh">'+esc(x.phrase)+'</b><small>'+esc(x.pinyin||"")+' · '+new Date(x.played_at||x.created_at||x.completed_at).toLocaleString("th-TH")+'</small></div><strong class="speaking-listened-label">ฟังแล้ว</strong></div>').join("")+'</div>':'<div class="speaking-history-empty">ยังไม่มีประวัติการฟัง · กด “ฟังเสียงตัวอย่าง” เพื่อเริ่มบันทึก</div>';
+ const quizRows=stats.quizzes.slice(0,5).map(x=>'<div class="speaking-history-row"><div><b>'+esc(x.kind)+'</b><small>'+esc(x.category_name||x.lesson_title||"Listening")+' · '+new Date(x.date||0).toLocaleString("th-TH")+'</small></div><strong>'+Math.round(Number(x.quizPercent))+'%</strong></div>').join("");
+ return '<section class="speaking-listening-panel"><div class="speaking-listening-head"><div><span>🎧 LISTENING HISTORY</span><h2>ประวัติการฟัง — '+esc(lesson().label)+'</h2></div><span>'+stats.plays+' ครั้ง</span></div>'+
+  '<div class="speaking-listening-metric"><div class="speaking-listening-metric-top"><span>ความครอบคลุมการฟัง</span><strong>'+stats.coverage+'%</strong></div><div class="speaking-listening-track" role="progressbar" aria-label="ความครอบคลุมการฟัง" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+stats.coverage+'"><span style="width:'+stats.coverage+'%"></span></div><small>ฟังแล้ว '+stats.unique+' / '+stats.total+' ประโยคที่ไม่ซ้ำกัน · บันทึกการฟัง '+stats.plays+' ครั้ง</small></div>'+
+  '<div class="speaking-listening-submetrics"><div><small>คะแนนเฉลี่ยแบบทดสอบฟัง</small><strong>'+(stats.quizAverage===null?"—":stats.quizAverage+"%")+'</strong></div><div><small>แบบทดสอบที่มีผล</small><strong>'+stats.quizzes.length+' ครั้ง</strong></div></div>'+
+  '<h3>ประวัติการเปิดเสียงตัวอย่าง</h3>'+playbackRows+
+  (quizRows?'<h3>ประวัติผลแบบทดสอบการฟัง</h3><div class="speaking-history-list">'+quizRows+'</div>':'')+'</section>';
 }
+function refreshListeningUi(){
+ const stats=listeningStats();
+ const cards=root?.querySelectorAll(".speaking-progress-card");
+ const listeningCard=cards?.[1];
+ if(listeningCard){
+  const headline=listeningCard.querySelector("strong");
+  const bar=listeningCard.querySelector(".speaking-history-progress span");
+  const detail=listeningCard.lastElementChild;
+  if(headline)headline.textContent=stats.coverage+"%";
+  if(bar)bar.style.width=stats.coverage+"%";
+  if(detail)detail.textContent="ฟังแล้ว "+stats.unique+"/"+stats.total+" ประโยค · แบบทดสอบฟังเฉลี่ย "+(stats.quizAverage===null?"—":stats.quizAverage+"%");
+ }
+ const panel=root?.querySelector(".speaking-listening-panel");
+ if(panel)panel.outerHTML=listeningHistoryHtml();
+}
+
 async function loadHistories(){
  const token=++historyLoadToken,selectedLesson=lessonId;
  if(window.BirdActivityStore?.isConfigured()){
