@@ -413,9 +413,29 @@ begin;
 
 create table if not exists public.zoom_class_sessions (
   meeting_date date primary key,
+  lesson_number integer check (lesson_number between 1 and 20),
   pass_threshold_minutes integer not null default 30 check (pass_threshold_minutes > 0),
   updated_at timestamptz not null default now()
 );
+
+-- Add the lesson mapping to existing installations without changing imported attendance.
+alter table public.zoom_class_sessions
+  add column if not exists lesson_number integer;
+
+do $
+begin
+  if not exists (
+    select 1
+    from pg_constraint
+    where conrelid = 'public.zoom_class_sessions'::regclass
+      and conname = 'zoom_class_sessions_lesson_number_check'
+  ) then
+    alter table public.zoom_class_sessions
+      add constraint zoom_class_sessions_lesson_number_check
+      check (lesson_number between 1 and 20);
+  end if;
+end
+$;
 
 alter table public.zoom_class_sessions enable row level security;
 
