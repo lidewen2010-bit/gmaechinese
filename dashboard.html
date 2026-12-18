@@ -192,6 +192,28 @@ footer{text-align:center;color:#8a9992;font-size:10px;padding:22px}
 .speaking-privacy-note{font-size:10px;color:#89948d;margin:14px auto 0;max-width:800px}
 .speaking-score-explainer{margin-top:12px;background:#f0f7ff;border:1px solid #d5e7f6;border-radius:15px;padding:13px 15px}
 .speaking-score-explainer b{font-size:12px;color:#365a78}.speaking-score-explainer p{margin:5px 0 0;font-size:11px;line-height:1.6;color:#577086}
+.speaking-progress-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.speaking-progress-card{min-width:0;padding:14px 16px;background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow)}
+.speaking-progress-card>small,.speaking-listening-submetrics small{display:block;color:var(--muted);font-size:10px;font-weight:800}
+.speaking-progress-card>strong{display:block;margin:5px 0;color:#147b6c;font-size:27px;font-weight:900;line-height:1.1}
+.speaking-progress-card>span{display:block;margin-top:6px;color:#84918a;font-size:10px;line-height:1.5}
+.speaking-history-progress,.speaking-listening-track{height:8px;background:#edf2ef;border-radius:99px;overflow:hidden}
+.speaking-history-progress span,.speaking-listening-track span{display:block;height:100%;background:linear-gradient(90deg,#63b99b,#138473);border-radius:99px}
+.speaking-listening-panel{margin-top:12px;padding:15px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.speaking-listening-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.speaking-listening-head span{color:var(--muted);font-size:10px}
+.speaking-listening-head span:first-child{color:#168373;font-size:9px;font-weight:900;letter-spacing:.6px}
+.speaking-listening-head h2{margin:3px 0 0;font-size:14px}
+.speaking-listening-metric{margin-top:12px;padding:12px;background:#f1faf6;border:1px solid #dcefe6;border-radius:13px}
+.speaking-listening-metric-top{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#47665c;font-size:11px;font-weight:850}
+.speaking-listening-metric-top strong{font-size:22px;color:#147b6c}
+.speaking-listening-track{margin:8px 0 6px}
+.speaking-listening-metric small{color:#7b8b82;font-size:10px}
+.speaking-listening-submetrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:10px}
+.speaking-listening-submetrics>div{padding:10px;border:1px solid #edf1ee;border-radius:11px}
+.speaking-listening-submetrics strong{display:block;margin-top:4px;color:#24634c;font-size:18px}
+.speaking-listening-panel h3{margin:15px 0 0;font-size:11px;color:#546a60}
+.speaking-listened-label{font-size:11px!important;color:#168373!important}
 .speaking-history-panel{margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}
 .speaking-history-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.speaking-history-head h2{font-size:13px;margin:0}.speaking-history-head span{font-size:10px;color:var(--muted)}
 .speaking-history-list{display:grid;gap:7px;margin-top:10px}
@@ -199,7 +221,7 @@ footer{text-align:center;color:#8a9992;font-size:10px;padding:22px}
 .speaking-history-row b{font-size:15px}.speaking-history-row small{display:block;color:#8b9790;font-size:10px;margin-top:2px}
 .speaking-history-row>strong{font-size:16px;color:#138473;white-space:nowrap}
 .speaking-history-empty{text-align:center;padding:18px;color:#8c9891;font-size:11px}
-@media(max-width:720px){.speaking-head{align-items:stretch;flex-direction:column;padding:14px}.speaking-lesson-select{min-width:0}.speaking-phrase-tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.speaking-phrase-tab{white-space:nowrap}.speaking-practice-card{padding:18px 12px}.speaking-target-hanzi{font-size:38px}.speaking-action-row{gap:8px;margin:18px auto 12px}.speaking-action-row button{min-width:0;width:100%;padding:12px}.own-audio-panel{flex-direction:column;align-items:stretch}.own-audio-panel audio{width:100%}}
+@media(max-width:720px){.speaking-progress-grid{grid-template-columns:1fr}.speaking-head{align-items:stretch;flex-direction:column;padding:14px}.speaking-lesson-select{min-width:0}.speaking-phrase-tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.speaking-phrase-tab{white-space:nowrap}.speaking-practice-card{padding:18px 12px}.speaking-target-hanzi{font-size:38px}.speaking-action-row{gap:8px;margin:18px auto 12px}.speaking-action-row button{min-width:0;width:100%;padding:12px}.own-audio-panel{flex-direction:column;align-items:stretch}.own-audio-panel audio{width:100%}}
 
 /* Chapter-based assessment centre */
 .test-catalog-panel,.test-history-panel,.test-taking-panel,.test-result-panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow)}
