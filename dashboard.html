@@ -1642,7 +1642,7 @@ function progressChapterBar(data,zoomSummary){
   '<div class="learning-lesson-progress-top"><span>'+escapeHTML(label)+' · ความก้าวหน้ากิจกรรม</span><strong>'+percentValue+'%</strong></div>'+
   '<div class="learning-lesson-progress-track" role="progressbar" aria-label="'+escapeHTML(label)+' ความก้าวหน้ากิจกรรม" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+percentValue+'"><span style="width:'+percentValue+'%"></span></div>'+
   '<div class="learning-lesson-progress-top learning-lesson-zoom-top"><span>เวลาเรียน Zoom <small>'+escapeHTML(zoomLabel)+'</small></span><strong>'+(zoomPercent===null?"—":zoomPercent+"%")+'</strong></div>'+
-  '<div class="learning-lesson-progress-track learning-lesson-zoom-track" role="progressbar" aria-label="'+escapeHTML(label)+' เวลาเรียน Zoom" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+(zoomPercent===null?0:zoomPercent)+'"><span style="width:"+(zoomPercent===null?0:zoomPercent)+'%"></span></div>'+
+  '<div class="learning-lesson-progress-track learning-lesson-zoom-track" role="progressbar" aria-label="'+escapeHTML(label)+' เวลาเรียน Zoom" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+(zoomPercent===null?0:zoomPercent)+'"><span style="width:'+(zoomPercent===null?0:zoomPercent)+'%"></span></div>'+
  '</div>';
 }
 
