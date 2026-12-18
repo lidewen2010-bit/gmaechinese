@@ -2198,27 +2198,18 @@ function progressRecommendations(chapterData){
 function openProgressActivity(view,lessonId){
  const allowedViews=["review","games","speaking","tests"];
  if(!allowedViews.includes(view)){toast("ไม่พบหน้ากิจกรรมที่ต้องการเปิด");return;}
- const lesson=lessons.find(item=>item.id===lessonId);
- if(!lesson){toast("ไม่พบบทเรียนที่เลือก กรุณาโหลดรายงานใหม่");return;}
- // Pass the chosen chapter to each learning module before it mounts.
+ const lesson=lessons.find(item=>item.id===lessonId&&item.status==="published");
+ if(!lesson){toast("ไม่พบบทเรียนที่เผยแพร่แล้ว กรุณาโหลดรายงานใหม่");return;}
+ // Set the chapter before rendering. Each learning module reads this shared ID
+ // during mount, so the selected lesson is correct even while its data loads.
+ requestedLessonId=lessonId;
  window.BirdCourseDefaultLessonId=lessonId;
  progressFilter=lessonId;
- render(view);
- const selectors={review:"#reviewLessonSelect",games:"#birdGameLesson",speaking:"#speakingLesson",tests:"#testChapterSelect"};
- const select=selectors[view]?root.querySelector(selectors[view]):null;
- if(!select){toast("เปิดหน้ากิจกรรมแล้ว แต่ไม่พบตัวเลือกบทเรียน กรุณาตรวจสอบโมดูล");return;}
- const matchingOption=[...select.options].find(option=>option.value===lessonId);
- if(matchingOption){
-  select.value=lessonId;
-  select.dispatchEvent(new Event("input",{bubbles:true}));
-  select.dispatchEvent(new Event("change",{bubbles:true}));
- }
- // Keep the destination explicit in the URL so refresh/back navigation retains the chapter.
  const params=new URLSearchParams(location.search);
  params.set("view",view);
  params.set("lesson",lessonId);
  history.replaceState(null,"",location.pathname+"?"+params.toString()+location.hash);
- select.scrollIntoView?.({behavior:"smooth",block:"center"});
+ render(view);
 }
 function renderProgress(){
  const staffView=["teacher","admin"].includes(profile?.role);
