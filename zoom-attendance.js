@@ -431,7 +431,7 @@
     return '<section class="za-panel"><div class="za-panel-head"><div><h2>นำเข้ารายงานการเข้าเรียนจาก Zoom</h2><p>รองรับ Zoom Participant Report รูปแบบ CSV</p></div></div><div class="za-rules"><div><b>19:00 น.</b><small>เริ่มนับเวลาเรียน</small></div><div><b>30 นาที</b><small>เวลาเรียนขั้นต่ำเพื่อผ่าน</small></div><div><b>Asia/Bangkok</b><small>เขตเวลาคำนวณ</small></div></div><div class="za-import-form"><label>วันที่เรียน<input type="date" id="za-import-date" value="'+esc(state.selectedDate)+'"></label><label>ไฟล์รายงาน Zoom (CSV)<input type="file" id="za-file"></label><div class="za-import-lesson-row"><label>บทเรียนที่เรียน<select id="za-import-lesson">'+sessionLessonOptions(state.importLessonNumber||state.sessions.find(x=>x.meeting_date===state.selectedDate)?.lesson_number)+'</select></label><button type="button" class="za-secondary" data-za-save-lesson-mapping>บันทึกบทเรียน</button><small>เชื่อมวันที่เรียนนี้กับรายงานผลการเรียน · เวลาเรียน Zoom</small></div><div class="za-drop-zone" data-za-drop-zone tabindex="0" role="group" aria-label="วางไฟล์ CSV ที่นี่"><strong>หรือ ลากไฟล์ CSV มาวางที่นี่</strong><small>สามารถเลือกไฟล์จากเครื่อง หรือวางไฟล์จากโฟลเดอร์ Downloads</small></div><p class="za-file-status" id="za-file-status" aria-live="polite">'+(state.selectedFile?("เลือกไฟล์แล้ว: "+esc(state.selectedFile.name)+" ("+Math.max(1,Math.round(state.selectedFile.size/1024))+" KB)"):"ยังไม่ได้เลือกไฟล์")+'</p><p class="za-help">ไฟล์ต้องเป็น CSV จาก Zoom Participant Report และควรมี Name, User Email, Join Time และ Leave Time หรือ Duration · หากได้ไฟล์ ZIP ให้แตกไฟล์ก่อน</p><button type="button" class="za-primary" data-za-preview>อ่านไฟล์และตรวจรายชื่อ</button></div>'+
       (state.previewError?'<div class="za-error">'+esc(state.previewError)+'</div>':"")+
       (rows.length?'<div class="za-preview"><div class="za-panel-head"><div><h3>ตัวอย่างก่อนบันทึก</h3><p>'+rows.length+' แถว · จับคู่ '+matched+' · ยังไม่จับคู่ '+unmatched+'</p></div><button class="za-primary" data-za-import '+(state.busy?"disabled":"")+'>บันทึกเข้าระบบ</button></div><div class="za-table-wrap"><table><thead><tr><th>ชื่อ Zoom</th><th>อีเมล</th><th>เข้า</th><th>ออก</th><th>เวลาหลัง 19:00</th><th>บัญชี</th></tr></thead><tbody>'+rows.slice(0,40).map(x=>'<tr><td>'+esc(x.student_name)+'</td><td>'+esc(x.student_email||"—")+'</td><td>'+hhmm(x.join_at)+'</td><td>'+hhmm(x.leave_at)+'</td><td>'+durationLabel(x.eligible_seconds)+'</td><td>'+(x.user_id?'<span class="za-pill pass">จับคู่ '+esc(x.match_method)+'</span>':'<span class="za-pill fail">ไม่พบ</span>')+'</td></tr>').join("")+'</tbody></table></div>'+(rows.length>40?'<p class="za-help">แสดงตัวอย่าง 40 แถวแรก แต่จะบันทึกครบทุกแถว</p>':"")+'</div>':"")+
-      '</section><section class="za-panel"><h3>ขั้นตอน</h3><ol class="za-steps"><li>ส่งออก Participant Report จาก Zoom เป็น CSV</li><li>เลือกวันที่เรียนจริง และอ่านตัวอย่างก่อนนำเข้า</li><li>ระบบตัดช่วงก่อน 19:00 น. และรวมช่วงที่ซ้ำกัน</li><li>แถวที่จับคู่ไม่ได้เก็บไว้ให้ครูตรวจในรายการดิบ</li></ol></section>';
+      '</section><section class="za-panel"><h3>ขั้นตอน</h3><ol class="za-steps"><li>ส่งออก Participant Report จาก Zoom เป็น CSV</li><li>เลือกวันที่เรียนและบทเรียน จากนั้นอ่านตัวอย่างก่อนนำเข้า</li><li>ระบบตัดช่วงก่อน 19:00 น. และรวมช่วงที่ซ้ำกัน</li><li>แถวที่จับคู่ไม่ได้เก็บไว้ให้ครูตรวจในรายการดิบ</li></ol></section>';
   }
   function drawDaily(){
     const imported=hasImport(state.selectedDate),d=summarize(state.selectedDate);
@@ -785,7 +785,7 @@
     catch(error){state.preview=[];state.previewError=error.message||String(error);draw();}
   }
   async function saveImport(){
-    if(!state.preview.length||state.busy)return;state.busy=true;draw();let batchId=null;const count=state.preview.length;
+    if(!state.preview.length||state.busy)return;if(!Number.isInteger(Number(state.importLessonNumber))||Number(state.importLessonNumber)<1||Number(state.importLessonNumber)>20){state.message="กรุณาเลือกบทเรียนก่อนบันทึกรายงาน Zoom";state.messageError=true;draw();return;}state.busy=true;draw();let batchId=null;const count=state.preview.length;
     try{
       const {data:batch,error}=await db.from("zoom_attendance_imports").insert({meeting_date:state.selectedDate,file_name:state.previewFile,imported_by:user.id,row_count:count,cutoff_time:"19:00:00",pass_threshold_minutes:30,source_timezone:ZONE}).select("id").single();
       if(error)throw error;batchId=batch.id;
@@ -1071,7 +1071,7 @@
     }
     draw();
   }
-  function installStyle(){if(document.getElementById("zoom-attendance-style"))return;const link=document.createElement("link");link.id="zoom-attendance-style";link.rel="stylesheet";link.href="zoom-attendance.css?v=20261216-homework-delete-1";document.head.appendChild(link);}
+  function installStyle(){if(document.getElementById("zoom-attendance-style"))return;const link=document.createElement("link");link.id="zoom-attendance-style";link.rel="stylesheet";link.href="zoom-attendance.css?v=20261218-import-lesson-select-1";document.head.appendChild(link);}
   function mount(target,client,currentUser,currentProfile){
     root=target;db=client;user=currentUser;profile=currentProfile;
     if(!root.dataset.zaHomeworkSaveDelegated){
