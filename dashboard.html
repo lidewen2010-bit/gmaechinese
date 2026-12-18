@@ -1599,9 +1599,9 @@ function progressSkillRows(chapterData){
  const writingGames=allGames.filter(x=>x&&x.game_type==="writing"&&Number(x.max_score)>0&&x.score!==null&&x.score!==undefined&&x.score!==""&&Number.isFinite(Number(x.score))).map(x=>Number(x.score)/Number(x.max_score)*100);
  const vocabulary=reviewTotal&&reviewAssessed?Math.round(reviewKnown/reviewTotal*100):null;
  return [
+  {id:"reading",label:"การอ่าน 阅读",value:progressAverage(allTests.filter(x=>x.category==="reading"),x=>x.percent),note:allTests.filter(x=>x.category==="reading").length?"คะแนนเฉลี่ยจากแบบทดสอบการอ่านจับใจความ "+allTests.filter(x=>x.category==="reading").length+" ครั้ง":"ยังไม่มีผลแบบทดสอบการอ่าน · สามารถเริ่มสอบได้ในหน้าแบบทดสอบ",view:"tests"},
   {id:"listening",label:"คะแนนแบบทดสอบการฟัง 听力",value:listeningAccuracy,note:"คะแนนแบบทดสอบฟัง · ความครอบคลุม "+(listeningCoverage===null?"—":listeningCoverage+"%")+" · ฟังแล้ว "+listeningKeys.size+" / "+listeningExpected+" ประโยค",view:"speaking"},
   {id:"speaking",label:"คะแนนแบบทดสอบการพูด 口语",value:allSpeakingTests.length?progressAverage(allSpeakingTests,x=>x.percent):progressAverage(allSpeech,x=>x.score),note:allSpeakingTests.length?"คะแนนเฉลี่ยแบบทดสอบพูด "+allSpeakingTests.length+" ครั้ง · Recognition":"คะแนนเฉลี่ย Speech Recognition "+allSpeech.length+" ครั้ง",view:"speaking"},
-  {id:"reading",label:"การอ่าน 阅读",value:progressAverage(allTests.filter(x=>x.category==="reading"),x=>x.percent),note:allTests.filter(x=>x.category==="reading").length?"คะแนนเฉลี่ยจากแบบทดสอบการอ่านจับใจความ "+allTests.filter(x=>x.category==="reading").length+" ครั้ง":"ยังไม่มีผลแบบทดสอบการอ่าน · สามารถเริ่มสอบได้ในหน้าแบบทดสอบ",view:"tests"},
   {id:"vocabulary",label:"คำศัพท์ 词汇",value:vocabulary,note:reviewAssessed?reviewKnown+" จาก "+reviewTotal+" คำที่มีสถานะจำได้":"ยังไม่มีการประเมินสถานะคำศัพท์",view:"review"}
  ];
 }
