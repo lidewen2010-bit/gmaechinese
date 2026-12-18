@@ -42,6 +42,7 @@
 .ca-secondary{background:#f1f4ef;color:#526b5d}
 .ca-primary{background:#28745d;color:white}
 .ca-publish{background:#dcefe3;color:#21634b}
+.ca-unpublish{background:#fff0ee;color:#a34c44;border:1px solid #f0d5d0}
 .ca-feedback{min-height:20px;margin-top:9px;font-size:11px;color:#62796b}
 .ca-feedback.success{color:#247553;font-weight:800}
 .ca-feedback.error,.ca-denied{color:#a34c44}
