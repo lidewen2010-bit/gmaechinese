@@ -1775,6 +1775,17 @@ function renderProfile(){
 }
 const renderers={home:renderHome,lessons:renderLessons,courseAdmin:()=>'<div class="loading">กำลังโหลดตัวจัดการบทเรียน…</div>',replay:renderReplay,review:renderReview,games:renderGames,speaking:renderSpeaking,tests:renderTests,progress:renderProgress,profile:renderProfile,zoom:()=>'<div class="loading">กำลังเตรียมระบบจัดการเวลาเรียน…</div>'};
 function render(view=currentView){
+ // Keep curriculum management available only to teachers and admins.
+ // This also blocks direct links such as ?view=courseAdmin for students.
+ if(view==="courseAdmin"&&!["teacher","admin"].includes(profile?.role)){
+  view="home";
+  const params=new URLSearchParams(location.search);
+  if(params.get("view")==="courseAdmin"){
+   params.delete("view");
+   const query=params.toString();
+   history.replaceState(null,"",location.pathname+(query?"?"+query:"")+location.hash);
+  }
+ }
  currentView=renderers[view]?view:"home";
  root.innerHTML=renderers[currentView]();
  document.body.classList.toggle("report-view",currentView==="progress");
