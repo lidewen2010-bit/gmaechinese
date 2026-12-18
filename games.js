@@ -52,13 +52,12 @@
     ["flashcards","1. Flashcards","บัตรคำศัพท์"],
     ["matching","2. Matching Game","จับคู่ความหมาย"],
     ["fill","3. Fill in the Blank","เติมคำในประโยค"],
-    ["listening","4. Listening Quiz","ฟังแล้วเลือก"],
-    ["builder","5. Sentence Builder","เรียงประโยค"],
-    ["writing","6. Chinese Writing","ฝึกเขียนและลำดับขีด"]
+    ["builder","4. Sentence Builder","เรียงประโยค"],
+    ["writing","5. Chinese Writing","ฝึกเขียนและลำดับขีด"]
   ];
 
   let root = null, userId = "", lessonId = "lesson-01", mode = "flashcards", availableLessons=[];
-  let flash = null, matching = null, fill = null, listening = null, builder = null;
+  let flash = null, matching = null, fill = null, builder = null;
   let remoteAttempts=null,activitySyncWarning="";
   let writingChar = "", writerScriptPromise = null;
 
@@ -147,16 +146,6 @@
       (fill.answered?'<div class="game-feedback '+(fill.correct?'correct':'incorrect')+'">'+(fill.correct?'✓ ถูกต้อง':'ยังไม่ถูก · คำตอบคือ '+esc(q.a))+'</div><button class="game-primary next-game-question" data-action="next-fill">'+(fill.index===qs.length-1?'ดูผลคะแนน':'ข้อต่อไป →')+'</button>':'');
   }
 
-  function renderListening() {
-    const qs=lesson().sentences;
-    if(!listening||listening.lessonId!==lessonId) listening={lessonId,index:0,score:0,answered:false,correct:false,done:false};
-    if(listening.done) return '<div class="game-result"><div class="result-icon">🎧</div><h3>จบ Listening Quiz</h3><p>ได้ '+listening.score+' / '+qs.length+' คะแนน</p><button class="game-primary" data-action="restart-listening">ฟังและทำอีกครั้ง</button></div>';
-    const q=qs[listening.index],opts=shuffle(qs);
-    return headerHtml("Listening Quiz · ฟังแล้วเลือกคำตอบ","กดฟังภาษาจีน แล้วเลือกคำแปลภาษาไทยที่ตรงกับเสียง","ข้อ "+(listening.index+1)+" / "+qs.length)+
-      '<div class="listen-panel"><div class="listen-icon">🎧</div><button type="button" class="listen-play" data-say="'+esc(q.h)+'">🔊 กดฟังเสียงภาษาจีน</button><small>เสียงอ่าน Mandarin zh-CN ตามเสียงที่ติดตั้งในอุปกรณ์</small></div>'+
-      '<div class="game-option-grid">'+opts.map(x=>'<button class="game-option" data-action="listen-answer" data-answer="'+esc(x.h)+'" '+(listening.answered?'disabled':'')+'>'+esc(x.m)+'</button>').join("")+'</div>'+
-      (listening.answered?'<div class="game-feedback '+(listening.correct?'correct':'incorrect')+'">'+(listening.correct?'✓ ถูกต้อง':'คำตอบที่ถูกต้อง: '+esc(q.m))+'</div><button class="game-primary next-game-question" data-action="next-listening">'+(listening.index===qs.length-1?'ดูผลคะแนน':'ข้อต่อไป →')+'</button>':'');
-  }
 
   function renderBuilder() {
     const qs=lesson().sentences;
@@ -182,7 +171,7 @@
 
   function gameHtml() {
     const current=lesson();
-    let body=mode==="flashcards"?renderFlash():mode==="matching"?renderMatching():mode==="fill"?renderFill():mode==="listening"?renderListening():mode==="builder"?renderBuilder():renderWriting();
+    let body=mode==="flashcards"?renderFlash():mode==="matching"?renderMatching():mode==="fill"?renderFill():mode==="builder"?renderBuilder():renderWriting();
     return '<div class="page-head"><h1>เกมการเรียนรู้</h1><p>เลือกบทเรียนก่อน แล้วเลือกเกมที่ต้องการฝึก</p></div>'+
       '<section class="game-center-panel"><div class="game-center-head"><div><span>🎮 GAME CENTER</span><h2>เกมทบทวนภาษาจีน — <span lang="zh">'+esc(current.label)+'</span></h2><p>เกมทุกแบบใช้คำศัพท์และประโยคจากบทเรียนที่เลือก</p></div></div>'+
       selectorHtml()+tabsHtml()+'<div class="game-play-area">'+body+'</div></section>'+historyHtml();
@@ -216,7 +205,7 @@
     root.innerHTML=gameHtml();
     const select=root.querySelector("#birdGameLesson");
     select.addEventListener("change",()=>{
-      lessonId=select.value;flash=null;matching=null;fill=null;listening=null;builder=null;writingChar="";
+      lessonId=select.value;flash=null;matching=null;fill=null;builder=null;writingChar="";
       render();
     });
     root.querySelectorAll("[data-game-mode]").forEach(btn=>btn.addEventListener("click",()=>{
@@ -263,17 +252,6 @@
       return;
     }
     if(action==="restart-fill"){fill=null;render();return;}
-    if(action==="listen-answer"){
-      if(listening.answered)return;
-      listening.answered=true;listening.correct=btn.dataset.answer===lesson().sentences[listening.index].h;
-      if(listening.correct)listening.score++;render();return;
-    }
-    if(action==="next-listening"){
-      if(listening.index===lesson().sentences.length-1){listening.done=true;saveAttempt("listening",listening.score,lesson().sentences.length);}
-      else{listening.index++;listening.answered=false;listening.correct=false;render();}
-      return;
-    }
-    if(action==="restart-listening"){listening=null;render();return;}
     if(action==="builder-token"){
       const i=Number(btn.dataset.index);if(builder.checked||builder.used.includes(i))return;
       builder.used.push(i);builder.chosen.push(builder.available[i].v);render();return;
