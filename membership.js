@@ -87,7 +87,10 @@
    const active=memberRows.filter(x=>statusFor(x).className==="active").length,expired=memberRows.filter(x=>statusFor(x).className==="expired").length;
    const generated=codeRows.map(x=>{
     const redeemed=profileMap.get(x.redeemed_by);
-    return '<tr><td><code class="membership-code">'+esc(x.code)+'</code></td><td>'+monthsLabel(x.duration_months)+'</td><td><span class="membership-state '+esc(x.status)+'">'+({unused:"พร้อมใช้",redeemed:"ใช้แล้ว",revoked:"ยกเลิก"}[x.status]||x.status)+'</span></td><td>'+esc(x.assigned_email||"ไม่ผูกอีเมล")+'</td><td>'+esc(redeemed?.display_name||redeemed?.email||"—")+'</td><td>'+esc(date(x.created_at))+'</td><td>'+(x.status==="unused"?'<button type="button" class="membership-mini danger" data-revoke-code="'+esc(x.id)+'">ยกเลิก</button>':"—")+'</td></tr>';
+    const binding=x.status==="unused"
+     ?'<form class="membership-bind-form" data-bind-code="'+esc(x.id)+'"><input type="email" data-bind-email required maxlength="254" value="'+esc(x.assigned_email||"")+'" placeholder="อีเมลผู้รับ" aria-label="อีเมลผู้รับรหัส '+esc(x.code)+'"><input type="datetime-local" data-bind-expiry aria-label="วันหมดอายุรหัส '+esc(x.code)+'"><button type="submit" class="membership-mini">ผูก/แก้อีเมล</button></form><small>'+(x.redeem_by?'หมดอายุรหัส '+esc(date(x.redeem_by)):'ไม่กำหนดวันหมดอายุรหัส')+'</small>'
+     :esc(x.assigned_email||"ไม่ผูกอีเมล");
+    return '<tr><td><code class="membership-code">'+esc(x.code)+'</code></td><td>'+monthsLabel(x.duration_months)+'</td><td><span class="membership-state '+esc(x.status)+'">'+({unused:"พร้อมใช้",redeemed:"ใช้แล้ว",revoked:"ยกเลิก"}[x.status]||x.status)+'</span></td><td>'+binding+'</td><td>'+esc(redeemed?.display_name||redeemed?.email||"—")+'</td><td>'+esc(date(x.created_at))+'</td><td>'+(x.status==="unused"?'<button type="button" class="membership-mini danger" data-revoke-code="'+esc(x.id)+'">ยกเลิก</button>':"—")+'</td></tr>';
    }).join("");
    const members=memberRows.map(m=>{
     const p=profileMap.get(m.user_id)||{},status=statusFor(m);
@@ -145,10 +148,26 @@
     }catch(error){const liveMessage=root.querySelector("#membershipAdminMessage");if(liveMessage){liveMessage.textContent=error?.message||"สร้างรหัสไม่สำเร็จ";liveMessage.className="membership-message error";}}
     finally{const current=root.querySelector("#membershipGenerateButton");if(current){current.disabled=false;current.textContent="＋ สร้างรหัส";}}
    });
+   root.querySelectorAll("[data-bind-code]").forEach(form=>form.addEventListener("submit",async event=>{
+    event.preventDefault();
+    const button=form.querySelector('button[type="submit"]'),email=form.querySelector("[data-bind-email]")?.value.trim().toLowerCase(),expiry=form.querySelector("[data-bind-expiry]")?.value||"";
+    const message=root.querySelector("#membershipAdminMessage");
+    if(!email){showError(new Error("กรุณากรอกอีเมลผู้รับรหัส"));return;}
+    button.disabled=true;button.textContent="กำลังผูกอีเมล…";
+    try{
+     const redeemBy=expiry?new Date(expiry).toISOString():null;
+     const {data,error}=await supabase.rpc("membership_admin_assign_code",{p_code_id:form.dataset.bindCode,p_assigned_email:email,p_redeem_by:redeemBy});
+     if(error)throw error;
+     if(!data?.success)throw new Error(data?.message||"ผูกอีเมลไม่สำเร็จ");
+     await load();
+     const liveMessage=root.querySelector("#membershipAdminMessage");
+     if(liveMessage){liveMessage.textContent="ผูกอีเมล "+email+" กับรหัสเรียบร้อยแล้ว";liveMessage.className="membership-message success";}
+    }catch(error){showError(error);button.disabled=false;button.textContent="ผูก/แก้อีเมล";}
+   }));
    root.querySelectorAll("[data-revoke-code]").forEach(button=>button.addEventListener("click",async()=>{
     button.disabled=true;
     try{const {data,error}=await supabase.rpc("membership_admin_revoke_code",{p_code_id:button.dataset.revokeCode});if(error)throw error;if(!data?.success)throw new Error(data?.message||"ยกเลิกรหัสไม่สำเร็จ");await load();}
-    catch(error){showError(error);}
+    catch(error){showError(error);button.disabled=false;}
    }));
    root.querySelectorAll("[data-extend-user]").forEach(button=>button.addEventListener("click",async()=>{
     const id=button.dataset.extendUser,select=root.querySelector('[data-extension-months="'+CSS.escape(id)+'"]');
