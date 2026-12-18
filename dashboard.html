@@ -1440,15 +1440,25 @@ function currentDate(){return new Intl.DateTimeFormat("th-TH",{day:"numeric",mon
 function titleFor(id){const l=lessons.find(x=>x.id===id);return l?l.title:id;}
 function statCard(label,value,note,icon){return '<article class="stat"><div class="stat-label">'+label+'</div><div class="stat-value">'+value+'</div><div class="stat-note">'+note+'</div></article>';}
 function unlockedLessonIdsForLearner(learnerId=user?.id,staffOverride=false){
+ // Teachers/admins may preview every curriculum item. Students follow the
+ // same sequential rule as lesson 1: chapter 1 opens first; each next chapter
+ // opens only after confirming the immediately previous published chapter.
  if(staffOverride)return new Set(lessons.map(lesson=>lesson.id));
+ const published=lessons.filter(lesson=>lesson&&lesson.status==="published");
  const confirmedLessonIds=new Set(activityRecords
   .filter(row=>row.user_id===learnerId&&row.activity_type==="lesson_completion"&&row.status==="confirmed")
   .map(row=>row.lesson_id));
- return new Set(lessons.filter(lesson=>{
+ return new Set(published.filter(lesson=>{
   const lessonNumber=Number(lesson.number??lesson.lesson_number)||0;
-  const previous=lessons.find(x=>Number(x.number??x.lesson_number)===lessonNumber-1&&x.status==="published");
-  return lessonNumber<=1||(!!previous&&confirmedLessonIds.has(previous.id));
+  if(lessonNumber===1)return true;
+  const previous=published.find(x=>Number(x.number??x.lesson_number)===lessonNumber-1);
+  return !!previous&&confirmedLessonIds.has(previous.id);
  }).map(lesson=>lesson.id));
+}
+function dashboardAccessibleLessons(learnerId=user?.id){
+ const staff=["teacher","admin"].includes(profile?.role);
+ const unlocked=unlockedLessonIdsForLearner(learnerId,staff);
+ return lessons.filter(lesson=>unlocked.has(lesson.id)&&(staff||lesson.status==="published"));
 }
 function lessonCards(){
  const staff=["teacher","admin"].includes(profile?.role);
@@ -1815,7 +1825,7 @@ function homeCoursePreview(){
 function homeContinueCard(metrics){
  const staff=["teacher","admin"].includes(profile?.role),published=homePublishedLessons(),unlocked=unlockedLessonIdsForLearner(user?.id,staff);
  const ownProgress=progress.filter(row=>staff||row.user_id===user?.id),latest=progressLatestRow(ownProgress,"completed_at");
- const recent=latest?published.find(lesson=>lesson.id===latest.lesson_id):null;
+ const recent=latest?published.find(lesson=>lesson.id===latest.lesson_id&&unlocked.has(lesson.id)):null;
  const lesson=recent||published.find(item=>unlocked.has(item.id)&&!getRow(item.id))||published.find(item=>unlocked.has(item.id))||published[0];
  if(!lesson)return '<div class="home-empty">เมื่อมีบทเรียนที่เผยแพร่ บทเรียนจะแสดงตรงนี้</div>';
  const row=getRow(lesson.id,staff&&latest?latest.user_id:user?.id),score=row?percent(row):0,number=Number(lesson.number??lesson.lesson_number)||1;
@@ -2198,8 +2208,14 @@ function progressRecommendations(chapterData){
 function openProgressActivity(view,lessonId){
  const allowedViews=["review","games","speaking","tests"];
  if(!allowedViews.includes(view)){toast("ไม่พบหน้ากิจกรรมที่ต้องการเปิด");return;}
+ const staff=["teacher","admin"].includes(profile?.role);
  const lesson=lessons.find(item=>item.id===lessonId&&item.status==="published");
  if(!lesson){toast("ไม่พบบทเรียนที่เผยแพร่แล้ว กรุณาโหลดรายงานใหม่");return;}
+ if(!unlockedLessonIdsForLearner(user?.id,staff).has(lessonId)){
+  const number=Number(lesson.number??lesson.lesson_number)||1;
+  toast("บทนี้ยังล็อกอยู่ กรุณาเรียนและยืนยันบทที่ "+(number-1)+" ก่อน");
+  return;
+ }
  // Set the chapter before rendering. Each learning module reads this shared ID
  // during mount, so the selected lesson is correct even while its data loads.
  requestedLessonId=lessonId;
@@ -2215,10 +2231,12 @@ function renderProgress(){
  const staffView=["teacher","admin"].includes(profile?.role);
  const reportableLessons=lessons.filter(l=>l.status==="published");
  const requestedSelection=progressFilter||"all";
- const selected=(requestedSelection==="all"||reportableLessons.some(l=>l.id===requestedSelection))?requestedSelection:"all";
  const learnerId=staffView?(progressStudentId||user.id):user.id;
  const learnerProfile=staffView?(learnerId===user.id?profile:studentProfiles.find(x=>x.id===learnerId)):profile;
- const reportableLessonIds=new Set(reportableLessons.map(l=>l.id));
+ const learnerUnlockedLessonIds=unlockedLessonIdsForLearner(learnerId,staffView&&learnerId===user?.id);
+ const selectableReportLessons=reportableLessons.filter(lesson=>learnerUnlockedLessonIds.has(lesson.id));
+ const selected=(requestedSelection==="all"||selectableReportLessons.some(l=>l.id===requestedSelection))?requestedSelection:"all";
+ const reportableLessonIds=new Set(selectableReportLessons.map(l=>l.id));
  const chapterData=reportableLessons.filter(l=>selected==="all"||l.id===selected).map(l=>progressLessonData(l.id,learnerId));
  const allTestRows=chapterData.flatMap(x=>x.testRows);
  const allGameRows=chapterData.flatMap(x=>x.gameRows);
@@ -2258,7 +2276,6 @@ function renderProgress(){
  const reviewedWords=knownWords+reviewWords;
  // Apply the same lesson-unlock rule used by the lesson menu.
  // A teacher/admin viewing a student's report sees that student's actual unlock state.
- const learnerUnlockedLessonIds=unlockedLessonIdsForLearner(learnerId,staffView&&learnerId===user?.id);
  const recommendationChapterData=chapterData.filter(item=>learnerUnlockedLessonIds.has(item.lessonId));
  const recommendations=progressRecommendations(recommendationChapterData);
  const filterOptions='<option value="all" '+(selected==="all"?"selected":"")+'>ภาพรวมทุกบท</option>'+reportableLessons.map(l=>'<option value="'+escapeHTML(l.id)+'" '+(selected===l.id?"selected":"")+'>'+"บทที่ "+Number(l.number)+" · "+escapeHTML(l.title)+'</option>').join("");
@@ -2400,10 +2417,11 @@ function render(view=currentView){
   studentSelector?.addEventListener("change",e=>{progressStudentId=e.target.value;render("progress");});
   root.querySelectorAll("[data-progress-student]").forEach(button=>button.addEventListener("click",()=>{progressStudentId=button.dataset.progressStudent;progressFilter="all";render("progress");}));
  }
- if(currentView==="games"){if(window.BirdGames)window.BirdGames.mount(root,lessons,user.id);else root.innerHTML='<div class="loading">โหลดระบบเกมไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
- if(currentView==="review"){if(window.BirdReview)window.BirdReview.mount(root,lessons,user.id);else root.innerHTML='<div class="loading">โหลดคลังคำศัพท์ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
- if(currentView==="speaking"){if(window.BirdSpeaking)window.BirdSpeaking.mount(root,lessons,user.id);else root.innerHTML='<div class="loading">โหลดระบบฝึกพูดไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
- if(currentView==="tests"){if(window.BirdTests)window.BirdTests.mount(root,lessons,user);else root.innerHTML='<div class="loading">โหลดระบบแบบทดสอบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
+ const accessibleModuleLessons=dashboardAccessibleLessons(user?.id);
+ if(currentView==="games"){if(window.BirdGames)window.BirdGames.mount(root,accessibleModuleLessons,user.id);else root.innerHTML='<div class="loading">โหลดระบบเกมไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
+ if(currentView==="review"){if(window.BirdReview)window.BirdReview.mount(root,accessibleModuleLessons,user.id);else root.innerHTML='<div class="loading">โหลดคลังคำศัพท์ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
+ if(currentView==="speaking"){if(window.BirdSpeaking)window.BirdSpeaking.mount(root,accessibleModuleLessons,user.id);else root.innerHTML='<div class="loading">โหลดระบบฝึกพูดไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
+ if(currentView==="tests"){if(window.BirdTests)window.BirdTests.mount(root,accessibleModuleLessons,user);else root.innerHTML='<div class="loading">โหลดระบบแบบทดสอบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
  if(currentView==="zoom"){if(window.BirdZoomAttendance)window.BirdZoomAttendance.mount(root,supabase,user,profile);else root.innerHTML='<div class="loading">โหลดระบบจัดการเวลาเรียนไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
  if(currentView==="courseAdmin"){if(window.BirdCourseAdmin)window.BirdCourseAdmin.mount(root,supabase,user,profile,async()=>{if(window.BirdCourseStore){await window.BirdCourseStore.reload();courseLessonRows=window.BirdCourseStore.list({includeDrafts:true});lessons=window.BirdCourseStore.dashboardLessons({includeDrafts:["teacher","admin"].includes(profile?.role)});}});else root.innerHTML='<div class="loading">โหลดตัวจัดการบทเรียนไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
  if(window.innerWidth<=720)closeDrawer();
