@@ -468,6 +468,23 @@ function speakingTestHistoryHtml(){
   (rows.length?'<div class="speaking-history-list">'+rows.map(x=>'<div class="speaking-history-row"><div><b>'+esc(x.category_name||"แบบทดสอบการพูด")+'</b><small>'+new Date(x.completed_at||x.created_at||0).toLocaleString("th-TH")+'</small></div><strong>'+Math.round(Number(x.percent??x.score)||0)+'%</strong></div>').join("")+'</div>':'<div class="speaking-history-empty">ยังไม่มีผลแบบทดสอบการพูด</div>')+
  '</section>';
 }
+function skillScoreCardsHtml(){
+ const listening=listeningStats(),speaking=speakingStats();
+ const listeningValue=listening.quizAverage===null?"—":listening.quizAverage+"%";
+ const speakingValue=speaking.average===null?"—":speaking.average+"%";
+ const listeningNote=listening.quizzes.length
+  ?"คะแนนเฉลี่ยแบบทดสอบการฟัง "+listening.quizzes.length+" ครั้ง"
+  :"ยังไม่มีผลแบบทดสอบการฟัง";
+ const speakingNote=speaking.tests.length
+  ?"คะแนนเฉลี่ยแบบทดสอบการพูด "+speaking.tests.length+" ครั้ง"
+  :speaking.practiceAttempts
+   ?"คะแนน Recognition จากการฝึกพูด "+speaking.practiceAttempts+" ครั้ง"
+   :"ยังไม่มีผลแบบทดสอบการพูด";
+ return '<section class="speaking-progress-grid speaking-assessment-scores">'+
+  '<article class="speaking-progress-card speaking-listening-score"><small>🎧 คะแนนการฟัง</small><strong>'+listeningValue+'</strong><div class="speaking-history-progress"><span style="width:'+(listening.quizAverage===null?0:listening.quizAverage)+'%"></span></div><span>'+listeningNote+'</span></article>'+
+  '<article class="speaking-progress-card speaking-speaking-score"><small>🎙️ คะแนนการพูด</small><strong>'+speakingValue+'</strong><div class="speaking-history-progress"><span style="width:'+(speaking.average===null?0:speaking.average)+'%"></span></div><span>'+speakingNote+'</span></article>'+
+ '</section>';
+}
 function render(){
  if(!root)return;
  const current=phrase();
@@ -476,7 +493,7 @@ function render(){
  root.innerHTML=
  '<section class="speaking-head"><div><span class="speaking-kicker">🎧 LISTENING · 🎙️ SPEAKING</span><h1>แบบทดสอบการฟังและการพูด</h1><p>เลือกบทเรียน แล้วทำแบบทดสอบการฟังและการพูดแยกคะแนนกัน</p></div>'+
  '<div class="speaking-lesson-select"><label for="speakingLesson">เลือกบทเรียน</label><select id="speakingLesson" '+(starting||isRecording||processing||speakingTest.active?'disabled':'')+'>'+availableLessons.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===lessonId?'selected':'')+'>'+esc('บทที่ '+(x.number||'')+' · '+(x.title||''))+'</option>').join("")+'</select></div></section>'+
- '<div class="speaking-assessment-intro"><h2>แบบทดสอบแยกตามทักษะ</h2><p>คะแนนการฟังและคะแนนการพูดจะบันทึกแยกกันในรายงานผลการเรียน</p></div>'+renderListeningQuiz()+renderSpeakingTestPanel()+'<section class="speaking-phrase-panel"><div class="speaking-phrase-label">เลือกประโยคที่ต้องการฝึก</div><div class="speaking-phrase-tabs">'+lesson().phrases.map((x,i)=>'<button type="button" class="speaking-phrase-tab '+(i===phraseIndex?'active':'')+'" data-phrase-index="'+i+'" '+(starting||isRecording||processing||speakingTest.active?'disabled':'')+'">'+esc(x.h)+'</button>').join("")+'</div></section>'+
+ '<div class="speaking-assessment-intro"><h2>แบบทดสอบแยกตามทักษะ</h2><p>คะแนนการฟังและคะแนนการพูดแสดงเป็นเปอร์เซ็นต์แยกกัน</p></div>'+skillScoreCardsHtml()+renderListeningQuiz()+renderSpeakingTestPanel()+'<section class="speaking-phrase-panel"><div class="speaking-phrase-label">เลือกประโยคที่ต้องการฝึก</div><div class="speaking-phrase-tabs">'+lesson().phrases.map((x,i)=>'<button type="button" class="speaking-phrase-tab '+(i===phraseIndex?'active':'')+'" data-phrase-index="'+i+'" '+(starting||isRecording||processing||speakingTest.active?'disabled':'')+'">'+esc(x.h)+'</button>').join("")+'</div></section>'+
  '<section class="speaking-practice-card"><div class="speaking-target-label">'+(speakingTest.active?'แบบทดสอบการพูด · ข้อ '+(phraseIndex+1)+' / '+lesson().phrases.length:esc(current.n)+' · ฝึกพูดรายประโยค')+'</div><div class="speaking-target-hanzi" lang="zh">'+esc(current.h)+'</div><div class="speaking-target-pinyin">'+esc(current.p)+'</div><div class="speaking-target-meaning">'+esc(current.m)+'</div>'+
  '<div class="speaking-action-row"><button class="speaking-example-button" type="button" data-speaking-action="example">🔊 ฟังเสียงตัวอย่าง</button>'+
  (starting?'<button class="speaking-record-button" type="button" disabled>กำลังขอสิทธิ์ไมโครโฟน…</button>':isRecording?'<button class="speaking-stop-button" type="button" data-speaking-action="stop">■ หยุดบันทึก</button>':'<button class="speaking-record-button" type="button" data-speaking-action="record" '+(processing||(speakingTest.active&&speakingTest.awaitingNext)?'disabled':'')+'>'+(processing?'กำลังประเมินเสียง…':'🎙️ อนุญาตไมค์ / บันทึกเสียง')+'</button>')+'</div>'+
@@ -487,7 +504,6 @@ function render(){
  scoreHtml+
  '<div class="speaking-privacy-note">ไฟล์เสียงอยู่ในอุปกรณ์ของคุณและไม่ได้อัปโหลดขึ้นเซิร์ฟเวอร์ ส่วนข้อความที่ระบบรู้จำได้และคะแนนจะบันทึกในฐานข้อมูลกลาง</div></section>'+
  '<section class="speaking-score-explainer"><b>ระบบประเมินการพูดอัตโนมัติ</b><p>คะแนนเป็นค่าประมาณจาก AI Speech Recognition ของเบราว์เซอร์ โดยเปรียบเทียบข้อความที่ระบบฟังได้กับประโยคเป้าหมาย ไม่ได้วิเคราะห์ความถูกต้องของวรรณยุกต์ น้ำเสียง หรือหน่วยเสียงอย่างละเอียด หากต้องการประเมินสำเนียงจีนเชิงลึก ต้องเชื่อมต่อบริการ Pronunciation Assessment โดยเฉพาะ</p></section>'+
- '<section class="speaking-progress-grid"><article class="speaking-progress-card"><small>คะแนนเฉลี่ย Recognition</small><strong>'+(speakingStats().average===null?"—":speakingStats().average+"%")+'</strong><div class="speaking-history-progress"><span style="width:'+(speakingStats().average===null?0:speakingStats().average)+'%"></span></div><span>ความครอบคลุม '+speakingStats().coverage+'% · ฝึกแล้ว '+speakingStats().unique+'/'+speakingStats().total+' ประโยค · ประเมิน '+speakingStats().attempts+' ครั้ง</span></article><article class="speaking-progress-card"><small>คะแนนแบบทดสอบการฟัง</small><strong>'+(listeningStats().quizAverage===null?"—":listeningStats().quizAverage+"%")+'</strong><div class="speaking-history-progress"><span style="width:'+(listeningStats().quizAverage===null?0:listeningStats().quizAverage)+'%"></span></div><span>ความครอบคลุม '+listeningStats().coverage+'% · ฟังแล้ว '+listeningStats().unique+'/'+listeningStats().total+' ประโยค</span></article></section>'+
  '<section class="speaking-history-panel"><div class="speaking-history-head"><h2>ประวัติการฝึกพูด — '+esc(lesson().label)+'</h2><span>'+recentHistory().length+' รายการล่าสุด</span></div>'+speakingHistoryHtml()+'</section>'+speakingTestHistoryHtml()+listeningHistoryHtml();
  root.querySelector("#speakingLesson").addEventListener("change",e=>selectLesson(e.target.value));
  root.querySelectorAll("[data-listening-quiz-action]").forEach(button=>button.addEventListener("click",handleListeningQuizAction));
