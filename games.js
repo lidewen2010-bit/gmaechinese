@@ -225,11 +225,13 @@
       const used=new Set();
       let selected=[];
       for(const chapter of chapters){
-        const candidates=writingVocabularyCharacters(writingLessonData(chapter.id)).filter(ch=>!used.has(ch));
+        const lessonCharacters=writingVocabularyCharacters(writingLessonData(chapter.id));
+        const candidates=lessonCharacters.filter(ch=>!used.has(ch));
         const ranked=await rankWritingCharacters(candidates);
         const chosen=ranked.slice(0,5);
         if(chosen.length<5)throw new Error("บทที่ "+writingLessonNumber(chapter)+" มีอักษรใหม่พร้อมข้อมูลลำดับขีดเพียง "+chosen.length+" ตัว ไม่ครบ 5 ตัว");
-        chosen.forEach(item=>used.add(item.char));
+        // Reserve every vocabulary character from earlier chapters, not only the five selected for writing.
+        lessonCharacters.forEach(ch=>used.add(ch));
         if(chapter.id===targetId)selected=chosen;
         if(token!==writingPreparationToken||targetId!==lessonId)return false;
       }
