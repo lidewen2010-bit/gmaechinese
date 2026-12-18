@@ -231,7 +231,7 @@ function listeningQuizRows(){
  return rows.sort((a,b)=>new Date(b.date||0)-new Date(a.date||0));
 }
 function listeningStats(){
- const rows=listeningHistory().filter(x=>x.lesson_id===lessonId);
+ const rows=listeningHistory().filter(x=>x.lesson_id===lessonId&&x.source!=="listening-quiz");
  const unique=new Set(rows.map(uniquePhraseKey).filter(Boolean));
  const total=lesson().phrases.length,quizzes=listeningQuizRows();
  const quizAverage=quizzes.length?Math.round(quizzes.reduce((sum,x)=>sum+Number(x.quizPercent),0)/quizzes.length):null;
@@ -264,8 +264,13 @@ async function recordListeningPlay(item=phrase(),itemIndex=phraseIndex,source="s
  }
  dispatchActivityUpdate(savedRecord,"listening",row);refreshListeningUi();
 }
+function listeningQuestions(){
+ const gameModule=window.BirdCourseStore?.moduleData(lessonId,"game");
+ const gameSentences=Array.isArray(gameModule?.sentences)?gameModule.sentences:[];
+ return gameSentences.length?gameSentences:(lesson().phrases||[]);
+}
 function quizForLesson(){
- const qs=lesson().phrases||[];
+ const qs=listeningQuestions();
  if(!listeningQuiz||listeningQuiz.lessonId!==lessonId){
   listeningQuiz={lessonId,index:0,score:0,answered:false,correct:false,selected:null,audioPlayed:false,done:false,saved:false};
  }
