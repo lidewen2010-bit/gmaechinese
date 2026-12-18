@@ -55,6 +55,15 @@ footer{text-align:center;color:#8a9992;font-size:10px;padding:22px}
 .game-type-tab{border:1px solid #e1f1eb;background:#f0faf6;color:#315c53;border-radius:13px;padding:10px 13px;white-space:nowrap;min-width:135px;text-align:left}
 .game-type-tab b{display:block;font-size:11px}.game-type-tab small{display:block;font-size:9px;color:#799088;margin-top:2px}
 .game-type-tab.active{background:var(--teal);border-color:var(--teal);color:#fff}.game-type-tab.active small{color:#d9fff5}
+.game-overall-score{margin:8px 0 14px;padding:13px 15px;background:#f1faf6;border:1px solid #d8eee5;border-radius:14px}
+.game-overall-score-head{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.game-overall-score-head b{display:block;color:#225b50;font-size:13px}
+.game-overall-score-head small{display:block;margin-top:3px;color:#789087;font-size:10px}
+.game-overall-score-head strong{color:#138d7e;font-size:26px;font-weight:950;white-space:nowrap}
+.game-overall-score-track{height:9px;margin:9px 0 7px;background:#deeee8;border-radius:99px;overflow:hidden}
+.game-overall-score-track span{display:block;height:100%;background:linear-gradient(90deg,#70c6a9,#128b7a);border-radius:99px}
+.game-overall-score-detail{color:#47685e;font-size:10px;line-height:1.65}
+.game-overall-score-note{display:block;margin-top:5px;color:#87968f;font-size:9px}
 .game-play-area{background:#fbfefa;border:1px solid #e2f0e9;border-radius:17px;padding:15px;min-height:250px}
 .game-mode-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
 .game-mode-head b{display:block;font-size:14px;color:#225b50}.game-mode-head small{display:block;font-size:10px;color:var(--muted);margin-top:4px}
@@ -831,7 +840,7 @@ footer{text-align:center;color:#8a9992;font-size:10px;padding:22px}
 <script src="chinese-audio.js?v=20261218-listening-history-1"></script>
 <script src="course-lessons.js?v=20261216-2"></script>
 <script src="student-activity.js?v=20261218-listening-history-1"></script>
-<script src="games.js?v=20261218-writing-five-no-reuse-2"></script>
+<script src="games.js?v=20261218-writing-five-no-reuse-combined-score-1"></script>
 <script src="review.js?v=20261218-vocab-percent-sync-1"></script>
 <script src="speaking.js?v=20261218-separated-skill-tests-6"></script>
 <script src="tests.js?v=20261216-central-4"></script>
@@ -933,7 +942,8 @@ function calculateLearnerDashboardMetrics(learnerId,publishedLessons,publishedNo
  const vocabularyPercent=vocabularyTotal?Math.min(100,Math.round(vocabularyKnown/vocabularyTotal*100)):null;
 
  const allGameRows=learnerActivities.filter(x=>x.activity_type==="game");
- const gameSummary=gamePerformanceSummary(allGameRows,publishedLessons.map(x=>x.id));
+ const gameLessonIds=publishedLessons.filter(x=>!!window.BirdCourseStore?.moduleData(x.id,"game")).map(x=>x.id);
+ const gameSummary=gamePerformanceSummary(allGameRows,gameLessonIds);
  const gameExpected=gameSummary.expected;
  const gameCompleted=gameSummary.played;
  const gamePercent=gameSummary.percent;
@@ -1291,7 +1301,8 @@ function reportSourceCards(chapterData,learnerId,attendance,homeworkRows,selecte
  const games=chapterData.flatMap(x=>x.gameRows),speaking=chapterData.flatMap(x=>x.speechRows),listening=chapterData.flatMap(x=>x.listeningRows||[]),vocabulary=chapterData.flatMap(x=>x.vocabularyRows||[]);
  const studied=chapterData.filter(x=>x.hasActivity||x.courseRow).length;
  const avgTest=progressAverage(tests,x=>x.percent);
- const gameSummary=gamePerformanceSummary(games,chapterData.map(x=>x.lessonId));
+ const gameLessonIds=chapterData.filter(x=>!!window.BirdCourseStore?.moduleData(x.lessonId,"game")).map(x=>x.lessonId);
+ const gameSummary=gamePerformanceSummary(games,gameLessonIds);
  const avgGame=gameSummary.percent;
  const avgSpeechPractice=progressAverage(speaking,x=>x.score);
  const avgSpeech=speakingTests.length?progressAverage(speakingTests,x=>x.percent):avgSpeechPractice;
@@ -1476,7 +1487,7 @@ function progressLessonData(lessonId,learnerId=user?.id){
  }));
  const testRows=decodeRows("assessment").filter(x=>x.percent!==null&&x.percent!==undefined&&Number.isFinite(Number(x.percent)));
  const gameRows=decodeRows("game");
- const gameSummary=gamePerformanceSummary(gameRows,[lessonId]);
+ const gameSummary=gamePerformanceSummary(gameRows,window.BirdCourseStore?.moduleData(lessonId,"game")?[lessonId]:[]);
  const speechRows=decodeRows("speaking").filter(x=>x.score!==null&&x.score!==undefined&&Number.isFinite(Number(x.score)));
  const listeningRows=decodeRows("listening").filter(x=>x.source!=="listening-quiz");
  const speakingModule=window.BirdCourseStore?.moduleData(lessonId,"speaking");
