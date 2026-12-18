@@ -664,7 +664,7 @@ footer{text-align:center;color:#8a9992;font-size:10px;padding:22px}
 .learning-source-section{display:grid;gap:8px}
 .learning-source-heading h2{font-size:13px;margin:0;color:#284638}
 .learning-source-heading p{font-size:9px;color:#85938a;margin:3px 0 0}
-.learning-source-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.learning-source-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .learning-source-card{min-width:0;padding:11px;border:1px solid #dcebe2;border-radius:13px;background:#fff}
 .learning-source-card .source-icon{font-size:17px}
 .learning-source-card small{display:block;margin-top:5px;color:#718278;font-size:9px;font-weight:850}
@@ -1213,11 +1213,12 @@ function reportSourceCards(chapterData,learnerId,attendance,homeworkRows,selecte
  const cards=[
   ["📘","บทเรียน",studied+"/"+(selected==="all"?TOTAL_COURSE_LESSONS:1)+" บท", "มีประวัติกิจกรรมหรือคะแนนบทเรียน "+studied+" บท"],
   ["📝","แบบทดสอบ",tests.length+" ครั้ง", "คะแนนเฉลี่ย "+(avgTest===null?"—":avgTest+"%")+" · นับจากผลสอบที่บันทึก"],
-  ["🎮","เกมและทบทวน",games.length+" เกม · คำศัพท์ "+(vocabularyPercent===null?"—":vocabularyPercent+"%"),"เกมเฉลี่ย "+(avgGame===null?"—":avgGame+"%")+" · จำได้ "+known+"/"+totalWords+" คำ · ต้องทบทวน "+needsReview+" · ยังไม่ประเมิน "+unassessedWords],
+  ["🎮","เกมการเรียนรู้",games.length+" ครั้ง","คะแนนเฉลี่ย "+(avgGame===null?"—":avgGame+"%")+" · ผลจากเกมที่บันทึก"],
+  ["🔤","ทบทวนคำศัพท์",vocabularyPercent===null?"—":vocabularyPercent+"%","จำได้ "+known+"/"+totalWords+" คำ · ต้องทบทวน "+needsReview+" · ยังไม่ประเมิน "+unassessedWords],
   ["🎧","ฝึกฟังและพูด","ฟัง "+(listeningTests.length+listeningGames.length)+" · พูด "+speaking.length,"คะแนนฟังเฉลี่ย "+(listeningAverage===null?"—":listeningAverage+"%")+" · คะแนนพูดเฉลี่ย "+(avgSpeech===null?"—":avgSpeech+"/100")],
   ["🕒","Zoom และการบ้าน",durationThai(attendance.totalSeconds),"เข้าเรียน "+attendance.attendedDays+" วัน · ผ่าน "+attendance.passedDays+" วัน · ส่งการบ้าน "+submitted+"/"+homework.length]
  ];
- return '<section class="learning-source-section"><div class="learning-source-heading"><h2>สรุปข้อมูลจาก 5 ระบบ</h2><p>ใช้รหัสบัญชี Supabase เดียวกันเป็นตัวเชื่อมทุกกิจกรรม</p></div><div class="learning-source-grid">'+cards.map(x=>'<article class="learning-source-card"><div class="source-icon">'+x[0]+'</div><small>'+x[1]+'</small><strong>'+x[2]+'</strong><span>'+x[3]+'</span></article>').join("")+'</div></section>';
+ return '<section class="learning-source-section"><div class="learning-source-heading"><h2>สรุปข้อมูลจาก 6 หัวข้อ</h2><p>แยกผลเกมและการทบทวนคำศัพท์ออกจากกัน ใช้รหัสบัญชี Supabase เดียวกันเชื่อมทุกกิจกรรม</p></div><div class="learning-source-grid">'+cards.map(x=>'<article class="learning-source-card"><div class="source-icon">'+x[0]+'</div><small>'+x[1]+'</small><strong>'+x[2]+'</strong><span>'+x[3]+'</span></article>').join("")+'</div></section>';
 }
 function studentHomeworkSection(selected="all",learnerId=null){
  const lessonNumber=selected==="all"?null:Number(String(selected).match(/\d+/)?.[0]||0);
