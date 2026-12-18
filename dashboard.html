@@ -906,12 +906,13 @@ function calculateLearnerDashboardMetrics(learnerId,publishedLessons,publishedNo
  const listeningRows=learnerActivities.filter(x=>x.activity_type==="listening");
  const listeningLatest=latestActivityRows(listeningRows,row=>row.lesson_id+"|"+String(row.details?.phrase_key||row.details?.phrase||row.activity_name||""));
  const listenedPhrases=new Set(listeningLatest.map(row=>row.lesson_id+"|"+String(row.details?.phrase_key||row.details?.phrase||row.activity_name||"")).filter(key=>!key.endsWith("|")));
- const listeningPercent=phraseTotal?Math.min(100,Math.round(listenedPhrases.size/phraseTotal*100)):null;
+ const listeningCoverage=phraseTotal?Math.min(100,Math.round(listenedPhrases.size/phraseTotal*100)):null;
  const listeningQuizRows=[
   ...latestGameRows.filter(row=>(row.category||row.details?.game_type)==="listening"),
   ...latestActivityRows(learnerActivities.filter(row=>row.activity_type==="assessment"&&(row.category||row.details?.category)==="listening"),row=>row.lesson_id+"|listening")
  ];
  const listeningQuizAverage=averageNumber(listeningQuizRows.map(activityPercent).filter(x=>x!==null));
+ const listeningPercent=listeningQuizAverage===null?null:Math.max(0,Math.min(100,Math.round(listeningQuizAverage)));
 
  const speakingRows=learnerActivities.filter(x=>x.activity_type==="speaking"&&activityPercent(x)!==null);
  const latestSpeakingRows=latestActivityRows(speakingRows,row=>{
@@ -923,13 +924,14 @@ function calculateLearnerDashboardMetrics(learnerId,publishedLessons,publishedNo
   return row.lesson_id+"|"+phrase;
  }));
  const speakingCoverage=phraseTotal?Math.min(100,Math.round(spokenPhrases.size/phraseTotal*100)):null;
- const speakingAccuracy=averageNumber(speakingRows.map(activityPercent).filter(x=>x!==null));
+ const speakingTestRows=learnerActivities.filter(row=>row.activity_type==="assessment"&&(row.category||row.details?.category)==="speaking");
+ const speakingAccuracy=averageNumber((speakingTestRows.length?speakingTestRows:speakingRows).map(activityPercent).filter(x=>x!==null));
  const speakingPercent=speakingAccuracy===null?null:Math.max(0,Math.min(100,Math.round(speakingAccuracy)));
 
  const assessmentExpected=publishedLessons.reduce((sum,lesson)=>{
   const module=window.BirdCourseStore?.moduleData(lesson.id,"assessment");
   const categories=module?.tests&&typeof module.tests==="object"?Object.keys(module.tests):[];
-  return sum+(categories.length||DASHBOARD_TEST_CATEGORIES.length);
+  return sum+(categories.filter(category=>!["listening","speaking"].includes(category)).length||DASHBOARD_TEST_CATEGORIES.length);
  },0);
  const testRows=learnerActivities.filter(x=>x.activity_type==="assessment"&&DASHBOARD_TEST_CATEGORIES.includes(x.category||x.details?.category));
  const latestTestRows=latestActivityRows(testRows,row=>row.lesson_id+"|"+(row.category||row.details?.category||""));
@@ -955,8 +957,8 @@ function calculateLearnerDashboardMetrics(learnerId,publishedLessons,publishedNo
   {key:"lessons",label:"บทเรียน",icon:"📘",percent:lessonPercent,note:"ยืนยันเรียนแล้ว "+completedLessonCount+" / "+publishedLessons.length+" บท",view:"lessons"},
   {key:"vocabulary",label:"ทบทวนคำศัพท์",icon:"🔤",percent:vocabularyPercent,note:"จำได้ "+vocabularyKnown+" / "+vocabularyTotal+" คำ · ต้องทบทวน "+vocabularyNeeds+" คำ",view:"review"},
   {key:"games",label:"เกมการเรียนรู้",icon:"🎮",percent:gamePercent,note:"เล่นแล้ว "+gameCompleted+" / "+gameExpected+" โหมด · คะแนนเฉลี่ย "+(gameAverageScore===null?"—":Math.round(gameAverageScore)+"%"),view:"games"},
-  {key:"listening",label:"ฝึกฟัง",icon:"🎧",percent:listeningPercent,note:"ฟังแล้ว "+listenedPhrases.size+" / "+phraseTotal+" ประโยค · คะแนนแบบทดสอบฟังเฉลี่ย "+(listeningQuizAverage===null?"—":Math.round(listeningQuizAverage)+"%"),view:"speaking"},
-  {key:"speaking",label:"ฝึกพูด",icon:"🎙️",percent:speakingPercent,note:"คะแนนเฉลี่ย Recognition จาก "+speakingRows.length+" ครั้ง · ความครอบคลุม "+(speakingCoverage===null?"—":speakingCoverage+"%")+" ("+spokenPhrases.size+" / "+phraseTotal+" ประโยค)",view:"speaking"},
+  {key:"listening",label:"แบบทดสอบการฟัง",icon:"🎧",percent:listeningPercent,note:"คะแนนแบบทดสอบฟังเฉลี่ย "+(listeningQuizAverage===null?"—":Math.round(listeningQuizAverage)+"%")+" · ความครอบคลุม "+(listeningCoverage===null?"—":listeningCoverage+"%")+" ("+listenedPhrases.size+" / "+phraseTotal+" ประโยค)",view:"speaking"},
+  {key:"speaking",label:"แบบทดสอบการพูด",icon:"🎙️",percent:speakingPercent,note:"คะแนนเฉลี่ยแบบทดสอบพูด "+(speakingTestRows.length?"จาก "+speakingTestRows.length+" ครั้ง":"ยังไม่มีผลสอบ")+" · ความครอบคลุม "+(speakingCoverage===null?"—":speakingCoverage+"%")+" ("+spokenPhrases.size+" / "+phraseTotal+" ประโยค)",view:"speaking"},
   {key:"tests",label:"แบบทดสอบ",icon:"📝",percent:assessmentPercent,note:"ทำแล้ว "+assessmentCompleted+" / "+assessmentExpected+" หมวด · คะแนนเฉลี่ย "+(assessmentAverageScore===null?"—":Math.round(assessmentAverageScore)+"%"),view:"tests"},
   {key:"zoom",label:"เวลาเรียน Zoom",icon:"🕒",percent:zoomPercent,note:zoomSessions.length?"ผ่านเกณฑ์ "+zoomPassed+" / "+zoomSessions.length+" ครั้ง · เกณฑ์อย่างน้อย 30 นาที":"ยังไม่มีข้อมูลวันที่นำเข้า Zoom",view:"progress"}
  ];
