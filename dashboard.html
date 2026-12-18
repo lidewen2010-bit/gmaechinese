@@ -1474,6 +1474,7 @@ function progressLessonData(lessonId,learnerId=user?.id){
  }));
  const testRows=decodeRows("assessment").filter(x=>x.percent!==null&&x.percent!==undefined&&Number.isFinite(Number(x.percent)));
  const gameRows=decodeRows("game");
+ const gameSummary=gamePerformanceSummary(gameRows,[lessonId]);
  const speechRows=decodeRows("speaking").filter(x=>x.score!==null&&x.score!==undefined&&Number.isFinite(Number(x.score)));
  const listeningRows=decodeRows("listening").filter(x=>x.source!=="listening-quiz");
  const speakingModule=window.BirdCourseStore?.moduleData(lessonId,"speaking");
@@ -1507,7 +1508,7 @@ function progressLessonData(lessonId,learnerId=user?.id){
   ?progressAverage(speakingTestRows,x=>x.percent)
   :speechRows.length?speechRows.reduce((sum,row)=>sum+Number(row.score),0)/speechRows.length:null;
  const speakingProgressPercent=speechAverageRaw===null?0:Math.max(0,Math.min(100,speechAverageRaw));
- const progressParts=[lessonConfirmed?100:0,vocabularyPercent,testProgressPercent,gameRows.length?100:0,listeningPercent===null?0:listeningPercent,speakingProgressPercent];
+ const progressParts=[lessonConfirmed?100:0,vocabularyPercent,testProgressPercent,gameSummary.percent===null?0:gameSummary.percent,listeningPercent===null?0:listeningPercent,speakingProgressPercent];
  const progressPercent=Math.round(progressParts.reduce((sum,value)=>sum+value,0)/progressParts.length);
  const latestAssessmentRows=Object.values(latestTests);
  const assessmentEarned=latestAssessmentRows.reduce((sum,row)=>sum+(Number.isFinite(Number(row.score))?Number(row.score):0),0);
@@ -1521,7 +1522,7 @@ function progressLessonData(lessonId,learnerId=user?.id){
   hasActivity:rows.length>0,activityCount:rows.length,vocabularyRows:reviewRows,
   reviewTotal,reviewKnown,reviewNeeds,reviewAssessed,vocabularyPercent,reviewUnassessed:Math.max(0,reviewTotal-reviewAssessed),
   testRows,latestTests,latestTest,testCount:testRows.length,
-  gameRows,gameCount:gameRows.length,
+  gameRows,gameCount:gameRows.length,gamePercent:gameSummary.percent,gamePlayed:gameSummary.played,gameExpected:gameSummary.expected,
   listeningRows,listeningCount:listeningRows.length,listeningTotal,listeningUnique:listeningUnique.size,listeningPercent,listeningCoverage,listeningQuizRows,listeningQuizAverage,lastListening,
   speechRows,speechCount:speechRows.length,lastSpeech,
   speechAverage:speechAverageRaw===null?null:Math.round(speechAverageRaw),
