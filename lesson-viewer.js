@@ -793,6 +793,16 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       }
       return;
     }
+    if(!isStaff){
+      window.setInterval(async()=>{
+        try{
+          const {data,error}=await db.rpc("membership_access_status");
+          if(!error&&data&&!data.has_access&&window.BirdMembership){
+            window.BirdMembership.renderGate(root,db,session.user,data,()=>window.location.reload());
+          }
+        }catch{}
+      },60000);
+    }
     if(!window.BirdCourseStore){root.innerHTML='<div class="error">ไม่พบระบบโหลดหลักสูตรกลาง</div>';return;}
     const course=await window.BirdCourseStore.configure(db,session.user);
     if(!course.ok){root.innerHTML='<div class="error">โหลดหลักสูตรไม่สำเร็จ: '+esc(course.error?.message||"")+'</div>';return;}
