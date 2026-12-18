@@ -807,7 +807,7 @@ footer{text-align:center;color:#8a9992;font-size:10px;padding:22px}
 <script src="student-activity.js?v=20261218-listening-history-1"></script>
 <script src="games.js?v=20261216-central-5"></script>
 <script src="review.js?v=20261218-vocab-percent-sync-1"></script>
-<script src="speaking.js?v=20261218-listening-history-3"></script>
+<script src="speaking.js?v=20261218-recognition-primary-1"></script>
 <script src="tests.js?v=20261216-central-4"></script>
 <script src="zoom-attendance.js?v=20261216-lesson-title-link-2"></script>
 <script src="course-admin.js?v=20261217-phonetic-reset-2"></script>
@@ -946,7 +946,7 @@ function calculateLearnerDashboardMetrics(learnerId,publishedLessons,publishedNo
   {key:"vocabulary",label:"ทบทวนคำศัพท์",icon:"🔤",percent:vocabularyPercent,note:"จำได้ "+vocabularyKnown+" / "+vocabularyTotal+" คำ · ต้องทบทวน "+vocabularyNeeds+" คำ",view:"review"},
   {key:"games",label:"เกมการเรียนรู้",icon:"🎮",percent:gamePercent,note:"เล่นแล้ว "+gameCompleted+" / "+gameExpected+" โหมด · คะแนนเฉลี่ย "+(gameAverageScore===null?"—":Math.round(gameAverageScore)+"%"),view:"games"},
   {key:"listening",label:"ฝึกฟัง",icon:"🎧",percent:listeningPercent,note:"ฟังแล้ว "+listenedPhrases.size+" / "+phraseTotal+" ประโยค · คะแนนแบบทดสอบฟังเฉลี่ย "+(listeningQuizAverage===null?"—":Math.round(listeningQuizAverage)+"%"),view:"speaking"},
-  {key:"speaking",label:"ฝึกพูด",icon:"🎙️",percent:speakingPercent,note:"ฝึกแล้ว "+spokenPhrases.size+" / "+phraseTotal+" ประโยค · คะแนนเฉลี่ย Speech Recognition "+(speakingAccuracy===null?"—":Math.round(speakingAccuracy)+"%"),view:"speaking"},
+  {key:"speaking",label:"ฝึกพูด",icon:"🎙️",percent:speakingPercent,note:"คะแนนเฉลี่ย Recognition จาก "+speakingRows.length+" ครั้ง · ความครอบคลุม "+(speakingCoverage===null?"—":speakingCoverage+"%")+" ("+spokenPhrases.size+" / "+phraseTotal+" ประโยค)",view:"speaking"},
   {key:"tests",label:"แบบทดสอบ",icon:"📝",percent:assessmentPercent,note:"ทำแล้ว "+assessmentCompleted+" / "+assessmentExpected+" หมวด · คะแนนเฉลี่ย "+(assessmentAverageScore===null?"—":Math.round(assessmentAverageScore)+"%"),view:"tests"},
   {key:"zoom",label:"เวลาเรียน Zoom",icon:"🕒",percent:zoomPercent,note:zoomSessions.length?"ผ่านเกณฑ์ "+zoomPassed+" / "+zoomSessions.length+" ครั้ง · เกณฑ์อย่างน้อย 30 นาที":"ยังไม่มีข้อมูลวันที่นำเข้า Zoom",view:"progress"}
  ];
