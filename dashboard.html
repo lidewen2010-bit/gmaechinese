@@ -1266,7 +1266,7 @@ function reportSourceCards(chapterData,learnerId,attendance,homeworkRows,selecte
   ["🎮","เกมการเรียนรู้",gamePercent+"%",games.length?"เล่นเกม "+games.length+" ครั้ง · คะแนนเฉลี่ย "+gamePercent+"%":"ยังไม่มีผลเกมที่บันทึก"],
   ["🔤","ทบทวนคำศัพท์",vocabularyPercent+"%","จำได้ "+known+"/"+totalWords+" คำ · ต้องทบทวน "+needsReview+" · ยังไม่ประเมิน "+unassessedWords],
   ["🎧","ฝึกฟัง",listeningPercent+"%","ฟังแล้ว "+listeningUnique+"/"+listeningExpected+" ประโยค · คะแนนแบบทดสอบฟังเฉลี่ย "+(listeningAverage===null?"—":Math.round(listeningAverage)+"%")+" · บันทึก "+listening.length+" ครั้ง"],
-  ["🎙️","ฝึกพูด",speakingPercent+"%","ฝึกแล้ว "+speakingUnique+"/"+speakingExpected+" ประโยค · คะแนนเฉลี่ย Speech Recognition "+(avgSpeech===null?"—":Math.round(avgSpeech)+"%")+" · บันทึก "+speaking.length+" ครั้ง"],
+  ["🎙️","ฝึกพูด",speakingPercent+"%","คะแนนเฉลี่ย Recognition · ความครอบคลุม "+speakingCoverage+"% ("+speakingUnique+"/"+speakingExpected+" ประโยค) · ประเมิน "+speaking.length+" ครั้ง"],
   ["🕒","Zoom และการบ้าน",zoomHomeworkPercent+"%",[
     zoomSessionsAvailable?(zoomSessionCount?"เข้า Zoom ผ่าน "+attendance.passedDays+"/"+zoomSessionCount+" วัน ("+zoomPercent+"%)":"ยังไม่มีวันเรียน Zoom ที่นำเข้า"):"ยังอ่านข้อมูลวันเรียน Zoom ไม่ได้",
     homework.length?"ส่งการบ้าน "+submitted+"/"+homework.length+" งาน ("+homeworkPercent+"%)":"ยังไม่มีงานการบ้านที่กำหนด",
