@@ -1,6 +1,6 @@
 -- BIRD CHINESE CLASS AI THAILAND — Central student activity records
 -- Applied to production Supabase project. Safe to re-run.
--- Stores assessment, game, speaking, and vocabulary-review activity by account and lesson.
+-- Stores assessment, game, listening, speaking, and vocabulary-review activity by account and lesson.
 
 begin;
 
@@ -9,7 +9,7 @@ create table if not exists public.student_activity_records (
   user_id uuid not null references auth.users(id) on delete cascade,
   lesson_id text not null,
   activity_type text not null
-    check (activity_type in ('assessment','game','speaking','vocabulary_review')),
+    check (activity_type in ('assessment','game','speaking','listening','vocabulary_review','lesson_completion')),
   activity_key text not null,
   activity_name text not null,
   category text,
