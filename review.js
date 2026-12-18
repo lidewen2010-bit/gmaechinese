@@ -50,7 +50,7 @@ async function saveStatus(word,state){
  return "local";
 }
 function showMessage(s){const n=root?.querySelector("[data-review-message]");if(n)n.textContent=s}
-function countState(state){return Object.values(statuses()).filter(x=>x===state).length}
+function countState(state){const current=statuses();return deck().words.filter(word=>current[word.h]===state).length}
 function randomize(){
  order=shuffle(deck().words.map((_,i)=>i));randomOrder=true;filter="all";render();
 }
@@ -83,11 +83,15 @@ function cardHtml(word,index){
 function render(){
  if(!root)return;
  const words=visibleWords(),total=deck().words.length,known=countState("known"),review=countState("review");
+ const assessed=known+review,remaining=Math.max(0,total-assessed);
+ const knownPercent=total>0&&assessed>0?Math.min(100,Math.round(known/total*100)):null;
+ const coveragePercent=total>0?Math.min(100,Math.round(assessed/total*100)):0;
  if(!availableLessons.length){root.innerHTML='<div class="review-empty">ยังไม่มีบทเรียนที่เผยแพร่สำหรับทบทวนคำศัพท์</div>';return;}
  root.innerHTML='<section class="review-head-panel"><div><h1>คลังทบทวนคำศัพท์ — '+esc(deck().label)+'</h1><p>บันทึกคำที่จำได้และคัดกรองคำที่ยังจำไม่ได้กลับมาทบทวนซ้ำ</p></div>'+
  '<div class="review-head-controls"><label for="reviewLessonSelect">เลือกบทเรียน</label><select id="reviewLessonSelect">'+availableLessons.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===lessonId?"selected":"")+'>'+esc('บทที่ '+(x.number||'')+' · '+(x.title||''))+'</option>').join("")+'</select></div></section>'+
  '<section class="review-filter-panel">'+tabs()+'</section>'+
  '<div class="review-summary"><span>คำศัพท์ที่แสดง <b>'+words.length+'</b> / '+total+' คำ</span><span>จำได้แล้ว <b class="known-count">'+known+'</b> · ต้องทบทวน <b class="review-count">'+review+'</b></span></div>'+
+ '<section class="review-progress-panel"><div class="review-progress-main"><div class="review-progress-head"><span>ความก้าวหน้าการจำคำศัพท์</span><strong>'+(knownPercent===null?"ยังไม่เริ่ม":knownPercent+"%")+'</strong></div><div class="review-progress-track" role="progressbar" aria-label="เปอร์เซ็นต์คำศัพท์ที่จำได้" aria-valuemin="0" aria-valuemax="100" '+(knownPercent===null?'aria-valuetext="ยังไม่มีการประเมิน"':'aria-valuenow="'+knownPercent+'"')+'><span style="width:'+(knownPercent===null?0:knownPercent)+'%"></span></div><div class="review-progress-meta"><span>จำได้แล้ว <b>'+known+' / '+total+'</b> คำ</span><span>ประเมินแล้ว <b>'+assessed+' / '+total+'</b> คำ</span></div></div><div class="review-progress-stats"><div><small>ต้องทบทวน</small><b>'+review+' คำ</b></div><div><small>ยังไม่ประเมิน</small><b>'+remaining+' คำ</b></div><div><small>ความครอบคลุม</small><b>'+coveragePercent+'%</b></div></div></section>'+
  '<section class="review-word-grid">'+(words.length?words.map(cardHtml).join(""):'<div class="review-empty">ยังไม่มีคำศัพท์ในหมวดนี้<br><small>เลือก “ทั้งหมด” หรือบันทึกสถานะคำศัพท์ก่อน</small></div>')+'</section>'+
  '<div class="review-message" data-review-message aria-live="polite">'+(randomOrder?"สุ่มลำดับคำศัพท์แล้ว":"สถานะจะถูกบันทึกอัตโนมัติเมื่อกด “จำได้” หรือ “ยังจำไม่ได้”")+'</div>'+
  '<div class="review-footnote">บันทึกสถานะทบทวนในฐานข้อมูลกลางตามบัญชีผู้เรียนและบทเรียน</div>';
