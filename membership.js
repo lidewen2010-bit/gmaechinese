@@ -14,10 +14,11 @@
  function renderGate(root,supabase,user,access,onActivated){
   const state=access?.status||"code_required";
   const expires=access?.expires_at?date(access.expires_at):"";
-  const title=state==="expired"?"สมาชิกหมดอายุแล้ว":state==="revoked"?"สมาชิกถูกระงับ": "เปิดใช้งานสมาชิก";
+  const title=state==="expired"?"สมาชิกหมดอายุแล้ว":state==="revoked"?"สมาชิกถูกระงับ":state==="verify_error"?"ตรวจสอบสิทธิ์สมาชิกไม่ได้":"เปิดใช้งานสมาชิก";
   const detail=state==="expired"
    ?"สิทธิ์การเรียนหมดอายุเมื่อ "+expires+" กรุณากรอกรหัสใหม่เพื่อเปิดใช้งานหรือต่ออายุ"
    :state==="revoked"?"สิทธิ์สมาชิกนี้ถูกระงับ กรุณาติดต่อ Admin หรือกรอกรหัสสมาชิกใหม่"
+   :state==="verify_error"?"ขณะนี้ระบบตรวจสอบสมาชิกไม่พร้อม กรุณารีเฟรชหน้าอีกครั้ง หากยังพบปัญหาโปรดติดต่อ Admin"
    :"บัญชีของคุณเข้าสู่ระบบแล้ว กรุณากรอกรหัสสมาชิก 4 หลักที่ได้รับจาก Admin เพื่อเข้าเรียน";
   root.innerHTML=
    '<section class="membership-gate-wrap"><div class="membership-gate-card">'+
@@ -133,13 +134,14 @@
      if(error)throw error;
      const rows=Array.isArray(data)?data:[];
      if(!rows.length)throw new Error("ระบบไม่ส่งรหัสกลับมา กรุณารีเฟรชและตรวจสอบรายการ");
+     codeRows=[...rows,...codeRows];
+     draw();
      const generatedBox=root.querySelector("#membershipGenerated");
      generatedBox.hidden=false;
      generatedBox.innerHTML='<div class="membership-generated-head"><strong>รหัสที่สร้างใหม่ · '+rows.length+' รหัส</strong><button type="button" class="membership-mini" id="membershipCopyAll">คัดลอกรหัสทั้งหมด</button></div><div class="membership-generated-grid">'+rows.map(x=>'<div class="membership-generated-code"><code>'+esc(x.code)+'</code><span>'+monthsLabel(x.duration_months)+'</span><button type="button" data-copy-code="'+esc(x.code)+'">คัดลอก</button></div>').join("")+'</div><p>บันทึกรหัสเหล่านี้และส่งให้ผู้เรียน รหัสแต่ละชุดใช้ได้เพียงครั้งเดียว</p>';
      generatedBox.querySelector("#membershipCopyAll")?.addEventListener("click",async()=>{const ok=await copyText(rows.map(x=>x.code).join("\n"));message.textContent=ok?"คัดลอกรหัสทั้งหมดแล้ว":"คัดลอกไม่ได้ กรุณาเลือกคัดลอกจากรายการ";});
      generatedBox.querySelectorAll("[data-copy-code]").forEach(b=>b.addEventListener("click",async()=>{const ok=await copyText(b.dataset.copyCode);message.textContent=ok?"คัดลอกรหัส "+b.dataset.copyCode+" แล้ว":"คัดลอกไม่ได้";}));
      message.textContent="สร้างรหัสเรียบร้อยแล้ว";
-     await load();
     }catch(error){message.textContent=error?.message||"สร้างรหัสไม่สำเร็จ";message.className="membership-message error";}
     finally{const current=root.querySelector("#membershipGenerateButton");if(current){current.disabled=false;current.textContent="＋ สร้างรหัส";}}
    });
