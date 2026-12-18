@@ -2236,7 +2236,7 @@ function renderProgress(){
  const learnerUnlockedLessonIds=unlockedLessonIdsForLearner(learnerId,staffView&&learnerId===user?.id);
  const selectableReportLessons=reportableLessons.filter(lesson=>learnerUnlockedLessonIds.has(lesson.id));
  const selected=(requestedSelection==="all"||selectableReportLessons.some(l=>l.id===requestedSelection))?requestedSelection:"all";
- const reportableLessonIds=new Set(selectableReportLessons.map(l=>l.id));
+ const reportableLessonIds=new Set(reportableLessons.map(l=>l.id));
  const chapterData=reportableLessons.filter(l=>selected==="all"||l.id===selected).map(l=>progressLessonData(l.id,learnerId));
  const allTestRows=chapterData.flatMap(x=>x.testRows);
  const allGameRows=chapterData.flatMap(x=>x.gameRows);
@@ -2278,7 +2278,7 @@ function renderProgress(){
  // A teacher/admin viewing a student's report sees that student's actual unlock state.
  const recommendationChapterData=chapterData.filter(item=>learnerUnlockedLessonIds.has(item.lessonId));
  const recommendations=progressRecommendations(recommendationChapterData);
- const filterOptions='<option value="all" '+(selected==="all"?"selected":"")+'>ภาพรวมทุกบท</option>'+reportableLessons.map(l=>'<option value="'+escapeHTML(l.id)+'" '+(selected===l.id?"selected":"")+'>'+"บทที่ "+Number(l.number)+" · "+escapeHTML(l.title)+'</option>').join("");
+ const filterOptions='<option value="all" '+(selected==="all"?"selected":"")+'>ภาพรวมทุกบท</option>'+selectableReportLessons.map(l=>'<option value="'+escapeHTML(l.id)+'" '+(selected===l.id?"selected":"")+'>'+"บทที่ "+Number(l.number)+" · "+escapeHTML(l.title)+'</option>').join("");
  const progressChapterData=chapterData.filter(item=>learnerUnlockedLessonIds.has(item.lessonId)).slice().sort((a,b)=>{
   const numberA=Number(a.lesson?.number??a.lesson?.lesson_number??String(a.lessonId).match(/\d+/)?.[0]??0);
   const numberB=Number(b.lesson?.number??b.lesson?.lesson_number??String(b.lessonId).match(/\d+/)?.[0]??0);
