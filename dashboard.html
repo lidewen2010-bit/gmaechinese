@@ -1191,7 +1191,9 @@ function reportAccountSummary(student){
  const id=student.id;
  const rows=activityRecords.filter(x=>x.user_id===id);
  const courseRows=progress.filter(x=>x.user_id===id);
- const tests=rows.filter(x=>x.activity_type==="assessment"&&x.percent!==null&&Number.isFinite(Number(x.percent)));
+ const allAssessments=rows.filter(x=>x.activity_type==="assessment"&&x.percent!==null&&Number.isFinite(Number(x.percent)));
+ const tests=allAssessments.filter(x=>!["listening","speaking"].includes(x.category));
+ const speakingTests=allAssessments.filter(x=>x.category==="speaking");
  const games=rows.filter(x=>x.activity_type==="game");
  const vocabulary=rows.filter(x=>x.activity_type==="vocabulary_review");
  const speaking=rows.filter(x=>x.activity_type==="speaking"&&x.score!==null&&Number.isFinite(Number(x.score)));
@@ -1200,7 +1202,7 @@ function reportAccountSummary(student){
  const phraseTotal=reportLessons.reduce((sum,lesson)=>sum+Math.max(0,Number(window.BirdCourseStore?.moduleData(lesson.id,"speaking")?.phrases?.length||0)),0);
  const listenedKeys=new Set(listening.map(x=>String(x.lesson_id)+"|"+String(x.details?.phrase_key||x.details?.phrase||x.activity_name||"")).filter(x=>!x.endsWith("|")));
  const spokenKeys=new Set(speaking.map(x=>String(x.lesson_id)+"|"+String(x.details?.phrase||x.activity_name||"")).filter(x=>!x.endsWith("|")));
- const listeningAccuracyRows=[...tests.filter(x=>x.category==="listening"),...games.filter(x=>(x.category||x.details?.game_type)==="listening")];
+ const listeningAccuracyRows=[...allAssessments.filter(x=>x.category==="listening"),...games.filter(x=>(x.category||x.details?.game_type)==="listening")];
  const listeningAccuracy=progressAverage(listeningAccuracyRows,x=>x.percent);
  const known=vocabulary.filter(x=>x.status==="known").length;
  const reviewed=vocabulary.filter(x=>x.status==="known"||x.status==="review").length;
