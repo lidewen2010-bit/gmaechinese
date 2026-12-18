@@ -1092,6 +1092,32 @@ body.home-redesign .home-empty{padding:14px;border:1px dashed #e6dbc7;border-rad
 @media(max-width:390px){body.home-redesign .home-hero{min-height:300px}body.home-redesign .home-hero-copy{padding-left:86px}body.home-redesign .home-hero-art{width:103px}body.home-redesign .home-hero-art img{width:100px;height:100px}body.home-redesign .home-course-badge{display:none}body.home-redesign .home-hero-copy h1{font-size:23px}body.home-redesign .home-course-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}body.home-redesign .home-skill-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 body.home-redesign .brand-mark img,body.home-redesign .home-hero-art img{max-width:100%;object-fit:contain;object-position:center} body.home-redesign .home-hero-art img{width:min(100%,286px);height:auto;aspect-ratio:1/1}
+
+/* GLOBAL SKY + SUNSHINE THEME — all app sections */
+:root{
+ --cream:#fff4d9;--paper:#fff9e9;--sky:#dff3ff;--amber:#fff0bf;
+ --line:#cfe4e7;--ink:#23445a;--muted:#647d88;
+}
+html,body{background:linear-gradient(135deg,#dff4ff 0%,#eaf8ff 42%,#fff3cf 100%)!important;background-attachment:fixed!important}
+body.home-redesign{background:linear-gradient(135deg,#dff4ff 0%,#eaf8ff 45%,#fff0c9 100%)!important}
+.topbar,body.home-redesign .topbar{background:linear-gradient(100deg,rgba(220,244,255,.97),rgba(255,246,215,.97))!important;border-color:#cfe2df!important}
+.shell,.content,.home-page,main{background:transparent!important}
+.home-hero,.home-course-badge,.home-panel,.home-nav,.home-course-panel,.home-continue-panel,
+.home-tasks-panel,.home-skills-panel,.home-summary-panel,.home-replay-panel,.home-notice-panel,
+.welcome,.stat,.quick-card,.lesson-card,.card,.panel,.section,.section-card,
+.learning-panel,.learning-skill-card,.dashboard-card,.report-card,.profile-editor-panel,
+form,.modal-content,.settings-panel{
+ background:linear-gradient(135deg,#e5f6ff 0%,#f2faff 48%,#fff4d5 100%)!important;
+ border-color:#d2e4dc!important;
+}
+.home-panel-head,.home-nav,.section-heading,.panel-heading,.card-header{
+ background:linear-gradient(100deg,#d9f0ff 0%,#fff1c8 100%)!important;
+ border-color:#d5e4dc!important;
+}
+.home-panel-body,.card-body,.panel-body,.section-body{background:transparent!important}
+input,textarea,select{background:#fffdf4!important;border-color:#d7e5df!important}
+button:not(.primary):not(.danger){border-color:#d2e2dc}
+
 </style>
 <link rel="stylesheet" href="course-admin.css?v=20261218-admin-publish-toggle-1">
 </head>
