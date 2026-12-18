@@ -64,6 +64,10 @@ async function saveScore(){
  if(!recognizedText.trim()){lastScore=null;render();sayStatus(recognitionError||"ยังไม่พบข้อความเสียงที่รู้จำได้ จึงยังคำนวณคะแนนไม่ได้","warning");return;}
  const score=calculateScore(phrase().h,recognizedText);
  lastScore=score;
+ if(speakingTest.active&&speakingTest.lessonId===lessonId&&!speakingTest.awaitingNext){
+  speakingTest.scores.push({phrase:phrase().h,score});
+  speakingTest.awaitingNext=true;
+ }
  const row={
   id:(window.crypto?.randomUUID?.()||Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,9)),
   lesson_id:lessonId,phrase:phrase().h,pinyin:phrase().p,translation:phrase().m,
@@ -184,8 +188,8 @@ function stopRecording(){
  if(recognitionDone&&recorderDone)finalizeWhenReady();
 }
 function selectLesson(id){
- if(isRecording||starting||processing)return;
- lessonId=availableLessons.some(x=>x.id===id)?id:"lesson-01";phraseIndex=0;recognizedText="";lastScore=null;
+ if(isRecording||starting||processing||speakingTest.active)return;
+ lessonId=availableLessons.some(x=>x.id===id)?id:"lesson-01";phraseIndex=0;recognizedText="";lastScore=null;listeningQuiz=null;speakingTest={active:false,done:false,awaitingNext:false,lessonId:"",scores:[],resultScore:null,saved:false};
  if(audioUrl){URL.revokeObjectURL(audioUrl);audioUrl="";audioBlob=null;}
  loadHistories();
 }
