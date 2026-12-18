@@ -2123,6 +2123,20 @@ function renderProfile(){
   '</form><div class="profile-detail-list"><div class="profile-list"><span>อีเมล</span><strong>'+escapeHTML(user.email||"-")+'</strong></div><div class="profile-list"><span>ประเภทบัญชี</span><strong>'+(profile?.role==="teacher"?"ครูผู้สอน":profile?.role==="admin"?"ผู้ดูแลระบบ":"นักเรียน")+'</strong></div><div class="profile-list"><span>สมัครสมาชิกเมื่อ</span><strong>'+(profile?.created_at?new Date(profile.created_at).toLocaleDateString("th-TH"):"-")+'</strong></div></div></section>';
 }
 const renderers={home:renderHome,lessons:renderLessons,courseAdmin:()=>'<div class="loading">กำลังโหลดตัวจัดการบทเรียน…</div>',replay:renderReplay,review:renderReview,games:renderGames,speaking:renderSpeaking,tests:renderTests,progress:renderProgress,profile:renderProfile,zoom:()=>'<div class="loading">กำลังเตรียมระบบจัดการเวลาเรียน…</div>'};
+function renderHomeFallback(error){
+ const staff=["teacher","admin"].includes(profile?.role);
+ const displayName=escapeHTML(profile?.display_name||user?.user_metadata?.display_name||user?.email?.split("@")[0]||"ผู้เรียน");
+ const nav=[{view:"home",icon:"⌂",label:"หน้าหลัก"},{view:"lessons",icon:"▤",label:"บทเรียน"},{view:"review",icon:"词",label:"คำศัพท์"},{view:"speaking",icon:"♬",label:"ฝึกฟัง–พูด"},{view:"tests",icon:"▣",label:"แบบทดสอบ"},{view:"games",icon:"♧",label:"เกมการเรียนรู้"},{view:"replay",icon:"▷",label:"วิดีโอย้อนหลัง"},{view:"progress",icon:"▥",label:"รายงานผล"},{view:"profile",icon:"♙",label:"โปรไฟล์"}];
+ if(staff)nav.splice(2,0,{view:"courseAdmin",icon:"✎",label:"จัดการบทเรียน"});
+ if(staff)nav.push({view:"zoom",icon:"◷",label:"เวลาเรียน Zoom"});
+ const visible=Array.isArray(lessons)?lessons.filter(x=>x&&x.status==="published").slice().sort((a,b)=>Number(a.number??a.lesson_number)-Number(b.number??b.lesson_number)):[];
+ const cards=visible.slice(0,4).map((lesson,index)=>'<a class="home-course-tile" href="lesson.html?lesson='+encodeURIComponent(lesson.id||"")+'"><span class="lesson-no">'+String(Number(lesson.number??lesson.lesson_number)||index+1).padStart(2,"0")+'</span><span class="lesson-emoji">'+["🏮","🐼","📚","👫"][index%4]+'</span><strong lang="zh">'+escapeHTML(lesson.title_zh||lesson.title||"บทเรียนภาษาจีน")+'</strong><small>'+escapeHTML(lesson.title_th||lesson.en||lesson.description||"")+'</small><span class="lesson-state">✓ เปิดให้เรียน</span></a>').join("");
+ return '<div class="home-page"><nav class="home-nav" aria-label="เมนูหลัก">'+nav.map(item=>'<button type="button" class="'+(item.view==="home"?"active":"")+'" data-view="'+item.view+'"><span class="home-nav-icon">'+item.icon+'</span>'+item.label+'</button>').join("")+'</nav>'+
+ '<section class="home-hero"><div class="home-hero-copy"><span class="home-hero-kicker">你好！ 欢迎回来 · '+displayName+'</span><h1>เรียนภาษาจีน<span>ให้สนุกและมั่นใจ</span></h1><p>เรียนรู้ทีละขั้น ฝึกใช้ได้จริงครบ 4 ทักษะ พร้อมเกมและกิจกรรมช่วยให้การเรียนภาษาจีนเป็นเรื่องสนุก</p><div class="home-hero-skills"><span>🎧 ฟัง</span><span>🎙️ พูด</span><span>📖 อ่าน</span><span>✍️ เขียน</span><span>🎮 ฝึกผ่านเกม</span></div><div class="home-hero-actions"><button type="button" class="home-hero-primary" data-view="lessons">▶ เริ่มเรียนบทเรียน</button><button type="button" class="home-hero-secondary" data-view="review">▤ ฝึกคำศัพท์</button></div></div><div class="home-hero-art"><img src="bird-chinese-ai-logo.webp" alt="BIRD CHINESE AI"></div><div class="home-course-badge"><small>หลักสูตรภาษาจีน</small><strong>20 บทเรียน</strong><small>เรียนตามลำดับอย่างมั่นใจ</small></div></section>'+
+ '<section class="home-panel"><div class="home-panel-head"><div class="home-panel-title"><span class="home-panel-icon">📕</span>หลักสูตรภาษาจีน 20 บทเรียน</div><button type="button" data-view="lessons">ดูทั้งหมด →</button></div><div class="home-panel-body">'+(cards?'<div class="home-course-tiles">'+cards+'</div>':'<div class="home-empty">ยังไม่มีบทเรียนที่เผยแพร่ในขณะนี้</div>')+'</div></section>'+
+ '<section class="home-panel"><div class="home-panel-head"><div class="home-panel-title"><span class="home-panel-icon">ℹ️</span>สถานะการโหลดหน้า Home</div></div><div class="home-panel-body"><div class="home-empty">เปิดหน้า Home สำรองให้แล้ว เนื้อหาหลักยังใช้งานได้ หากบางส่วนยังไม่แสดง โปรดโหลดหน้าใหม่อีกครั้ง</div></div></section></div>';
+}
+
 function render(view=currentView){
  // Keep curriculum management available only to teachers and admins.
  // This also blocks direct links such as ?view=courseAdmin for students.
@@ -2136,11 +2150,16 @@ function render(view=currentView){
   }
  }
  currentView=renderers[view]?view:"home";
- root.innerHTML=renderers[currentView]();
+  let nextHtml="";
+  try{nextHtml=renderers[currentView]();}
+  catch(error){
+   console.error("BIRD dashboard render failed:",currentView,error);
+   nextHtml=currentView==="home"?renderHomeFallback(error):'<div class="loading">หน้านี้โหลดไม่สำเร็จ กรุณาลองเลือกเมนูอีกครั้ง หรือโหลดหน้าใหม่</div>';
+  }
+  root.innerHTML=nextHtml;
  document.body.classList.toggle("report-view",currentView==="progress");
   document.body.classList.toggle("home-redesign",currentView==="home");
  document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===currentView));
- root.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>render(b.dataset.view)));
  attachVideoButtons();
  if(currentView==="replay")attachReplayAdmin();
  root.querySelectorAll("[data-progress-open]").forEach(b=>b.addEventListener("click",()=>openProgressActivity(b.dataset.progressOpen,b.dataset.lessonId)));
@@ -2196,7 +2215,12 @@ function render(view=currentView){
 function closeDrawer(){document.getElementById("sidebar").classList.remove("open");document.getElementById("overlay").classList.remove("show");}
 document.getElementById("mobileMenu").addEventListener("click",()=>{document.getElementById("sidebar").classList.add("open");document.getElementById("overlay").classList.add("show");});
 document.getElementById("overlay").addEventListener("click",closeDrawer);
-document.querySelectorAll(".nav-item").forEach(b=>b.addEventListener("click",()=>render(b.dataset.view)));
+document.addEventListener("click",event=>{
+ const target=event.target instanceof Element?event.target.closest("[data-view]"):null;
+ if(!target||(!root.contains(target)&&!target.classList.contains("nav-item")))return;
+ event.preventDefault();
+ render(target.dataset.view||"home");
+});
 document.getElementById("languageToggle").addEventListener("click",()=>{
  language=language==="th"?"en":"th";
  document.getElementById("languageToggle").textContent=language==="th"?"TH · EN":"EN · TH";
