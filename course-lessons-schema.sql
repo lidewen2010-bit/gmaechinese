@@ -23,7 +23,10 @@ create table if not exists public.course_lessons (
   updated_by uuid references auth.users(id) on delete set null,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  published_at timestamptz
+  published_at timestamptz,
+  is_locked boolean not null default false,
+  locked_at timestamptz,
+  lock_note text
 );
 create index if not exists course_lessons_status_number_idx on public.course_lessons(status,lesson_number);
 create or replace function public.set_course_lessons_updated_at()
