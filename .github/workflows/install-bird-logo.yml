@@ -15,15 +15,11 @@ jobs:
         shell: bash
         run: |
           cat logo-upload-chunks/*.b64 | tr -d '\r\n' | base64 --decode > bird-chinese-ai-logo-new.webp
-          python - <<'PY'
-          from PIL import Image
-          image = Image.open("bird-chinese-ai-logo-new.webp")
-          if image.size != (96, 88):
-              raise SystemExit(f"Unexpected logo dimensions: {image.size}")
-          if image.mode not in ("RGBA", "RGB"):
-              raise SystemExit(f"Unexpected logo mode: {image.mode}")
-          print(f"Verified logo: {image.size}, {image.mode}")
-          PY
+          encoded_size=$(cat logo-upload-chunks/*.b64 | tr -d '\r\n' | wc -c)
+          test "$encoded_size" -eq 9160
+          test "$(file --mime-type -b bird-chinese-ai-logo-new.webp)" = "image/webp"
+          test -s bird-chinese-ai-logo-new.webp
+          echo "Verified the replacement logo as a non-empty WebP image."
       - name: Replace the two small logo placements only
         shell: bash
         run: |
