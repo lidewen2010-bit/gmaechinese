@@ -1239,16 +1239,22 @@ function renderClassOverview(){
  return '<section class="learning-report-panel learning-class-overview"><div class="learning-class-head"><div><h2>ภาพรวมผลการเรียนทั้งชั้น</h2><p>สรุปรวมจากบัญชีผู้เรียนจริง · เลือก “ดูรายงาน” เพื่อเปิดข้อมูลรายบุคคล</p></div><span class="learning-report-eyebrow">'+summaries.length+' บัญชีผู้เรียน</span></div><div class="learning-class-stats"><article class="learning-class-stat"><small>บัญชีนักเรียน</small><strong>'+summaries.length+'</strong></article><article class="learning-class-stat"><small>มีประวัติกิจกรรม</small><strong>'+active+'</strong></article><article class="learning-class-stat"><small>คะแนนทดสอบเฉลี่ยของชั้น</small><strong>'+(testRows.length?progressAverage(testRows,x=>x.testAverage)+"%":"—")+'</strong></article><article class="learning-class-stat"><small>เวลา Zoom รวม</small><strong>'+durationThai(zoomTotal)+'</strong></article></div><div class="learning-report-table-wrap"><table class="learning-report-table"><thead><tr><th>นักเรียน / รหัสบัญชี</th><th>บทเรียน</th><th>แบบทดสอบ</th><th>เกม</th><th>คำศัพท์</th><th>ฟัง</th><th>พูด</th><th>Zoom</th><th>การบ้าน</th><th>รายงาน</th></tr></thead><tbody>'+body+'</tbody></table></div><p class="learning-chart-note">การบ้านส่งแล้ว '+homeworkSubmitted+'/'+homeworkTotal+' รายการ · แสดงเฉพาะบัญชี role=student ที่มีใน Supabase Auth · </p>'+warning+'</section>';
 }
 function reportSourceCards(chapterData,learnerId,attendance,homeworkRows,selected){
- const tests=chapterData.flatMap(x=>x.testRows),games=chapterData.flatMap(x=>x.gameRows),speaking=chapterData.flatMap(x=>x.speechRows),listening=chapterData.flatMap(x=>x.listeningRows||[]),vocabulary=chapterData.flatMap(x=>x.vocabularyRows||[]);
+ const allAssessments=chapterData.flatMap(x=>x.testRows);
+ const tests=allAssessments.filter(x=>!["listening","speaking"].includes(x.category));
+ const speakingTests=allAssessments.filter(x=>x.category==="speaking");
+ const games=chapterData.flatMap(x=>x.gameRows),speaking=chapterData.flatMap(x=>x.speechRows),listening=chapterData.flatMap(x=>x.listeningRows||[]),vocabulary=chapterData.flatMap(x=>x.vocabularyRows||[]);
  const studied=chapterData.filter(x=>x.hasActivity||x.courseRow).length;
- const avgTest=progressAverage(tests,x=>x.percent),avgGame=progressAverage(games,x=>x.percent),avgSpeech=progressAverage(speaking,x=>x.score);
- const listeningTests=tests.filter(x=>x.category==="listening");
+ const avgTest=progressAverage(tests,x=>x.percent),avgGame=progressAverage(games,x=>x.percent);
+ const avgSpeechPractice=progressAverage(speaking,x=>x.score);
+ const avgSpeech=speakingTests.length?progressAverage(speakingTests,x=>x.percent):avgSpeechPractice;
+ const listeningTests=allAssessments.filter(x=>x.category==="listening");
  const listeningGames=games.filter(x=>x&&x.game_type==="listening"&&Number(x.max_score)>0&&x.score!==null&&x.score!==undefined&&Number.isFinite(Number(x.score))).map(x=>Number(x.score)/Number(x.max_score)*100);
  const listeningAverage=progressAverage([...listeningTests.map(x=>x.percent),...listeningGames],x=>x);
  const listeningExpected=chapterData.reduce((sum,x)=>sum+Math.max(0,Number(x.listeningTotal)||0),0);
  const listeningKeys=new Set(listening.map(x=>String(x.lesson_id)+"|"+String(x.phrase_key||x.phrase||x.activity_name||"")).filter(x=>!x.endsWith("|")));
  const listeningUnique=listeningKeys.size;
- const listeningPercent=listeningExpected?Math.min(100,Math.round(listeningUnique/listeningExpected*100)):0;
+ const listeningCoverage=listeningExpected?Math.min(100,Math.round(listeningUnique/listeningExpected*100)):0;
+ const listeningPercent=listeningAverage===null?0:Math.max(0,Math.min(100,Math.round(Number(listeningAverage))));
  const speakingExpected=chapterData.reduce((sum,x)=>sum+Math.max(0,Number(window.BirdCourseStore?.moduleData(x.lessonId,"speaking")?.phrases?.length||0)),0);
  const speakingKeys=new Set(speaking.map(x=>String(x.lesson_id)+"|"+String(x.phrase||x.activity_name||"")).filter(x=>!x.endsWith("|")));
  const speakingUnique=speakingKeys.size;
@@ -1276,8 +1282,8 @@ function reportSourceCards(chapterData,learnerId,attendance,homeworkRows,selecte
   ["📝","แบบทดสอบ",testPercent+"%",tests.length?"ทำแบบทดสอบ "+tests.length+" ครั้ง · คะแนนเฉลี่ย "+testPercent+"%":"ยังไม่มีผลแบบทดสอบที่บันทึก"],
   ["🎮","เกมการเรียนรู้",gamePercent+"%",games.length?"เล่นเกม "+games.length+" ครั้ง · คะแนนเฉลี่ย "+gamePercent+"%":"ยังไม่มีผลเกมที่บันทึก"],
   ["🔤","ทบทวนคำศัพท์",vocabularyPercent+"%","จำได้ "+known+"/"+totalWords+" คำ · ต้องทบทวน "+needsReview+" · ยังไม่ประเมิน "+unassessedWords],
-  ["🎧","ฝึกฟัง",listeningPercent+"%","ฟังแล้ว "+listeningUnique+"/"+listeningExpected+" ประโยค · คะแนนแบบทดสอบฟังเฉลี่ย "+(listeningAverage===null?"—":Math.round(listeningAverage)+"%")+" · บันทึก "+listening.length+" ครั้ง"],
-  ["🎙️","ฝึกพูด",speakingPercent+"%","คะแนนเฉลี่ย Recognition · ความครอบคลุม "+speakingCoverage+"% ("+speakingUnique+"/"+speakingExpected+" ประโยค) · ประเมิน "+speaking.length+" ครั้ง"],
+  ["🎧","แบบทดสอบการฟัง",listeningPercent+"%","คะแนนเฉลี่ยจากแบบทดสอบฟัง · ความครอบคลุม "+listeningCoverage+"% ("+listeningUnique+"/"+listeningExpected+" ประโยค) · ประวัติฟัง "+listening.length+" ครั้ง"],
+  ["🎙️","แบบทดสอบการพูด",speakingPercent+"%","คะแนนเฉลี่ย "+(speakingTests.length?"จากแบบทดสอบพูด":"Recognition จากการฝึก") +" · ความครอบคลุม "+speakingCoverage+"% ("+speakingUnique+"/"+speakingExpected+" ประโยค) · ประเมิน "+(speakingTests.length?speakingTests.length:speaking.length)+" ครั้ง"],
   ["🕒","Zoom และการบ้าน",zoomHomeworkPercent+"%",[
     zoomSessionsAvailable?(zoomSessionCount?"เข้า Zoom ผ่าน "+attendance.passedDays+"/"+zoomSessionCount+" วัน ("+zoomPercent+"%)":"ยังไม่มีวันเรียน Zoom ที่นำเข้า"):"ยังอ่านข้อมูลวันเรียน Zoom ไม่ได้",
     homework.length?"ส่งการบ้าน "+submitted+"/"+homework.length+" งาน ("+homeworkPercent+"%)":"ยังไม่มีงานการบ้านที่กำหนด",
