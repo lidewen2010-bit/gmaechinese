@@ -68,6 +68,10 @@ async function saveScore(){
   speakingTest.scores.push({phrase:phrase().h,score});
   speakingTest.awaitingNext=true;
  }
+ if(speakingTest.active&&speakingTest.lessonId===lessonId&&!speakingTest.awaitingNext){
+  speakingTest.scores.push({phrase:phrase().h,score});
+  speakingTest.awaitingNext=true;
+ }
  const row={
   id:(window.crypto?.randomUUID?.()||Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,9)),
   lesson_id:lessonId,phrase:phrase().h,pinyin:phrase().p,translation:phrase().m,
@@ -244,11 +248,11 @@ function dispatchActivityUpdate(record,type,row){
   details:row,occurred_at:row.played_at||row.created_at||new Date().toISOString()};
  window.dispatchEvent(new CustomEvent("bird-activity-updated",{detail:{record:record||fallback}}));
 }
-async function recordListeningPlay(){
- const current=phrase(),playedAt=new Date().toISOString();
+async function recordListeningPlay(item=phrase(),itemIndex=phraseIndex,source="speaking-practice"){
+ const current=item||phrase(),playedAt=new Date().toISOString();
  const row={id:(window.crypto?.randomUUID?.()||Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,9)),
   lesson_id:lessonId,phrase:current.h,pinyin:current.p,translation:current.m,
-  phrase_key:current.n||String(phraseIndex+1),played_at:playedAt,source:"speaking-example"};
+  phrase_key:current.n||String(Number(itemIndex)+1),played_at:playedAt,source};
  const local=localListeningHistory();local.unshift(row);
  try{localStorage.setItem("bird-listening-history-v1-"+userId,JSON.stringify(local.slice(0,200)));}catch{}
  remoteListeningHistory=local;
