@@ -83,7 +83,7 @@ function textarea(label,id,value,placeholder,help){
 }
 function editorHtml(){
  const row=current();if(!row)return '<div class="ca-empty">ไม่พบรายการบทเรียน</div>';
- const L=getLearning(row),assessment=row.content?.assessment||{},game=row.content?.game||{};
+ const L=getLearning(row),assessment=row.content?.assessment||{};
  const isAdmin=profile?.role==="admin";
  const publicationActions=isAdmin
   ?(row.status==="published"
@@ -118,9 +118,6 @@ function editorHtml(){
  '<details class="ca-section"><summary>2. แบบทดสอบท้ายบท</summary><div class="ca-section-body">'+
  textarea("คำถามแบบทดสอบ (หนึ่งข้อ ต่อหนึ่งบรรทัด)","caQuestions",testRowsToText(assessment),"vocabulary | 你好 หมายถึงอะไร | ขอบคุณ | สวัสดี | ลาก่อน | | 1 | 你好 หมายถึง สวัสดี","รูปแบบ: หมวด | คำถาม | ตัวเลือก1 | ตัวเลือก2 | ตัวเลือก3 | ตัวเลือก4 (เว้นได้) | เฉลย 0–3 | คำอธิบาย | ข้อความเสียง (ใส่เฉพาะการฟัง)"),
  '<p class="ca-help-line">หมวดที่ใช้ได้: vocabulary, sentences, listening, conversation, reading · เลขเฉลยเริ่มจาก 0</p>'+
- '</div></details>'+
- '<details class="ca-section"><summary>3. เกมเติมคำ</summary><div class="ca-section-body">'+
- textarea("โจทย์เกมเติมคำ (หนึ่งข้อ ต่อหนึ่งบรรทัด)","caFill",displayFill(game.fill),"你 ____！ | 好 | 好 | 早 | 谢 | เป็นคำทักทาย","รูปแบบ: ประโยค | คำตอบ | ตัวเลือก1 | ตัวเลือก2 | ตัวเลือก3 | คำใบ้")+
  '</div></details>'+
   '<div class="ca-editor-actions"><a class="ca-button ca-secondary" href="lesson.html?lesson='+encodeURIComponent(row.id)+'&preview=1" target="_blank" rel="noopener">ดูตัวอย่างบทเรียน ↗</a>'+publicationActions+'<button type="button" class="ca-button ca-primary" data-ca-save>บันทึกการแก้ไข</button></div>'+
  '<div class="ca-feedback" data-ca-feedback role="status" aria-live="polite"></div>';
@@ -178,7 +175,9 @@ function collectContent(row){
  if(subText.length)learning.sub=subText.map(x=>{const p=x.split("→");return[p[0].trim(),p.slice(1).join("→").trim()]});
  const assessment={...(old.assessment||{}),title:val("#caTitleZh"),pinyin:val("#caPinyin"),tests:parseTestRows(val("#caQuestions"))};
  CATEGORIES.forEach(([key])=>{if(!assessment.tests[key])assessment.tests[key]=[];});
- const fill=parseFill(val("#caFill"));
+ // The fill-in game is no longer edited in Course Management. Preserve
+ // any existing game data so saving lesson content cannot erase it.
+ const fill=Array.isArray(old.game?.fill)?old.game.fill:[];
  const gameWords=words.map(([h,p,m])=>({h,p,m}));
  const gameSentences=sentences.map(([h,p,m])=>{
   const existing=(old.game?.sentences||[]).find(x=>x&&x.h===h);
