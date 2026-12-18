@@ -1103,15 +1103,23 @@ function passedCount(){return homeDashboardMetrics().passedLessons;}
 function currentDate(){return new Intl.DateTimeFormat("th-TH",{day:"numeric",month:"long",year:"numeric"}).format(new Date());}
 function titleFor(id){const l=lessons.find(x=>x.id===id);return l?l.title:id;}
 function statCard(label,value,note,icon){return '<article class="stat"><div class="stat-label">'+label+'</div><div class="stat-value">'+value+'</div><div class="stat-note">'+note+'</div></article>';}
+function unlockedLessonIdsForLearner(learnerId=user?.id,staffOverride=false){
+ if(staffOverride)return new Set(lessons.map(lesson=>lesson.id));
+ const confirmedLessonIds=new Set(activityRecords
+  .filter(row=>row.user_id===learnerId&&row.activity_type==="lesson_completion"&&row.status==="confirmed")
+  .map(row=>row.lesson_id));
+ return new Set(lessons.filter(lesson=>{
+  const lessonNumber=Number(lesson.number??lesson.lesson_number)||0;
+  const previous=lessons.find(x=>Number(x.number??x.lesson_number)===lessonNumber-1&&x.status==="published");
+  return lessonNumber<=1||(!!previous&&confirmedLessonIds.has(previous.id));
+ }).map(lesson=>lesson.id));
+}
 function lessonCards(){
  const staff=["teacher","admin"].includes(profile?.role);
- const confirmedLessonIds=new Set(activityRecords
-  .filter(row=>row.user_id===user?.id&&row.activity_type==="lesson_completion"&&row.status==="confirmed")
-  .map(row=>row.lesson_id));
+ const unlockedLessonIds=unlockedLessonIdsForLearner(user?.id,staff);
  return '<div class="lesson-grid">'+lessons.map(l=>{
   const lessonNumber=Number(l.number??l.lesson_number)||0;
-  const previous=lessons.find(x=>Number(x.number??x.lesson_number)===lessonNumber-1&&x.status==="published");
-  const unlocked=staff||lessonNumber<=1||(!!previous&&confirmedLessonIds.has(previous.id));
+  const unlocked=unlockedLessonIds.has(l.id);
   const row=getRow(l.id),score=row?percent(row):0;
   const safeLessonUrl=(/^([a-zA-Z0-9._/-]+(\?[^\s"']*)?|https?:\/\/[^\s"']+)$/.test(String(l.url||"")))?escapeHTML(l.url):"#";
   const accessLink=unlocked
@@ -1814,7 +1822,11 @@ function renderProgress(){
  const reviewedWords=knownWords+reviewWords;
  const learnerHomework=homeworkRowsForStudent(learnerId).filter(x=>x.assignment&&x.assignment.is_published!==false&&(!selected.match(/^lesson-/)||Number(x.assignment.lesson_number)===Number(String(selected).replace("lesson-",""))));
  const homeworkSubmitted=learnerHomework.filter(x=>x.status==="submitted").length;
- const recommendations=progressRecommendations(chapterData);
+ // Apply the same lesson-unlock rule used by the lesson menu.
+ // A teacher/admin viewing a student's report sees that student's actual unlock state.
+ const learnerUnlockedLessonIds=unlockedLessonIdsForLearner(learnerId,staffView&&learnerId===user?.id);
+ const recommendationChapterData=chapterData.filter(item=>learnerUnlockedLessonIds.has(item.lessonId));
+ const recommendations=progressRecommendations(recommendationChapterData);
  const metricCards=[
   ["บทเรียนที่มีประวัติ",completedLessons+"/"+lessonDenominator+" บท",selected==="all"?"นับบทที่มีคะแนนหรือกิจกรรม":"นับบทเรียนที่เลือก"],
   ["คะแนนแบบทดสอบล่าสุด",latestTest?Number(latestTest.percent)+"%":"—",latestTest?escapeHTML(latestTest.category_name||PROGRESS_CATEGORY_LABELS[latestTest.category]||"แบบทดสอบ")+" · "+progressDate(latestTest.completed_at):"ยังไม่มีผลแบบทดสอบ"],
