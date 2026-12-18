@@ -207,41 +207,59 @@ function validateToPublish(payload){
 }
 async function save(action){
  if(busy)return;
- if(["published","unpublish"].includes(action)&&profile?.role!=="admin"){
+ const publicationAction=["published","unpublish"].includes(action);
+ if(publicationAction&&profile?.role!=="admin"){
   feedback("เฉพาะ Admin เท่านั้นที่เปลี่ยนสถานะเผยแพร่บทเรียนได้","error");
   return;
  }
  const row=current();if(!row)return;
+ const lessonNumber=Number(row.lesson_number);
+ const isLockedCoreLesson=row.is_locked===true||["lesson-01","lesson-02","lesson-03","lesson-04"].includes(row.id)||(lessonNumber>=1&&lessonNumber<=4);
  busy=true;
  const buttons=root.querySelectorAll(".ca-button");buttons.forEach(x=>x.disabled=true);
  try{
-  const titleZh=val("#caTitleZh").trim(),titleTh=val("#caTitleTh").trim();
-  const content=collectContent(row);
-  const payload={
-   id:row.id,
-   lesson_number:Number(row.lesson_number),
-   title_zh:titleZh,
-   title_th:titleTh,
-   title_en:val("#caTitleEn").trim()||null,
-   subtitle_pinyin:val("#caPinyin").trim()||null,
-   description:val("#caDescription").trim(),
-   unit_number:Number(val("#caUnit")),
-   unit_title:UNIT_TITLES[Number(val("#caUnit"))]||row.unit_title,
-   lesson_date:val("#caDate")||null,
-   video_id:val("#caVideo").trim()||null,
-   content,
+  let data,error;
+  if(publicationAction&&isLockedCoreLesson){
+   // For protected chapters, Admin changes only the publication status.
+   // Do not round-trip or rewrite the locked lesson content.
+   if(action==="published"){
+    const missing=validateToPublish(row);
+    if(missing.length)throw new Error("ยังเผยแพร่ไม่ได้ กรุณาบันทึก/เติมข้อมูลที่ขาดในเนื้อหาต้นฉบับก่อน: "+missing.join(" · "));
+   }
+   const result=await supabase.from("course_lessons")
+    .update({status:action==="published"?"published":"draft",updated_by:user.id})
+    .eq("id",row.id).select("*").single();
+   data=result.data;error=result.error;
+  }else{
+   const titleZh=val("#caTitleZh").trim(),titleTh=val("#caTitleTh").trim();
+   const content=collectContent(row);
+   const payload={
+    id:row.id,
+    lesson_number:Number(row.lesson_number),
+    title_zh:titleZh,
+    title_th:titleTh,
+    title_en:val("#caTitleEn").trim()||null,
+    subtitle_pinyin:val("#caPinyin").trim()||null,
+    description:val("#caDescription").trim(),
+    unit_number:Number(val("#caUnit")),
+    unit_title:UNIT_TITLES[Number(val("#caUnit"))]||row.unit_title,
+    lesson_date:val("#caDate")||null,
+    video_id:val("#caVideo").trim()||null,
+    content,
     status:action==="draft"||action==="unpublish"?"draft":action==="published"?"published":row.status,
-   updated_by:user.id
-  };
-  if(action==="published"){
-   const missing=validateToPublish(payload);
-   if(missing.length)throw new Error("ยังเผยแพร่ไม่ได้ กรุณาเติม: "+missing.join(" · "));
+    updated_by:user.id
+   };
+   if(action==="published"){
+    const missing=validateToPublish(payload);
+    if(missing.length)throw new Error("ยังเผยแพร่ไม่ได้ กรุณาเติม: "+missing.join(" · "));
+   }
+   const result=await supabase.from("course_lessons").upsert(payload,{onConflict:"id"}).select("*").single();
+   data=result.data;error=result.error;
   }
-  const {data,error}=await supabase.from("course_lessons").upsert(payload,{onConflict:"id"}).select("*").single();
   if(error)throw error;
-  const i=rows.findIndex(x=>x.id===data.id);if(i>=0)rows[i]=data;else rows.push(data);
+  const index=rows.findIndex(x=>x.id===data.id);if(index>=0)rows[index]=data;else rows.push(data);
   rows.sort((a,b)=>Number(a.lesson_number)-Number(b.lesson_number));
-  feedback(action==="published"?"เผยแพร่บทเรียนสำเร็จ นักเรียนสามารถเข้าเรียนได้แล้ว":action==="unpublish"?"ปิดการเผยแพร่แล้ว นักเรียนจะไม่เห็นบทเรียนนี้":"บันทึกการแก้ไขแล้ว", "success");
+  feedback(action==="published"?"เผยแพร่บทเรียนสำเร็จ นักเรียนสามารถเข้าเรียนได้แล้ว":action==="unpublish"?"ปิดการเผยแพร่แล้ว นักเรียนจะไม่เห็นบทเรียนนี้":"บันทึกการแก้ไขแล้ว","success");
   if(window.BirdCourseStore)await window.BirdCourseStore.reload();
   if(typeof onSaved==="function")await onSaved();
   render();
