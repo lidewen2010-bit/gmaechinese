@@ -372,7 +372,7 @@
   }
 
   async function mount(target, _lessons, uid) {
-    root=target;userId=String(uid||"");availableLessons=Array.isArray(_lessons)?_lessons:[];remoteAttempts=null;activitySyncWarning="";
+    root=target;userId=String(uid||"");availableLessons=Array.isArray(_lessons)?_lessons:[];remoteAttempts=null;activitySyncWarning="";writingChars=[];writingCharsLessonId="";writingPreparing=false;writingPreparationError="";writingPreparationToken++;
     if(window.BirdCourseDefaultLessonId&&availableLessons.some(x=>x.id===window.BirdCourseDefaultLessonId))lessonId=window.BirdCourseDefaultLessonId;
     window.BirdCourseDefaultLessonId="";
     if(!availableLessons.some(x=>x.id===lessonId))lessonId=availableLessons[0]?.id||"lesson-01";
