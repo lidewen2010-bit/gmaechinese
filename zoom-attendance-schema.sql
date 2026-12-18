@@ -405,3 +405,105 @@ grant update (display_name) on public.profiles to authenticated;
 -- update public.profiles set role = 'admin' where email = 'admin@example.com';
 
 commit;
+
+-- Safe learner-facing session summary.
+-- Exposes only class dates and pass thresholds; import file names and staff identities
+-- remain protected by the teacher/admin-only policy on zoom_attendance_imports.
+begin;
+
+create table if not exists public.zoom_class_sessions (
+  meeting_date date primary key,
+  pass_threshold_minutes integer not null default 30 check (pass_threshold_minutes > 0),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.zoom_class_sessions enable row level security;
+
+drop policy if exists "Zoom class sessions: authenticated can read" on public.zoom_class_sessions;
+drop policy if exists "Zoom class sessions: teacher admin manage" on public.zoom_class_sessions;
+drop policy if exists "Zoom class sessions: teacher admin insert" on public.zoom_class_sessions;
+drop policy if exists "Zoom class sessions: teacher admin update" on public.zoom_class_sessions;
+drop policy if exists "Zoom class sessions: teacher admin delete" on public.zoom_class_sessions;
+
+create policy "Zoom class sessions: authenticated can read"
+on public.zoom_class_sessions for select to authenticated
+using (true);
+
+create policy "Zoom class sessions: teacher admin insert"
+on public.zoom_class_sessions for insert to authenticated
+with check (public.is_gmae_teacher());
+
+create policy "Zoom class sessions: teacher admin update"
+on public.zoom_class_sessions for update to authenticated
+using (public.is_gmae_teacher())
+with check (public.is_gmae_teacher());
+
+create policy "Zoom class sessions: teacher admin delete"
+on public.zoom_class_sessions for delete to authenticated
+using (public.is_gmae_teacher());
+
+grant select, insert, update, delete on public.zoom_class_sessions to authenticated;
+
+create or replace function public.sync_zoom_class_sessions()
+returns trigger
+language plpgsql
+security invoker
+set search_path = public
+as $$
+declare
+  old_threshold integer;
+  new_threshold integer;
+begin
+  if tg_op in ('UPDATE','DELETE') then
+    select max(pass_threshold_minutes)
+      into old_threshold
+      from public.zoom_attendance_imports
+      where meeting_date = old.meeting_date;
+
+    if old_threshold is null then
+      delete from public.zoom_class_sessions where meeting_date = old.meeting_date;
+    else
+      insert into public.zoom_class_sessions(meeting_date, pass_threshold_minutes, updated_at)
+      values(old.meeting_date, old_threshold, now())
+      on conflict (meeting_date) do update
+        set pass_threshold_minutes = excluded.pass_threshold_minutes,
+            updated_at = now();
+    end if;
+  end if;
+
+  if tg_op in ('INSERT','UPDATE') then
+    select max(pass_threshold_minutes)
+      into new_threshold
+      from public.zoom_attendance_imports
+      where meeting_date = new.meeting_date;
+
+    if new_threshold is not null then
+      insert into public.zoom_class_sessions(meeting_date, pass_threshold_minutes, updated_at)
+      values(new.meeting_date, new_threshold, now())
+      on conflict (meeting_date) do update
+        set pass_threshold_minutes = excluded.pass_threshold_minutes,
+            updated_at = now();
+    end if;
+  end if;
+
+  if tg_op = 'DELETE' then return old; end if;
+  return new;
+end;
+$$;
+
+revoke all on function public.sync_zoom_class_sessions() from public, anon, authenticated;
+
+drop trigger if exists sync_zoom_class_sessions_after_import on public.zoom_attendance_imports;
+create trigger sync_zoom_class_sessions_after_import
+after insert or update or delete on public.zoom_attendance_imports
+for each row execute function public.sync_zoom_class_sessions();
+
+insert into public.zoom_class_sessions(meeting_date, pass_threshold_minutes, updated_at)
+select meeting_date, max(pass_threshold_minutes), now()
+from public.zoom_attendance_imports
+group by meeting_date
+on conflict (meeting_date) do update
+  set pass_threshold_minutes = excluded.pass_threshold_minutes,
+      updated_at = now();
+
+commit;
