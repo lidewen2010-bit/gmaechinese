@@ -116,7 +116,8 @@
     if(node){node.textContent=message;node.classList.add("show");}
   }
   function progressStats(){
-    const all=chapterHistory();
+    // Count only the five test-center categories. Separate Speaking Test attempts belong to the speaking report.
+    const all=chapterHistory().filter(row=>CATEGORIES.some(category=>category.id===row.category));
     const latestByCategory=CATEGORIES.map(c=>categoryHistory(c.id).sort((a,b)=>new Date(b.completed_at)-new Date(a.completed_at))[0]).filter(Boolean);
     const completed=latestByCategory.length;
     const avg=latestByCategory.length?Math.round(latestByCategory.reduce((n,x)=>n+(Number(x.percent)||0),0)/latestByCategory.length):0;
