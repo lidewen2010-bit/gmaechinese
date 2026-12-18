@@ -208,9 +208,10 @@ function uniquePhraseKey(row){return String(row.phrase_key||row.phrase||row.acti
 function speakingStats(){
  const rows=history().filter(x=>x.lesson_id===lessonId&&Number.isFinite(Number(x.score)));
  const unique=new Set(rows.map(uniquePhraseKey).filter(Boolean));
- const average=rows.length?Math.round(rows.reduce((sum,x)=>sum+Number(x.score),0)/rows.length):0;
+ const average=rows.length?Math.round(rows.reduce((sum,x)=>sum+Number(x.score),0)/rows.length):null;
  const total=lesson().phrases.length;
- return {rows,attempts:rows.length,unique:unique.size,total,average};
+ const coverage=total?Math.min(100,Math.round(unique.size/total*100)):0;
+ return {rows,attempts:rows.length,unique:unique.size,total,average,coverage};
 }
 function listeningQuizRows(){
  const games=remoteListeningGames.filter(x=>x.lesson_id===lessonId&&x.game_type==="listening");
@@ -337,7 +338,7 @@ function render(){
  scoreHtml+
  '<div class="speaking-privacy-note">ไฟล์เสียงอยู่ในอุปกรณ์ของคุณและไม่ได้อัปโหลดขึ้นเซิร์ฟเวอร์ ส่วนข้อความที่ระบบรู้จำได้และคะแนนจะบันทึกในฐานข้อมูลกลาง</div></section>'+
  '<section class="speaking-score-explainer"><b>ระบบประเมินการพูดอัตโนมัติ</b><p>คะแนนเป็นค่าประมาณจาก AI Speech Recognition ของเบราว์เซอร์ โดยเปรียบเทียบข้อความที่ระบบฟังได้กับประโยคเป้าหมาย ไม่ได้วิเคราะห์ความถูกต้องของวรรณยุกต์ น้ำเสียง หรือหน่วยเสียงอย่างละเอียด หากต้องการประเมินสำเนียงจีนเชิงลึก ต้องเชื่อมต่อบริการ Pronunciation Assessment โดยเฉพาะ</p></section>'+
- '<section class="speaking-progress-grid"><article class="speaking-progress-card"><small>คะแนนเฉลี่ยการพูด</small><strong>'+speakingStats().average+'%</strong><div class="speaking-history-progress"><span style="width:'+speakingStats().average+'%"></span></div><span>มีผลประเมิน '+speakingStats().attempts+' ครั้ง · ฝึกแล้ว '+speakingStats().unique+'/'+speakingStats().total+' ประโยค</span></article><article class="speaking-progress-card"><small>ความครอบคลุมการฟัง</small><strong>'+listeningStats().coverage+'%</strong><div class="speaking-history-progress"><span style="width:'+listeningStats().coverage+'%"></span></div><span>ฟังแล้ว '+listeningStats().unique+'/'+listeningStats().total+' ประโยค · แบบทดสอบฟังเฉลี่ย '+(listeningStats().quizAverage===null?"—":listeningStats().quizAverage+"%")+'</span></article></section>'+
+ '<section class="speaking-progress-grid"><article class="speaking-progress-card"><small>ความครอบคลุมการพูด</small><strong>'+speakingStats().coverage+'%</strong><div class="speaking-history-progress"><span style="width:'+speakingStats().coverage+'%"></span></div><span>ฝึกแล้ว '+speakingStats().unique+'/'+speakingStats().total+' ประโยค · คะแนนเฉลี่ย Recognition '+(speakingStats().average===null?"—":speakingStats().average+"%")+' · ประเมิน '+speakingStats().attempts+' ครั้ง</span></article><article class="speaking-progress-card"><small>ความครอบคลุมการฟัง</small><strong>'+listeningStats().coverage+'%</strong><div class="speaking-history-progress"><span style="width:'+listeningStats().coverage+'%"></span></div><span>ฟังแล้ว '+listeningStats().unique+'/'+listeningStats().total+' ประโยค · แบบทดสอบฟังเฉลี่ย '+(listeningStats().quizAverage===null?"—":listeningStats().quizAverage+"%")+'</span></article></section>'+
  '<section class="speaking-history-panel"><div class="speaking-history-head"><h2>ประวัติการฝึกพูด — '+esc(lesson().label)+'</h2><span>'+recentHistory().length+' รายการล่าสุด</span></div>'+speakingHistoryHtml()+'</section>'+listeningHistoryHtml();
  root.querySelector("#speakingLesson").addEventListener("change",e=>selectLesson(e.target.value));
  root.querySelectorAll("[data-phrase-index]").forEach(b=>b.addEventListener("click",()=>selectPhrase(b.dataset.phraseIndex)));
