@@ -30,11 +30,11 @@ jobs:
           old = '<img src="bird-chinese-ai-logo.webp" alt="BIRD CHINESE AI">'
           new = '<img src="bird-chinese-ai-logo-new.webp?v=logo-20261218" alt="BIRD CHINESE AI">'
           count = source.count(old)
-          if count != 2:
-              raise SystemExit(f"Expected exactly two small logo placements; found {count}")
-          source = source.replace(old, new)
+          if count != 3:
+              raise SystemExit(f"Expected two small logo placements plus one Hero logo; found {count}")
+          source = source.replace(old, new, 2)
           path.write_text(source, encoding="utf-8")
-          print("Updated exactly the header and sidebar logos; Hero banner unchanged.")
+          print("Updated the first two small logo placements; both Hero logo references remain unchanged.")
           PY
       - name: Commit and push website assets
         shell: bash
