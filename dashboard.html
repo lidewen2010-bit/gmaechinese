@@ -1118,6 +1118,62 @@ form,.modal-content,.settings-panel{
 input,textarea,select{background:#fffdf4!important;border-color:#d7e5df!important}
 button:not(.primary):not(.danger){border-color:#d2e2dc}
 
+
+/* Membership activation and Admin membership management — sky/cream theme */
+.membership-gate-wrap{width:min(760px,100%);margin:28px auto;padding:10px}
+.membership-gate-card,.membership-admin-card{background:linear-gradient(135deg,#e4f5ff 0%,#f8fcff 55%,#fff3d2 100%);border:1px solid #d5e5df;border-radius:22px;box-shadow:0 8px 28px rgba(28,72,78,.07)}
+.membership-gate-card{padding:clamp(24px,5vw,46px);text-align:center}
+.membership-gate-emblem{font-size:46px;margin-bottom:8px}
+.membership-eyebrow{font-size:10px;font-weight:950;letter-spacing:1.2px;color:#6b8d83}
+.membership-gate-card h1,.membership-admin h1{font-size:clamp(23px,4vw,32px);margin:7px 0;color:#264a45}
+.membership-gate-copy{color:#657e80;max-width:550px;margin:0 auto 22px}
+.membership-gate-form-wrap{max-width:420px;margin:18px auto 0;text-align:left}
+.membership-gate-form-wrap label{display:block;font-weight:850;color:#345f57;margin:0 0 7px}
+.membership-gate-form-wrap input{width:100%;padding:16px;border:1px solid #cbdedb;border-radius:14px;background:#fffefa;text-align:center;font-size:28px;font-weight:950;letter-spacing:12px;color:#274e47}
+.membership-gate-form-wrap button,.membership-generate-form>button{border:0;border-radius:12px;padding:13px 18px;background:linear-gradient(100deg,#277b72,#246f5e);color:#fff;font-weight:900}
+.membership-gate-form-wrap button{width:100%;margin-top:12px}
+.membership-gate-form-wrap button:disabled{opacity:.55}
+.membership-message{font-size:12px;color:#57736a;margin-top:10px;min-height:20px}
+.membership-message.error{color:#b34e46;font-weight:800}.membership-message.success{color:#28764e;font-weight:850}
+.membership-gate-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:27px;padding-top:16px;border-top:1px solid #dce9e1;color:#748680;font-size:11px;flex-wrap:wrap}
+.membership-gate-foot button{border:1px solid #e6d6d0;background:#fff9f5;color:#a65b51;border-radius:9px;padding:7px 11px;font-weight:800}
+.membership-admin{display:grid;gap:14px}
+.membership-admin-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:8px 2px}
+.membership-admin-head h1{margin:3px 0;font-size:23px}.membership-admin-head p{margin:0;color:#71827e;font-size:12px}
+.membership-refresh,.membership-mini{border:1px solid #cddfd8;background:#fffefa;color:#326455;border-radius:10px;padding:8px 12px;font-size:11px;font-weight:850}
+.membership-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.membership-stats article{padding:13px 15px;border-radius:14px;border:1px solid #d7e6e0;background:linear-gradient(135deg,#e5f5ff,#fff4d8)}
+.membership-stats small{display:block;color:#71827e;font-size:10px;font-weight:800}.membership-stats strong{display:block;font-size:23px;color:#286c60;margin-top:3px}
+.membership-admin-card{padding:16px;min-width:0}
+.membership-card-title{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:13px;flex-wrap:wrap}
+.membership-card-title h2{margin:0;color:#2b514a;font-size:16px}.membership-card-title p{margin:3px 0 0;color:#768780;font-size:11px}
+.membership-capacity{font-size:10px;font-weight:800;color:#7a8a80;background:#fffdf5;border:1px solid #e8e1cc;padding:5px 9px;border-radius:99px}
+.membership-generate-form{display:grid;grid-template-columns:1fr 1fr 1.5fr auto;gap:10px;align-items:end}
+.membership-generate-form label{display:grid;gap:5px;font-size:11px;color:#536b63;font-weight:850}
+.membership-generate-form input,.membership-generate-form select,.membership-row-actions select{min-width:0;width:100%;border:1px solid #d4e1da;border-radius:10px;background:#fffefa;padding:10px;color:#35534a;font:inherit}
+.membership-generated{margin-top:15px;padding:13px;border-radius:13px;border:1px solid #cde4d5;background:#f3fbf3}
+.membership-generated-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;color:#2c654c;font-size:12px}
+.membership-generated-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:10px}
+.membership-generated-code{display:grid;gap:4px;text-align:center;padding:10px 6px;background:#fff;border:1px solid #dae9da;border-radius:10px}
+.membership-generated-code code{font-size:20px;font-weight:950;letter-spacing:3px;color:#245e4b}
+.membership-generated-code span{font-size:9px;color:#71847a}
+.membership-generated-code button{border:0;background:none;color:#28745d;font-size:10px;font-weight:850;cursor:pointer}
+.membership-generated p{margin:9px 0 0;color:#758578;font-size:10px}
+.membership-table-wrap{width:100%;overflow:auto}
+.membership-table-wrap table{width:100%;border-collapse:collapse;min-width:720px;font-size:11px}
+.membership-table-wrap th,.membership-table-wrap td{padding:10px 9px;text-align:left;border-bottom:1px solid #e3e9df;vertical-align:middle}
+.membership-table-wrap th{color:#6e8177;font-size:10px;background:#f4f9f6;white-space:nowrap}
+.membership-table-wrap td{color:#49635a}
+.membership-table-wrap td small{display:block;color:#89978f;margin-top:2px}
+.membership-code{display:inline-block;background:#fffefa;padding:5px 8px;border:1px solid #e1e5d5;border-radius:8px;letter-spacing:3px;font-size:14px;font-weight:950;color:#2d5f53}
+.membership-state{display:inline-block;border-radius:99px;padding:4px 8px;font-size:10px;font-weight:850;white-space:nowrap}
+.membership-state.unused,.membership-state.active{background:#e7f6eb;color:#2d8053}.membership-state.redeemed{background:#e5f1ff;color:#356b9a}.membership-state.revoked{background:#fff0eb;color:#a95748}.membership-state.expired{background:#fff2d3;color:#936b22}
+.membership-mini.danger{border-color:#efd2ca;color:#aa554a;background:#fff8f5}
+.membership-row-actions{display:flex;align-items:center;gap:5px;min-width:210px}.membership-row-actions select{width:80px;padding:7px;font-size:10px}
+.membership-mini:disabled{opacity:.5;cursor:wait}.membership-empty,.membership-admin-loading,.membership-admin-denied{padding:16px;text-align:center;color:#7d8a82;font-size:12px}
+@media(max-width:800px){.membership-generate-form{grid-template-columns:1fr 1fr}.membership-email-field{grid-column:1/-1}.membership-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.membership-generated-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:480px){.membership-gate-foot{align-items:flex-start;flex-direction:column}.membership-generate-form{grid-template-columns:1fr}.membership-email-field{grid-column:auto}.membership-generated-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.membership-admin-card{padding:12px}}
+
 </style>
 <link rel="stylesheet" href="course-admin.css?v=20261218-admin-publish-toggle-1">
 </head>
@@ -1151,6 +1207,7 @@ button:not(.primary):not(.danger){border-color:#d2e2dc}
   <button class="nav-item active" data-view="home"><span class="nav-icon">⌂</span><span data-th="หน้าหลัก" data-en="Home">หน้าหลัก<small>Home</small></span></button>
   <button class="nav-item" data-view="lessons"><span class="nav-icon">▤</span><span data-th="บทเรียน" data-en="My Lessons">บทเรียน<small>My Lessons</small></span></button>
   <button class="nav-item" data-view="courseAdmin" id="courseAdminNav" hidden><span class="nav-icon">✎</span><span data-th="จัดการบทเรียน" data-en="Manage Lessons">จัดการบทเรียน<small>Manage Lessons</small></span></button>
+  <button class="nav-item" data-view="membershipAdmin" id="membershipAdminNav" hidden><span class="nav-icon">♙</span><span data-th="จัดการสมาชิก" data-en="Membership">จัดการสมาชิก<small>Membership</small></span></button>
   <button class="nav-item" data-view="replay"><span class="nav-icon">▷</span><span data-th="ดูย้อนหลัง" data-en="Replay">ดูย้อนหลัง<small>Replay</small></span></button>
   <button class="nav-item" data-view="review"><span class="nav-icon">◌</span><span data-th="ทบทวนคำศัพท์" data-en="Review">ทบทวนคำศัพท์<small>Review</small></span></button>
   <button class="nav-item" data-view="games"><span class="nav-icon">♧</span><span data-th="เกมการเรียนรู้" data-en="Games">เกมการเรียนรู้<small>Games</small></span></button>
@@ -1191,6 +1248,7 @@ button:not(.primary):not(.danger){border-color:#d2e2dc}
 <script src="tests.js?v=20261218-latest-five-category-average-1"></script>
 <script src="zoom-attendance.js?v=20261218-import-lesson-select-1"></script>
 <script src="course-admin.js?v=20261218-admin-only-publish-no-fill-3"></script>
+<script src="membership.js?v=20261218-membership-onetime-expiry-1"></script>
 <script src="supabase-config.js"></script>
 <script type="module">
 import {createClient} from "https://esm.sh/@supabase/supabase-js@2";
@@ -1208,7 +1266,19 @@ const PROFILE_AVATARS=[
 const profileAvatar=(key)=>PROFILE_AVATARS.find(x=>x.key===key)||PROFILE_AVATARS[0];
 const dashboardParams=new URLSearchParams(location.search);
 let requestedLessonId=dashboardParams.get("lesson")||"";
-let supabase,user,profile,progress=[],attendanceRecords=[],activityRecords=[],studentProfiles=[],homeworkItems=[],homeworkRosterCount=0,attendanceTrackingAvailable=false,attendanceLoadError=null,zoomClassSessions=[],zoomClassSessionsAvailable=false,currentView=dashboardParams.get("view")||"home",language="th",channel=null,progressFilter="all",progressStudentId="";
+let supabase,user,profile,membershipAccess=null,progress=[],attendanceRecords=[],activityRecords=[],studentProfiles=[],homeworkItems=[],homeworkRosterCount=0,attendanceTrackingAvailable=false,attendanceLoadError=null,zoomClassSessions=[],zoomClassSessionsAvailable=false,currentView=dashboardParams.get("view")||"home",language="th",channel=null,progressFilter="all",progressStudentId="";
+function showMembershipGate(){
+ const sidebar=document.getElementById("sidebar"),mobileMenu=document.getElementById("mobileMenu"),shell=document.querySelector(".shell");
+ if(sidebar)sidebar.hidden=true;if(mobileMenu)mobileMenu.hidden=true;
+ if(shell){shell.style.gridTemplateColumns="minmax(0,1fr)";shell.style.width="min(980px,96%)";}
+ if(window.BirdMembership)window.BirdMembership.renderGate(root,supabase,user,membershipAccess,async()=>{await loadData();});
+ else root.innerHTML='<div class="loading">ระบบสมาชิกกำลังโหลด กรุณารีเฟรชหน้า</div>';
+}
+function restoreMembershipLayout(){
+ const sidebar=document.getElementById("sidebar"),mobileMenu=document.getElementById("mobileMenu"),shell=document.querySelector(".shell");
+ if(sidebar)sidebar.hidden=false;if(mobileMenu)mobileMenu.hidden=false;
+ if(shell){shell.style.removeProperty("grid-template-columns");shell.style.removeProperty("width");}
+}
 const escapeHTML=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(message){toastEl.textContent=message;toastEl.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>toastEl.classList.remove("show"),3200);}
 window.addEventListener("bird-activity-updated",event=>{
@@ -1885,6 +1955,7 @@ function renderHome(){
  ];
  if(staff)nav.splice(2,0,{view:'courseAdmin',icon:'✎',label:'จัดการบทเรียน'});
  if(staff)nav.push({view:'zoom',icon:'◷',label:'เวลาเรียน Zoom'});
+ if(profile?.role==="admin")nav.push({view:'membershipAdmin',icon:'♙',label:'จัดการสมาชิก'});
  return '<div class="home-page">'+
    '<section class="home-hero"><div class="home-hero-scenery" aria-hidden="true"><span class="home-lantern">🏮</span><span class="home-blossom home-blossom-left">🌸</span><span class="home-blossom home-blossom-right">🌸</span><span class="home-mountains">⌁　⌁　⌁</span><span class="home-temple">🏯</span><span class="home-cloud home-cloud-left"></span><span class="home-cloud home-cloud-right"></span></div><div class="home-hero-art"><img src="bird-chinese-ai-logo-hd.webp?v=logo-20261218-hd" alt="โลโก้ BIRD CHINESE AI" width="326" height="326" decoding="async"></div><div class="home-hero-copy"><span class="home-hero-ribbon">BIRD CHINESE AI · 中文学习平台</span><h1>เรียนภาษาจีน<span>ให้สนุกและมั่นใจ</span></h1><p>ฝึกครบทุกทักษะ ฟัง · พูด · อ่าน · เขียน พร้อมกิจกรรมและเกมที่ช่วยให้เรียนภาษาจีนได้อย่างสนุก</p><div class="home-hero-skills"><span>🎧 ฟัง</span><i>│</i><span>🎙️ พูด</span><i>│</i><span>📖 อ่าน</span><i>│</i><span>✍️ เขียน</span><i>│</i><span>🎮 ฝึกผ่านเกม</span></div><div class="home-hero-actions"><button type="button" class="home-hero-primary" data-view="lessons"><span>▶</span> เริ่มเรียนบทเรียน <small>START LEARNING →</small></button></div><div class="home-hero-greeting">你好！ 欢迎回来 · '+escapeHTML(displayName)+'</div></div><div class="home-course-badge"><span class="home-course-laurel">✦　✦</span><small>หลักสูตรภาษาจีน</small><strong>20 บทเรียน</strong><span class="home-course-book">📖</span><small>เรียนตามลำดับอย่างมั่นใจ</small></div></section>'+
 
@@ -2328,13 +2399,14 @@ function renderProfile(){
    '<div class="profile-save-row"><button class="profile-save-button" id="profileSaveButton" type="submit">บันทึกโปรไฟล์</button><span class="profile-save-status" id="profileSaveStatus" role="status" aria-live="polite"></span></div>'+
   '</form><div class="profile-detail-list"><div class="profile-list"><span>อีเมล</span><strong>'+escapeHTML(user.email||"-")+'</strong></div><div class="profile-list"><span>ประเภทบัญชี</span><strong>'+(profile?.role==="teacher"?"ครูผู้สอน":profile?.role==="admin"?"ผู้ดูแลระบบ":"นักเรียน")+'</strong></div><div class="profile-list"><span>สมัครสมาชิกเมื่อ</span><strong>'+(profile?.created_at?new Date(profile.created_at).toLocaleDateString("th-TH"):"-")+'</strong></div></div></section>';
 }
-const renderers={home:renderHome,lessons:renderLessons,courseAdmin:()=>'<div class="loading">กำลังโหลดตัวจัดการบทเรียน…</div>',replay:renderReplay,review:renderReview,games:renderGames,speaking:renderSpeaking,tests:renderTests,progress:renderProgress,profile:renderProfile,zoom:()=>'<div class="loading">กำลังเตรียมระบบจัดการเวลาเรียน…</div>'};
+const renderers={home:renderHome,lessons:renderLessons,courseAdmin:()=>'<div class="loading">กำลังโหลดตัวจัดการบทเรียน…</div>',membershipAdmin:()=>'<div class="loading">กำลังโหลดระบบสมาชิก…</div>',replay:renderReplay,review:renderReview,games:renderGames,speaking:renderSpeaking,tests:renderTests,progress:renderProgress,profile:renderProfile,zoom:()=>'<div class="loading">กำลังเตรียมระบบจัดการเวลาเรียน…</div>'};
 function renderHomeFallback(error){
  const staff=["teacher","admin"].includes(profile?.role);
  const displayName=escapeHTML(profile?.display_name||user?.user_metadata?.display_name||user?.email?.split("@")[0]||"ผู้เรียน");
  const nav=[{view:"home",icon:"⌂",label:"หน้าหลัก"},{view:"lessons",icon:"▤",label:"บทเรียน"},{view:"review",icon:"词",label:"คำศัพท์"},{view:"speaking",icon:"♬",label:"ฝึกฟัง–พูด"},{view:"tests",icon:"▣",label:"แบบทดสอบ"},{view:"games",icon:"♧",label:"เกมการเรียนรู้"},{view:"replay",icon:"▷",label:"วิดีโอย้อนหลัง"},{view:"progress",icon:"▥",label:"รายงานผล"},{view:"profile",icon:"♙",label:"โปรไฟล์"}];
  if(staff)nav.splice(2,0,{view:"courseAdmin",icon:"✎",label:"จัดการบทเรียน"});
  if(staff)nav.push({view:"zoom",icon:"◷",label:"เวลาเรียน Zoom"});
+ if(profile?.role==="admin")nav.push({view:"membershipAdmin",icon:"♙",label:"จัดการสมาชิก"});
  const visible=Array.isArray(lessons)?lessons.filter(x=>x&&x.status==="published").slice().sort((a,b)=>Number(a.number??a.lesson_number)-Number(b.number??b.lesson_number)):[];
  const cards=visible.slice(0,4).map((lesson,index)=>'<a class="home-course-tile" href="lesson.html?lesson='+encodeURIComponent(lesson.id||"")+'"><span class="lesson-no">'+String(Number(lesson.number??lesson.lesson_number)||index+1).padStart(2,"0")+'</span><span class="lesson-emoji">'+["🏮","🐼","📚","👫"][index%4]+'</span><strong lang="zh">'+escapeHTML(lesson.title_zh||lesson.title||"บทเรียนภาษาจีน")+'</strong><small>'+escapeHTML(lesson.title_th||lesson.en||lesson.description||"")+'</small><span class="lesson-state">✓ เปิดให้เรียน</span></a>').join("");
  return '<div class="home-page"><nav class="home-nav" aria-label="เมนูหลัก">'+nav.map(item=>'<button type="button" class="'+(item.view==="home"?"active":"")+'" data-view="'+item.view+'"><span class="home-nav-icon">'+item.icon+'</span>'+item.label+'</button>').join("")+'</nav>'+
@@ -2346,6 +2418,19 @@ function renderHomeFallback(error){
 function render(view=currentView){
  // Keep curriculum management available only to teachers and admins.
  // This also blocks direct links such as ?view=courseAdmin for students.
+ if(view==="courseAdmin"&&!["teacher","admin"].includes(profile?.role)){
+  view="home";
+ }
+ if(view==="membershipAdmin"&&profile?.role!=="admin"){
+  view="home";
+ }
+ if(profile?.role==="student"&&membershipAccess){
+  if(membershipAccess.expires_at&&new Date(membershipAccess.expires_at).getTime()<=Date.now()){
+   membershipAccess={...membershipAccess,has_access:false,status:"expired"};
+  }
+  if(!membershipAccess.has_access){showMembershipGate();return;}
+ }
+ restoreMembershipLayout();
  if(view==="courseAdmin"&&!["teacher","admin"].includes(profile?.role)){
   view="home";
   const params=new URLSearchParams(location.search);
@@ -2424,6 +2509,7 @@ function render(view=currentView){
  if(currentView==="tests"){if(window.BirdTests)window.BirdTests.mount(root,accessibleModuleLessons,user);else root.innerHTML='<div class="loading">โหลดระบบแบบทดสอบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
  if(currentView==="zoom"){if(window.BirdZoomAttendance)window.BirdZoomAttendance.mount(root,supabase,user,profile);else root.innerHTML='<div class="loading">โหลดระบบจัดการเวลาเรียนไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
  if(currentView==="courseAdmin"){if(window.BirdCourseAdmin)window.BirdCourseAdmin.mount(root,supabase,user,profile,async()=>{if(window.BirdCourseStore){await window.BirdCourseStore.reload();courseLessonRows=window.BirdCourseStore.list({includeDrafts:true});lessons=window.BirdCourseStore.dashboardLessons({includeDrafts:["teacher","admin"].includes(profile?.role)});}});else root.innerHTML='<div class="loading">โหลดตัวจัดการบทเรียนไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
+ if(currentView==="membershipAdmin"){if(window.BirdMembershipAdmin)window.BirdMembershipAdmin.mount(root,supabase,user,profile);else root.innerHTML='<div class="loading">โหลดระบบสมาชิกไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
  if(window.innerWidth<=720)closeDrawer();
 }
 function closeDrawer(){document.getElementById("sidebar").classList.remove("open");document.getElementById("overlay").classList.remove("show");}
@@ -2448,6 +2534,22 @@ document.getElementById("logoutBtn").addEventListener("click",async()=>{
 });
 
 async function loadData(){
+ // Check the signed-in account and membership entitlement before requesting
+ // curriculum content or mounting any learning activity module.
+ const quickProfile=await supabase.from("profiles").select("id,display_name,avatar_key,email,role,created_at").eq("id",user.id).maybeSingle();
+ profile=quickProfile.data||{id:user.id,display_name:user.user_metadata?.display_name||"",avatar_key:"panda",role:"student",created_at:user.created_at};
+ const accessResult=await supabase.rpc("membership_access_status");
+ membershipAccess=accessResult.data||{has_access:false,status:"verify_error"};
+ if(accessResult.error){membershipAccess={has_access:false,status:"verify_error"};}
+ document.getElementById("topName").textContent=profile.display_name||user.user_metadata?.display_name||user.email?.split("@")[0]||"ผู้เรียน";
+ document.getElementById("topAvatar").textContent=profileAvatar(profile.avatar_key).emoji;
+ document.getElementById("topRole").textContent=profile.role==="teacher"?"ครูผู้สอน":profile.role==="admin"?"ผู้ดูแลระบบ":(membershipAccess.has_access?"สมาชิก":"รอเปิดใช้งาน");
+ document.getElementById("membershipAdminNav").hidden=profile.role!=="admin";
+ if(profile.role!=="admin"&&profile.role!=="teacher"&&!membershipAccess.has_access){
+  showMembershipGate();
+  return;
+ }
+ restoreMembershipLayout();
  if(window.BirdCourseStore){
   const courseResult=await window.BirdCourseStore.configure(supabase,user);
   if(!courseResult.ok)toast("โหลดหลักสูตรกลางไม่สำเร็จ: "+(courseResult.error?.message||"โปรดลองใหม่"));
@@ -2539,6 +2641,12 @@ if(!cfg.url||!cfg.anonKey){
   });
   try{channel=supabase.channel("dashboard-progress-"+user.id).on("postgres_changes",{event:"*",schema:"public",table:"learning_progress",filter:"user_id=eq."+user.id},()=>loadData()).on("postgres_changes",{event:"*",schema:"public",table:"zoom_attendance_records"},()=>loadData()).on("postgres_changes",{event:"*",schema:"public",table:"zoom_homework_submissions"},()=>loadData()).on("postgres_changes",{event:"*",schema:"public",table:"student_activity_records"},()=>loadData()).on("postgres_changes",{event:"*",schema:"public",table:"course_lessons"},()=>loadData()).subscribe();}catch{}
   window.addEventListener("focus",()=>loadData());
+  window.setInterval(()=>{
+   if(profile?.role==="student"&&membershipAccess?.has_access&&membershipAccess.expires_at&&Date.now()>=new Date(membershipAccess.expires_at).getTime()){
+    membershipAccess={...membershipAccess,has_access:false,status:"expired"};
+    showMembershipGate();
+   }
+  },15000);
  }
 }
 </script>
