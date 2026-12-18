@@ -2641,12 +2641,21 @@ if(!cfg.url||!cfg.anonKey){
   });
   try{channel=supabase.channel("dashboard-progress-"+user.id).on("postgres_changes",{event:"*",schema:"public",table:"learning_progress",filter:"user_id=eq."+user.id},()=>loadData()).on("postgres_changes",{event:"*",schema:"public",table:"zoom_attendance_records"},()=>loadData()).on("postgres_changes",{event:"*",schema:"public",table:"zoom_homework_submissions"},()=>loadData()).on("postgres_changes",{event:"*",schema:"public",table:"student_activity_records"},()=>loadData()).on("postgres_changes",{event:"*",schema:"public",table:"course_lessons"},()=>loadData()).subscribe();}catch{}
   window.addEventListener("focus",()=>loadData());
-  window.setInterval(()=>{
-   if(profile?.role==="student"&&membershipAccess?.has_access&&membershipAccess.expires_at&&Date.now()>=new Date(membershipAccess.expires_at).getTime()){
+  window.setInterval(async()=>{
+   if(profile?.role!=="student"||!membershipAccess?.has_access)return;
+   if(membershipAccess.expires_at&&Date.now()>=new Date(membershipAccess.expires_at).getTime()){
     membershipAccess={...membershipAccess,has_access:false,status:"expired"};
     showMembershipGate();
+    return;
    }
-  },15000);
+   try{
+    const {data,error}=await supabase.rpc("membership_access_status");
+    if(!error&&data){
+     membershipAccess=data;
+     if(!data.has_access)showMembershipGate();
+    }
+   }catch{}
+  },60000);
  }
 }
 </script>
