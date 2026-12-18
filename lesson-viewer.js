@@ -232,7 +232,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       '</nav>';
   }
 
-  function render(row, showDraftPreview, availableRows) {
+  function render(row, showDraftPreview, availableRows, lessonConfirmed = false, staffCanNavigate = false) {
     const L = row.content?.learning || {};
     const assessment = row.content?.assessment || {};
     const tests = assessment.tests || {};
@@ -267,7 +267,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     const previousLink = previous
       ? '<a class="btn" href="lesson.html?lesson='+encodeURIComponent(previous.id)+'">← บทที่ '+Number(previous.lesson_number)+'</a>'
       : '';
-    const nextLink = next
+    const nextLink = next && (lessonConfirmed || staffCanNavigate)
       ? '<a class="btn" href="lesson.html?lesson='+encodeURIComponent(next.id)+'">บทที่ '+Number(next.lesson_number)+' →</a>'
       : '';
 
@@ -685,7 +685,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
           '<div class="writerbox"><div id="writer"></div></div><div id="strokeStatus" class="status">เลือกตัวอักษร แล้วกดดูตัวอย่างลำดับขีด</div></div></div>'+
         '<div class="hint">หมายเหตุ: ระบบลำดับขีดใช้ Hanzi Writer ผ่านอินเทอร์เน็ต หากโหลดข้อมูลตัวอักษรไม่สำเร็จ ยังสามารถฝึกเขียนด้วยมือบนกระดานด้านซ้ายได้ตามปกติ</div>'+
       '</section>'+
-      '<section class="panel"><div class="lesson-end-nav"><a class="btn" href="dashboard.html?view=lessons">กลับหน้ารวมบทเรียน</a>'+previousLink+nextLink+'</div></section>';
+      '<section class="panel"><div class="lesson-end-nav"><a class="btn" href="dashboard.html?view=lessons">กลับหน้ารวมบทเรียน</a>'+previousLink+'<span id="nextLessonLinkContainer">'+nextLink+'</span></div></section>';
 
     bindAudio();
     bindWriting(row, vocabWords);
@@ -798,19 +798,36 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     }
     const visibleRows=window.BirdCourseStore.list({includeDrafts:canReviewDraft});
     const availableRows=visibleRows.slice().sort((a,b)=>Number(a.lesson_number)-Number(b.lesson_number));
+    const lessonNumber=Number(row.lesson_number)||1;
+    const previous=availableRows.find(x=>Number(x.lesson_number)===lessonNumber-1&&x.status==="published");
+    let previousConfirmed=lessonNumber<=1||canReviewDraft;
+    if(!canReviewDraft&&lessonNumber>1){
+      if(previous&&window.BirdActivityStore?.isConfigured()){
+        const previousRows=await window.BirdActivityStore.list("lesson_completion",previous.id).catch(()=>[]);
+        previousConfirmed=previousRows.some(item=>item.status==="confirmed");
+      }else previousConfirmed=false;
+      if(!previousConfirmed){
+        root.innerHTML='<section class="panel lesson-locked-panel" style="max-width:680px;margin:36px auto;padding:34px;text-align:center;border:1px solid #d8e9df;border-radius:20px;background:#f4faf6"><div class="lesson-locked-icon" style="font-size:38px">🔒</div><h2>บทเรียนนี้ยังไม่เปิดให้เรียน</h2><p>กรุณาเรียนบทที่ '+(lessonNumber-1)+' ให้เสร็จ แล้วกดยืนยันการเรียนบทนั้นก่อน จึงจะเปิดบทที่ '+lessonNumber+' ได้</p><a class="btn" href="dashboard.html?view=lessons">กลับไปหน้ารวมบทเรียน</a></section>';
+        return;
+      }
+    }
     document.title="บทที่ "+row.lesson_number+" "+row.title_zh+" | BIRD CHINESE CLASS AI";
-    render(row,showDraftPreview,availableRows);
     const visitKey="bird-assessment-visited-v1-"+session.user.id+"-"+row.id;
+    let alreadyConfirmed=false;
+    if(window.BirdActivityStore?.isConfigured()){
+      const currentRows=await window.BirdActivityStore.list("lesson_completion",row.id).catch(()=>[]);
+      alreadyConfirmed=currentRows.some(item=>item.status==="confirmed");
+    }
+    render(row,showDraftPreview,availableRows,alreadyConfirmed,canReviewDraft);
     const confirmButton=root.querySelector("#confirmLessonCompletion");
     const completionStatus=root.querySelector("#lessonCompletionStatus");
     root.querySelectorAll("[data-assessment-entry]").forEach(link=>link.addEventListener("click",()=>{try{localStorage.setItem(visitKey,new Date().toISOString());}catch{}}));
-    const alreadyConfirmed=window.BirdActivityStore?await window.BirdActivityStore.list("lesson_completion",row.id).then(rows=>rows.length>0).catch(()=>false):false;
     const hasVisited=!!localStorage.getItem(visitKey);
     const refreshCompletionControl=()=>{
-      if(alreadyConfirmed){confirmButton.disabled=true;confirmButton.textContent="ยืนยันแล้ว ✓";completionStatus.textContent="บันทึกการยืนยันเรียนบทนี้แล้ว";return;}
+      if(alreadyConfirmed){if(confirmButton){confirmButton.disabled=true;confirmButton.textContent="ยืนยันแล้ว ✓";}if(completionStatus)completionStatus.textContent="บันทึกการยืนยันเรียนบทนี้แล้ว";return;}
       const visited=!!localStorage.getItem(visitKey);
-      confirmButton.disabled=!visited;
-      completionStatus.textContent=visited?"เข้าไปที่แบบทดสอบท้ายบทแล้ว สามารถกดยืนยันการเรียนได้":"กรุณาเข้าไปที่แบบทดสอบท้ายบทก่อน แล้วกลับมากดยืนยัน";
+      if(confirmButton)confirmButton.disabled=!visited;
+      if(completionStatus)completionStatus.textContent=visited?"เข้าไปที่แบบทดสอบท้ายบทแล้ว สามารถกดยืนยันการเรียนได้":"กรุณาเข้าไปที่แบบทดสอบท้ายบทก่อน แล้วกลับมากดยืนยัน";
     };
     refreshCompletionControl();
     window.addEventListener("pageshow",refreshCompletionControl);
@@ -819,7 +836,14 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       if(!localStorage.getItem(visitKey)){completionStatus.textContent="ยังไม่ได้เข้าไปเรียนรู้ในหน้าแบบทดสอบท้ายบท";return;}
       confirmButton.disabled=true;completionStatus.textContent="กำลังบันทึกผลการเรียน…";
       const saved=await window.BirdActivityStore?.save("lesson_completion",{lesson_id:row.id,activity_key:"lesson-completion",activity_name:"ยืนยันเรียนบทนี้แล้ว",category:"lesson_completion",status:"confirmed",details:{assessment_accessed:true,confirmed_at:new Date().toISOString(),lesson_number:row.lesson_number,lesson_title:row.title_zh}});
-      if(saved?.ok){confirmButton.textContent="ยืนยันแล้ว ✓";completionStatus.textContent="บันทึกการยืนยันแล้ว และส่งเข้ารายงานผลการเรียนเรียบร้อย";}
+      if(saved?.ok){
+        alreadyConfirmed=true;
+        confirmButton.textContent="ยืนยันแล้ว ✓";
+        const next=availableRows.find(x=>Number(x.lesson_number)===lessonNumber+1&&x.status==="published");
+        const nextContainer=root.querySelector("#nextLessonLinkContainer");
+        if(next&&nextContainer)nextContainer.innerHTML='<a class="btn" href="lesson.html?lesson='+encodeURIComponent(next.id)+'">บทที่ '+Number(next.lesson_number)+' →</a>';
+        completionStatus.textContent=next?"ยืนยันเรียนจบบทนี้แล้ว · ปลดล็อกบทที่ "+Number(next.lesson_number)+" เรียบร้อย":"บันทึกการยืนยันเรียนบทสุดท้ายเรียบร้อย";
+      }
       else{confirmButton.disabled=false;completionStatus.textContent="บันทึกไม่สำเร็จ: "+(saved?.error?.message||"กรุณาลองใหม่");}
     });
   }
