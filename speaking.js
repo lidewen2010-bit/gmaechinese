@@ -402,8 +402,6 @@ async function finishSpeakingTest(){
   total_questions:lesson().phrases.length,completed_questions:speakingTest.scores.length,
   question_scores:speakingTest.scores.map(x=>({phrase:x.phrase,score:x.score})),method:"browser-speech-recognition"
  });
- const store=window.BirdActivityStore;
- if(store?.isConfigured()){try{remoteListeningTests=await store.list("assessment",lessonId);}catch{}}
  render();sayStatus("บันทึกผลแบบทดสอบการพูดแล้ว · คะแนน "+average+"%","success");
 }
 function speakingHistoryHtml(){
