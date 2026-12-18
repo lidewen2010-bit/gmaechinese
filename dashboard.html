@@ -1454,7 +1454,7 @@ function renderHome(){
 }
 
 function pageHead(title,desc){return '<div class="page-head"><h1>'+title+'</h1><p>'+desc+'</p></div>';}
-function renderLessons(){const staff=["teacher","admin"].includes(profile?.role);return pageHead("บทเรียนภาษาจีน",staff?"เลือกบทเรียนเพื่อตรวจสอบหรือเข้าเรียน":"บทเรียนที่เปิดให้เรียนในระบบขณะนี้")+'<section class="panel">'+lessonCards()+'</section><p class="notice">'+(staff?"บทที่มีป้าย DRAFT เป็นฉบับร่าง สามารถเปิดตรวจสอบได้เฉพาะครูและผู้ดูแลระบบ นักเรียนจะไม่เห็นจนกว่าจะเผยแพร่":"บทเรียนเพิ่มเติมจะเปิดให้เรียนเมื่อผู้สอนเผยแพร่เนื้อหาและแบบฝึกหัดของบทนั้น")+'</p>';}
+function renderLessons(){const staff=["teacher","admin"].includes(profile?.role);return pageHead("บทเรียนภาษาจีน",staff?"เลือกบทเรียนเพื่อตรวจสอบหรือเข้าเรียน":"บทเรียนที่เปิดให้เรียนในระบบขณะนี้")+'<section class="panel">'+lessonCards()+'</section><p class="notice">'+(staff?"บทที่มีป้าย DRAFT เป็นฉบับร่าง สามารถเปิดตรวจสอบได้เฉพาะครูและผู้ดูแลระบบ นักเรียนจะไม่เห็นจนกว่าจะเผยแพร่":"เริ่มเรียนบทที่ 1 ก่อน บทถัดไปจะปลดล็อกเมื่อเข้าแบบทดสอบท้ายบทและกดยืนยันเรียนจบบทก่อนหน้า")+'</p>';}
 function renderReplay(){return pageHead("วิดีโอเรียนย้อนหลัง","เลือกวิดีโอเพื่อทบทวนเนื้อหาในแต่ละบท")+replayAdminPanel()+'<section class="panel replay-panel">'+replayCards()+'</section>';}
 function renderReview(){return '<div class="loading">กำลังโหลดคลังทบทวนคำศัพท์…</div>';}
 function renderGames(){return '<div class="loading">กำลังเตรียมเกมตามบทเรียน…</div>';}
