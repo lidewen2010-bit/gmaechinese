@@ -1063,7 +1063,11 @@ function homeDashboardMetrics(){
  return {
   isClassSummary:true,studentCount:individual.length,activeStudents,
   publishedLessons:publishedLessons.length,publishedNote,
-  recordedLessons:activeStudents,passedLessons:0,
+  recordedLessons:individual.reduce((sum,x)=>sum+x.recordedLessons,0),
+  completedLessonCount:individual.reduce((sum,x)=>sum+x.completedLessonCount,0),
+  recordedLessonPossible:individual.length*publishedLessons.length,
+  completedLessonPossible:individual.length*publishedLessons.length,
+  passedLessons:individual.reduce((sum,x)=>sum+x.completedLessonCount,0),
   averageScore:classAssessmentAverage,assessmentAverageScore:classAssessmentAverage,
   overall:classOverall===null?0:Math.round(classOverall),
   overallSections:topics.filter(x=>x.percent!==null).length,
@@ -1411,15 +1415,15 @@ function renderHome(){
  const statsHtml=metrics.isClassSummary
   ?'<section class="stats">'+
     statCard("นักเรียนในระบบ",metrics.studentCount+" คน","บัญชีสมาชิกที่มีสิทธิ์นักเรียน","👥")+
-    statCard("นักเรียนที่เริ่มเรียน",metrics.activeStudents+" / "+metrics.studentCount+" คน","มีประวัติกิจกรรมอย่างน้อยหนึ่งรายการ","▤")+
-    statCard("ความก้าวหน้าเฉลี่ย",metrics.overall+"%","ค่าเฉลี่ยจากหัวข้อที่มีข้อมูล","★")+
-    statCard("คะแนนแบบทดสอบเฉลี่ย",metrics.assessmentAverageScore===null?"—":Math.round(metrics.assessmentAverageScore)+"%","คะแนนจากผลสอบล่าสุดของแต่ละหมวด","✓")+
+    statCard("นักเรียนที่เริ่มเรียน",metrics.activeStudents+" / "+metrics.studentCount+" คน","มีประวัติกิจกรรมหรือการยืนยันอย่างน้อยหนึ่งรายการ","▤")+
+    statCard("ประวัติกิจกรรมรวม",metrics.recordedLessons+" / "+metrics.recordedLessonPossible+" บท-คน","บทที่มีคะแนนหรือกิจกรรมจริง","📘")+
+    statCard("ยืนยันเรียนจบรวม",metrics.completedLessonCount+" / "+metrics.completedLessonPossible+" บท-คน","นับเฉพาะการกดยืนยันการเรียนแล้ว","✅")+
    '</section>'
   :'<section class="stats">'+
     statCard("บทเรียนที่เปิดให้เรียน",metrics.publishedLessons+" บท",metrics.publishedNote,"📚")+
-    statCard("บทเรียนที่บันทึกผล",metrics.recordedLessons+" บท","มีคะแนนหรือกิจกรรมในรายงานผลรายบุคคล","▤")+
+    statCard("บทเรียนที่มีประวัติกิจกรรม",metrics.recordedLessons+" / "+metrics.publishedLessons+" บท","มีคะแนนหรือกิจกรรมจริงในรายงานผล","▤")+
+    statCard("บทเรียนที่ยืนยันเรียนแล้ว",metrics.completedLessonCount+" / "+metrics.publishedLessons+" บท","นับเฉพาะการกดยืนยันการเรียนบทนี้","✅")+
     statCard("คะแนนเฉลี่ยสะสม",averageLabel,"คะแนนบทเรียนที่เผยแพร่ ตามรายงานผลรายบุคคล","★")+
-    statCard("บทเรียนที่ผ่านเกณฑ์",metrics.passedLessons+" บท","คะแนนบทเรียนรายบุคคลตั้งแต่ 80% ต่อบท","✓")+
    '</section>';
  return '<section class="welcome"><div class="welcome-left"><div class="welcome-icon">🔔</div><div><h1>สวัสดี, '+escapeHTML(profile?.display_name||user.user_metadata?.display_name||user.email?.split("@")[0]||"ผู้เรียน")+'</h1><p>ยินดีต้อนรับกลับเข้าสู่ห้องเรียน · '+currentDate()+'</p></div></div><div class="progress-box"><div class="progress-head"><span>'+summaryLabel+'</span><strong>'+metrics.overall+'%</strong></div><div class="progress-track"><div class="progress-fill" style="width:'+metrics.overall+'%"></div></div><small class="dashboard-overall-note">'+escapeHTML(metrics.isClassSummary?metrics.overallNote:metrics.overallNote)+'</small></div></section>'+
  statsHtml+
