@@ -1827,15 +1827,6 @@ function renderProgress(){
  const learnerUnlockedLessonIds=unlockedLessonIdsForLearner(learnerId,staffView&&learnerId===user?.id);
  const recommendationChapterData=chapterData.filter(item=>learnerUnlockedLessonIds.has(item.lessonId));
  const recommendations=progressRecommendations(recommendationChapterData);
- const metricCards=[
-  ["บทเรียนที่มีประวัติ",completedLessons+"/"+lessonDenominator+" บท",selected==="all"?"นับบทที่มีคะแนนหรือกิจกรรม":"นับบทเรียนที่เลือก"],
-  ["คะแนนแบบทดสอบล่าสุด",latestTest?Number(latestTest.percent)+"%":"—",latestTest?escapeHTML(latestTest.category_name||PROGRESS_CATEGORY_LABELS[latestTest.category]||"แบบทดสอบ")+" · "+progressDate(latestTest.completed_at):"ยังไม่มีผลแบบทดสอบ"],
-  ["ความครอบคลุมการเรียน",courseProgress===null?"—":courseProgress+"%",completedLessons+" จาก "+lessonDenominator+" บทมีประวัติ"],
-  ["คะแนนเฉลี่ยบทเรียน",courseAverage===null?"—":Math.round(courseAverage)+"% ",courseRows.length?"คำนวณจากตารางคะแนนบทเรียน":activityAssessmentPossible?"คำนวณจากผลล่าสุดของแต่ละหมวดแบบทดสอบ":"ยังไม่มีผลสอบที่บันทึก"],
-  ["กิจกรรมที่บันทึก",String(activityCount)+" ครั้ง","สอบ "+allTestRows.length+" · เกม "+allGameRows.length+" · ทบทวน "+allVocabularyRows.length+" · พูด "+allSpeechRows.length]
- ];
- const metricIcons=["▣","🏆","▥","★","▦"];
- const metricHtml=metricCards.map((x,i)=>'<article class="learning-metric-card tone-'+i+'"><span class="learning-metric-icon" aria-hidden="true">'+metricIcons[i]+'</span><div class="learning-metric-copy"><small>'+x[0]+'</small><strong>'+x[1]+'</strong><span>'+x[2]+'</span></div></article>').join("");
  const filterOptions='<option value="all" '+(selected==="all"?"selected":"")+'>ภาพรวมทุกบท</option>'+reportableLessons.map(l=>'<option value="'+escapeHTML(l.id)+'" '+(selected===l.id?"selected":"")+'>'+"บทที่ "+Number(l.number)+" · "+escapeHTML(l.title)+'</option>').join("");
  const attendanceUnavailable=!attendanceTrackingAvailable;
  const statistics=[
@@ -1865,7 +1856,6 @@ function renderProgress(){
   '<section class="learning-report-header"><div><span class="learning-report-eyebrow">学习报告 · STUDENT LEARNING REPORT</span><h1>รายงานผลการเรียนรายบุคคล</h1><p>ผู้เรียน: '+reportName+' · '+reportEmail+' · '+filterLabel+'</p></div><div class="learning-report-filters">'+learnerFilter+'<label for="progressChapterFilter">เลือกรายวิชา / บทเรียน<select id="progressChapterFilter">'+filterOptions+'</select></label></div></section>'+
   '<section class="learning-account-id"><span>รหัสบัญชีเดียวที่ใช้เชื่อมข้อมูลทุกระบบ · Supabase Auth UUID</span><code>'+reportAccountId+'</code></section>'+
   sourceCards+unmatchedNote+
-  '<section class="learning-report-overview"><div class="learning-report-section-head"><div><h2>ความก้าวหน้าการเรียน</h2><p>ภาพรวมจากข้อมูลที่บันทึกจริง · '+(selected==="all"?"หลักสูตรภาษาจีน":"บทเรียนที่เลือก")+'</p></div></div><div class="learning-metric-grid">'+metricHtml+'</div></section>'+
   '<section class="learning-stat-grid">'+statsHtml+'</section>'+studentHomeworkSection(selected,learnerId)+
    '<div class="learning-report-grid learning-report-grid-single">'+
    '<section class="learning-report-panel learning-advice-panel"><div class="learning-panel-title"><div><h2>💡 คำแนะนำการเรียนรู้</h2><p>แสดงเฉพาะกิจกรรมที่ยังไม่สมบูรณ์ของแต่ละบท เพื่อเพิ่มความก้าวหน้ารายบทให้ถึง 100%</p></div></div><div class="learning-recommendations">'+(recommendations.length?recommendations.map(group=>'<article class="learning-recommendation learning-recommendation-group"><div class="learning-recommendation-head"><div><b>'+escapeHTML(group.title)+'</b><small>'+escapeHTML(group.detail)+'</small></div></div><div class="learning-recommendation-task-list">'+group.tasks.map(task=>'<div class="learning-recommendation-task"><div><b>'+escapeHTML(task.title)+'</b><small>'+escapeHTML(task.detail)+'</small></div><button type="button" data-progress-open="'+escapeHTML(task.view)+'" data-lesson-id="'+escapeHTML(task.lessonId)+'">'+escapeHTML(task.button)+'</button></div>').join("")+'</div></article>').join(""):'<div class="learning-no-recommendation">ไม่พบกิจกรรมที่ยังไม่สมบูรณ์จากข้อมูลล่าสุดของบทเรียนที่เลือก</div>')+'</div></section></div>'+
