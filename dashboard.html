@@ -1241,7 +1241,8 @@ function reportSourceCards(chapterData,learnerId,attendance,homeworkRows,selecte
  const speakingExpected=chapterData.reduce((sum,x)=>sum+Math.max(0,Number(window.BirdCourseStore?.moduleData(x.lessonId,"speaking")?.phrases?.length||0)),0);
  const speakingKeys=new Set(speaking.map(x=>String(x.lesson_id)+"|"+String(x.phrase||x.activity_name||"")).filter(x=>!x.endsWith("|")));
  const speakingUnique=speakingKeys.size;
- const speakingPercent=speakingExpected?Math.min(100,Math.round(speakingUnique/speakingExpected*100)):0;
+ const speakingCoverage=speakingExpected?Math.min(100,Math.round(speakingUnique/speakingExpected*100)):0;
+ const speakingPercent=avgSpeech===null?0:Math.max(0,Math.min(100,Math.round(Number(avgSpeech))));
  const known=vocabulary.filter(x=>x.status==="known").length;
  const reviewed=vocabulary.filter(x=>x.status==="known"||x.status==="review").length;
  const needsReview=vocabulary.filter(x=>x.status==="review").length;
