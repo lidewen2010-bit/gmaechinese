@@ -1256,8 +1256,8 @@ function reportAccountSummary(student){
  const homework=homeworkRowsForStudent(id).filter(x=>x.assignment&&x.assignment.is_published!==false);
  const submitted=homework.filter(x=>x.status==="submitted").length;
  const studied=new Set([...courseRows.map(x=>x.lesson_id),...rows.map(x=>x.lesson_id)].filter(Boolean));
- const reportLessons=lessons.filter(x=>x&&x.status==="published");
- const gameSummary=gamePerformanceSummary(games,reportLessons.map(x=>x.id));
+ const gameLessonIds=reportLessons.filter(x=>!!window.BirdCourseStore?.moduleData(x.id,"game")).map(x=>x.id);
+ const gameSummary=gamePerformanceSummary(games,gameLessonIds);
  return {
   id,name:student.display_name||student.email||"ผู้เรียน",email:student.email||"",
   studied:studied.size,courseRows:courseRows.length,
