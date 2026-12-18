@@ -92,8 +92,7 @@
    const members=memberRows.map(m=>{
     const p=profileMap.get(m.user_id)||{},status=statusFor(m);
     return '<tr><td><strong>'+esc(p.display_name||"ไม่ระบุชื่อ")+'</strong><small>'+esc(p.email||"")+'</small></td><td><span class="membership-state '+status.className+'">'+status.label+'</span></td><td>'+esc(date(m.starts_at))+'</td><td>'+(m.expires_at?esc(date(m.expires_at)):"ไม่มีกำหนด")+'</td><td>'+esc(m.is_legacy?"สมาชิกเดิม":m.plan_months+" เดือน")+'</td><td><div class="membership-row-actions">'+
-     '<select aria-label="ระยะเวลาต่ออายุ" data-extension-months="'+esc(m.user_id)+'"><option value="3">3 เดือน</option><option value="6">6 เดือน</option><option value="12">1 ปี</option></select>'+
-     '<button type="button" class="membership-mini" data-extend-user="'+esc(m.user_id)+'">ต่ออายุ</button>'+
+     (m.is_legacy&&!m.expires_at?'<span class="membership-capacity">สิทธิ์เดิม · ไม่หมดอายุ</span>':'<select aria-label="ระยะเวลาต่ออายุ" data-extension-months="'+esc(m.user_id)+'"><option value="3">3 เดือน</option><option value="6">6 เดือน</option><option value="12">1 ปี</option></select><button type="button" class="membership-mini" data-extend-user="'+esc(m.user_id)+'">ต่ออายุ</button>')+
      (m.status==="active"?'<button type="button" class="membership-mini danger" data-revoke-user="'+esc(m.user_id)+'">ระงับ</button>':"")+
     '</div></td></tr>';
    }).join("");
