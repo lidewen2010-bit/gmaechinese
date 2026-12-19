@@ -19,6 +19,7 @@ DECLARE
   v_game_score numeric;
   v_game_max_score numeric;
   v_game_percent numeric;
+  v_speaking_practice_score numeric;
   v_speaking_score numeric;
   v_speaking_max_score numeric;
   v_speaking_percent numeric;
@@ -106,6 +107,16 @@ BEGIN
       'recognized_text',left(coalesce(p_details->>'recognized_text',''),500),
       'method',left(coalesce(p_details->>'method','browser-speech-recognition'),80)
     );
+    IF p_details ? 'speaking_practice_score' THEN
+      IF jsonb_typeof(p_details->'speaking_practice_score') IS DISTINCT FROM 'number' THEN
+        RAISE EXCEPTION 'คะแนนฝึกพูดไม่ถูกต้อง';
+      END IF;
+      v_speaking_practice_score := (p_details->>'speaking_practice_score')::numeric;
+      IF v_speaking_practice_score < 0 OR v_speaking_practice_score > 100 THEN
+        RAISE EXCEPTION 'คะแนนฝึกพูดอยู่นอกช่วงที่อนุญาต';
+      END IF;
+      v_details := v_details || jsonb_build_object('speaking_practice_score', v_speaking_practice_score);
+    END IF;
     IF p_details->'speaking_assessment' = 'true'::jsonb THEN
       IF jsonb_typeof(p_details->'speaking_test_score') IS DISTINCT FROM 'number'
          OR jsonb_typeof(p_details->'speaking_test_max_score') IS DISTINCT FROM 'number'
