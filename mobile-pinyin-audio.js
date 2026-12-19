@@ -163,9 +163,11 @@
   }
 
   function pinyinTokenToSyllable(token){
-    let tone=5;
+    const raw=String(token||"").toLowerCase();
+    const numericTone=raw.match(/([1-5])$/);
+    let tone=numericTone?Number(numericTone[1]):5;
     let clean="";
-    for(const ch of String(token||"").toLowerCase()){
+    for(const ch of raw){
       if(TONE_MAP[ch]){
         clean+=TONE_MAP[ch][0];
         if(TONE_MAP[ch][1])tone=TONE_MAP[ch][1];
@@ -345,7 +347,7 @@
           if(!response.ok)continue;
           const type=response.headers.get("content-type")||"";
           if(type&&!/^audio\//i.test(type))continue;
-          return file;
+          return {file,pauseAfterSeconds:step.pauseAfterSeconds||0};
         }catch(error){
           // Continue to the next tone spelling only; never skip a whole syllable.
         }
@@ -356,13 +358,16 @@
     return resolved;
   }
 
-  async function playLegacySequence(files,button,playToken){
+  async function playLegacySequence(steps,button,playToken){
     let failed=false;
-    for(const file of files){
+    for(const step of steps){
       if(playToken!==tokenState.value)break;
-      if(!await playFile(file,playToken)){
+      if(!await playFile(step.file,playToken)){
         failed=true;
         break; // Never continue speaking after one syllable fails.
+      }
+      if(step.pauseAfterSeconds>0){
+        await new Promise(resolve=>setTimeout(resolve,step.pauseAfterSeconds*1000));
       }
     }
     if(playToken===tokenState.value){
