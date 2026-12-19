@@ -133,6 +133,8 @@
     const secondary=window.BirdPinyinAudio;
     const player=typeof primary?.playPinyinFallback==="function"?primary:secondary;
     if(!pinyin||typeof player?.playPinyinFallback!=="function")return false;
+    const parsed=window.BirdMandarinPronunciation?.parsePinyin?.(pinyin,{hanzi,tokens})||[];
+    const hasErhua=parsed.some(item=>item.erhua||item.rule==="erhua-requires-native-tts");
     try{
       if("speechSynthesis" in window)window.speechSynthesis.cancel();
       speechState=null;
@@ -146,7 +148,9 @@
           report("เล่นเสียง Mandarin จากไฟล์บันทึก","info");
           showDesktopControls(true);
         }else{
-          const msg="เสียง Mandarin เล่นไม่ครบทุกพยางค์ กรุณาลองอีกครั้งหรือตรวจสอบอินเทอร์เน็ต";
+          const msg=hasErhua
+            ?"ประโยคนี้มีเสียง儿化 เช่น 哪儿/这儿 ซึ่งไฟล์เสียงสำรองไม่มีเสียงที่ตรง กรุณาติดตั้งเสียง Chinese (Mandarin) ในการตั้งค่าโทรศัพท์เพื่อให้อ่านได้ถูกต้อง"
+            :"เสียง Mandarin มีพยางค์ที่ไม่มีไฟล์เสียง ระบบจึงไม่อ่านประโยคขาด กรุณาตรวจสอบอินเทอร์เน็ตหรือลองอีกครั้ง";
           setStatus(msg);showToast(msg);report(msg,"error");
         }
       }).catch(()=>{
