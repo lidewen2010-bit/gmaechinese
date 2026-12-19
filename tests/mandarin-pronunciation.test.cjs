@@ -115,6 +115,33 @@ test("surface pronunciation is separate; input Pinyin is never mutated", () => {
   assert.equal(engine.formatSurfacePinyin(original, { hanzi: "你好" }), "ní hǎo");
 });
 
+test("ellipsis placeholders pause instead of making the whole phrase unplayable", () => {
+  const engine = loadEngine();
+  assert.deepEqual(filenames(engine, "…jí le", { hanzi: "极了" }), ["ji2", "le5"]);
+  assert.deepEqual(filenames(engine, "yào……le", { hanzi: "要了" }), ["yao4", "le5"]);
+});
+
+test("erhua remains one unsupported syllable rather than being spoken as an extra er syllable", () => {
+  const engine = loadEngine();
+  for (const [pinyin,hanzi] of [["nǎr","哪儿"],["zhèr","这儿"],["wánr","玩儿"],["yíxiàr","一下儿"],["huā(r)","花儿"]]) {
+    const parsed=engine.parsePinyin(pinyin,{hanzi});
+    assert.equal(parsed.length,pinyin==="yíxiàr"?2:1,pinyin);
+    const erhua=parsed.find(item=>item.erhua);
+    assert.ok(erhua,pinyin);
+    assert.equal(erhua.rule,"erhua-requires-native-tts",pinyin);
+    assert.deepEqual(engine.toAudioSteps(pinyin,{hanzi}).filter(item=>item.erhua).map(item=>item.candidates),[[]],pinyin);
+  }
+});
+
+test("Pinyin-Hanzi misalignment refuses incomplete recorded fallback", () => {
+  const engine = loadEngine();
+  const mismatch=engine.toAudioSteps("shù",{hanzi:"数名词"});
+  assert.ok(mismatch.every(item=>item.candidates.length===0));
+  assert.ok(mismatch.every(item=>item.rule==="pinyin-hanzi-alignment-mismatch"));
+  assert.deepEqual(filenames(engine,"sān líng èr",{hanzi:"302"}),["san1","ling2","er4"]);
+  assert.deepEqual(filenames(engine,"líng",{hanzi:"〇"}),["ling2"]);
+});
+
 test("surface metadata records lexical, sandhi, neutral and half-third contours", () => {
   const engine = loadEngine();
   const parsed = engine.parsePinyin("nǐ hǎo, māma", { hanzi: "你好妈妈" });
