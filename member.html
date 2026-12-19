@@ -6,8 +6,9 @@
 <div id="setup" class="status warn">ระบบสมาชิกยังไม่ได้ตั้งค่า Supabase กรุณาติดต่อผู้ดูแลเว็บไซต์</div>
 <div id="app" class="layout hidden">
 <section class="card"><h2>สมัครสมาชิก</h2><div class="small">สร้างบัญชีผู้เรียนใหม่</div><form id="signup"><label class="field" for="name">ชื่อที่ใช้แสดง (ชื่อที่ลงทะเบียน)</label><input id="name" required maxlength="80" autocomplete="name"><label class="field" for="su-email">อีเมล</label><input id="su-email" type="email" required autocomplete="email"><label class="field" for="su-pass">รหัสผ่าน (อย่างน้อย 8 ตัวอักษร)</label><input id="su-pass" type="password" minlength="8" required autocomplete="new-password"><label class="field" for="su-pass-confirm">ยืนยันรหัสผ่าน</label><input id="su-pass-confirm" type="password" minlength="8" required autocomplete="new-password"><label class="toggle-row" for="show-passwords"><input id="show-passwords" type="checkbox"> <span>แสดงรหัสผ่านก่อนสมัคร</span></label><button class="btn" type="submit">สมัครสมาชิก</button></form></section>
-<section class="card"><h2>เข้าสู่ระบบ</h2><div class="small">สำหรับสมาชิกที่มีบัญชีแล้ว</div><form id="login"><label class="field" for="li-email">อีเมล</label><input id="li-email" type="email" required autocomplete="email"><label class="field" for="li-pass">รหัสผ่าน</label><input id="li-pass" type="password" required autocomplete="current-password"><button class="btn" type="submit">เข้าสู่ระบบ</button></form></section>
+<section class="card"><h2>เข้าสู่ระบบ</h2><div class="small">สำหรับสมาชิกที่มีบัญชีแล้ว</div><form id="login"><label class="field" for="li-email">อีเมล</label><input id="li-email" type="email" required autocomplete="email"><label class="field" for="li-pass">รหัสผ่าน</label><input id="li-pass" type="password" required autocomplete="current-password"><button class="btn" type="submit">เข้าสู่ระบบ</button></form><button class="btn ghost" type="button" id="forgot-password">ลืมรหัสผ่าน? ส่งลิงก์กู้คืนทางอีเมล</button></section>
 </div>
+<section id="recovery" class="card hidden"><h2>ตั้งรหัสผ่านใหม่</h2><p class="small">กรอกรหัสผ่านใหม่อย่างน้อย 8 ตัวอักษร</p><form id="recovery-form"><label class="field" for="new-password">รหัสผ่านใหม่</label><input id="new-password" type="password" minlength="8" required autocomplete="new-password"><label class="field" for="confirm-new-password">ยืนยันรหัสผ่านใหม่</label><input id="confirm-new-password" type="password" minlength="8" required autocomplete="new-password"><button class="btn" type="submit">บันทึกรหัสผ่านใหม่</button></form></section>
 <section id="signed" class="card hidden"><h2>กำลังเปิดหน้าห้องเรียน…</h2><p class="small">เข้าสู่ระบบเรียบร้อยแล้ว กำลังพาไปยังหน้าหลักสมาชิก</p></section>
 <div id="message" class="status" aria-live="polite">กรอกอีเมลและรหัสผ่านเพื่อเข้าสู่ระบบ หรือสมัครสมาชิกใหม่</div>
 
@@ -15,8 +16,9 @@
 <script src="supabase-config.js"></script><script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const cfg=window.GMAE_SUPABASE_CONFIG||{}, ready=Boolean(cfg.url&&cfg.anonKey);
-const setup=document.getElementById('setup'),app=document.getElementById('app'),signed=document.getElementById('signed'),message=document.getElementById('message');
-let supabase=null, redirecting=false;
+const setup=document.getElementById('setup'),app=document.getElementById('app'),signed=document.getElementById('signed'),recovery=document.getElementById('recovery'),message=document.getElementById('message');
+let supabase=null, redirecting=false, recoveryMode=new URLSearchParams(location.search).get('mode')==='recovery';
+function openRecovery(){recoveryMode=true;app.classList.add('hidden');signed.classList.add('hidden');recovery.classList.remove('hidden');say('ยืนยันลิงก์กู้คืนแล้ว กรุณาตั้งรหัสผ่านใหม่');}
 function say(t,warn=false){message.textContent=t;message.className='status'+(warn?' warn':'');}
 function showSignupSuccess(){message.className='status signup-success';message.innerHTML='<strong>สมัครสำเร็จ</strong> กรุณาตรวจอีเมลเพื่อ <strong>ยืนยันบัญชี</strong> ก่อนเข้าสู่ระบบ';}
 function openDashboard(){
@@ -30,9 +32,9 @@ if(ready){
  setup.classList.add('hidden');app.classList.remove('hidden');
  const {data:{session},error}=await supabase.auth.getSession();
  if(error){say('ไม่สามารถตรวจสอบสถานะสมาชิกได้: '+error.message,true);}
- if(session?.user){openDashboard();}
+ if(session?.user&&!recoveryMode){openDashboard();}else if(session?.user&&recoveryMode){openRecovery();}
  supabase.auth.onAuthStateChange((event,s)=>{
-  if(s?.user&&(event==='SIGNED_IN'||event==='INITIAL_SESSION'))openDashboard();
+  if(event==='PASSWORD_RECOVERY'&&s?.user){openRecovery();return;}if(s?.user&&!recoveryMode&&(event==='SIGNED_IN'||event==='INITIAL_SESSION'))openDashboard();
  });
  const signupPassword=document.getElementById('su-pass'),signupPasswordConfirm=document.getElementById('su-pass-confirm'),showPasswords=document.getElementById('show-passwords');
  showPasswords.addEventListener('change',()=>{
@@ -58,6 +60,33 @@ if(ready){
   b.disabled=false;
   if(error){say(error.message,true);return;}
   if(data.session?.user){say('เข้าสู่ระบบเรียบร้อย กำลังเปิดหน้าห้องเรียน');openDashboard();}
+ });
+ document.getElementById('forgot-password').addEventListener('click',async()=>{
+  const email=document.getElementById('li-email').value.trim();
+  if(!email){say('กรุณากรอกอีเมลในช่องเข้าสู่ระบบก่อนขอลิงก์กู้คืน',true);document.getElementById('li-email').focus();return;}
+  const button=document.getElementById('forgot-password');button.disabled=true;say('กำลังส่งลิงก์กู้คืนไปยังอีเมล…');
+  try{
+   const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname+'?mode=recovery'});
+   if(error)throw error;
+   say('หากอีเมลนี้มีบัญชีอยู่ ระบบจะส่งลิงก์ตั้งรหัสผ่านใหม่ให้ กรุณาตรวจ Inbox และ Spam');
+  }catch(error){say(error.message||'ส่งลิงก์กู้คืนไม่สำเร็จ',true);}
+  finally{button.disabled=false;}
+ });
+ document.getElementById('recovery-form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const password=document.getElementById('new-password').value,confirmPassword=document.getElementById('confirm-new-password').value,button=e.submitter;
+  if(password.length<8){say('รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร',true);return;}
+  if(password!==confirmPassword){say('รหัสผ่านทั้งสองช่องไม่ตรงกัน',true);return;}
+  button.disabled=true;say('กำลังบันทึกรหัสผ่านใหม่…');
+  try{
+   const {error}=await supabase.auth.updateUser({password});
+   if(error)throw error;
+   await supabase.auth.signOut();
+   recovery.classList.add('hidden');app.classList.remove('hidden');recoveryMode=false;
+   history.replaceState(null,'',location.pathname);
+   say('เปลี่ยนรหัสผ่านเรียบร้อยแล้ว กรุณาเข้าสู่ระบบด้วยรหัสผ่านใหม่');
+  }catch(error){say(error.message||'เปลี่ยนรหัสผ่านไม่สำเร็จ',true);}
+  finally{button.disabled=false;}
  });
 }else{app.classList.add('hidden');}
 </script></body></html>
