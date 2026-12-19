@@ -72,7 +72,10 @@
     activeButton=busy?button:null;
     if(button){
       if(busy) button.setAttribute("aria-busy","true");
-      else button.removeAttribute("aria-busy");
+      else{
+        button.removeAttribute("aria-busy");
+        button.dataset.audioPaused="false";
+      }
     }
   }
   async function playRecorded(url,button){
@@ -218,26 +221,7 @@
     }
     const voice=bestVoice();
     if(!voice){
-      // Keep the original Desktop Audio-CMN fallback. A phone must not silently switch
-      // to a different speaker made from stitched syllables.
-      if(!mobileDevice){
-        const pinyinFallback=opts.pinyin||button?.getAttribute?.("data-pinyin")||"";
-        if(pinyinFallback&&window.BirdPinyinAudio?.playPinyinFallback){
-          window.BirdPinyinAudio.playPinyinFallback(pinyinFallback,button).then(ok=>{
-            if(ok){
-              setStatus("เล่นเสียงพยางค์จาก Audio-CMN (อุปกรณ์นี้ไม่มีเสียง TTS ภาษาจีน)");
-              if(typeof opts.onStart==="function"){try{opts.onStart();}catch{}}
-              report("เล่นเสียงพยางค์ภาษาจีนจาก Audio-CMN","info");
-            }else{
-              const msg="ไม่พบเสียงจีนกลางในอุปกรณ์ กรุณาติดตั้งเสียง Chinese (Mandarin / Simplified) หรือตรวจสอบอินเทอร์เน็ต";
-              setStatus("ไม่พบเสียง Mandarin (zh-CN) ในอุปกรณ์นี้");
-              showToast(msg);
-              report(msg,"error");
-            }
-          });
-          return true;
-        }
-      }
+      // Desktop and Mobile use the same Pinyin parsing, tone-sandhi rules and recorded fallback.
       if(startRecordedFallback(button,{...opts,hanzi:phrase},report))return true;
       const msg=mobileDevice
         ?"ยังไม่พบเสียง Mandarin ในโทรศัพท์ และไม่มีพินอินสำหรับเสียงสำรอง กรุณาติดตั้ง Chinese (Mandarin / Simplified) ในการตั้งค่าเสียงพูด"
@@ -306,16 +290,16 @@
     const button=event.target.closest("[data-audio-key],[data-say],[data-audio-src]");
     if(!button)return;
     event.preventDefault();
-    if(button===activeButton&&button.hasAttribute("aria-busy")){
+    if(button.hasAttribute("aria-busy")){
       if(speechPaused||button.dataset.audioPaused==="true"){
         resume();
         button.dataset.audioPaused="false";
-        button.textContent="⏸ กำลังเล่น…";
-      }else{
-        pause();
-        button.dataset.audioPaused="true";
-        button.textContent="▶ เล่นต่อ";
+        if(speechState)button.textContent="⏸ กำลังเล่น…";
+        return;
       }
+      pause();
+      button.dataset.audioPaused="true";
+      button.textContent="▶ เล่นต่อ";
       return;
     }
     const src=button.getAttribute("data-audio-src");
