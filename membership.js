@@ -22,7 +22,7 @@
    :"บัญชีของคุณเข้าสู่ระบบแล้ว กรุณากรอกรหัสสมาชิก 4 หลักจาก Admin เพื่อเข้าเรียน โดยใช้ได้กับทุกอีเมลที่สมัครสมาชิก";
   root.innerHTML=
    '<section class="membership-gate-wrap"><div class="membership-gate-card">'+
-    '<div class="membership-gate-emblem">🐦</div><span class="membership-eyebrow">BIRD CHINESE AI · MEMBERSHIP</span>'+
+    '<div class="membership-gate-emblem" style="font-size:0;width:clamp(76px,14vw,104px);height:clamp(76px,14vw,104px);margin:0 auto 12px;display:grid;place-items:center"><img src="bird-chinese-ai-logo-hd.webp?v=logo-20261218-hd" alt="BIRD CHINESE AI" style="width:100%;height:100%;object-fit:contain;display:block"></div><span class="membership-eyebrow">BIRD CHINESE AI · MEMBERSHIP</span>'+
     '<h1>'+title+'</h1><p class="membership-gate-copy">'+detail+'</p>'+
     '<div class="membership-gate-form-wrap"><form id="membershipRedeemForm">'+
      '<label for="membershipCodeInput">รหัสสมาชิก 4 หลัก</label>'+
