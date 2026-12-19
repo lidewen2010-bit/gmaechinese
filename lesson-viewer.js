@@ -552,6 +552,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
             '<div class="grammar-example-grid">'+examples.map((example,exampleIndex)=>{
               const hanzi = String(example.hanzi || '');
               const cleanAudio = hanzi.replace(/（[^）]*）/g,'').replace(/\([^)]*\)/g,'').trim();
+              const audioPinyin = String(example.pinyin || getAudioPinyin(cleanAudio) || '').trim();
               const reference = [example.reference,example.referenceTh].filter(Boolean).join(' · ');
               return '<article class="grammar-example-card">'+
                 '<div class="grammar-example-number">'+(Array.from('①②③④⑤⑥⑦⑧⑨⑩')[exampleIndex] || (exampleIndex+1)+'.')+'</div>'+
@@ -560,7 +561,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
                   (example.pinyin ? '<div class="grammar-example-pinyin">'+esc(example.pinyin)+'</div>' : '')+
                   (reference ? '<div class="grammar-example-reference">'+esc(reference)+'</div>' : '')+
                 '</div>'+
-                '<button type="button" class="sound-mini grammar-example-audio" data-say="'+esc(cleanAudio)+'" aria-label="ฟังเสียง '+esc(cleanAudio)+'">🔊 ฟังเสียง</button>'+
+                '<button type="button" class="sound-mini grammar-example-audio" data-say="'+esc(cleanAudio)+'"'+(audioPinyin ? ' data-pinyin="'+esc(audioPinyin)+'"' : '')+' aria-label="ฟังเสียง '+esc(cleanAudio)+'">🔊 ฟังเสียง</button>'+
               '</article>';
             }).join('')+'</div>'+
           '</article>';
