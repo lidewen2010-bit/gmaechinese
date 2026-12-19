@@ -560,7 +560,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
                   (example.pinyin ? '<div class="grammar-example-pinyin">'+esc(example.pinyin)+'</div>' : '')+
                   (reference ? '<div class="grammar-example-reference">'+esc(reference)+'</div>' : '')+
                 '</div>'+
-                '<button type="button" class="sound-mini grammar-example-audio" data-say="'+esc(cleanAudio)+'" aria-label="ฟังเสียง '+esc(cleanAudio)+'">🔊 ฟังเสียง</button>'+
+                '<button type="button" class="sound-mini grammar-example-audio" data-say="'+esc(cleanAudio)+'"'+(example.pinyin ? ' data-pinyin="'+esc(example.pinyin)+'"' : '')+' aria-label="ฟังเสียง '+esc(cleanAudio)+'">🔊 ฟังเสียง</button>'+
               '</article>';
             }).join('')+'</div>'+
           '</article>';
