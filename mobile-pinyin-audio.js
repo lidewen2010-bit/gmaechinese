@@ -138,7 +138,7 @@
     panel.innerHTML=`
       <div class="speed-heading">
         <label for="bird-mobile-audio-speed">ความเร็วเสียง</label>
-        <button type="button" data-speed-toggle aria-controls="bird-mobile-audio-speed" aria-expanded="false" aria-label="ขยายตัวปรับความเร็วเสียง">🔊 ${formatMobileRate(mobileRate)}×</button>
+        <button type="button" data-speed-toggle aria-controls="bird-mobile-audio-speed-control" aria-expanded="false" aria-label="ขยายตัวปรับความเร็วเสียง">🔊 ${formatMobileRate(mobileRate)}×</button>
       </div>
       <select id="bird-mobile-audio-speed" aria-label="เลือกความเร็วเสียง">
         <option value="0.75">ช้า 0.75×</option>
