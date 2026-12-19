@@ -368,6 +368,49 @@ function localLegacySpeakingTests(){
   return Array.isArray(rows)?rows.filter(x=>x&&x.lesson_id===lessonId&&x.category==="speaking"): [];
  }catch{return [];}
 }
+async function syncLegacySpeakingTestsToDatabase(selectedLesson){
+ const store=window.BirdActivityStore;
+ if(!store?.isConfigured())return 0;
+ const persisted=Array.isArray(remoteHistory)?remoteHistory:[];
+ const syncedIds=new Set(persisted.filter(isSpeakingAssessmentRow).map(x=>String(x.id||x.activity_key||"")));
+ let synced=0;
+ for(const row of localLegacySpeakingTests()){
+  const id=String(row.id||"");
+  if(!id||syncedIds.has(id))continue;
+  const score=Number(row.score??row.percent);
+  const maxScore=Number(row.max_score??100);
+  const totalQuestions=Math.max(0,Number(row.details?.total_questions)||lesson().phrases.length);
+  const questionScores=Array.isArray(row.details?.question_scores)?row.details.question_scores:[];
+  const completedQuestions=Math.max(0,Math.min(totalQuestions,
+   Number(row.details?.completed_questions)||questionScores.length||totalQuestions));
+  if(!Number.isFinite(score)||!Number.isFinite(maxScore)||maxScore<=0||maxScore>100||
+     score<0||score>maxScore||!Number.isInteger(totalQuestions)||totalQuestions<1||
+     !Number.isInteger(completedQuestions)||completedQuestions<1||completedQuestions>totalQuestions)continue;
+  const practiceRow={
+   id,lesson_id:selectedLesson,speaking_assessment:true,
+   speaking_test_score:score,speaking_test_max_score:maxScore,
+   speaking_test_total_questions:totalQuestions,
+   speaking_test_completed_questions:completedQuestions,
+   method:"browser-speech-recognition",
+   created_at:row.completed_at||row.created_at||new Date().toISOString()
+  };
+  const result=await store.save("speaking",practiceRow);
+  if(!result?.ok)throw (result?.error||new Error("ซิงค์ผลแบบทดสอบพูดเดิมไม่สำเร็จ"));
+  const saved=result.data||{};
+  window.dispatchEvent(new CustomEvent("bird-activity-updated",{detail:{record:{
+   ...saved,id,activity_key:id,user_id:userId,lesson_id:selectedLesson,
+   activity_type:"speaking",activity_name:"แบบทดสอบการพูด",category:"speaking",
+   status:"practice_only",speaking_assessment:true,
+   speaking_test_score:score,speaking_test_max_score:maxScore,
+   speaking_test_percent:Math.round(score/maxScore*10000)/100,
+   speaking_test_total_questions:totalQuestions,speaking_test_completed_questions:completedQuestions,
+   occurred_at:saved.occurred_at||practiceRow.created_at,completed_at:saved.occurred_at||practiceRow.created_at
+  }}}));
+  syncedIds.add(id);synced++;
+ }
+ if(synced)remoteHistory=await store.list("speaking",selectedLesson);
+ return synced;
+}
 function recentListeningHistory(){
  return listeningHistory().filter(x=>x.lesson_id===lessonId).slice().sort((a,b)=>new Date(b.played_at||b.created_at||b.completed_at||0)-new Date(a.played_at||a.created_at||a.completed_at||0)).slice(0,8);
 }
@@ -710,6 +753,10 @@ async function loadHistories(){
   if(token!==historyLoadToken||selectedLesson!==lessonId)return;
   if(requests[0].status==="fulfilled")remoteHistory=requests[0].value;
   else sayStatus("อ่านประวัติการพูดไม่สำเร็จ: "+(requests[0].reason?.message||"กรุณาลองใหม่"),"warning");
+  if(requests[0].status==="fulfilled"){
+   try{await syncLegacySpeakingTestsToDatabase(selectedLesson);}
+   catch(error){sayStatus("ผลแบบทดสอบพูดที่อยู่ในอุปกรณ์บางรายการยังส่งไปรายงานผลการเรียนไม่สำเร็จ: "+(error.message||"กรุณาลองใหม่"),"warning");}
+  }
   remoteListeningHistory=requests[1].status==="fulfilled"?requests[1].value:null;
   remoteListeningGames=requests[2].status==="fulfilled"?requests[2].value:[];
   remoteListeningTests=requests[3].status==="fulfilled"?requests[3].value:[];
