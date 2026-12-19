@@ -75,6 +75,15 @@ test("不 sandhi changes before fourth tone and stays before first, second and t
   assert.deepEqual(filenames(engine, "shì bu shì", { hanzi: "是不是" }), ["shi4", "bu2", "shi4"]);
 });
 
+test("neutral-tone fallback never substitutes a full first-tone recording", () => {
+  const engine = loadEngine();
+  const steps = engine.toAudioSteps("māma", { hanzi: "妈妈" });
+  assert.deepEqual(steps[0].candidates, ["ma1"]);
+  assert.deepEqual(steps[1].candidates, ["ma5"]);
+  assert.equal(steps[1].surfaceTone, 5);
+  assert.equal(steps[1].contour, "neutral");
+});
+
 test("neutral-tone lexicon handles common words by lexical context", () => {
   const engine = loadEngine();
   const cases = [
