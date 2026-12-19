@@ -632,15 +632,15 @@ test("lesson assessment pass threshold is 50 percent in the UI and database migr
   assert.match(migrationSource, /reclassified_under_threshold_percent/);
 });
 
-test("listening quiz and speaking example pass their Pinyin to the recorded Mandarin fallback", () => {
+test("listening quiz and speaking example use the shared Pinyin-aware player", () => {
   const speakingSource = fs.readFileSync(root + "/speaking.js", "utf8");
   const dashboardHtml = fs.readFileSync(root + "/dashboard.html", "utf8");
   assert.match(speakingSource, /function pinyinForAudioItem\(item\)/);
-  assert.match(speakingSource, /pinyin:pinyinForAudioItem\(current\)/);
-  assert.match(speakingSource, /pinyin:pinyinForAudioItem\(q\)/);
-  assert.match(speakingSource, /hanzi:current\.h/);
-  assert.match(speakingSource, /hanzi:q\.h/);
-  assert.match(dashboardHtml, /speaking\.js\?v=20261219-listening-pinyin-fallback-1/);
+  assert.match(speakingSource, /function playMandarinItem\(item,button,callbacks=\{\}\)/);
+  assert.match(speakingSource, /const pinyin=pinyinForAudioItem\(item\)/);
+  assert.match(speakingSource, /playMandarinItem\(q,button/);
+  assert.match(speakingSource, /playMandarinItem\(current,root/);
+  assert.match(dashboardHtml, /speaking\.js\?v=20261219-mobile-direct-listening-audio-1/);
 });
 
 test("mobile listening assessment uses recorded Pinyin audio directly without requiring Mandarin TTS", () => {
