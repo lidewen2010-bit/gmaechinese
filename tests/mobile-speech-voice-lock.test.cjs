@@ -132,10 +132,22 @@ test("mobile audio decodes from the same-origin cache proxy and retains the fixe
 });
 
 test("mobile playback uses normal speed and a short inter-syllable gap", () => {
-  assert.match(mobileSource, /const MOBILE_RATE=1\.0/);
+  assert.match(mobileSource, /const DEFAULT_MOBILE_RATE=1\.0/);
+  assert.match(mobileSource, /source\.playbackRate\.value=mobileRate/);
   assert.match(mobileSource, /const MOBILE_GAP_SECONDS=0\.025/);
   assert.match(mobileSource, /source\.start\(startAt\)/);
   assert.match(mobileSource, /Promise\.all\(steps\.map/);
+});
+
+test("mobile speed control offers slow, normal and faster presets and accepts valid selections", () => {
+  const api = loadPinyinAudio("Android");
+  assert.deepEqual(Array.from(api.getSupportedPlaybackRates()), [0.75, 0.9, 1.0, 1.15, 1.3, 1.5]);
+  assert.equal(api.getPlaybackRate(), 1.0);
+  assert.equal(api.setPlaybackRate(0.75), 0.75);
+  assert.equal(api.getPlaybackRate(), 0.75);
+  assert.equal(api.setPlaybackRate(1.3), 1.3);
+  assert.equal(api.getPlaybackRate(), 1.3);
+  assert.equal(api.setPlaybackRate(2.0), 1.0);
 });
 
 test("mobile Web Audio fetches sandhi-correct syllables and schedules them with a short gap", async () => {
@@ -236,7 +248,7 @@ test("same-origin Audio-CMN route serves only allowlisted MP3 syllables", async 
 test("mobile player asset cache version is refreshed on all student pages", () => {
   for (const file of ["dashboard.html", "lesson.html", "vocabulary.html"]) {
     const html = fs.readFileSync(root + "/" + file, "utf8");
-    assert.match(html, /mobile-pinyin-audio\.js\?v=20261219-mobile-audio-normal-speed-2/);
+    assert.match(html, /mobile-pinyin-audio\.js\?v=20261219-mobile-speed-control-1/);
     assert.match(html, /chinese-audio\.js\?v=20261219-mobile-audio-restored-1/);
   }
 });
