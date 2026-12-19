@@ -5,7 +5,7 @@
 */
 (function(){
   "use strict";
-  const AUDIO_BASE="https://raw.githubusercontent.com/hugolpz/audio-cmn/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/64k/syllabs/cmn-";
+  const AUDIO_PROXY="/api/audio-cmn/";
   let token=0;
   let currentAudio=null;
   let activeButton=null;
@@ -19,8 +19,9 @@
   function stopPlayback(){
     token++;
     if(currentAudio){
-      currentAudio.pause();
-      currentAudio.currentTime=0;
+      const audio=currentAudio;
+      try{audio.pause();audio.currentTime=0;}catch{}
+      audio._birdFinish?.(false);
       currentAudio=null;
     }
     resetButton(activeButton);
@@ -38,9 +39,11 @@
         finished=true;
         audio.onended=null;
         audio.onerror=null;
+        audio._birdFinish=null;
         if(currentAudio===audio)currentAudio=null;
         resolve(ok);
       };
+      audio._birdFinish=finish;
       audio.onended=()=>finish(true);
       audio.onerror=()=>finish(false);
       const result=audio.play();
@@ -126,7 +129,15 @@
     if(!button)return;
 
     if(activeButton===button&&button.hasAttribute("aria-busy")){
-      stopPlayback();
+      if(button.dataset.audioPaused==="true"){
+        button.dataset.audioPaused="false";
+        currentAudio?.play?.().catch(()=>{});
+        button.textContent="กำลังเล่น…";
+      }else{
+        currentAudio?.pause?.();
+        button.dataset.audioPaused="true";
+        button.textContent="▶ เล่นต่อ";
+      }
       return;
     }
 
