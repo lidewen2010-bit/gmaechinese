@@ -615,3 +615,19 @@ test("lesson page refreshes pronunciation and viewer assets for Pinyin-driven pr
   assert.match(html, /mandarin-pronunciation\.js\?v=20261219-phonetic-exercise-audio-1/);
   assert.match(html, /lesson-viewer\.js\?v=20261219-phonetic-exercise-audio-1/);
 });
+
+test("lesson assessment pass threshold is 50 percent in the UI and database migration", () => {
+  const lessonViewerSource = fs.readFileSync(root + "/lesson-viewer.js", "utf8");
+  const migrationSource = fs.readFileSync(
+    root + "/supabase/migrations/20261219101848_set_assessment_pass_threshold_50_percent.sql",
+    "utf8"
+  );
+  assert.match(lessonViewerSource, /LESSON_ASSESSMENT_PASS_THRESHOLD\s*=\s*50/);
+  assert.match(lessonViewerSource, /Number\(item\.percent\)>=LESSON_ASSESSMENT_PASS_THRESHOLD/);
+  assert.match(lessonViewerSource, /อย่างน้อย '\+LESSON_ASSESSMENT_PASS_THRESHOLD\+'%/);
+  assert.doesNotMatch(lessonViewerSource, /80%|percent\)>=80/);
+  assert.match(migrationSource, /v_percent>=50/);
+  assert.match(migrationSource, /coalesce\(result\.percent,0\)>=50/);
+  assert.match(migrationSource, /'threshold_percent',50/);
+  assert.match(migrationSource, /reclassified_under_threshold_percent/);
+});
