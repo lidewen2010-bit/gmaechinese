@@ -1,105 +1,242 @@
-const fs = require("node:fs");
-const path = require("node:path");
-const vm = require("node:vm");
+"use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const vm = require("node:vm");
 
-const source = fs.readFileSync(path.join(__dirname, "..", "chinese-audio.js"), "utf8");
+const root = process.cwd();
+const mobileSource = fs.readFileSync(root + "/mobile-pinyin-audio.js", "utf8");
+const chineseAudioSource = fs.readFileSync(root + "/chinese-audio.js", "utf8");
 
-function loadAudio(userAgent, voices) {
-  const utterances = [];
-  let fallbackCalls = 0;
-  const toast = { style: {}, setAttribute() {} };
-  const speechSynthesis = {
-    getVoices: () => voices,
-    cancel() {},
-    speak: utterance => utterances.push(utterance),
-    addEventListener() {}
-  };
-  const document = {
+function loadPinyinAudio(userAgent) {
+  const window = {
+    navigator: { userAgent: userAgent || "" },
     addEventListener() {},
-    querySelectorAll: () => [],
-    getElementById: () => null,
-    createElement: () => toast,
-    body: { appendChild() {} }
+    matchMedia() { return { matches: false }; }
   };
-  const SpeechSynthesisUtteranceMock = function (text) {
-    this.text = text;
+  const document = { addEventListener() {}, querySelectorAll() { return []; } };
+  vm.runInNewContext(mobileSource, { window, document, Audio: function Audio() {} }, { filename: "mobile-pinyin-audio.js" });
+  return window.BirdMobilePinyinAudio;
+}
+
+function loadChineseAudio({ userAgent, voices }) {
+  const fallbackCalls = [];
+  const speechCalls = [];
+  const speechSynthesis = {
+    getVoices() { return voices || []; },
+    addEventListener() {},
+    cancel() {},
+    speak(utterance) { speechCalls.push(utterance.text); }
   };
   const window = {
-    navigator: { userAgent },
-    innerWidth: 390,
-    innerHeight: 844,
-    matchMedia: () => ({ matches: /Android|iPhone|Mobile/i.test(userAgent) }),
+    navigator: { userAgent: userAgent || "" },
     speechSynthesis,
-    SpeechSynthesisUtterance: SpeechSynthesisUtteranceMock,
-    BirdPinyinAudio: {
-      playPinyinFallback: async () => {
-        fallbackCalls += 1;
-        return true;
+    BirdMobilePinyinAudio: {
+      isMobileAudioDevice() { return /Android|iPhone|iPad|iPod|Mobile/i.test(userAgent || ""); },
+      playPinyinFallback(pinyin, button) {
+        fallbackCalls.push({ pinyin, button });
+        return Promise.resolve(true);
       }
     }
   };
-  const context = {
-    window,
-    document,
-    SpeechSynthesisUtterance: SpeechSynthesisUtteranceMock,
-    setTimeout: () => 1,
-    clearTimeout() {}
+  const document = {
+    addEventListener() {},
+    querySelectorAll() { return []; },
+    getElementById() { return null; },
+    createElement() { return { style: {}, setAttribute() {} }; },
+    body: { appendChild() {} }
   };
-
-  vm.runInNewContext(source, context, { filename: "chinese-audio.js" });
-  return {
-    audio: window.BirdChineseAudio,
-    utterances,
-    get fallbackCalls() { return fallbackCalls; }
-  };
+  function SpeechSynthesisUtterance(text) { this.text = text; }
+  window.SpeechSynthesisUtterance = SpeechSynthesisUtterance;
+  vm.runInNewContext(chineseAudioSource, {
+    window, document, SpeechSynthesisUtterance,
+    setTimeout() {}, clearTimeout() {}
+  }, { filename: "chinese-audio.js" });
+  return { api: window.BirdChineseAudio, fallbackCalls, speechCalls };
 }
 
-test("mobile retains its installed Mandarin voice and uses normal pacing", () => {
-  const voice = { name: "Phone Mandarin", lang: "zh-CN", default: true };
-  const player = loadAudio("Mozilla/5.0 Android Mobile", [voice]);
-
-  player.audio.speak("你好", null, { rate: 0.82, pinyin: "nǐ hǎo" });
-
-  assert.equal(player.utterances.length, 1);
-  assert.equal(player.utterances[0].voice, voice);
-  assert.equal(player.utterances[0].lang, "zh-CN");
-  assert.equal(player.utterances[0].rate, 1.0);
-  assert.equal(player.utterances[0].pitch, 1.0);
-  assert.equal(player.utterances[0].volume, 1.0);
-  assert.equal(player.fallbackCalls, 0);
+test("connected third tones in 你好 use second tone then third tone", () => {
+  const api = loadPinyinAudio("Android");
+  const steps = api.parsePinyinSteps("nǐ hǎo");
+  assert.deepEqual(Array.from(steps, x => x.candidates[0]), ["ni2", "hao3"]);
 });
 
-test("desktop retains the existing voice and page-specific speech rate", () => {
-  const voice = { name: "Desktop Mandarin", lang: "zh-CN", default: true };
-  const player = loadAudio("Mozilla/5.0 Windows NT 10.0 Win64; x64", [voice]);
-
-  player.audio.speak("你好", null, { rate: 0.86, pinyin: "nǐ hǎo" });
-
-  assert.equal(player.utterances.length, 1);
-  assert.equal(player.utterances[0].voice, voice);
-  assert.equal(player.utterances[0].rate, 0.86);
-  assert.equal(player.utterances[0].pitch, 1.0);
-  assert.equal(player.utterances[0].volume, 1.0);
+test("third-tone chains apply sandhi to all syllables except the last", () => {
+  const api = loadPinyinAudio("Android");
+  const steps = api.parsePinyinSteps("wǒ yě hěn hǎo");
+  assert.deepEqual(Array.from(steps, x => x.candidates[0]), ["wo2", "ye2", "hen2", "hao3"]);
 });
 
-test("mobile without a Mandarin voice does not switch to stitched recorded syllables", () => {
-  const player = loadAudio("Mozilla/5.0 Android Mobile", []);
-
-  const result = player.audio.speak("你好", null, { rate: 0.86, pinyin: "nǐ hǎo" });
-
-  assert.equal(result, false);
-  assert.equal(player.utterances.length, 0);
-  assert.equal(player.fallbackCalls, 0);
+test("不 changes to second tone before a fourth tone", () => {
+  const api = loadPinyinAudio("Android");
+  const steps = api.parsePinyinSteps("bù shì");
+  assert.deepEqual(Array.from(steps, x => x.candidates[0]), ["bu2", "shi4"]);
 });
 
-test("desktop keeps its existing recorded-audio fallback when no Mandarin voice exists", async () => {
-  const player = loadAudio("Mozilla/5.0 Windows NT 10.0 Win64; x64", []);
+test("一 changes by following tone, while ordinal 第一 keeps tone one", () => {
+  const api = loadPinyinAudio("Android");
+  assert.deepEqual(Array.from(api.parsePinyinSteps("yī bēi"), x => x.candidates[0]), ["yi4", "bei1"]);
+  assert.deepEqual(Array.from(api.parsePinyinSteps("yí gè"), x => x.candidates[0]), ["yi2", "ge4"]);
+  assert.deepEqual(Array.from(api.parsePinyinSteps("dì yī"), x => x.candidates[0]), ["di4", "yi1"]);
+});
 
-  const result = player.audio.speak("你好", null, { pinyin: "nǐ hǎo" });
-  await Promise.resolve();
+test("desktop Pinyin fallback preserves the original lexical tones", () => {
+  const api = loadPinyinAudio("Windows");
+  const steps = api.parsePinyinSteps("nǐ hǎo", false);
+  assert.deepEqual(Array.from(steps, x => x.candidates[0]), ["ni3", "hao3"]);
+});
 
-  assert.equal(result, true);
-  assert.equal(player.fallbackCalls, 1);
+test("comma creates a pause boundary so tone sandhi does not cross punctuation", () => {
+  const api = loadPinyinAudio("Android");
+  const steps = api.parsePinyinSteps("nǐ hǎo, wǒ hěn hǎo");
+  assert.deepEqual(Array.from(steps, x => x.candidates[0]), ["ni2", "hao3", "wo2", "hen2", "hao3"]);
+  assert.equal(steps[1].pauseAfterSeconds, 0.15);
+});
+
+test("mobile device detection selects the mobile playback path", () => {
+  assert.equal(loadPinyinAudio("Mozilla/5.0 (Linux; Android 14) Mobile").isMobileAudioDevice(), true);
+  assert.equal(loadPinyinAudio("Mozilla/5.0 (Windows NT 10.0; Win64; x64)").isMobileAudioDevice(), false);
+});
+
+test("mobile uses connected recorded syllables even when the device has a Mandarin TTS voice", () => {
+  const { api, fallbackCalls, speechCalls } = loadChineseAudio({
+    userAgent: "Mozilla/5.0 (Linux; Android 14) Mobile",
+    voices: [{ name: "Mandarin", lang: "zh-CN" }]
+  });
+  const button = { getAttribute(name) { return name === "data-pinyin" ? "nǐ hǎo" : null; } };
+  assert.equal(api.speak("你好", button), true);
+  assert.equal(fallbackCalls.length, 1);
+  assert.equal(fallbackCalls[0].pinyin, "nǐ hǎo");
+  assert.equal(speechCalls.length, 0);
+});
+
+test("desktop keeps its original browser voice path unchanged", () => {
+  const { api, fallbackCalls, speechCalls } = loadChineseAudio({
+    userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+    voices: [{ name: "Mandarin", lang: "zh-CN" }]
+  });
+  const button = { getAttribute(name) { return name === "data-pinyin" ? "nǐ hǎo" : null; } };
+  api.speak("你好", button);
+  assert.equal(api.isMobileAudioDevice(), false);
+  assert.ok(api.bestVoice());
+  assert.equal(fallbackCalls.length, 0);
+  assert.deepEqual(speechCalls, ["你好"]);
+});
+
+test("mobile audio decodes from the same-origin cache proxy and retains the fixed Audio-CMN source", () => {
+  const proxy = fs.readFileSync(root + "/functions/api/audio-cmn/[syllable].js", "utf8");
+  assert.match(mobileSource, /AUDIO_PROXY="\/api\/audio-cmn\//);
+  assert.match(proxy, /raw\.githubusercontent\.com\/hugolpz\/audio-cmn/);
+  assert.match(proxy, /3b48e380c5eb5d23c1d3d815d52c182a812c81c8/);
+  assert.match(proxy, /max-age=31536000, immutable/);
+});
+
+test("mobile playback uses faster rate and a short inter-syllable gap", () => {
+  assert.match(mobileSource, /const MOBILE_RATE=1\.07/);
+  assert.match(mobileSource, /const MOBILE_GAP_SECONDS=0\.025/);
+  assert.match(mobileSource, /source\.start\(startAt\)/);
+  assert.match(mobileSource, /Promise\.all\(steps\.map/);
+});
+
+test("mobile Web Audio fetches sandhi-correct syllables and schedules them with a short gap", async () => {
+  const starts = [];
+  const requested = [];
+  class MockAudioContext {
+    constructor() {
+      this.state = "running";
+      this.currentTime = 0.2;
+      this.destination = {};
+    }
+    resume() { this.state = "running"; return Promise.resolve(); }
+    async decodeAudioData() {
+      const samples = new Float32Array(100);
+      samples.fill(0.05);
+      return {
+        duration: 0.2,
+        numberOfChannels: 1,
+        length: samples.length,
+        sampleRate: 48000,
+        getChannelData() { return samples; }
+      };
+    }
+    createBufferSource() {
+      return {
+        playbackRate: { value: 1 },
+        connect() {},
+        disconnect() {},
+        start(time) { starts.push({ time, rate: this.playbackRate.value }); },
+        stop() {}
+      };
+    }
+  }
+  const window = {
+    navigator: { userAgent: "Mozilla/5.0 (Linux; Android 14) Mobile" },
+    AudioContext: MockAudioContext,
+    matchMedia() { return { matches: true }; }
+  };
+  const document = {
+    addEventListener() {},
+    querySelectorAll() { return []; }
+  };
+  const fetch = async url => {
+    requested.push(String(url));
+    return {
+      ok: true,
+      headers: { get() { return "audio/mpeg"; } },
+      async arrayBuffer() { return new ArrayBuffer(12); }
+    };
+  };
+  vm.runInNewContext(mobileSource, { window, document, fetch, Audio: function Audio() {}, setTimeout }, {
+    filename: "mobile-pinyin-audio.js"
+  });
+  const button = {
+    dataset: {},
+    textContent: "🔊 ฟังเสียง",
+    setAttribute() {},
+    removeAttribute() {}
+  };
+  const ok = await window.BirdMobilePinyinAudio.playPinyinFallback("nǐ hǎo", button);
+  assert.equal(ok, true);
+  assert.deepEqual(requested, ["/api/audio-cmn/ni2", "/api/audio-cmn/hao3"]);
+  assert.equal(starts.length, 2);
+  assert.equal(starts[0].rate, 1.07);
+  const expectedGap = (0.2 / 1.07) + 0.025;
+  assert.ok(Math.abs((starts[1].time - starts[0].time) - expectedGap) < 0.00001);
+});
+
+test("same-origin Audio-CMN route serves only allowlisted MP3 syllables", async () => {
+  const proxySource = fs.readFileSync(root + "/functions/api/audio-cmn/[syllable].js", "utf8");
+  const executable = proxySource
+    .replace("export async function onRequestGet", "async function onRequestGet")
+    + "\nglobalThis.__testOnRequestGet = onRequestGet;";
+  const requests = [];
+  const context = {
+    fetch: async url => {
+      requests.push(String(url));
+      return new Response("mock-mp3", {
+        status: 200,
+        headers: { "Content-Type": "audio/mpeg" }
+      });
+    },
+    Response
+  };
+  vm.runInNewContext(executable, context);
+  const response = await context.__testOnRequestGet({ params: { syllable: "ni2" } });
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("content-type"), "audio/mpeg");
+  assert.match(response.headers.get("cache-control"), /immutable/);
+  assert.equal(requests.length, 1);
+  assert.match(requests[0], /cmn-ni2\.mp3$/);
+
+  const invalid = await context.__testOnRequestGet({ params: { syllable: "../secret" } });
+  assert.equal(invalid.status, 400);
+  assert.equal(requests.length, 1);
+});
+
+test("mobile player asset cache version is refreshed on all student pages", () => {
+  for (const file of ["dashboard.html", "lesson.html", "vocabulary.html"]) {
+    const html = fs.readFileSync(root + "/" + file, "utf8");
+    assert.match(html, /mobile-pinyin-audio\.js\?v=20261219-mobile-audio-restored-1/);
+    assert.match(html, /chinese-audio\.js\?v=20261219-mobile-audio-restored-1/);
+  }
 });
