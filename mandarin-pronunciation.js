@@ -222,7 +222,9 @@
   }
   function parsePinyin(pinyinText,options={}){
     const originalText=String(pinyinText||"");
-    let raw=originalText.replace(/[()（）\[\]]/g," ").trim();
+    let raw=originalText
+      .replace(/([A-Za-zÀ-žĀ-ǚ]+)\(\s*r\s*\)/gi,"$1r")
+      .replace(/[()（）\[\]]/g," ").trim();
     if(!raw)return [];
     // A slash in a vocabulary entry denotes an alternative reading; use the first
     // displayed standard reading for playback while preserving the displayed source.
