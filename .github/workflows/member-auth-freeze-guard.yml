@@ -1,0 +1,89 @@
+name: Member Authentication Freeze Guard
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  protect-member-auth:
+    name: Protect member layout and authentication flows
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout pull request
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - name: Reject unapproved changes to frozen member files
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_BODY_JSON: ${{ toJSON(github.event.pull_request.body) }}
+        run: |
+          node <<'NODE'
+          const { execFileSync } = require("node:child_process");
+
+          const protectedFiles = new Set([
+            "member.html",
+            "MEMBER-AUTH-FREEZE.md",
+            ".github/workflows/member-auth-freeze-guard.yml",
+            ".github/workflows/password-recovery.yml",
+            "tests/member-auth-freeze.test.cjs",
+          ]);
+
+          const base = process.env.BASE_SHA;
+          const head = process.env.HEAD_SHA;
+          if (!base || !head) {
+            console.error("Cannot determine the pull request commit range; refusing to skip the member freeze check.");
+            process.exit(1);
+          }
+
+          const changed = execFileSync(
+            "git",
+            ["diff", "--name-only", base, head],
+            { encoding: "utf8" }
+          ).split(/\r?\n/).filter(Boolean);
+
+          const blocked = changed.filter(path => protectedFiles.has(path));
+
+          if (blocked.length === 0) {
+            console.log("No frozen member page or authentication files changed.");
+            process.exit(0);
+          }
+
+          let body = "";
+          try {
+            body = JSON.parse(process.env.PR_BODY_JSON || '""') || "";
+          } catch {
+            console.error("Could not parse pull request description; refusing to bypass the member freeze.");
+            process.exit(1);
+          }
+
+          const ownerAuthored = process.env.PR_AUTHOR === "lidewen2010-bit";
+          const explicitApproval = body.includes(
+            "MEMBER-AUTH-FREEZE-OVERRIDE: approved by owner"
+          );
+
+          console.log("Frozen member files changed:");
+          for (const file of blocked) console.log(" - " + file);
+
+          if (!ownerAuthored || !explicitApproval) {
+            console.error("");
+            console.error("BLOCKED: the member page and authentication flows are frozen.");
+            console.error("No protected member file may change until the owner explicitly authorizes it.");
+            console.error("An authorized exception requires an owner-authored PR containing:");
+            console.error("MEMBER-AUTH-FREEZE-OVERRIDE: approved by owner");
+            process.exit(1);
+          }
+
+          console.log("Owner-authored PR contains the explicit member freeze override marker.");
+          console.log("Only the specifically authorized scope may be changed.");
+          NODE
+
+      - name: Test member layout and authentication invariants
+        run: node --test tests/member-auth-freeze.test.cjs
