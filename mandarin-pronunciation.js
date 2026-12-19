@@ -197,7 +197,7 @@
     for(let i=0;i<syllables.length-1;i++){
       const item=syllables[i],next=syllables[i+1];
       if(item.surfaceTone===3&&!item.pauseAfterSeconds&&
-         item.phraseIndex===next.phraseIndex&&![3,5].includes(next.surfaceTone)){
+         item.phraseIndex===next.phraseIndex&&next.surfaceTone!==3){
         item.contour="half-third";
         item.rule=item.rule==="lexical"?"half-third-context":item.rule;
       }
@@ -287,6 +287,7 @@
     splitJoinedPinyinToken,normalizePinyinSyllable,
     applyToneSandhi(syllables,options={}){
       const cloned=(syllables||[]).map(item=>({...item,surfaceTone:item.baseTone,contour:"full",rule:"lexical"}));
+      assignWordGroups(cloned,options.tokens);
       if(options.hanzi)applyNeutralLexicon(cloned,options.hanzi);
       applyThirdToneSandhi(cloned);
       applyYiBuSandhi(cloned,options.hanzi||"");
