@@ -185,10 +185,9 @@
   function stopPlayback(){
     tokenState.value++;
     if(currentAudio){
-      currentAudio.onended=null;
-      currentAudio.onerror=null;
-      currentAudio.pause();
-      try{currentAudio.currentTime=0;}catch{}
+      const audio=currentAudio;
+      try{audio.pause();audio.currentTime=0;}catch{}
+      audio._birdFinish?.(false);
       currentAudio=null;
     }
     activeMobileSources.forEach(source=>{
@@ -314,11 +313,11 @@
     }).filter(step=>step.candidates.length);
   }
 
-  async function playFile(file,playToken){
+  async function playFile(file,playToken,playbackRate=mobileRate){
     if(!/^[a-z0-9-]+$/i.test(file))return false;
     return new Promise(resolve=>{
       const audio=new Audio(AUDIO_PROXY+encodeURIComponent(file));
-      audio.playbackRate=mobileRate;
+      audio.playbackRate=normalizeMobileRate(playbackRate);
       currentAudio=audio;
       let finished=false;
       const finish=ok=>{
@@ -326,9 +325,11 @@
         finished=true;
         audio.onended=null;
         audio.onerror=null;
+        audio._birdFinish=null;
         if(currentAudio===audio)currentAudio=null;
         resolve(ok);
       };
+      audio._birdFinish=finish;
       audio.onended=()=>finish(true);
       audio.onerror=()=>finish(false);
       const result=audio.play();
@@ -364,11 +365,11 @@
     return resolved;
   }
 
-  async function playLegacySequence(steps,button,playToken){
+  async function playLegacySequence(steps,button,playToken,playbackRate=mobileRate){
     let failed=false;
     for(const step of steps){
       if(playToken!==tokenState.value)break;
-      if(!await playFile(step.file,playToken)){
+      if(!await playFile(step.file,playToken,playbackRate)){
         failed=true;
         break; // Never continue speaking after one syllable fails.
       }
@@ -488,8 +489,9 @@
     }
   }
 
-  async function playSequence(rawSteps,button){
+  async function playSequence(rawSteps,button,options={}){
     const steps=normalizeSteps(rawSteps);
+    const playbackRate=isMobileAudioDevice()?mobileRate:normalizeMobileRate(options.rate??1.0);
     if(!steps.length)return false;
     stopPlayback();
     activeButton=button||null;
@@ -524,7 +526,7 @@
       if(status)status.textContent="หาไฟล์เสียงไม่ครบทุกพยางค์ จึงหยุดเพื่อไม่ให้อ่านประโยคขาด กรุณาตรวจสอบอินเทอร์เน็ต";
       return false;
     }
-    return playLegacySequence(resolvedFiles,button,playToken);
+    return playLegacySequence(resolvedFiles,button,playToken,playbackRate);
   }
 
   // This file is invoked only on mobile by chinese-audio.js.
@@ -534,7 +536,7 @@
       const hanzi=String(options.hanzi||button?.getAttribute?.("data-say")||"");
       const steps=parsePinyinSteps(pinyinText,true,{...options,hanzi});
       if(!steps.length)return Promise.resolve(false);
-      return playSequence(steps,button);
+      return playSequence(steps,button,options);
     },
     pause:pausePlayback,
     resume:resumePlayback,
