@@ -12,13 +12,32 @@
   const AUDIO_COMMIT="3b48e380c5eb5d23c1d3d815d52c182a812c81c8";
   const AUDIO_BASE="https://raw.githubusercontent.com/hugolpz/audio-cmn/"+AUDIO_COMMIT+"/64k/syllabs/cmn-";
   const AUDIO_PROXY="/api/audio-cmn/";
-  const MOBILE_RATE=1.0;
+  const DEFAULT_MOBILE_RATE=1.0;
+  const SUPPORTED_MOBILE_RATES=[0.75,0.9,1.0,1.15,1.3,1.5];
+  const MOBILE_RATE_STORAGE_KEY="bird-mobile-audio-speed";
+  let mobileRate=readStoredMobileRate();
   const MOBILE_GAP_SECONDS=0.025;
   const tokenState={value:0};
   let currentAudio=null;
   let activeButton=null;
   let mobileContext=null;
   let activeMobileSources=[];
+
+  function normalizeMobileRate(value){
+    const rate=Number(value);
+    return SUPPORTED_MOBILE_RATES.includes(rate)?rate:DEFAULT_MOBILE_RATE;
+  }
+
+  function readStoredMobileRate(){
+    try{return normalizeMobileRate(window.localStorage?.getItem(MOBILE_RATE_STORAGE_KEY));}
+    catch{return DEFAULT_MOBILE_RATE;}
+  }
+
+  function setMobilePlaybackRate(value){
+    mobileRate=normalizeMobileRate(value);
+    try{window.localStorage?.setItem(MOBILE_RATE_STORAGE_KEY,String(mobileRate));}catch{}
+    return mobileRate;
+  }
 
   const TONE_MAP={
     "ā":["a",1],"á":["a",2],"ǎ":["a",3],"à":["a",4],
@@ -37,6 +56,72 @@
       const width=Math.min(Number(window.innerWidth)||0,Number(window.innerHeight)||0);
       return Boolean(coarse&&width>0&&width<1000);
     }catch{return false;}
+  }
+
+  function mountMobileSpeedControl(){
+    if(!isMobileAudioDevice()||!document.body||typeof document.createElement!=="function")return;
+    if(document.getElementById?.("bird-mobile-audio-speed-control"))return;
+
+    const style=document.createElement("style");
+    style.textContent=`
+      #bird-mobile-audio-speed-control{
+        position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));
+        transform:translateX(-50%);z-index:10000;display:flex;align-items:center;
+        gap:9px;max-width:calc(100vw - 20px);padding:9px 12px;
+        border:1px solid #cbdccf;border-radius:16px;background:#fffdf7;
+        color:#183b32;box-shadow:0 5px 22px rgba(24,59,50,.18);
+        font:600 13px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;
+      }
+      #bird-mobile-audio-speed-control label{white-space:nowrap}
+      #bird-mobile-audio-speed-control select{
+        max-width:145px;padding:7px 9px;border:1px solid #b9cfc0;
+        border-radius:10px;background:#f2f7f1;color:#183b32;font:inherit;
+      }
+      #bird-mobile-audio-speed-control [data-speed-hint]{
+        max-width:116px;color:#60756b;font-size:11px;font-weight:500;
+      }
+    `;
+    (document.head||document.body).appendChild(style);
+
+    const panel=document.createElement("div");
+    panel.id="bird-mobile-audio-speed-control";
+    panel.setAttribute("role","group");
+    panel.setAttribute("aria-label","ตัวปรับความเร็วเสียงบนมือถือ");
+    panel.innerHTML=`
+      <label for="bird-mobile-audio-speed">ความเร็วเสียง</label>
+      <select id="bird-mobile-audio-speed" aria-label="เลือกความเร็วเสียง">
+        <option value="0.75">ช้า 0.75×</option>
+        <option value="0.9">ช้าเล็กน้อย 0.9×</option>
+        <option value="1">ปกติ 1.0×</option>
+        <option value="1.15">เร็ว 1.15×</option>
+        <option value="1.3">เร็วขึ้น 1.3×</option>
+        <option value="1.5">เร็วมาก 1.5×</option>
+      </select>
+      <span data-speed-hint aria-live="polite">ใช้กับเสียงครั้งต่อไป</span>
+    `;
+    document.body.appendChild(panel);
+
+    const select=panel.querySelector("select");
+    const hint=panel.querySelector("[data-speed-hint]");
+    if(!select)return;
+    select.value=String(mobileRate);
+    select.addEventListener("change",()=>{
+      const wasPlaying=Boolean(currentAudio||activeMobileSources.length);
+      if(wasPlaying)stopPlayback();
+      const rate=setMobilePlaybackRate(select.value);
+      if(hint)hint.textContent=wasPlaying
+        ?"ตั้งค่าแล้ว · กดฟังอีกครั้ง"
+        :"บันทึกความเร็วแล้ว";
+      select.value=String(rate);
+    });
+  }
+
+  function initializeMobileSpeedControl(){
+    if(document.readyState==="loading"){
+      document.addEventListener("DOMContentLoaded",mountMobileSpeedControl,{once:true});
+    }else{
+      mountMobileSpeedControl();
+    }
   }
 
   function resetButton(button){
@@ -170,6 +255,7 @@
     if(!/^[a-z0-9-]+$/i.test(file))return false;
     return new Promise(resolve=>{
       const audio=new Audio(AUDIO_BASE+file+".mp3");
+      audio.playbackRate=mobileRate;
       currentAudio=audio;
       let finished=false;
       const finish=ok=>{
@@ -293,12 +379,12 @@
       for(let i=0;i<buffers.length;i++){
         const source=context.createBufferSource();
         source.buffer=buffers[i];
-        source.playbackRate.value=MOBILE_RATE;
+        source.playbackRate.value=mobileRate;
         source.connect(context.destination);
         const step=steps[i];
         source.start(startAt);
         sources.push(source);
-        startAt+=(buffers[i].duration/MOBILE_RATE)+MOBILE_GAP_SECONDS+(step.pauseAfterSeconds||0);
+        startAt+=(buffers[i].duration/mobileRate)+MOBILE_GAP_SECONDS+(step.pauseAfterSeconds||0);
       }
       activeMobileSources=sources;
       const last=sources[sources.length-1];
@@ -329,7 +415,7 @@
       button.textContent="กำลังเล่น…";
     }
 
-    // Faster, tightly connected syllables are mobile-only. Desktop keeps its tested player.
+    // User-adjustable speed and tightly connected syllables are mobile-only. Desktop keeps its tested player.
     if(isMobileAudioDevice()){
       const context=getMobileAudioContext();
       if(context){
@@ -354,6 +440,10 @@
     },
     stop:stopPlayback,
     isMobileAudioDevice,
-    parsePinyinSteps
+    parsePinyinSteps,
+    getPlaybackRate(){return mobileRate;},
+    setPlaybackRate:setMobilePlaybackRate,
+    getSupportedPlaybackRates(){return SUPPORTED_MOBILE_RATES.slice();}
   };
+  initializeMobileSpeedControl();
 })();
