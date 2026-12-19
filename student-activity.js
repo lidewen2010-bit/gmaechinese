@@ -42,9 +42,25 @@
     details.game_score=score;details.game_max_score=maxScore;details.game_percent=percent;
    }
   }else if(type==="speaking"){
-   category="speaking";activityName="ฝึกพูดภาษาจีน";status="practice_only";
+   category="speaking";activityName=row.speaking_assessment===true?"ผลแบบทดสอบการพูด (Practice Only)":"ฝึกพูดภาษาจีน";status="practice_only";
    occurredAt=row.created_at||row.occurred_at||new Date().toISOString();
    details={phrase:row.phrase||"",pinyin:row.pinyin||"",translation:row.translation||"",recognized_text:row.recognized_text||"",method:row.method||"browser-speech-recognition",score_note:"คะแนนความตรงกันของข้อความเป็นการฝึกส่วนตัว ไม่ใช่คะแนนประเมินผลการเรียน"};
+   if(row.speaking_assessment===true){
+    const speakingScore=Number(row.speaking_test_score??row.details?.speaking_test_score);
+    const speakingMax=Number(row.speaking_test_max_score??row.details?.speaking_test_max_score);
+    const totalQuestions=Number(row.speaking_test_total_questions??row.details?.speaking_test_total_questions);
+    const completedQuestions=Number(row.speaking_test_completed_questions??row.details?.speaking_test_completed_questions);
+    if(!Number.isFinite(speakingScore)||!Number.isFinite(speakingMax)||speakingMax<=0||speakingMax>100||speakingScore<0||speakingScore>speakingMax)
+     throw new Error("คะแนนแบบทดสอบการพูดไม่ถูกต้อง");
+    if(!Number.isInteger(totalQuestions)||totalQuestions<1||totalQuestions>100||!Number.isInteger(completedQuestions)||completedQuestions<1||completedQuestions>totalQuestions)
+     throw new Error("จำนวนข้อแบบทดสอบการพูดไม่ถูกต้อง");
+    details.speaking_assessment=true;
+    details.speaking_test_score=speakingScore;
+    details.speaking_test_max_score=speakingMax;
+    details.speaking_test_percent=Math.round(speakingScore/speakingMax*10000)/100;
+    details.speaking_test_total_questions=totalQuestions;
+    details.speaking_test_completed_questions=completedQuestions;
+   }
   }else if(type==="listening"){
    category="example_audio";activityName="ฟังเสียงตัวอย่างภาษาจีน";status="listened";
    occurredAt=row.played_at||row.created_at||row.occurred_at||new Date().toISOString();
