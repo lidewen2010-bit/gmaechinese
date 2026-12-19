@@ -12,7 +12,7 @@
   const AUDIO_COMMIT="3b48e380c5eb5d23c1d3d815d52c182a812c81c8";
   const AUDIO_BASE="https://raw.githubusercontent.com/hugolpz/audio-cmn/"+AUDIO_COMMIT+"/64k/syllabs/cmn-";
   const AUDIO_PROXY="/api/audio-cmn/";
-  const MOBILE_RATE=1.07;
+  const MOBILE_RATE=1.0;
   const MOBILE_GAP_SECONDS=0.025;
   const tokenState={value:0};
   let currentAudio=null;
