@@ -33,7 +33,7 @@ export function isGatewayPaymentError(error) {
   const statusValues = [error?.status, error?.statusCode, error?.response?.status, error?.cause?.status, error?.cause?.statusCode];
   if (statusValues.some(value => Number(value) === 402)) return true;
   const message = [error?.message, error?.cause?.message, String(error || "")].filter(Boolean).join(" ");
-  return (/\\b402\\b|payment_defaulted|insufficient.{0,24}balance|payment.{0,24}(failed|required|declined)/i).test(message);
+  return /\b402\b|payment_defaulted|insufficient.{0,24}balance|payment.{0,24}(failed|required|declined)/i.test(message);
 }
 function consumeRateLimit(userId) {
   const now = Date.now();
