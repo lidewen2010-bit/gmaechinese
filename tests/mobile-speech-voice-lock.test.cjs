@@ -19,14 +19,15 @@ function loadPinyinAudio(userAgent) {
   return window.BirdMobilePinyinAudio;
 }
 
-function loadChineseAudio({ userAgent, voices }) {
+function loadChineseAudio({ userAgent, voices, mobileRate = 1.0 }) {
   const fallbackCalls = [];
   const speechCalls = [];
+  const speechUtterances = [];
   const speechSynthesis = {
     getVoices() { return voices || []; },
     addEventListener() {},
     cancel() {},
-    speak(utterance) { speechCalls.push(utterance.text); }
+    speak(utterance) { speechCalls.push(utterance.text); speechUtterances.push(utterance); }
   };
   const window = {
     navigator: { userAgent: userAgent || "" },
@@ -36,7 +37,8 @@ function loadChineseAudio({ userAgent, voices }) {
       playPinyinFallback(pinyin, button) {
         fallbackCalls.push({ pinyin, button });
         return Promise.resolve(true);
-      }
+      },
+      getPlaybackRate() { return mobileRate; }
     }
   };
   const document = {
@@ -52,7 +54,7 @@ function loadChineseAudio({ userAgent, voices }) {
     window, document, SpeechSynthesisUtterance,
     setTimeout() {}, clearTimeout() {}
   }, { filename: "chinese-audio.js" });
-  return { api: window.BirdChineseAudio, fallbackCalls, speechCalls };
+  return { api: window.BirdChineseAudio, fallbackCalls, speechCalls, speechUtterances };
 }
 
 test("connected third tones in 你好 use second tone then third tone", () => {
@@ -98,20 +100,34 @@ test("mobile device detection selects the mobile playback path", () => {
   assert.equal(loadPinyinAudio("Mozilla/5.0 (Windows NT 10.0; Win64; x64)").isMobileAudioDevice(), false);
 });
 
-test("mobile uses connected recorded syllables even when the device has a Mandarin TTS voice", () => {
-  const { api, fallbackCalls, speechCalls } = loadChineseAudio({
+test("mobile uses the same browser Mandarin TTS voice path as Desktop", () => {
+  const { api, fallbackCalls, speechCalls, speechUtterances } = loadChineseAudio({
     userAgent: "Mozilla/5.0 (Linux; Android 14) Mobile",
     voices: [{ name: "Mandarin", lang: "zh-CN" }]
   });
   const button = { getAttribute(name) { return name === "data-pinyin" ? "nǐ hǎo" : null; } };
   assert.equal(api.speak("你好", button), true);
-  assert.equal(fallbackCalls.length, 1);
-  assert.equal(fallbackCalls[0].pinyin, "nǐ hǎo");
-  assert.equal(speechCalls.length, 0);
+  assert.equal(fallbackCalls.length, 0);
+  assert.deepEqual(speechCalls, ["你好"]);
+  assert.equal(speechUtterances[0].voice.name, "Mandarin");
+  assert.equal(speechUtterances[0].rate, 1.0);
+  assert.equal(speechUtterances[0].pitch, 1.0);
+  assert.equal(speechUtterances[0].volume, 1.0);
 });
 
-test("desktop keeps its original browser voice path unchanged", () => {
-  const { api, fallbackCalls, speechCalls } = loadChineseAudio({
+test("mobile speed selector controls the rate of the same phrase-level TTS voice", () => {
+  const { api, fallbackCalls, speechUtterances } = loadChineseAudio({
+    userAgent: "Mozilla/5.0 (Linux; Android 14) Mobile",
+    voices: [{ name: "Mandarin", lang: "zh-CN" }],
+    mobileRate: 1.3
+  });
+  assert.equal(api.speak("你好"), true);
+  assert.equal(fallbackCalls.length, 0);
+  assert.equal(speechUtterances[0].rate, 1.3);
+});
+
+test("desktop keeps its original browser voice path and default rate unchanged", () => {
+  const { api, fallbackCalls, speechCalls, speechUtterances } = loadChineseAudio({
     userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
     voices: [{ name: "Mandarin", lang: "zh-CN" }]
   });
@@ -121,6 +137,18 @@ test("desktop keeps its original browser voice path unchanged", () => {
   assert.ok(api.bestVoice());
   assert.equal(fallbackCalls.length, 0);
   assert.deepEqual(speechCalls, ["你好"]);
+  assert.equal(speechUtterances[0].rate, 0.92);
+  assert.equal(speechUtterances[0].pitch, 1.0);
+  assert.equal(speechUtterances[0].volume, 1.0);
+});
+
+test("desktop keeps caller-provided page rate unchanged", () => {
+  const { api, speechUtterances } = loadChineseAudio({
+    userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+    voices: [{ name: "Mandarin", lang: "zh-CN" }]
+  });
+  api.speak("你好", null, { rate: 0.86 });
+  assert.equal(speechUtterances[0].rate, 0.86);
 });
 
 test("mobile audio decodes from the same-origin cache proxy and retains the fixed Audio-CMN source", () => {
