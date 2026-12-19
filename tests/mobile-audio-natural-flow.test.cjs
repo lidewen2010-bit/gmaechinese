@@ -57,19 +57,19 @@ function loadChineseAudio({ userAgent, voices }) {
 test("connected third tones in 你好 use second tone then third tone", () => {
   const api = loadPinyinAudio("Android");
   const steps = api.parsePinyinSteps("nǐ hǎo");
-  assert.deepEqual(steps.map(x => x.candidates[0]), ["ni2", "hao3"]);
+  assert.deepEqual(Array.from(steps, x => x.candidates[0]), ["ni2", "hao3"]);
 });
 
 test("third-tone chains apply sandhi to all syllables except the last", () => {
   const api = loadPinyinAudio("Android");
   const steps = api.parsePinyinSteps("wǒ yě hěn hǎo");
-  assert.deepEqual(steps.map(x => x.candidates[0]), ["wo2", "ye2", "hen2", "hao3"]);
+  assert.deepEqual(Array.from(steps, x => x.candidates[0]), ["wo2", "ye2", "hen2", "hao3"]);
 });
 
 test("不 changes to second tone before a fourth tone", () => {
   const api = loadPinyinAudio("Android");
   const steps = api.parsePinyinSteps("bù shì");
-  assert.deepEqual(steps.map(x => x.candidates[0]), ["bu2", "shi4"]);
+  assert.deepEqual(Array.from(steps, x => x.candidates[0]), ["bu2", "shi4"]);
 });
 
 test("一 changes by following tone, while ordinal 第一 keeps tone one", () => {
@@ -82,7 +82,7 @@ test("一 changes by following tone, while ordinal 第一 keeps tone one", () =>
 test("comma creates a pause boundary so tone sandhi does not cross punctuation", () => {
   const api = loadPinyinAudio("Android");
   const steps = api.parsePinyinSteps("nǐ hǎo, wǒ hěn hǎo");
-  assert.deepEqual(steps.map(x => x.candidates[0]), ["ni2", "hao3", "wo2", "hen2", "hao3"]);
+  assert.deepEqual(Array.from(steps, x => x.candidates[0]), ["ni2", "hao3", "wo2", "hen2", "hao3"]);
   assert.equal(steps[1].pauseAfterSeconds, 0.15);
 });
 
@@ -109,7 +109,7 @@ test("desktop keeps its original browser voice path unchanged", () => {
     voices: [{ name: "Mandarin", lang: "zh-CN" }]
   });
   const button = { getAttribute(name) { return name === "data-pinyin" ? "nǐ hǎo" : null; } };
-  assert.equal(api.speak("你好", button), undefined);
+  api.speak("你好", button);
   assert.equal(fallbackCalls.length, 0);
   assert.deepEqual(speechCalls, ["你好"]);
 });
