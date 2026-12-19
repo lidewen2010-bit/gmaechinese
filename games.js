@@ -72,13 +72,37 @@
   };
   const lesson = () => window.BirdCourseStore?.moduleData(lessonId,"game") || COURSE[lessonId] || COURSE["lesson-01"];
   const attemptsKey = () => "bird-game-attempts-" + userId;
+  function localAttempts() {
+    try {
+      const rows=JSON.parse(localStorage.getItem(attemptsKey())||"[]");
+      return Array.isArray(rows)?rows:[];
+    } catch { return []; }
+  }
   function attempts() {
-    if(Array.isArray(remoteAttempts))return remoteAttempts;
-    try { return JSON.parse(localStorage.getItem(attemptsKey()) || "[]"); } catch { return []; }
+    const localRows=localAttempts();
+    if(!Array.isArray(remoteAttempts))return localRows;
+    const localById=new Map(localRows.map(row=>[String(row.id||row.activity_key||""),row]));
+    const remoteIds=new Set();
+    const merged=remoteAttempts.map(row=>{
+      const key=String(row.id||row.activity_key||"");
+      if(key)remoteIds.add(key);
+      const local=localById.get(key);
+      if(!local||gameScoreValue(row)!==null)return row;
+      const localScore=gameScoreValue(local);
+      if(localScore===null)return row;
+      return {...local,...row,score:local.score,max_score:local.max_score,percent:local.percent??localScore};
+    });
+    const pendingLocal=localRows.filter(row=>{
+      const key=String(row.id||row.activity_key||"");
+      return !key||!remoteIds.has(key);
+    });
+    return [...merged,...pendingLocal].sort((a,b)=>
+      new Date(b.completed_at||b.occurred_at||0)-new Date(a.completed_at||a.occurred_at||0)
+    );
   }
   async function saveAttempt(type, score, max) {
     const row={id:(window.crypto?.randomUUID?.()||Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,9)),lesson_id:lessonId,game_type:type,score,max_score:max,completed_at:new Date().toISOString()};
-    const localRows=Array.isArray(remoteAttempts)?remoteAttempts.slice():attempts();
+    const localRows=attempts();
     localRows.unshift(row);
     try { localStorage.setItem(attemptsKey(),JSON.stringify(localRows.slice(0,100))); } catch {}
     remoteAttempts=localRows;
@@ -106,8 +130,10 @@
   }
 
   function gameScoreValue(row) {
-    if(row?.percent!==null&&row?.percent!==undefined&&row?.percent!==""&&Number.isFinite(Number(row.percent)))return Math.max(0,Math.min(100,Number(row.percent)));
-    const score=Number(row?.score),max=Number(row?.max_score);
+    const storedPercent=row?.percent??row?.details?.game_percent;
+    if(storedPercent!==null&&storedPercent!==undefined&&storedPercent!==""&&Number.isFinite(Number(storedPercent)))return Math.max(0,Math.min(100,Number(storedPercent)));
+    const score=Number(row?.score??row?.details?.game_score??row?.details?.score);
+    const max=Number(row?.max_score??row?.details?.game_max_score??row?.details?.max_score);
     return Number.isFinite(score)&&Number.isFinite(max)&&max>0?Math.max(0,Math.min(100,score/max*100)):null;
   }
   function gameScoreSummary(rows) {

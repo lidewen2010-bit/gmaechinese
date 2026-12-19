@@ -706,3 +706,27 @@ test("test-center history ignores unverified legacy rows and uses the 50 percent
   assert.match(testCenterSource, /ผ่านเกณฑ์ 50%/);
   assert.match(testCenterSource, /ยังไม่ถึงเกณฑ์ 50%/);
 });
+
+test("game progress preserves per-game scores through Supabase practice-only records", () => {
+  const gameSource = fs.readFileSync(root + "/games.js", "utf8");
+  const activitySource = fs.readFileSync(root + "/student-activity.js", "utf8");
+  const dashboardHtml = fs.readFileSync(root + "/dashboard.html", "utf8");
+  assert.match(activitySource, /details\.game_score=score/);
+  assert.match(activitySource, /details\.game_max_score=maxScore/);
+  assert.match(activitySource, /details\.game_percent=percent/);
+  assert.match(activitySource, /common\.score=numericScore/);
+  assert.match(activitySource, /common\.max_score=numericMax/);
+  assert.match(activitySource, /common\.practice_only=true/);
+  assert.match(gameSource, /row\?\.details\?\.game_percent/);
+  assert.match(gameSource, /row\?\.details\?\.game_score/);
+  assert.match(gameSource, /function localAttempts\(\)/);
+  assert.match(gameSource, /const localScore=gameScoreValue\(local\)/);
+  assert.match(dashboardHtml, /games\.js\?v=20261219-game-progress-score-persistence-1/);
+});
+
+test("game scores remain practice progress and are not promoted to verified lesson assessments", () => {
+  const activitySource = fs.readFileSync(root + "/student-activity.js", "utf8");
+  assert.match(activitySource, /common\.practice_only=true/);
+  assert.doesNotMatch(activitySource, /row\.activity_type==="game"[\s\S]{0,800}server_verified=true/);
+  assert.ok(activitySource.includes('if(type==="assessment"||type==="lesson_completion")return {ok:false,error:new Error("คะแนนแบบทดสอบและการยืนยันบทเรียนต้องผ่านการตรวจสอบจากฐานข้อมูล")}'));
+});
