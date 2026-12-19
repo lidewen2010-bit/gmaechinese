@@ -730,3 +730,34 @@ test("game scores remain practice progress and are not promoted to verified less
   assert.doesNotMatch(activitySource, /row\.activity_type==="game"[\s\S]{0,800}server_verified=true/);
   assert.ok(activitySource.includes('if(type==="assessment"||type==="lesson_completion")return {ok:false,error:new Error("คะแนนแบบทดสอบและการยืนยันบทเรียนต้องผ่านการตรวจสอบจากฐานข้อมูล")}'));
 });
+
+test("Android speaking assessment uses SpeechRecognition as the only microphone capture API", () => {
+  const speakingSource = fs.readFileSync(root + "/speaking.js", "utf8");
+  const dashboardHtml = fs.readFileSync(root + "/dashboard.html", "utf8");
+  const helperStart = speakingSource.indexOf("function startAndroidSpeechRecognition(Recognition){");
+  const helperEnd = speakingSource.indexOf("\\nasync function startRecording(){", helperStart);
+  assert.ok(helperStart >= 0 && helperEnd > helperStart, "Android recognition helper must exist");
+  const androidHelper = speakingSource.slice(helperStart, helperEnd);
+  assert.match(speakingSource, /function isAndroidSpeechRecognition\(\)/);
+  assert.match(speakingSource, /if\(isAndroidSpeechRecognition\(\)\)\{/);
+  assert.ok(androidHelper.includes('recognition.lang="zh-CN"'));
+  assert.ok(androidHelper.includes("recognition.start();"));
+  assert.doesNotMatch(androidHelper, /getUserMedia|new MediaRecorder|recorder\.start/);
+  assert.match(androidHelper, /recognition\.onresult=/);
+  assert.match(androidHelper, /recognition\.onerror=/);
+  assert.match(androidHelper, /recognition\.onend=/);
+  assert.ok(speakingSource.includes("ไม่บันทึกไฟล์เสียงดิบ"));
+  assert.match(dashboardHtml, /speaking\.js\?v=20261219-android-single-mic-recognition-1/);
+});
+
+test("Desktop speaking assessment keeps its existing MediaRecorder and SpeechRecognition flow", () => {
+  const speakingSource = fs.readFileSync(root + "/speaking.js", "utf8");
+  const start = speakingSource.indexOf("async function startRecording(){");
+  const end = speakingSource.indexOf("\\nfunction stopRecording(){", start);
+  assert.ok(start >= 0 && end > start);
+  const desktopPath = speakingSource.slice(start, end);
+  assert.match(desktopPath, /navigator\.mediaDevices\.getUserMedia/);
+  assert.match(desktopPath, /new MediaRecorder\(stream/);
+  assert.match(desktopPath, /recognition\.start\(\)/);
+  assert.match(desktopPath, /audioBlob=new Blob\(chunks/);
+});
