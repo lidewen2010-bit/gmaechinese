@@ -132,6 +132,101 @@ test("mobile playback uses faster rate and a short inter-syllable gap", () => {
   assert.match(pinyinSource, /Promise\.all\(steps\.map/);
 });
 
+test("mobile Web Audio fetches sandhi-correct syllables and schedules them with a short gap", async () => {
+  const starts = [];
+  const requested = [];
+  class MockAudioContext {
+    constructor() {
+      this.state = "running";
+      this.currentTime = 0.2;
+      this.destination = {};
+    }
+    resume() { this.state = "running"; return Promise.resolve(); }
+    async decodeAudioData() {
+      const samples = new Float32Array(100);
+      samples.fill(0.05);
+      return {
+        duration: 0.2,
+        numberOfChannels: 1,
+        length: samples.length,
+        sampleRate: 48000,
+        getChannelData() { return samples; }
+      };
+    }
+    createBufferSource() {
+      return {
+        playbackRate: { value: 1 },
+        connect() {},
+        disconnect() {},
+        start(time) { starts.push({ time, rate: this.playbackRate.value }); },
+        stop() {}
+      };
+    }
+  }
+  const window = {
+    navigator: { userAgent: "Mozilla/5.0 (Linux; Android 14) Mobile" },
+    AudioContext: MockAudioContext,
+    matchMedia() { return { matches: true }; }
+  };
+  const document = {
+    addEventListener() {},
+    querySelectorAll() { return []; }
+  };
+  const fetch = async url => {
+    requested.push(String(url));
+    return {
+      ok: true,
+      headers: { get() { return "audio/mpeg"; } },
+      async arrayBuffer() { return new ArrayBuffer(12); }
+    };
+  };
+  vm.runInNewContext(pinyinSource, { window, document, fetch, Audio: function Audio() {}, setTimeout }, {
+    filename: "pinyin-audio-sequences.js"
+  });
+  const button = {
+    dataset: {},
+    textContent: "🔊 ฟังเสียง",
+    setAttribute() {},
+    removeAttribute() {}
+  };
+  const ok = await window.BirdPinyinAudio.playPinyinFallback("nǐ hǎo", button);
+  assert.equal(ok, true);
+  assert.deepEqual(requested, ["/api/audio-cmn/ni2", "/api/audio-cmn/hao3"]);
+  assert.equal(starts.length, 2);
+  assert.equal(starts[0].rate, 1.07);
+  const expectedGap = (0.2 / 1.07) + 0.025;
+  assert.ok(Math.abs((starts[1].time - starts[0].time) - expectedGap) < 0.00001);
+});
+
+test("same-origin Audio-CMN route serves only allowlisted MP3 syllables", async () => {
+  const proxySource = fs.readFileSync(root + "/functions/api/audio-cmn/[syllable].js", "utf8");
+  const executable = proxySource
+    .replace("export async function onRequestGet", "async function onRequestGet")
+    + "\nglobalThis.__testOnRequestGet = onRequestGet;";
+  const requests = [];
+  const context = {
+    fetch: async url => {
+      requests.push(String(url));
+      return new Response("mock-mp3", {
+        status: 200,
+        headers: { "Content-Type": "audio/mpeg" }
+      });
+    },
+    Response
+  };
+  vm.runInNewContext(executable, context);
+  const response = await context.__testOnRequestGet({ params: { syllable: "ni2" } });
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("content-type"), "audio/mpeg");
+  assert.match(response.headers.get("cache-control"), /immutable/);
+  assert.equal(requests.length, 1);
+  assert.match(requests[0], /cmn-ni2\.mp3$/);
+
+  const invalid = await context.__testOnRequestGet({ params: { syllable: "../secret" } });
+  assert.equal(invalid.status, 400);
+  assert.equal(requests.length, 1);
+});
+
 test("mobile player asset cache version is refreshed on all student pages", () => {
   for (const file of ["dashboard.html", "lesson.html", "vocabulary.html"]) {
     const html = fs.readFileSync(root + "/" + file, "utf8");
