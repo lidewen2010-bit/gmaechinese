@@ -36,6 +36,24 @@
       return {voice:v,score};
     }).sort((a,b)=>b.score-a.score)[0].voice;
   }
+  function playRecordedPinyinFallback(pinyin,button){
+    const syllables=String(pinyin||button?.getAttribute?.("data-pinyin")||"").trim();
+    if(!syllables||!window.BirdPinyinAudio?.playPinyinFallback)return false;
+    setStatus("ไม่มีเสียง Mandarin ในอุปกรณ์ · กำลังใช้เสียงบันทึก Audio-CMN ตามพินอิน");
+    Promise.resolve(window.BirdPinyinAudio.playPinyinFallback(syllables,button)).then(ok=>{
+      if(ok){
+        setStatus("เสียงบันทึกเจ้าของภาษา Audio-CMN · เล่นแยกพยางค์ตามพินอิน");
+      }else{
+        setStatus("โหลดเสียงสำรอง Audio-CMN ไม่สำเร็จ");
+        showToast("โหลดเสียงสำรองไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ต");
+      }
+    }).catch(()=>{
+      setStatus("เล่นเสียงสำรองไม่สำเร็จ");
+      showToast("เล่นเสียงสำรองไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ต");
+    });
+    return true;
+  }
+
   function showToast(message){
     let toast=document.getElementById("birdAudioToast");
     if(!toast){
@@ -72,7 +90,7 @@
       setStatus("กำลังเล่นเสียงบันทึก");
     }catch(e){markButton(button,false);showToast("ไม่สามารถเล่นไฟล์เสียงได้");}
   }
-  function speak(text,button){
+  function speak(text,button,options){
     const phrase=(text||"").trim();
     if(!phrase) return;
     // Pinyin drill buttons pass a hidden Hanzi syllable to Mandarin TTS.
@@ -81,15 +99,18 @@
       showToast("ไม่พบคำตัวอย่างเสียงภาษาจีนสำหรับรายการนี้");
       return;
     }
+    const pinyin=String(options?.pinyin||button?.getAttribute?.("data-pinyin")||"").trim();
     if(!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)){
-      showToast("เบราว์เซอร์นี้ไม่รองรับเสียงอ่านภาษาจีน");
-      setStatus("อุปกรณ์นี้ไม่รองรับเสียงอ่านอัตโนมัติ");
+      if(playRecordedPinyinFallback(pinyin,button))return;
+      showToast("เบราว์เซอร์นี้ไม่มีเสียง Mandarin และรายการนี้ไม่มีพินอินสำหรับเสียงสำรอง");
+      setStatus("ไม่พบเสียง Mandarin หรือข้อมูลพินอินสำหรับเสียงสำรอง");
       return;
     }
     const voice=bestVoice();
     if(!voice){
-      setStatus("ไม่พบเสียง Mandarin (zh-CN) ในอุปกรณ์นี้");
-      showToast("ไม่พบเสียงจีนกลางในอุปกรณ์ กรุณาติดตั้งเสียง Chinese (Mandarin / Simplified) ใน Windows หรือใช้ไฟล์เสียงเจ้าของภาษา");
+      if(playRecordedPinyinFallback(pinyin,button))return;
+      setStatus("ไม่พบเสียง Mandarin (zh-CN) และไม่มีพินอินสำหรับเสียงสำรองในรายการนี้");
+      showToast("ไม่พบเสียงจีนกลาง กรุณาติดตั้ง Chinese (Mandarin / Simplified) หรือใช้รายการที่มีพินอิน");
       return;
     }
     try{
@@ -102,7 +123,10 @@
       utterance.volume=1.0;
       utterance.onstart=()=>{markButton(button,true);setStatus("เสียงอ่าน: "+voice.name+" · "+voice.lang);};
       utterance.onend=()=>markButton(button,false);
-      utterance.onerror=()=>{markButton(button,false);showToast("เสียงอ่านขัดข้อง กรุณาลองกดอีกครั้ง");};
+      utterance.onerror=()=>{
+        markButton(button,false);
+        if(!playRecordedPinyinFallback(pinyin,button))showToast("เสียงอ่านขัดข้อง กรุณาติดตั้งเสียง Mandarin หรือลองใหม่");
+      };
       window.speechSynthesis.speak(utterance);
     }catch(e){
       markButton(button,false);
@@ -110,6 +134,12 @@
     }
   }
   const AUDIO_KEYS={"final-a":"啊","final-o":"哦","final-e":"婀","final-i":"衣","final-u":"乌","final-umlaut-u":"迂","final-ai":"哀","final-ei":"诶","final-ao":"凹","final-ou":"欧","final-en":"恩","final-ie":"耶","final-uo":"窝","final-an":"安","final-ang":"肮","final-ing":"英","final-iou":"优"};
+  const AUDIO_KEY_PINYIN={
+    "final-a":"ā","final-o":"ō","final-e":"ē","final-i":"yī","final-u":"wū",
+    "final-umlaut-u":"yū","final-ai":"āi","final-ei":"ēi","final-ao":"āo",
+    "final-ou":"ōu","final-en":"ēn","final-ie":"yē","final-uo":"wō",
+    "final-an":"ān","final-ang":"āng","final-ing":"yīng","final-iou":"yōu"
+  };
   function handleClick(event){
     const button=event.target.closest("[data-audio-key],[data-say],[data-audio-src]");
     if(!button) return;
@@ -117,7 +147,7 @@
     const src=button.getAttribute("data-audio-src");
     if(src){playRecorded(src,button);return;}
     const key=button.getAttribute("data-audio-key");
-    if(key){speak(AUDIO_KEYS[key]||"",button);return;}
+    if(key){speak(AUDIO_KEYS[key]||"",button,{pinyin:AUDIO_KEY_PINYIN[key]||""});return;}
     speak(button.getAttribute("data-say"),button);
   }
   document.addEventListener("click",handleClick);
