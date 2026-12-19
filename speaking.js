@@ -372,8 +372,23 @@ function recentListeningHistory(){
  return listeningHistory().filter(x=>x.lesson_id===lessonId).slice().sort((a,b)=>new Date(b.played_at||b.created_at||b.completed_at||0)-new Date(a.played_at||a.created_at||a.completed_at||0)).slice(0,8);
 }
 function uniquePhraseKey(row){return String(row.phrase_key||row.phrase||row.activity_name||row.id||"").trim();}
+function speakingPracticeRows(){
+ return history().filter(x=>x.lesson_id===lessonId&&!isSpeakingAssessmentRow(x)).map(row=>{
+  const phraseText=String(row.phrase||row.details?.phrase||"");
+  const recognized=String(row.recognized_text||row.details?.recognized_text||"");
+  const stored=row.speaking_practice_score??row.details?.speaking_practice_score??row.score;
+  let score=stored===null||stored===undefined||stored===""?NaN:Number(stored);
+  // Older RPC records retained recognized text but discarded the score.
+  // Recalculate those legacy practice scores using the same recognition metric.
+  if(!Number.isFinite(score)&&phraseText&&recognized){
+   const target=lesson().phrases.find(item=>normalizeChinese(item.h)===normalizeChinese(phraseText))?.h||phraseText;
+   score=Number(calculateScore(target,recognized));
+  }
+  return {...row,phrase:phraseText,recognized_text:recognized,score,percent:score};
+ }).filter(row=>Number.isFinite(row.score)&&row.score>=0&&row.score<=100);
+}
 function speakingStats(){
- const rows=history().filter(x=>x.lesson_id===lessonId&&Number.isFinite(Number(x.score)));
+ const rows=speakingPracticeRows();
  const unique=new Set(rows.map(uniquePhraseKey).filter(Boolean));
  const tests=speakingTestRows();
  const scoreRows=tests.length?tests:rows;
