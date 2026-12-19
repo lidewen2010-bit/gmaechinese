@@ -640,7 +640,7 @@ test("listening quiz and speaking example use the shared Pinyin-aware player", (
   assert.match(speakingSource, /const pinyin=pinyinForAudioItem\(item\)/);
   assert.match(speakingSource, /playMandarinItem\(q,button/);
   assert.match(speakingSource, /playMandarinItem\(current,root/);
-  assert.match(dashboardHtml, /speaking\.js\?v=20261219-server-verified-listening-assessment-1/);
+  assert.match(dashboardHtml, /speaking\.js\?v=20261219-android-single-mic-recognition-1/);
 });
 
 test("mobile listening assessment uses recorded Pinyin audio directly without requiring Mandarin TTS", () => {
@@ -653,7 +653,7 @@ test("mobile listening assessment uses recorded Pinyin audio directly without re
   assert.match(speakingSource, /playMandarinItem\(q,button/);
   assert.match(speakingSource, /playMandarinItem\(current,root/);
   assert.ok(speakingSource.includes("return window.BirdChineseAudio.speak(hanzi,button,{rate,hanzi,pinyin,onStart,onStatus});"));
-  assert.match(dashboardHtml, /speaking\.js\?v=20261219-server-verified-listening-assessment-1/);
+  assert.match(dashboardHtml, /speaking\.js\?v=20261219-android-single-mic-recognition-1/);
 });
 
 test("Android listening playback is detected independently of the mobile player and never falls back to TTS", () => {
@@ -666,7 +666,7 @@ test("Android listening playback is detected independently of the mobile player 
   assert.match(speakingSource, /ข้อมูลพินอินของเสียงข้อนี้ไม่ครบ/);
   assert.match(speakingSource, /เครื่องเล่นเสียงบันทึกของมือถือยังโหลดไม่สำเร็จ/);
   assert.match(speakingSource, /const player=mobilePlayer\|\|window\.BirdPinyinAudio/);
-  assert.match(dashboardHtml, /speaking\.js\?v=20261219-server-verified-listening-assessment-1/);
+  assert.match(dashboardHtml, /speaking\.js\?v=20261219-android-single-mic-recognition-1/);
   assert.match(headersSource, /\/speaking\.js\*[\s\S]*?Cache-Control: no-store/);
   assert.match(headersSource, /\/mobile-pinyin-audio\.js\*[\s\S]*?Cache-Control: no-store/);
 });
@@ -683,7 +683,7 @@ test("listening assessment uses published listening tests and submits selected i
   assert.match(speakingSource, /ตรวจคะแนนจากฐานข้อมูล/);
   assert.doesNotMatch(speakingSource, /state\.correct=state\.selected===state\.index/);
   assert.ok(studentActivitySource.includes('client.rpc("submit_lesson_assessment",{p_lesson_id:String(lessonId),p_category:String(category),p_answers:selectedIndexes})'));
-  assert.match(dashboardHtml, /speaking\.js\?v=20261219-server-verified-listening-assessment-1/);
+  assert.match(dashboardHtml, /speaking\.js\?v=20261219-android-single-mic-recognition-1/);
 });
 
 test("test-center listening audio supplies Pinyin to the direct mobile recording player", () => {
@@ -729,4 +729,35 @@ test("game scores remain practice progress and are not promoted to verified less
   assert.match(activitySource, /common\.practice_only=true/);
   assert.doesNotMatch(activitySource, /row\.activity_type==="game"[\s\S]{0,800}server_verified=true/);
   assert.ok(activitySource.includes('if(type==="assessment"||type==="lesson_completion")return {ok:false,error:new Error("คะแนนแบบทดสอบและการยืนยันบทเรียนต้องผ่านการตรวจสอบจากฐานข้อมูล")}'));
+});
+
+test("Android speaking assessment uses SpeechRecognition as the only microphone capture API", () => {
+  const speakingSource = fs.readFileSync(root + "/speaking.js", "utf8");
+  const dashboardHtml = fs.readFileSync(root + "/dashboard.html", "utf8");
+  const helperStart = speakingSource.indexOf("function startAndroidSpeechRecognition(Recognition){");
+  const helperEnd = speakingSource.indexOf("async function startRecording(){", helperStart);
+  assert.ok(helperStart >= 0 && helperEnd > helperStart, "Android recognition helper must exist");
+  const androidHelper = speakingSource.slice(helperStart, helperEnd);
+  assert.match(speakingSource, /function isAndroidSpeechRecognition\(\)/);
+  assert.match(speakingSource, /if\(isAndroidSpeechRecognition\(\)\)\{/);
+  assert.ok(androidHelper.includes('recognition.lang="zh-CN"'));
+  assert.ok(androidHelper.includes("recognition.start();"));
+  assert.doesNotMatch(androidHelper, /getUserMedia|new MediaRecorder|recorder\.start/);
+  assert.match(androidHelper, /recognition\.onresult=/);
+  assert.match(androidHelper, /recognition\.onerror=/);
+  assert.match(androidHelper, /recognition\.onend=/);
+  assert.ok(speakingSource.includes("ไม่บันทึกไฟล์เสียงดิบ"));
+  assert.match(dashboardHtml, /speaking\.js\?v=20261219-android-single-mic-recognition-1/);
+});
+
+test("Desktop speaking assessment keeps its existing MediaRecorder and SpeechRecognition flow", () => {
+  const speakingSource = fs.readFileSync(root + "/speaking.js", "utf8");
+  const start = speakingSource.indexOf("async function startRecording(){");
+  const end = speakingSource.indexOf("function stopRecording(){", start);
+  assert.ok(start >= 0 && end > start);
+  const desktopPath = speakingSource.slice(start, end);
+  assert.match(desktopPath, /navigator\.mediaDevices\.getUserMedia/);
+  assert.match(desktopPath, /new MediaRecorder\(stream/);
+  assert.match(desktopPath, /recognition\.start\(\)/);
+  assert.match(desktopPath, /audioBlob=new Blob\(chunks/);
 });

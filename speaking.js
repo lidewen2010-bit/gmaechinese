@@ -39,6 +39,9 @@ function sayStatus(message,type="info"){
  const n=root?.querySelector("[data-speaking-status]");
  if(n){n.textContent=message;n.className="speaking-status "+type;}
 }
+function isAndroidSpeechRecognition(){
+ return /Android/i.test(String(navigator.userAgent||""));
+}
 function speakTarget(){
  const current=phrase();
  playMandarinItem(current,root?.querySelector('[data-speaking-action="example"]'),{
@@ -175,8 +178,91 @@ function finalizeWhenReady(){
   sayStatus(recognitionError||"บันทึกเสียงแล้ว แต่ระบบยังถอดข้อความไม่ได้ จึงไม่มีคะแนนอัตโนมัติ","warning");
  }
 }
+function startAndroidSpeechRecognition(Recognition){
+ if(isRecording||starting||processing)return;
+ if(audioUrl){URL.revokeObjectURL(audioUrl);audioUrl="";audioBlob=null;}
+ chunks=[];recognizedText="";recognitionError="";lastScore=null;
+ stream=null;recorder=null;
+ recognitionDone=false;recorderDone=true;
+ isRecording=true;starting=true;processing=false;finalizing=false;
+ const attempt=++currentAttemptId;
+ render();sayStatus("กำลังเปิดระบบรู้จำเสียงภาษาจีน…","info");
+ try{
+  recognition=new Recognition();
+  recognition.lang="zh-CN";
+  recognition.continuous=false;
+  recognition.interimResults=true;
+  recognition.maxAlternatives=3;
+  recognition.onresult=e=>{
+   if(attempt!==currentAttemptId)return;
+   let finalText="",interim="";
+   for(let i=e.resultIndex;i<e.results.length;i++){
+    const item=e.results[i],transcript=String(item?.[0]?.transcript||"");
+    if(item.isFinal)finalText+=transcript;
+    else interim+=transcript;
+   }
+   if(finalText)recognizedText+=finalText;
+   const live=root?.querySelector("[data-live-transcript]");
+   if(live)live.textContent=(recognizedText+(interim?" "+interim:"")).trim()||"กำลังรอฟังเสียง…";
+  };
+  recognition.onerror=e=>{
+   if(attempt!==currentAttemptId)return;
+   const error=String(e?.error||"unknown");
+   const messages={
+    "not-allowed":"ไม่ได้รับอนุญาตให้ใช้ไมโครโฟน กรุณาอนุญาตไมโครโฟนให้ Chrome",
+    "service-not-allowed":"บริการรู้จำเสียงภาษาจีนถูกปิดใช้งานในเบราว์เซอร์",
+    "network":"เชื่อมต่อบริการรู้จำเสียงไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ต",
+    "audio-capture":"ไม่สามารถเข้าถึงไมโครโฟน กรุณาตรวจสอบไมโครโฟนของโทรศัพท์",
+    "language-not-supported":"บริการรู้จำเสียงไม่รองรับภาษาจีนกลางบนอุปกรณ์นี้",
+    "no-speech":"ยังไม่ได้ยินเสียงพูด กรุณาพูดภาษาจีนใกล้ไมโครโฟนแล้วลองอีกครั้ง",
+    "aborted":"การรู้จำเสียงถูกยุติก่อนเสร็จสิ้น"
+   };
+   if(error==="aborted"&&!isRecording)return;
+   recognitionError=messages[error]||("ระบบรู้จำเสียงขัดข้อง ("+error+")");
+   recognitionDone=true;
+   isRecording=false;
+   processing=true;
+  };
+  recognition.onend=()=>{
+   if(attempt!==currentAttemptId)return;
+   recognitionDone=true;
+   if(isRecording){
+    isRecording=false;
+    processing=true;
+    render();
+    sayStatus("หยุดรับเสียงแล้ว · กำลังประเมินข้อความที่ระบบรู้จำได้…","info");
+   }
+   if(!isRecording)finalizeWhenReady();
+  };
+  recognition.start();
+  starting=false;
+  render();
+  sayStatus("กำลังฟังประโยคภาษาจีน · พูดให้จบหนึ่งประโยค แล้วรอระบบประเมินอัตโนมัติ","recording");
+ }catch(error){
+  recognition=null;
+  isRecording=false;starting=false;processing=false;
+  recognitionDone=true;recorderDone=true;
+  const message=error?.name==="NotAllowedError"
+   ?"ไม่ได้รับอนุญาตให้ใช้ไมโครโฟน กรุณาอนุญาตไมโครโฟนให้ Chrome"
+   :error?.name==="InvalidStateError"
+    ?"ระบบรู้จำเสียงกำลังทำงานอยู่ กรุณารอสักครู่แล้วลองใหม่"
+    :"ไม่สามารถเริ่มระบบรู้จำเสียงภาษาจีนได้: "+(error?.message||"กรุณาลองใหม่");
+  render();sayStatus(message,"error");
+ }
+}
 async function startRecording(){
  if(isRecording||starting||processing)return;
+ const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ // Android Chrome cannot reliably share the microphone between MediaRecorder
+ // and SpeechRecognition. Let SpeechRecognition own the microphone on Android.
+ if(isAndroidSpeechRecognition()){
+  if(!Recognition){
+   sayStatus("Chrome บนอุปกรณ์นี้ยังไม่รองรับระบบรู้จำเสียงภาษาจีน กรุณาอัปเดต Chrome หรือใช้อุปกรณ์ที่รองรับ","error");
+   return;
+  }
+  startAndroidSpeechRecognition(Recognition);
+  return;
+ }
  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){
   sayStatus("เบราว์เซอร์นี้ไม่รองรับการอัดเสียง กรุณาใช้ Chrome หรือ Edge ผ่าน HTTPS","error");return;
  }
@@ -203,7 +289,6 @@ async function startRecording(){
    render();sayStatus("เกิดข้อผิดพลาดระหว่างบันทึกเสียง","error");
   };
   recorder.start(250);
-  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(Recognition){
    recognition=new Recognition();
    recognition.lang="zh-CN";recognition.continuous=true;recognition.interimResults=true;recognition.maxAlternatives=3;
@@ -605,13 +690,13 @@ function render(){
  '<div class="speaking-assessment-intro"><h2>แบบทดสอบแยกตามทักษะ</h2><p>คะแนนการฟังและคะแนนการพูดแสดงเป็นเปอร์เซ็นต์แยกกัน</p></div>'+skillScoreCardsHtml()+renderListeningQuiz()+renderSpeakingTestPanel()+'<section class="speaking-phrase-panel"><div class="speaking-phrase-label">เลือกประโยคที่ต้องการฝึก</div><div class="speaking-phrase-tabs">'+lesson().phrases.map((x,i)=>'<button type="button" class="speaking-phrase-tab '+(i===phraseIndex?'active':'')+'" data-phrase-index="'+i+'" '+(starting||isRecording||processing||speakingTest.active?'disabled':'')+'">'+esc(x.h)+'</button>').join("")+'</div></section>'+
  '<section class="speaking-practice-card"><div class="speaking-target-label">'+(speakingTest.active?'แบบทดสอบการพูด · ข้อ '+(phraseIndex+1)+' / '+lesson().phrases.length:esc(current.n)+' · ฝึกพูดรายประโยค')+'</div><div class="speaking-target-hanzi" lang="zh">'+esc(current.h)+'</div><div class="speaking-target-pinyin">'+esc(current.p)+'</div><div class="speaking-target-meaning">'+esc(current.m)+'</div>'+
  '<div class="speaking-action-row"><button class="speaking-example-button" type="button" data-speaking-action="example">🔊 ฟังเสียงตัวอย่าง</button>'+
- (starting?'<button class="speaking-record-button" type="button" disabled>กำลังขอสิทธิ์ไมโครโฟน…</button>':isRecording?'<button class="speaking-stop-button" type="button" data-speaking-action="stop">■ หยุดบันทึก</button>':'<button class="speaking-record-button" type="button" data-speaking-action="record" '+(processing||(speakingTest.active&&speakingTest.awaitingNext)?'disabled':'')+'>'+(processing?'กำลังประเมินเสียง…':'🎙️ อนุญาตไมค์ / บันทึกเสียง')+'</button>')+'</div>'+
- '<div class="speaking-status" data-speaking-status role="status" aria-live="polite">กด “อนุญาตไมค์ / บันทึกเสียง” แล้วพูดตามประโยคตัวอย่าง</div>'+
+ (starting?'<button class="speaking-record-button" type="button" disabled>กำลังเปิดไมโครโฟน…</button>':isRecording?'<button class="speaking-stop-button" type="button" data-speaking-action="stop">'+(isAndroidSpeechRecognition()?'■ หยุดฟังและประเมิน':'■ หยุดบันทึก')+'</button>':'<button class="speaking-record-button" type="button" data-speaking-action="record" '+(processing||(speakingTest.active&&speakingTest.awaitingNext)?'disabled':'')+'>'+(processing?'กำลังประเมินเสียง…':(isAndroidSpeechRecognition()?'🎙️ เริ่มฟังและประเมินเสียง':'🎙️ อนุญาตไมค์ / บันทึกเสียง'))+'</button>')+'</div>'+
+ '<div class="speaking-status" data-speaking-status role="status" aria-live="polite">'+(isAndroidSpeechRecognition()?'กด “เริ่มฟังและประเมินเสียง” แล้วพูดภาษาจีนหนึ่งประโยค':'กด “อนุญาตไมค์ / บันทึกเสียง” แล้วพูดตามประโยคตัวอย่าง')+'</div>'+
  '<div class="speaking-live-transcript"><small>ข้อความที่ระบบกำลังฟัง</small><div data-live-transcript>'+(recognizedText?esc(recognizedText):'รอเริ่มบันทึกเสียง')+'</div></div>'+
  selectedText+
  (audioUrl?'<div class="own-audio-panel"><b>🎧 เสียงที่คุณบันทึก</b><audio controls preload="metadata" src="'+audioUrl+'"></audio><a class="speaking-download" href="'+audioUrl+'" download="bird-speaking-'+lessonId+'-'+(phraseIndex+1)+(audioBlob?.type.includes("mp4")?".mp4":".webm")+'">ดาวน์โหลดไฟล์เสียงของฉัน</a></div>':'')+
  scoreHtml+
- '<div class="speaking-privacy-note">ไฟล์เสียงอยู่ในอุปกรณ์ของคุณและไม่ได้อัปโหลดขึ้นเซิร์ฟเวอร์ ส่วนข้อความที่ระบบรู้จำได้และคะแนนจะบันทึกในฐานข้อมูลกลาง</div></section>'+
+ '<div class="speaking-privacy-note">'+(isAndroidSpeechRecognition()?"บน Android ใช้ระบบรู้จำเสียงของเบราว์เซอร์รับเสียงโดยตรงเพื่อประเมินคะแนน เว็บไซต์บันทึกเฉพาะข้อความที่รู้จำได้และคะแนน ไม่บันทึกไฟล์เสียงดิบ การประมวลผลอาจใช้บริการออนไลน์ของเบราว์เซอร์":"ไฟล์เสียงอยู่ในอุปกรณ์ของคุณและไม่ได้อัปโหลดขึ้นเซิร์ฟเวอร์ ส่วนข้อความที่ระบบรู้จำได้และคะแนนจะบันทึกในฐานข้อมูลกลาง")+'</div></section>'+
  '<section class="speaking-score-explainer"><b>ระบบประเมินการพูดอัตโนมัติ</b><p>คะแนนเป็นค่าประมาณจาก AI Speech Recognition ของเบราว์เซอร์ โดยเปรียบเทียบข้อความที่ระบบฟังได้กับประโยคเป้าหมาย ไม่ได้วิเคราะห์ความถูกต้องของวรรณยุกต์ น้ำเสียง หรือหน่วยเสียงอย่างละเอียด หากต้องการประเมินสำเนียงจีนเชิงลึก ต้องเชื่อมต่อบริการ Pronunciation Assessment โดยเฉพาะ</p></section>'+
  '<section class="speaking-history-panel"><div class="speaking-history-head"><h2>ประวัติการฝึกพูด — '+esc(lesson().label)+'</h2><span>'+recentHistory().length+' รายการล่าสุด</span></div>'+speakingHistoryHtml()+'</section>'+speakingTestHistoryHtml()+listeningHistoryHtml();
  root.querySelector("#speakingLesson").addEventListener("change",e=>selectLesson(e.target.value));
