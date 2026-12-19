@@ -68,8 +68,10 @@ test("connected third tones in 你好 use second tone then third tone", () => {
 
 test("third-tone chains apply sandhi to all syllables except the last", () => {
   const api = loadPinyinAudio("Android");
-  const steps = api.parsePinyinSteps("wǒ yě hěn hǎo");
+  const steps = api.parsePinyinSteps("wǒ yě hěn hǎo", true, { hanzi: "我也很好" });
   assert.deepEqual(Array.from(steps, x => x.candidates[0]), ["wo2", "ye3", "hen2", "hao3"]);
+  const unresolved = api.parsePinyinSteps("wǒ yě hěn hǎo");
+  assert.deepEqual(Array.from(unresolved, x => x.candidates[0]), ["wo3", "ye3", "hen3", "hao3"]);
 });
 
 test("不 changes to second tone before a fourth tone", () => {
@@ -94,7 +96,7 @@ test("desktop Pinyin fallback preserves the original lexical tones", () => {
 test("comma creates a pause boundary so tone sandhi does not cross punctuation", () => {
   const api = loadPinyinAudio("Android");
   const steps = api.parsePinyinSteps("nǐ hǎo, wǒ hěn hǎo");
-  assert.deepEqual(Array.from(steps, x => x.candidates[0]), ["ni2", "hao3", "wo2", "hen3", "hao3"]);
+  assert.deepEqual(Array.from(steps, x => x.candidates[0]), ["ni2", "hao3", "wo3", "hen3", "hao3"]);
   assert.equal(steps[1].pauseAfterSeconds, 0.15);
 });
 
