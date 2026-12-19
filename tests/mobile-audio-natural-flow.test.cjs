@@ -80,6 +80,12 @@ test("一 changes by following tone, while ordinal 第一 keeps tone one", () =>
   assert.deepEqual(Array.from(api.parsePinyinSteps("dì yī"), x => x.candidates[0]), ["di4", "yi1"]);
 });
 
+test("desktop Pinyin fallback preserves the original lexical tones", () => {
+  const api = loadPinyinAudio("Windows");
+  const steps = api.parsePinyinSteps("nǐ hǎo", false);
+  assert.deepEqual(Array.from(steps, x => x.candidates[0]), ["ni3", "hao3"]);
+});
+
 test("comma creates a pause boundary so tone sandhi does not cross punctuation", () => {
   const api = loadPinyinAudio("Android");
   const steps = api.parsePinyinSteps("nǐ hǎo, wǒ hěn hǎo");
@@ -230,6 +236,6 @@ test("same-origin Audio-CMN route serves only allowlisted MP3 syllables", async 
 test("mobile player asset cache version is refreshed on all student pages", () => {
   for (const file of ["dashboard.html", "lesson.html", "vocabulary.html"]) {
     const html = fs.readFileSync(root + "/" + file, "utf8");
-    assert.match(html, /pinyin-audio-sequences\.js\?v=20261219-mobile-natural-flow-1/);
+    assert.match(html, /pinyin-audio-sequences\.js\?v=20261219-mobile-natural-flow-2/);
   }
 });
