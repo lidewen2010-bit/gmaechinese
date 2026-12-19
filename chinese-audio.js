@@ -13,6 +13,24 @@
   let activeObjectUrl=null;
   let requestController=null;
   let playbackToken=0;
+  let playbackContext=null;
+  let activeBufferSource=null;
+
+  // Resume Web Audio synchronously inside the real tap/click event.
+  // Mobile browsers often reject HTMLAudioElement.play() after an async fetch.
+  function unlockPlaybackFromGesture(){
+    const Context=window.AudioContext||window.webkitAudioContext;
+    if(!Context)return Promise.resolve(null);
+    try{
+      if(!playbackContext)playbackContext=new Context();
+      if(playbackContext.state!=="running"){
+        return playbackContext.resume().then(()=>playbackContext).catch(()=>null);
+      }
+      return Promise.resolve(playbackContext);
+    }catch{
+      return Promise.resolve(null);
+    }
+  }
 
   const AUDIO_KEYS={
     "final-a":"ā","final-o":"ō","final-e":"ē","final-i":"yī","final-u":"wū",
@@ -56,6 +74,10 @@
   }
 
   function clearPlayer(){
+    if(activeBufferSource){
+      try{activeBufferSource.onended=null;activeBufferSource.stop(0);activeBufferSource.disconnect();}catch{}
+      activeBufferSource=null;
+    }
     if(currentAudio){
       currentAudio.onended=null;
       currentAudio.onerror=null;
@@ -114,6 +136,8 @@
 
   async function speak(text,button,options){
     const opts=options&&typeof options==="object"?options:{};
+    // Must happen before the first await while the user's tap activation is live.
+    const playbackReady=unlockPlaybackFromGesture();
     const phrase=String(text||"").trim();
     if(!phrase)return false;
     if(!/[\u3400-\u9fff]/.test(phrase)){
@@ -147,22 +171,46 @@
         try{const data=await response.json();if(data?.error)message=data.error;}catch{}
         throw new Error(message);
       }
-      const blob=await response.blob();
+      const audioBytes=await response.arrayBuffer();
       if(myToken!==playbackToken)return false;
-      if(!blob.size)throw new Error("ไม่ได้รับไฟล์เสียงจากระบบกลาง");
-      activeObjectUrl=URL.createObjectURL(blob);
-      currentAudio=new Audio(activeObjectUrl);
-      currentAudio.preload="auto";
-      currentAudio.onended=()=>{
-        clearPlayer();
-        setStatus("เสียง Mandarin มาตรฐานกลาง");
-      };
-      currentAudio.onerror=()=>{
-        clearPlayer();
-        const message="เปิดไฟล์เสียงกลางไม่สำเร็จ กรุณาลองอีกครั้ง";
-        showToast(message);report(opts,message,"error");
-      };
-      await currentAudio.play();
+      if(!audioBytes.byteLength)throw new Error("ไม่ได้รับข้อมูลเสียงจากระบบกลาง");
+
+      // Prefer an already-unlocked AudioContext for reliable playback on mobile.
+      const context=await playbackReady;
+      if(myToken!==playbackToken)return false;
+      if(context&&context.state==="running"){
+        const decoded=await context.decodeAudioData(audioBytes.slice(0));
+        if(myToken!==playbackToken)return false;
+        const source=context.createBufferSource();
+        source.buffer=decoded;
+        source.connect(context.destination);
+        activeBufferSource=source;
+        source.onended=()=>{
+          if(activeBufferSource===source){
+            try{source.disconnect();}catch{}
+            activeBufferSource=null;
+            markButton(button,false);
+            setStatus("เสียง Mandarin มาตรฐานกลาง");
+          }
+        };
+        source.start(0);
+      }else{
+        // Compatibility path for browsers without Web Audio support.
+        const blob=new Blob([audioBytes],{type:"audio/mpeg"});
+        activeObjectUrl=URL.createObjectURL(blob);
+        currentAudio=new Audio(activeObjectUrl);
+        currentAudio.preload="auto";
+        currentAudio.onended=()=>{
+          clearPlayer();
+          setStatus("เสียง Mandarin มาตรฐานกลาง");
+        };
+        currentAudio.onerror=()=>{
+          clearPlayer();
+          const message="เปิดไฟล์เสียงกลางไม่สำเร็จ กรุณาตรวจสอบการตั้งค่าเสียงของเบราว์เซอร์";
+          showToast(message);report(opts,message,"error");
+        };
+        await currentAudio.play();
+      }
       if(myToken!==playbackToken)return false;
       setStatus("เสียง Mandarin มาตรฐานกลาง · ใช้เสียงเดียวกันทุกอุปกรณ์");
       if(typeof opts.onStart==="function"){try{opts.onStart();}catch{}}
@@ -172,7 +220,9 @@
       if(error?.name==="AbortError")return false;
       if(myToken===playbackToken){
         clearPlayer();
-        const message=error?.message||"สร้างเสียงอ่านไม่สำเร็จ กรุณาลองอีกครั้ง";
+        const message=error?.name==="NotAllowedError"
+          ?"เบราว์เซอร์ยังไม่อนุญาตเสียง กรุณาแตะปุ่มฟังเสียงอีกครั้ง และตรวจว่าไม่ได้ปิดเสียงสื่อ"
+          :(error?.message||"เล่นเสียงไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต");
         showToast(message);setStatus(message);report(opts,message,"error");
       }
       return false;
