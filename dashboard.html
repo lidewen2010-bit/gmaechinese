@@ -2288,7 +2288,7 @@ function progressSkillRows(chapterData){
  const listeningExpected=chapterData.reduce((sum,x)=>sum+Math.max(0,Number(x.listeningTotal)||0),0);
  const listeningKeys=new Set(allListening.map(x=>String(x.lesson_id)+"|"+String(x.phrase_key||x.phrase||x.activity_name||"")).filter(x=>!x.endsWith("|")));
  const listeningCoverage=listeningExpected?Math.min(100,Math.round(listeningKeys.size/listeningExpected*100)):null;
- const listeningTests=allTests.filter(x=>x.category==="listening");
+ const listeningTests=allListeningTests;
  const listeningGames=allGames.filter(x=>x&&x.game_type==="listening"&&Number(x.max_score)>0&&x.score!==null&&x.score!==undefined&&x.score!==""&&Number.isFinite(Number(x.score))).map(x=>Number(x.score)/Number(x.max_score)*100);
  const listeningAccuracy=progressAverage([...listeningTests.map(x=>x.percent),...listeningGames],x=>x);
  const writingGames=allGames.filter(x=>x&&x.game_type==="writing"&&Number(x.max_score)>0&&x.score!==null&&x.score!==undefined&&x.score!==""&&Number.isFinite(Number(x.score))).map(x=>Number(x.score)/Number(x.max_score)*100);
