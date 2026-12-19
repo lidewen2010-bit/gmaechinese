@@ -1,0 +1,137 @@
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const vm = require("node:vm");
+
+const root = process.cwd();
+const pinyinSource = fs.readFileSync(root + "/pinyin-audio-sequences.js", "utf8");
+const chineseAudioSource = fs.readFileSync(root + "/chinese-audio.js", "utf8");
+
+function loadPinyinAudio(userAgent) {
+  const window = {
+    navigator: { userAgent: userAgent || "" },
+    addEventListener() {},
+    matchMedia() { return { matches: false }; }
+  };
+  const document = { addEventListener() {}, querySelectorAll() { return []; } };
+  vm.runInNewContext(pinyinSource, { window, document, Audio: function Audio() {} }, { filename: "pinyin-audio-sequences.js" });
+  return window.BirdPinyinAudio;
+}
+
+function loadChineseAudio({ userAgent, voices }) {
+  const fallbackCalls = [];
+  const speechCalls = [];
+  const speechSynthesis = {
+    getVoices() { return voices || []; },
+    addEventListener() {},
+    cancel() {},
+    speak(utterance) { speechCalls.push(utterance.text); }
+  };
+  const window = {
+    navigator: { userAgent: userAgent || "" },
+    speechSynthesis,
+    BirdPinyinAudio: {
+      isMobileAudioDevice() { return /Android|iPhone|iPad|iPod|Mobile/i.test(userAgent || ""); },
+      playPinyinFallback(pinyin, button) {
+        fallbackCalls.push({ pinyin, button });
+        return Promise.resolve(true);
+      }
+    }
+  };
+  const document = {
+    addEventListener() {},
+    querySelectorAll() { return []; },
+    getElementById() { return null; },
+    createElement() { return { style: {}, setAttribute() {} }; },
+    body: { appendChild() {} }
+  };
+  function SpeechSynthesisUtterance(text) { this.text = text; }
+  vm.runInNewContext(chineseAudioSource, {
+    window, document, SpeechSynthesisUtterance,
+    setTimeout() {}, clearTimeout() {}
+  }, { filename: "chinese-audio.js" });
+  return { api: window.BirdChineseAudio, fallbackCalls, speechCalls };
+}
+
+test("connected third tones in 你好 use second tone then third tone", () => {
+  const api = loadPinyinAudio("Android");
+  const steps = api.parsePinyinSteps("nǐ hǎo");
+  assert.deepEqual(steps.map(x => x.candidates[0]), ["ni2", "hao3"]);
+});
+
+test("third-tone chains apply sandhi to all syllables except the last", () => {
+  const api = loadPinyinAudio("Android");
+  const steps = api.parsePinyinSteps("wǒ yě hěn hǎo");
+  assert.deepEqual(steps.map(x => x.candidates[0]), ["wo2", "ye2", "hen2", "hao3"]);
+});
+
+test("不 changes to second tone before a fourth tone", () => {
+  const api = loadPinyinAudio("Android");
+  const steps = api.parsePinyinSteps("bù shì");
+  assert.deepEqual(steps.map(x => x.candidates[0]), ["bu2", "shi4"]);
+});
+
+test("一 changes by following tone, while ordinal 第一 keeps tone one", () => {
+  const api = loadPinyinAudio("Android");
+  assert.deepEqual(api.parsePinyinSteps("yī bēi").map(x => x.candidates[0]), ["yi4", "bei1"]);
+  assert.deepEqual(api.parsePinyinSteps("yí gè").map(x => x.candidates[0]), ["yi2", "ge4"]);
+  assert.deepEqual(api.parsePinyinSteps("dì yī").map(x => x.candidates[0]), ["di4", "yi1"]);
+});
+
+test("comma creates a pause boundary so tone sandhi does not cross punctuation", () => {
+  const api = loadPinyinAudio("Android");
+  const steps = api.parsePinyinSteps("nǐ hǎo, wǒ hěn hǎo");
+  assert.deepEqual(steps.map(x => x.candidates[0]), ["ni2", "hao3", "wo2", "hen2", "hao3"]);
+  assert.equal(steps[1].pauseAfterSeconds, 0.15);
+});
+
+test("mobile device detection selects the mobile playback path", () => {
+  assert.equal(loadPinyinAudio("Mozilla/5.0 (Linux; Android 14) Mobile").isMobileAudioDevice(), true);
+  assert.equal(loadPinyinAudio("Mozilla/5.0 (Windows NT 10.0; Win64; x64)").isMobileAudioDevice(), false);
+});
+
+test("mobile uses connected recorded syllables even when the device has a Mandarin TTS voice", () => {
+  const { api, fallbackCalls, speechCalls } = loadChineseAudio({
+    userAgent: "Mozilla/5.0 (Linux; Android 14) Mobile",
+    voices: [{ name: "Mandarin", lang: "zh-CN" }]
+  });
+  const button = { getAttribute(name) { return name === "data-pinyin" ? "nǐ hǎo" : null; } };
+  assert.equal(api.speak("你好", button), true);
+  assert.equal(fallbackCalls.length, 1);
+  assert.equal(fallbackCalls[0].pinyin, "nǐ hǎo");
+  assert.equal(speechCalls.length, 0);
+});
+
+test("desktop keeps its original browser voice path unchanged", () => {
+  const { api, fallbackCalls, speechCalls } = loadChineseAudio({
+    userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+    voices: [{ name: "Mandarin", lang: "zh-CN" }]
+  });
+  const button = { getAttribute(name) { return name === "data-pinyin" ? "nǐ hǎo" : null; } };
+  assert.equal(api.speak("你好", button), undefined);
+  assert.equal(fallbackCalls.length, 0);
+  assert.deepEqual(speechCalls, ["你好"]);
+});
+
+test("mobile audio decodes from the same-origin cache proxy and retains the fixed Audio-CMN source", () => {
+  const proxy = fs.readFileSync(root + "/functions/api/audio-cmn/[syllable].js", "utf8");
+  assert.match(pinyinSource, /AUDIO_PROXY="\/api\/audio-cmn\//);
+  assert.match(proxy, /raw\.githubusercontent\.com\/hugolpz\/audio-cmn/);
+  assert.match(proxy, /3b48e380c5eb5d23c1d3d815d52c182a812c81c8/);
+  assert.match(proxy, /max-age=31536000, immutable/);
+});
+
+test("mobile playback uses faster rate and a short inter-syllable gap", () => {
+  assert.match(pinyinSource, /const MOBILE_RATE=1\.07/);
+  assert.match(pinyinSource, /const MOBILE_GAP_SECONDS=0\.025/);
+  assert.match(pinyinSource, /source\.start\(startAt\)/);
+  assert.match(pinyinSource, /Promise\.all\(steps\.map/);
+});
+
+test("mobile player asset cache version is refreshed on all student pages", () => {
+  for (const file of ["dashboard.html", "lesson.html", "vocabulary.html"]) {
+    const html = fs.readFileSync(root + "/" + file, "utf8");
+    assert.match(html, /pinyin-audio-sequences\.js\?v=20261219-mobile-natural-flow-1/);
+  }
+});
