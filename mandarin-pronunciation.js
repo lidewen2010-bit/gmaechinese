@@ -23,7 +23,7 @@
     "学生":[1],"朋友":[1],"孩子":[1]
   };
   const HANZI_NUMBER_CHARS="零〇一二三四五六七八九十百千万两";
-  const HANZI_RE=/[\u3400-\u4dbf\u4e00-\u9fff]/g;
+  const HANZI_RE=/[\u3400-\u4dbf\u4e00-\u9fff〇]/g;
 
   function normalizePinyinSyllable(value){
     return String(value||"").normalize("NFD")
@@ -31,28 +31,45 @@
       .normalize("NFC").toLowerCase().replace(/[1-5]/g,"")
       .replace(/^([jqxy])v/,"$1u").replace(/v/g,"ü");
   }
+  function splitPlainPinyinToken(original){
+    const normalized=normalizePinyinSyllable(original);
+    if(PINYIN_SYLLABLES.has(normalized))return [original];
+    const parts=[];
+    let end=original.length;
+    while(end>0){
+      let start=-1;
+      for(let candidateStart=0;candidateStart<end;candidateStart++){
+        if(/[1-5]/.test(original[candidateStart]))continue;
+        if(PINYIN_SYLLABLES.has(normalizePinyinSyllable(original.slice(candidateStart,end)))){
+          start=candidateStart;break;
+        }
+      }
+      if(start<0)return null;
+      parts.unshift(original.slice(start,end));
+      end=start;
+    }
+    return parts.length?parts:null;
+  }
+
   function splitJoinedPinyinToken(token){
     const segments=String(token||"").split(/[’']/).filter(Boolean);
     if(!segments.length)return null;
     const output=[];
     for(const original of segments){
-      const normalized=normalizePinyinSyllable(original);
-      if(PINYIN_SYLLABLES.has(normalized)){output.push(original);continue;}
-      const parts=[];
-      let end=original.length;
-      while(end>0){
-        let start=-1;
-        for(let candidateStart=0;candidateStart<end;candidateStart++){
-          if(/[1-5]/.test(original[candidateStart]))continue;
-          if(PINYIN_SYLLABLES.has(normalizePinyinSyllable(original.slice(candidateStart,end)))){
-            start=candidateStart;break;
-          }
+      let parts=splitPlainPinyinToken(original);
+      if(parts){output.push(...parts);continue;}
+      // Erhua is one syllable, not a separate "r" or "er" syllable.
+      // The recorded-syllable corpus does not have dedicated erhua files, so
+      // preserve it as a marked unsupported surface item rather than faking "na-er".
+      if(/[rR]$/.test(original)&&original.length>1){
+        const baseParts=splitPlainPinyinToken(original.slice(0,-1));
+        if(baseParts?.length){
+          output.push(...baseParts.slice(0,-1));
+          output.push({erhua:true,original,base:baseParts[baseParts.length-1]});
+          continue;
         }
-        if(start<0)return null;
-        parts.unshift(original.slice(start,end));
-        end=start;
       }
-      output.push(...parts);
+      return null;
     }
     return output.length?output:null;
   }
@@ -207,6 +224,9 @@
     const originalText=String(pinyinText||"");
     let raw=originalText.replace(/[()（）\[\]]/g," ").trim();
     if(!raw)return [];
+    // A slash in a vocabulary entry denotes an alternative reading; use the first
+    // displayed standard reading for playback while preserving the displayed source.
+    raw=raw.split(/\s*\/\s*/)[0].trim();
     // A:/B: are dialogue speaker labels, not spoken Pinyin syllables.
     raw=raw.replace(/^[A-Za-zÀ-žĀ-ǚ][A-Za-zÀ-žĀ-ǚ\s]{0,23}[:：]\s*/,"");
     raw=raw.replace(/(^|[\s,，;；.!?！？。])([A-F])\s*[:：]\s*/gi,"$1");
@@ -222,10 +242,19 @@
       }
       const words=chunk.trim().split(/\s+/).filter(Boolean);
       for(const word of words){
-        if(/^[A-F]$/i.test(word)){wordIndex++;continue;}
         const tokens=splitJoinedPinyinToken(word);
         if(!tokens)return [];
         for(const token of tokens){
+          if(token&&typeof token==="object"&&token.erhua){
+            const base=parseSyllable(token.base,wordIndex,phraseIndex);
+            if(!base)return [];
+            syllables.push({
+              ...base,original:token.original,erhua:true,
+              audioUnsupported:true,rule:"erhua-requires-native-tts",
+              contour:"erhua"
+            });
+            continue;
+          }
           const item=parseSyllable(token,wordIndex,phraseIndex);
           if(!item)return [];
           syllables.push(item);
@@ -248,8 +277,8 @@
   function toAudioSteps(pinyinText,options={}){
     const syllables=parsePinyin(pinyinText,{...options,applySandhi:options.applySandhi!==false});
     return syllables.map(item=>{
-      const candidates=[toneFilename(item)];
-      if(item.surfaceTone===5)candidates.push(item.clean+"1");
+      const candidates=item.audioUnsupported?[]:[toneFilename(item)];
+      if(!item.audioUnsupported&&item.surfaceTone===5)candidates.push(item.clean+"1");
       return {
         original:item.original,clean:item.clean,baseTone:item.baseTone,
         surfaceTone:item.surfaceTone,contour:item.contour,rule:item.rule,
@@ -279,7 +308,7 @@
   }
   function formatSurfacePinyin(pinyinText,options={}){
     return parsePinyin(pinyinText,options).map(item=>{
-      const word=toneMark(item.clean,item.surfaceTone);
+      const word=toneMark(item.clean,item.surfaceTone)+(item.erhua?"r":"");
       return word;
     }).join(" ");
   }
