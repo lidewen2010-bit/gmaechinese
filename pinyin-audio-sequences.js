@@ -108,7 +108,7 @@
     return result;
   }
 
-  function parsePinyinSteps(pinyinText){
+  function parsePinyinSteps(pinyinText,applySandhi=true){
     let raw=String(pinyinText||"")
       .replace(/^[A-Za-zÀ-žĀ-ǚ\s]+[:：]\s*/,"")
       .toLowerCase()
@@ -132,7 +132,7 @@
       }
     }
 
-    const spoken=applyToneSandhi(syllables);
+    const spoken=applySandhi?applyToneSandhi(syllables):syllables;
     return spoken.map(item=>{
       const standard=item.clean;
       const candidates=[];
@@ -363,7 +363,8 @@
     isMobileAudioDevice,
     parsePinyinSteps,
     playPinyinFallback(pinyinText,button){
-      const steps=parsePinyinSteps(pinyinText);
+      // Tone sandhi applies only to mobile audio; desktop pronunciation stays locked.
+      const steps=parsePinyinSteps(pinyinText,isMobileAudioDevice());
       if(!steps.length)return Promise.resolve(false);
       return playSequence(steps,button);
     }
