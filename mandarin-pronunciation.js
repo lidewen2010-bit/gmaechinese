@@ -1,0 +1,269 @@
+/* BIRD CHINESE CLASS AI THAILAND
+ * Shared Standard Mandarin pronunciation engine.
+ * Keeps original Pinyin separate from contextual surface tones.
+ * Pinyin inventory adapted from pinyin-split (ISC License), Copyright (c) 2020 Pepe Becker.
+ */
+(function(){
+  "use strict";
+  const PINYIN_SYLLABLES=new Set(["a","ai","an","ang","ao","ba","bai","ban","bang","bao","bei","ben","beng","bi","bian","biao","bie","bin","bing","bo","bu","ca","cai","can","cang","cao","ce","cei","cen","ceng","cha","chai","chan","chang","chao","che","chen","cheng","chi","chong","chou","chu","chua","chuai","chuan","chuang","chui","chun","chuo","ci","cong","cou","cu","cuan","cui","cun","cuo","da","dai","dan","dang","dao","de","dei","den","deng","di","dian","diao","die","ding","diu","dong","dou","du","duan","dui","dun","duo","e","ei","en","er","fa","fan","fang","fei","fen","feng","fo","fou","fu","ga","gai","gan","gang","gao","ge","gei","gen","geng","gong","gou","gu","gua","guai","guan","guang","gui","gun","guo","ha","hai","han","hang","hao","he","hei","hen","heng","hm","hng","hong","hou","hu","hua","huai","huan","huang","hui","hun","huo","ji","jia","jian","jiang","jiao","jie","jin","jing","jiong","jiu","ju","juan","jue","jun","ka","kai","kan","kang","kao","ke","kei","ken","keng","kong","kou","ku","kua","kuai","kuan","kuang","kui","kun","kuo","lü","la","lai","lan","lang","lao","le","lüe","lei","leng","li","lia","lian","liang","liao","lie","lin","ling","liu","long","lou","lu","luan","lun","luo","m","ma","mai","man","mang","mao","me","mei","men","meng","mi","mian","miao","mie","min","ming","miu","mo","mou","mu","n","nü","na","nai","nan","nang","nao","ne","nüe","nei","nen","neng","ng","ni","nian","niang","niao","nie","nin","ning","niu","nong","nou","nu","nuan","nuo","o","ou","pa","pai","pan","pang","pao","pei","pen","peng","pi","pian","piao","pie","pin","ping","po","pou","pu","qi","qia","qian","qiang","qiao","qie","qin","qing","qiong","qiu","qu","quan","que","qun","ran","rang","rao","re","ren","reng","ri","rong","rou","ru","rua","ruan","rui","run","ruo","sa","sai","san","sang","sao","se","sei","sen","seng","sha","shai","shan","shang","shao","she","shei","shen","sheng","shi","shou","shu","shua","shuai","shuan","shuang","shui","shun","shuo","si","song","sou","su","suan","sui","sun","suo","ta","tai","tan","tang","tao","te","teng","ti","tian","tiao","tie","ting","tong","tou","tu","tuan","tui","tun","tuo","wa","wai","wan","wang","wei","wen","weng","wo","wu","xi","xia","xian","xiang","xiao","xie","xin","xing","xiong","xiu","xu","xuan","xue","xun","ya","yan","yang","yao","ye","yi","yin","ying","yong","you","yu","yuan","yue","yun","za","zai","zan","zang","zao","ze","zei","zen","zeng","zha","zhai","zhan","zhang","zhao","zhe","zhei","zhen","zheng","zhi","zhong","zhou","zhu","zhua","zhuai","zhuan","zhuang","zhui","zhun","zhuo","zi","zong","zou","zuan","zui","zun","zuo","zu"]);
+  const TONE_MAP={
+    "ā":["a",1],"á":["a",2],"ǎ":["a",3],"à":["a",4],
+    "ē":["e",1],"é":["e",2],"ě":["e",3],"è":["e",4],
+    "ī":["i",1],"í":["i",2],"ǐ":["i",3],"ì":["i",4],
+    "ō":["o",1],"ó":["o",2],"ǒ":["o",3],"ò":["o",4],
+    "ū":["u",1],"ú":["u",2],"ǔ":["u",3],"ù":["u",4],
+    "ǖ":["v",1],"ǘ":["v",2],"ǚ":["v",3],"ǜ":["v",4],"ü":["v",0]
+  };
+  const TONE_MARKS={
+    a:["a","ā","á","ǎ","à"],e:["e","ē","é","ě","è"],i:["i","ī","í","ǐ","ì"],
+    o:["o","ō","ó","ǒ","ò"],u:["u","ū","ú","ǔ","ù"],v:["ü","ǖ","ǘ","ǚ","ǜ"]
+  };
+  const NEUTRAL_WORDS={
+    "妈妈":[1],"爸爸":[1],"谢谢":[1],"什么":[1],"我们":[1],"你的":[1],
+    "学生":[1],"朋友":[1],"孩子":[1]
+  };
+  const HANZI_NUMBER_CHARS="零〇一二三四五六七八九十百千万两";
+  const HANZI_RE=/[\u3400-\u4dbf\u4e00-\u9fff]/g;
+
+  function normalizePinyinSyllable(value){
+    return String(value||"").normalize("NFD")
+      .replace(/[\u0304\u0301\u030c\u0300]/g,"")
+      .normalize("NFC").toLowerCase().replace(/[1-5]/g,"")
+      .replace(/^([jqxy])v/,"$1u").replace(/v/g,"ü");
+  }
+  function splitJoinedPinyinToken(token){
+    const segments=String(token||"").split(/[’']/).filter(Boolean);
+    if(!segments.length)return null;
+    const output=[];
+    for(const original of segments){
+      const normalized=normalizePinyinSyllable(original);
+      if(PINYIN_SYLLABLES.has(normalized)){output.push(original);continue;}
+      const parts=[];
+      let end=original.length;
+      while(end>0){
+        let start=-1;
+        for(let candidateStart=0;candidateStart<end;candidateStart++){
+          if(/[1-5]/.test(original[candidateStart]))continue;
+          if(PINYIN_SYLLABLES.has(normalizePinyinSyllable(original.slice(candidateStart,end)))){
+            start=candidateStart;break;
+          }
+        }
+        if(start<0)return null;
+        parts.unshift(original.slice(start,end));
+        end=start;
+      }
+      output.push(...parts);
+    }
+    return output.length?output:null;
+  }
+  function parseSyllable(token,wordIndex,phraseIndex){
+    const raw=String(token||"").toLowerCase();
+    const numericTone=raw.match(/([1-5])$/);
+    let tone=numericTone?Number(numericTone[1]):5;
+    let clean="";
+    for(const ch of raw){
+      if(TONE_MAP[ch]){
+        clean+=TONE_MAP[ch][0];
+        if(TONE_MAP[ch][1])tone=TONE_MAP[ch][1];
+      }else if(/[a-z]/.test(ch)){clean+=ch;}
+    }
+    if(!clean)return null;
+    const standard=clean.replace(/^([jqxy])v/,"$1u");
+    return {
+      original:String(token||""),clean:standard,baseTone:tone,surfaceTone:tone,
+      wordIndex,phraseIndex,contour:"full",rule:"lexical",pauseAfterSeconds:0
+    };
+  }
+  function countHanzi(value){
+    return (String(value||"").match(HANZI_RE)||[]).length;
+  }
+  function applyNeutralLexicon(syllables,hanzi){
+    const chars=Array.from(String(hanzi||"").match(HANZI_RE)||[]);
+    if(chars.length!==syllables.length)return;
+    const source=chars.join("");
+    for(const [word,positions] of Object.entries(NEUTRAL_WORDS)){
+      let at=source.indexOf(word);
+      while(at>=0){
+        positions.forEach(position=>{
+          const index=at+position;
+          if(syllables[index]){
+            syllables[index].surfaceTone=5;
+            syllables[index].contour="neutral";
+            syllables[index].rule="lexical-neutral";
+          }
+        });
+        at=source.indexOf(word,at+1);
+      }
+    }
+  }
+  function isPauseBoundaryBefore(syllables,index){
+    return index<=0||Boolean(syllables[index-1]?.pauseAfterSeconds)||
+      syllables[index-1]?.phraseIndex!==syllables[index]?.phraseIndex;
+  }
+  function applyThirdToneSandhi(syllables){
+    let index=0;
+    while(index<syllables.length){
+      if(syllables[index].surfaceTone!==3){index++;continue;}
+      const phrase=syllables[index].phraseIndex;
+      let end=index+1;
+      while(end<syllables.length&&syllables[end].surfaceTone===3&&
+            !syllables[end-1].pauseAfterSeconds&&syllables[end].phraseIndex===phrase)end++;
+      const runLength=end-index;
+      // Group long third-tone runs into prosodic pairs. This avoids the simplistic
+      // "every third tone except the last becomes second tone" transformation.
+      for(let offset=0;offset+1<runLength;offset+=2){
+        const first=syllables[index+offset];
+        first.surfaceTone=2;
+        first.contour="rising";
+        first.rule="third-third-sandhi";
+      }
+      index=end;
+    }
+  }
+  function underlyingTone(item,next,hanziChars,index){
+    if(!next)return null;
+    if(next.baseTone!==5)return next.baseTone;
+    // A neutral 个 still carries lexical fourth tone for 一 + measure-word sandhi.
+    if(hanziChars[index+1]==="个")return 4;
+    return 5;
+  }
+  function applyYiBuSandhi(syllables,hanzi){
+    const chars=Array.from(String(hanzi||"").match(HANZI_RE)||[]);
+    const aligned=chars.length===syllables.length;
+    const source=chars.join("");
+    for(let i=0;i<syllables.length;i++){
+      const item=syllables[i],next=syllables[i+1];
+      const char=aligned?chars[i]:"";
+      if(item.clean==="bu"&&item.baseTone===4&&next&&!item.pauseAfterSeconds){
+        const nextTone=underlyingTone(item,next,chars,i);
+        if(nextTone===4){
+          item.surfaceTone=2;item.contour="rising";item.rule="bu-sandhi";
+        }
+      }else if(item.clean==="bu"&&char==="不"&&next&&!item.pauseAfterSeconds){
+        const nextTone=underlyingTone(item,next,chars,i);
+        if(nextTone===4){
+          item.surfaceTone=2;item.contour="rising";item.rule="bu-sandhi";
+        }
+      }
+      if(item.clean!=="yi"||item.baseTone!==1||!next||item.pauseAfterSeconds)continue;
+      const previous=syllables[i-1];
+      const isOrdinal=(char==="一"&&source.slice(0,i).includes("第"))||
+        (previous?.clean==="di"&&previous?.baseTone===4);
+      const isNumericSequence=char==="一"&&i>0&&
+        (HANZI_NUMBER_CHARS.includes(chars[i-1]||""))&&
+        (chars[i-1]==="十"||/[二三四五六七八九零〇]/.test(chars[i-1]||""));
+      const isMonthOrDay=char==="一"&&(chars[i+1]==="月"||chars[i+1]==="号");
+      if(isOrdinal||isNumericSequence||isMonthOrDay)continue;
+      const nextTone=underlyingTone(item,next,chars,i);
+      if(nextTone===4){
+        item.surfaceTone=2;item.contour="rising";item.rule="yi-sandhi";
+      }else if([1,2,3].includes(nextTone)){
+        item.surfaceTone=4;item.contour="falling";item.rule="yi-sandhi";
+      }else if(nextTone===5){
+        // Unspecified neutral syllables do not provide a reliable lexical trigger.
+        // Keep Yī unchanged rather than guessing the underlying tone.
+      }
+    }
+  }
+  function markHalfThirdTones(syllables){
+    for(let i=0;i<syllables.length-1;i++){
+      const item=syllables[i],next=syllables[i+1];
+      if(item.surfaceTone===3&&!item.pauseAfterSeconds&&
+         item.phraseIndex===next.phraseIndex&&![3,5].includes(next.surfaceTone)){
+        item.contour="half-third";
+        item.rule=item.rule==="lexical"?"half-third-context":item.rule;
+      }
+    }
+  }
+  function parsePinyin(pinyinText,options={}){
+    const originalText=String(pinyinText||"");
+    let raw=originalText.replace(/[()（）\[\]]/g," ").trim();
+    if(!raw)return [];
+    // A:/B: are dialogue speaker labels, not spoken Pinyin syllables.
+    raw=raw.replace(/(^|[\s,，;；.!?！？。])([A-F])\s*[:：]\s*/gi,"$1");
+    const chunks=raw.split(/([,，、;；.!?！？。]+)/).filter(Boolean);
+    const syllables=[];
+    let wordIndex=0,phraseIndex=0;
+    for(const chunk of chunks){
+      if(/^[,，、;；.!?！？。]+$/.test(chunk)){
+        const pause=/[.!?！？。]/.test(chunk)?0.28:0.15;
+        if(syllables.length)syllables[syllables.length-1].pauseAfterSeconds=pause;
+        phraseIndex++;
+        continue;
+      }
+      const words=chunk.trim().split(/\s+/).filter(Boolean);
+      for(const word of words){
+        if(/^[A-F]$/i.test(word)){wordIndex++;continue;}
+        const tokens=splitJoinedPinyinToken(word);
+        if(!tokens)return [];
+        for(const token of tokens){
+          const item=parseSyllable(token,wordIndex,phraseIndex);
+          if(!item)return [];
+          syllables.push(item);
+        }
+        wordIndex++;
+      }
+    }
+    const chars=Array.from(String(options.hanzi||"").match(HANZI_RE)||[]);
+    if(options.applySandhi!==false){
+      applyNeutralLexicon(syllables,options.hanzi||"");
+      applyThirdToneSandhi(syllables);
+      applyYiBuSandhi(syllables,options.hanzi||"");
+      markHalfThirdTones(syllables);
+    }
+    return syllables;
+  }
+  function toneFilename(item){
+    return item.clean+String(item.surfaceTone);
+  }
+  function toAudioSteps(pinyinText,options={}){
+    const syllables=parsePinyin(pinyinText,{...options,applySandhi:options.applySandhi!==false});
+    return syllables.map(item=>{
+      const candidates=[toneFilename(item)];
+      if(item.surfaceTone===5)candidates.push(item.clean+"1");
+      return {
+        original:item.original,clean:item.clean,baseTone:item.baseTone,
+        surfaceTone:item.surfaceTone,contour:item.contour,rule:item.rule,
+        candidates:[...new Set(candidates)],
+        pauseAfterSeconds:item.pauseAfterSeconds||0,
+        wordIndex:item.wordIndex,phraseIndex:item.phraseIndex
+      };
+    });
+  }
+  function toneMark(clean,tone){
+    if(tone===5)return clean.replace(/v/g,"ü");
+    const chars=Array.from(clean.replace(/v/g,"ü"));
+    let target=-1;
+    const lower=chars.join("");
+    if(lower.includes("a"))target=lower.indexOf("a");
+    else if(lower.includes("e"))target=lower.indexOf("e");
+    else if(lower.includes("ou"))target=lower.indexOf("o");
+    else{
+      for(let i=chars.length-1;i>=0;i--){
+        if("aeiouü".includes(chars[i])){target=i;break;}
+      }
+    }
+    if(target<0)return clean;
+    const vowel=chars[target]==="ü"?"v":chars[target];
+    chars[target]=TONE_MARKS[vowel]?.[tone]||chars[target];
+    return chars.join("");
+  }
+  function formatSurfacePinyin(pinyinText,options={}){
+    return parsePinyin(pinyinText,options).map(item=>{
+      const word=toneMark(item.clean,item.surfaceTone);
+      return word;
+    }).join(" ");
+  }
+  window.BirdMandarinPronunciation={
+    parsePinyin,toAudioSteps,formatSurfacePinyin,
+    splitJoinedPinyinToken,normalizePinyinSyllable,
+    applyToneSandhi(syllables,options={}){
+      const cloned=(syllables||[]).map(item=>({...item,surfaceTone:item.baseTone,contour:"full",rule:"lexical"}));
+      if(options.hanzi)applyNeutralLexicon(cloned,options.hanzi);
+      applyThirdToneSandhi(cloned);
+      applyYiBuSandhi(cloned,options.hanzi||"");
+      markHalfThirdTones(cloned);
+      return cloned;
+    }
+  };
+})();
