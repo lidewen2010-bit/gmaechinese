@@ -24,6 +24,12 @@
   };
   const HANZI_NUMBER_CHARS="零〇一二三四五六七八九十百千万两";
   const HANZI_RE=/[\u3400-\u4dbf\u4e00-\u9fff〇0-9]/g;
+  // Common lexical groups needed to resolve multi-third-tone phrases when
+  // detailed word tokens are unavailable in the source lesson.
+  const TONAL_COMPOUND_WORDS=new Set([
+    "你好","很好","可以","展览","领导","老虎","水果","保险","洗脸",
+    "小狗","小姐","水果","展览馆","理想","手表","雨伞","老板","勇敢"
+  ]);
 
   function normalizePinyinSyllable(value){
     return String(value||"").normalize("NFD")
@@ -126,6 +132,13 @@
       while(end<syllables.length&&syllables[end].surfaceTone===3&&
             !syllables[end-1].pauseAfterSeconds&&syllables[end].phraseIndex===phrase)end++;
 
+      // With a 3+ syllable run and no usable word boundary, do not guess.
+      // Keep lexical third tones until tokens or a known Hanzi lexical group is available.
+      const hasKnownGroups=syllables.slice(index,end).some(item=>item.wordGroup!=null);
+      if(runLength>=3&&!hasKnownGroups){
+        index=end;
+        continue;
+      }
       // Prefer a pair inside one known lexical token. For a long run, look one
       // syllable ahead before pairing across a token boundary (e.g. [A][BC]).
       let cursor=index;
@@ -148,22 +161,40 @@
     }
   }
 
-  function assignWordGroups(syllables,tokens){
-    if(!Array.isArray(tokens)||!tokens.length)return;
-    const groups=[];
-    for(let index=0;index<tokens.length;index++){
-      const token=String(tokens[index]||"");
-      const count=countHanzi(token);
-      if(count>0)groups.push({group:index,count});
-    }
-    const total=groups.reduce((sum,item)=>sum+item.count,0);
-    if(total!==syllables.length)return;
-    let syllableIndex=0;
-    for(const item of groups){
-      for(let i=0;i<item.count;i++){
-        syllables[syllableIndex++].wordGroup=item.group;
+  function assignWordGroups(syllables,tokens,hanzi){
+    if(Array.isArray(tokens)&&tokens.length){
+      const groups=[];
+      for(let index=0;index<tokens.length;index++){
+        const token=String(tokens[index]||"");
+        const count=countHanzi(token);
+        if(count>0)groups.push({group:index,count});
+      }
+      const total=groups.reduce((sum,item)=>sum+item.count,0);
+      if(total===syllables.length){
+        let syllableIndex=0;
+        for(const item of groups){
+          for(let i=0;i<item.count;i++)syllables[syllableIndex++].wordGroup=item.group;
+        }
+        return true;
       }
     }
+    const chars=Array.from(String(hanzi||"").match(HANZI_RE)||[]);
+    if(chars.length!==syllables.length)return false;
+    let index=0,group=0;
+    while(index<chars.length){
+      let matchedLength=1;
+      for(let length=Math.min(4,chars.length-index);length>1;length--){
+        if(TONAL_COMPOUND_WORDS.has(chars.slice(index,index+length).join(""))){
+          matchedLength=length;break;
+        }
+      }
+      for(let offset=0;offset<matchedLength;offset++){
+        syllables[index+offset].wordGroup=group;
+      }
+      index+=matchedLength;
+      group++;
+    }
+    return true;
   }
   function underlyingTone(item,next,hanziChars,index){
     if(!next)return null;
@@ -275,7 +306,7 @@
       });
     }
     if(options.applySandhi!==false){
-      assignWordGroups(syllables,options.tokens);
+      assignWordGroups(syllables,options.tokens,targetHanzi);
       applyNeutralLexicon(syllables,targetHanzi);
       applyThirdToneSandhi(syllables);
       applyYiBuSandhi(syllables,targetHanzi);
@@ -331,7 +362,7 @@
     splitJoinedPinyinToken,normalizePinyinSyllable,
     applyToneSandhi(syllables,options={}){
       const cloned=(syllables||[]).map(item=>({...item,surfaceTone:item.baseTone,contour:"full",rule:"lexical"}));
-      assignWordGroups(cloned,options.tokens);
+      assignWordGroups(cloned,options.tokens,options.hanzi);
       if(options.hanzi)applyNeutralLexicon(cloned,options.hanzi);
       applyThirdToneSandhi(cloned);
       applyYiBuSandhi(cloned,options.hanzi||"");
