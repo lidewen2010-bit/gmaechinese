@@ -109,6 +109,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
     return jsonError("ใช้งานเสียงถี่เกินไป กรุณารอสักครู่แล้วลองใหม่", 429);
   }
 
+  let stage = "model";
   try {
     const generated = await env.AI.run(VOICE_PROFILE.model, {
       text,
@@ -121,16 +122,21 @@ export async function onRequestPost({ request, env, waitUntil }) {
       sample_rate: VOICE_PROFILE.sample_rate
     });
 
+    stage = "read_model_result";
     const audioUrl = generated?.result?.audio || generated?.audio;
     if (typeof audioUrl !== "string" || !/^https:\/\//i.test(audioUrl)) {
       return jsonError("ผู้ให้บริการยังไม่ส่งไฟล์เสียงกลับมา", 502);
     }
 
+    stage = "download_audio";
     const audioResponse = await fetch(audioUrl);
     if (!audioResponse.ok) return jsonError("ดาวน์โหลดไฟล์เสียงกลางไม่สำเร็จ", 502);
 
+    const audioType = audioResponse.headers.get("content-type") || "";
     const audioBytes = await audioResponse.arrayBuffer();
-    if (!audioBytes.byteLength) return jsonError("ไฟล์เสียงที่ได้รับว่างเปล่า", 502);
+    if (!audioBytes.byteLength || (audioType && !/audio\\//i.test(audioType))) {
+      return jsonError("ผู้ให้บริการส่งข้อมูลที่ไม่ใช่ไฟล์เสียง MP3", 502);
+    }
 
     const headers = new Headers({
       "Content-Type": "audio/mpeg",
@@ -140,18 +146,31 @@ export async function onRequestPost({ request, env, waitUntil }) {
       "X-Bird-Audio-Cache": "MISS"
     });
     const response = new Response(audioBytes, { status: 200, headers });
-    waitUntil(cache.put(cacheKey, new Response(audioBytes.slice(0), {
-      status: 200,
-      headers: {
-        "Content-Type": "audio/mpeg",
-        "Cache-Control": "public, max-age=2592000",
-        "X-Bird-Audio-Engine": "locked-mandarin-v1"
-      }
-    })));
+    // Cache failure must never suppress an otherwise valid audio response.
+    stage = "cache_audio";
+    try {
+      await cache.put(cacheKey, new Response(audioBytes.slice(0), {
+        status: 200,
+        headers: {
+          "Content-Type": "audio/mpeg",
+          "Cache-Control": "public, max-age=2592000",
+          "X-Bird-Audio-Engine": "locked-mandarin-v1"
+        }
+      }));
+    } catch (cacheError) {
+      console.warn("BIRD Mandarin TTS cache write failed", cacheError?.message || cacheError);
+    }
     return response;
   } catch (error) {
-    // Do not expose provider internals or credentials to students.
-    console.error("BIRD Mandarin TTS failed", error?.message || error);
-    return jsonError("สร้างเสียงอ่านไม่สำเร็จ กรุณาลองอีกครั้ง", 502);
+    // Keep full details in Cloudflare logs; return only a stage code to the signed-in learner.
+    console.error("BIRD Mandarin TTS failed", {
+      stage,
+      name: error?.name || "Error",
+      message: String(error?.message || error).slice(0, 240)
+    });
+    return Response.json(
+      { error: "สร้างเสียงไม่สำเร็จ (ขั้นตอน " + stage + ") กรุณาลองใหม่" },
+      { status: 502, headers: { "Cache-Control": "no-store" } }
+    );
   }
 }
