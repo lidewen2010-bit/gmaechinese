@@ -74,6 +74,14 @@ test("third-tone chains apply sandhi to all syllables except the last", () => {
   assert.deepEqual(Array.from(unresolved, x => x.candidates[0]), ["wo3", "ye3", "hen3", "hao3"]);
 });
 
+test("mobile neutral syllable fallback does not substitute a first-tone clip", () => {
+  const api = loadPinyinAudio("Android");
+  const steps = api.parsePinyinSteps("māma", true, { hanzi: "妈妈" });
+  assert.deepEqual(Array.from(steps[0].candidates), ["ma1"]);
+  assert.deepEqual(Array.from(steps[1].candidates), ["ma5"]);
+  assert.equal(steps[1].surfaceTone, 5);
+});
+
 test("不 changes to second tone before a fourth tone", () => {
   const api = loadPinyinAudio("Android");
   const steps = api.parsePinyinSteps("bù shì");
