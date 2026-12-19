@@ -174,13 +174,14 @@
       }
       if(splitAt<0){
         const space=rest.lastIndexOf(" ",maxLength);
-        splitAt=space>Math.floor(maxLength*.5)?space:maxLength;
+        splitAt=space>Math.floor(maxLength*.5)?space+1:maxLength;
       }
-      result.push(rest.slice(0,splitAt).trim());
-      rest=rest.slice(splitAt).trim();
+      // Keep every character and whitespace exactly once across queued chunks.
+      result.push(rest.slice(0,splitAt));
+      rest=rest.slice(splitAt);
     }
     if(rest)result.push(rest);
-    return result.filter(Boolean);
+    return result;
   }
   function showDesktopControls(visible){
     if(isMobileSpeechDevice())return;
