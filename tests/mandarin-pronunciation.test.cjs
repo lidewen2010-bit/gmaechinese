@@ -27,7 +27,8 @@ test("third-tone sandhi covers 你好, 很好 and 可以", () => {
 
 test("long third-tone runs are paired instead of changing every syllable before the last", () => {
   const engine = loadEngine();
-  assert.deepEqual(filenames(engine, "wǒ yě hěn hǎo"), ["wo2", "ye3", "hen2", "hao3"]);
+  assert.deepEqual(filenames(engine, "wǒ yě hěn hǎo", { hanzi: "我也很好" }), ["wo2", "ye3", "hen2", "hao3"]);
+  assert.deepEqual(filenames(engine, "wǒ yě hěn hǎo"), ["wo3", "ye3", "hen3", "hao3"]);
   assert.deepEqual(filenames(engine, "zhǎn lǎn guǎn", {
     tokens: ["展览", "馆"]
   }), ["zhan2", "lan3", "guan3"]);
@@ -101,7 +102,7 @@ test("joined Pinyin, tone-number Pinyin, apostrophes and dialogue labels are par
   assert.deepEqual(filenames(engine, "Tiān'ānmén", { hanzi: "天安门" }), ["tian1", "an1", "men2"]);
   assert.deepEqual(filenames(engine, "Dàwèi: Nǐ hǎo!", { hanzi: "你好" }), ["ni2", "hao3"]);
   assert.deepEqual(filenames(engine, "A: Nǐ hǎo. B: Wǒ hěn hǎo.", { hanzi: "你好我很好" }),
-    ["ni2", "hao3", "wo2", "hen2", "hao3"]);
+    ["ni2", "hao3", "wo3", "hen2", "hao3"]);
   assert.deepEqual(filenames(engine, "ni3hao3"), ["ni3", "hao3"]);
 });
 
