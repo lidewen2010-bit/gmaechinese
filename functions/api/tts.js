@@ -25,6 +25,9 @@ function jsonError(message, status) {
   });
 }
 
+export function isAudioContentType(value) {
+  return /^audio\//i.test(String(value || "").trim());
+}
 function consumeRateLimit(userId) {
   const now = Date.now();
   const current = userWindows.get(userId);
@@ -139,7 +142,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
 
     const audioType = audioResponse.headers.get("content-type") || "";
     const audioBytes = await audioResponse.arrayBuffer();
-    if (!audioBytes.byteLength || (audioType && !/audio\\//i.test(audioType))) {
+    if (!audioBytes.byteLength || (audioType && !isAudioContentType(audioType))) {
       return jsonError("ผู้ให้บริการส่งข้อมูลที่ไม่ใช่ไฟล์เสียง MP3", 502);
     }
 
