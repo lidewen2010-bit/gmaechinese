@@ -46,6 +46,9 @@ jobs:
             ".github/workflows/speaking-menu-freeze-guard.yml",
             ".github/workflows/mobile-speech-voice-lock.yml",
             "tests/speaking-assessment-persistence.test.cjs",
+            "LEARNING-REPORT-FREEZE.md",
+            ".github/workflows/learning-report-freeze-guard.yml",
+            "tests/learning-report-freeze.test.cjs",
           ]);
 
           const base = process.env.BASE_SHA;

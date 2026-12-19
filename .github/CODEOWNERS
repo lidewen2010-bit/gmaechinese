@@ -17,3 +17,17 @@
 /supabase/migrations/ @lidewen2010-bit
 /tests/speaking-assessment-persistence.test.cjs @lidewen2010-bit
 /.github/workflows/mobile-speech-voice-lock.yml @lidewen2010-bit
+
+# Frozen Learning Report — request owner review for these paths.
+/games.js @lidewen2010-bit
+/review.js @lidewen2010-bit
+/tests.js @lidewen2010-bit
+/course-lessons-schema.sql @lidewen2010-bit
+/student-activity-schema.sql @lidewen2010-bit
+/supabase-schema.sql @lidewen2010-bit
+/zoom-attendance.js @lidewen2010-bit
+/zoom-attendance.css @lidewen2010-bit
+/zoom-attendance-schema.sql @lidewen2010-bit
+/LEARNING-REPORT-FREEZE.md @lidewen2010-bit
+/.github/workflows/learning-report-freeze-guard.yml @lidewen2010-bit
+/tests/learning-report-freeze.test.cjs @lidewen2010-bit
