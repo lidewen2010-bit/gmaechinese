@@ -457,7 +457,7 @@ test("mobile speed panel starts collapsed and can be expanded or collapsed acces
 });
 
 test("collapsed mobile speed control keeps the current rate visible and refreshes page cache", () => {
-  assert.match(mobileSource, /🔊 \\{formatMobileRate\(mobileRate\)\\}×/);
+  assert.match(mobileSource, /🔊 \\$\\{formatMobileRate\(mobileRate\)\\}×/);
   for (const file of ["dashboard.html", "lesson.html", "vocabulary.html"]) {
     const html = fs.readFileSync(root + "/" + file, "utf8");
     assert.match(html, /mobile-pinyin-audio\.js\?v=20261219-collapsible-speed-panel-1/);
