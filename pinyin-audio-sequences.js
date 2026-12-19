@@ -28,10 +28,12 @@
     activeButton=null;
   }
 
-  function playFile(file,playToken){
+  function playFile(file,playToken,rate=1.0){
     return new Promise(resolve=>{
       if(!/^[a-z0-9-]+$/i.test(file)){resolve(false);return;}
       const audio=new Audio(AUDIO_PROXY+encodeURIComponent(file));
+      const requestedRate=Number(rate);
+      audio.playbackRate=Number.isFinite(requestedRate)&&requestedRate>=0.5&&requestedRate<=1.5?requestedRate:1.0;
       currentAudio=audio;
       let finished=false;
       const finish=ok=>{
@@ -75,7 +77,7 @@
     return playToken===token&&!resolved.some(file=>!file)?resolved:null;
   }
 
-  async function playSequence(files,button){
+  async function playSequence(files,button,options={}){
     if(!Array.isArray(files)||!files.length)return false;
     stopPlayback();
     activeButton=button||null;
@@ -101,7 +103,7 @@
     }
     for(const file of resolved){
       if(myToken!==token)break;
-      if(!await playFile(file,myToken)){
+      if(!await playFile(file,myToken,options.rate)){
         if(button)button.title="เสียงบางพยางค์เล่นไม่ได้ ระบบหยุดเพื่อไม่ให้อ่านประโยคไม่ครบ";
         const status=document.querySelector("[data-audio-status]");
         if(status)status.textContent="เสียงบางพยางค์เล่นไม่ได้ ระบบหยุดเพื่อไม่ให้อ่านประโยคไม่ครบ";
@@ -154,7 +156,7 @@
       const hanzi=String(options.hanzi||button?.getAttribute?.("data-say")||"");
       const steps=pinyinToSteps(pinyinText,{...options,hanzi});
       if(!steps.length)return Promise.resolve(false);
-      return playSequence(steps,button);
+      return playSequence(steps,button,options);
     },
     pause(){
       if(currentAudio)currentAudio.pause();
