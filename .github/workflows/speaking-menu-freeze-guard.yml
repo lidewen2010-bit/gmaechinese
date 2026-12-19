@@ -1,0 +1,95 @@
+name: Speaking Menu Freeze Guard
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  protect-frozen-speaking-menu:
+    name: Protect frozen Listening & Speaking menu
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout pull request
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - name: Reject unapproved changes to frozen files
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_BODY_JSON: ${{ toJSON(github.event.pull_request.body) }}
+        run: |
+          node <<'NODE'
+          const { execFileSync } = require("node:child_process");
+
+          const protectedFiles = new Set([
+            "dashboard.html",
+            "speaking.js",
+            "chinese-audio.js",
+            "mobile-pinyin-audio.js",
+            "mandarin-pronunciation.js",
+            "pinyin-audio-sequences.js",
+            "course-lessons.js",
+            "student-activity.js",
+            "PINYIN-PRONUNCIATION-STANDARD.md",
+            "functions/api/audio-cmn/[syllable].js",
+            "tests/mobile-speech-voice-lock.test.cjs",
+            "tests/mandarin-pronunciation.test.cjs",
+          ]);
+
+          const base = process.env.BASE_SHA;
+          const head = process.env.HEAD_SHA;
+          if (!base || !head) {
+            console.error("Cannot determine the pull request commit range; refusing to skip the freeze check.");
+            process.exit(1);
+          }
+
+          const changed = execFileSync(
+            "git",
+            ["diff", "--name-only", base, head],
+            { encoding: "utf8" }
+          ).split(/\r?\n/).filter(Boolean);
+
+          const blocked = changed.filter(path =>
+            protectedFiles.has(path) || path.startsWith("functions/api/audio-cmn/")
+          );
+
+          if (blocked.length === 0) {
+            console.log("No frozen Listening & Speaking files changed.");
+            process.exit(0);
+          }
+
+          let body = "";
+          try {
+            body = JSON.parse(process.env.PR_BODY_JSON || '""') || "";
+          } catch {
+            console.error("Could not parse pull request description; refusing to bypass the freeze.");
+            process.exit(1);
+          }
+
+          const ownerAuthored = process.env.PR_AUTHOR === "lidewen2010-bit";
+          const explicitApproval = body.includes(
+            "SPEAKING-MENU-FREEZE-OVERRIDE: approved by owner"
+          );
+
+          console.log("Frozen files changed:");
+          for (const path of blocked) console.log(" - " + path);
+
+          if (!ownerAuthored || !explicitApproval) {
+            console.error("");
+            console.error("BLOCKED: the Listening & Speaking menu is frozen.");
+            console.error("No protected file may change until the owner explicitly authorizes it.");
+            console.error("An authorized exception requires an owner-authored PR containing:");
+            console.error("SPEAKING-MENU-FREEZE-OVERRIDE: approved by owner");
+            process.exit(1);
+          }
+
+          console.log("Owner-authored PR contains the explicit freeze override marker.");
+          console.log("Only the specifically authorized scope may be changed.");
+          NODE
