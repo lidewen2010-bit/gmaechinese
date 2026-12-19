@@ -194,11 +194,12 @@ test("mobile does not play a partial phrase when one recorded syllable is missin
     matchMedia() { return { matches: true }; }
   };
   const document = {
-    readyState: "complete",
+    readyState: "loading",
     addEventListener() {},
     createElement() { return { style: {}, setAttribute() {}, addEventListener() {} }; },
     body: { appendChild() {} },
     getElementById() { return null; },
+    querySelector() { return null; },
     querySelectorAll() { return []; }
   };
   const fetch = async url => {
