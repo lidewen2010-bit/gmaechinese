@@ -58,7 +58,7 @@ test("after a successful reset, the recovery session is signed out and the learn
   assert.match(moduleScript, /supabase\.auth\.signOut\(\)/);
   assert.match(moduleScript, /passwordRecoveryPanel\.classList\.add\('hidden'\)/);
   assert.match(moduleScript, /app\.classList\.remove\('hidden'\)/);
-  assert.match(moduleScript, /ประสบความสำเร็จแล้ว กรุณาเข้าสู่ระบบ/);
+  assert.match(moduleScript, /เปลี่ยนรหัสผ่านสำเร็จแล้ว กรุณาเข้าสู่ระบบ/);
 });
 
 test("the existing signup and email-confirmation behavior remains in place", () => {
