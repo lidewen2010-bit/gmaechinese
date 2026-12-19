@@ -419,3 +419,30 @@ test("mobile player asset cache version is refreshed on all student pages", () =
   assert.match(lessonHtml, /lesson-viewer\.js\?v=20261219-standard-mandarin-engine-1/);
   assert.match(lessonHtml, /pinyin-audio-sequences\.js\?v=20261219-standard-mandarin-engine-1/);
 });
+
+test("review vocabulary speaker buttons include Pinyin for recorded fallback", () => {
+  const reviewSource = fs.readFileSync(root + "/review.js", "utf8");
+  const reviewRoot = {
+    innerHTML: "",
+    querySelector() { return { addEventListener() {} }; },
+    querySelectorAll() { return []; }
+  };
+  const window = {
+    BirdCourseDefaultLessonId: "",
+    BirdCourseStore: { moduleData() { return null; } },
+    BirdActivityStore: { isConfigured() { return false; } }
+  };
+  const localStorage = {
+    getItem() { return null; },
+    setItem() {}
+  };
+  vm.runInNewContext(reviewSource, { window, localStorage }, {
+    filename: "review.js"
+  });
+  window.BirdReview.mount(
+    reviewRoot,
+    [{ id: "lesson-01", status: "published", number: 1, title: "你好" }],
+    "test-student"
+  );
+  assert.match(reviewRoot.innerHTML, /data-say="你好" data-pinyin="nǐ hǎo"/);
+});
