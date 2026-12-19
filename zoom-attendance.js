@@ -500,9 +500,9 @@
     const tableHead='<tr><th>ชื่อ-สกุล</th><th>ชื่อเล่น</th><th>อายุ</th><th>อาชีพ</th><th>หมายเลขโทรศัพท์</th><th>Line ID</th><th>อีเมล</th><th>ที่อยู่</th><th>จังหวัดที่พักอาศัย</th><th>ระดับความรู้ภาษาจีน</th><th>เหตุผลที่ต้องการเรียนภาษาจีน</th></tr>';
      return '<section class="za-panel"><div class="za-panel-head"><div><h2>ประวัติผู้สมัครเรียน</h2><p>บัญชี Login '+state.students.length+' คน · ทะเบียนนักเรียนที่นำเข้า '+state.roster.length+' คน</p></div><div class="za-member-actions">'+(isAdmin()?'<button type="button" class="za-primary" data-za-roster-pick>นำเข้าข้อมูลนักเรียน</button><input type="file" id="za-roster-file" accept=".csv,text/csv" hidden><button type="button" class="za-secondary" data-za-roster-template>ดาวน์โหลดแม่แบบ CSV</button>':'<span class="za-help">สิทธิ์ดูข้อมูลเท่านั้น · การจัดการทะเบียนสงวนไว้สำหรับ Admin</span>')+'<input id="za-member-search" class="za-search" placeholder="ค้นหาชื่อเล่น ชื่อ-สกุล โทรศัพท์ อีเมล หรือจังหวัด" value="'+esc(query)+'"></div></div>'+
       '<p class="za-help">หัวข้อทะเบียนและแม่แบบนำเข้าจัดตามแบบฟอร์มสมัครเรียน 11 รายการ · รองรับ CSV UTF-8</p>'+
-      (state.rosterFile?'<div class="za-file-status">ไฟล์ที่เลือก: '+esc(state.rosterFile.name)+'</div>':"")+
-      (state.rosterPreviewError?'<div class="za-error">'+esc(state.rosterPreviewError)+'</div>':"")+
-x=>x.replace("(preview.length?","(isAdmin()&&preview.length?")
+      (isAdmin()&&state.rosterFile?'<div class="za-file-status">ไฟล์ที่เลือก: '+esc(state.rosterFile.name)+'</div>':"")+
+      (isAdmin()&&state.rosterPreviewError?'<div class="za-error">'+esc(state.rosterPreviewError)+'</div>':"")+
+      (isAdmin()&&preview.length?'<section class="za-roster-preview"><div class="za-panel-head"><div><h3>ตรวจสอบข้อมูลก่อนนำเข้า</h3><p>'+preview.length+' แถว · เพิ่มใหม่ '+toInsert+' · อัปเดต '+toUpdate+' · ข้าม/ตรวจสอบ '+(preview.length-valid.length)+'</p></div><button type="button" class="za-primary" data-za-roster-save '+(state.rosterBusy||!valid.length?"disabled":"")+'>บันทึกข้อมูลนักเรียน</button></div><div class="za-table-wrap"><table><thead><tr><th>แถว</th>'+tableHead+'<th>สถานะ</th></tr></thead><tbody>'+previewRows+'</tbody></table></div>'+(preview.length>30?'<p class="za-help">แสดงตัวอย่าง 30 แถวแรก ระบบตรวจสอบครบทุกแถว</p>':"")+'</section>':"")+
       '<h3>บัญชีนักเรียนในระบบ</h3><p class="za-help">รายชื่อนี้เป็นบัญชีที่สมัครเข้าสู่ระบบ BIRD CHINESE AI แล้ว</p><div class="za-table-wrap"><table><thead><tr><th>ชื่อผู้สมัคร</th><th>อีเมล</th><th>สมัครเมื่อ</th><th>เวลาเรียนสะสม</th><th>รายงานรายบุคคล</th></tr></thead><tbody>'+accountRows+'</tbody></table></div>'+(accounts.length?"":'<div class="za-empty">ไม่พบบัญชีผู้เรียนตามคำค้น</div>')+
       '<h3>ทะเบียนนักเรียนที่นำเข้า</h3><p class="za-help">เรียงหัวข้อตามข้อมูลสมัครเรียนในภาพ</p><div class="za-table-wrap za-roster-table"><table><thead>'+tableHead+'</thead><tbody>'+rosterRows+'</tbody></table></div>'+(roster.length?"":'<div class="za-empty">ยังไม่มีทะเบียนนักเรียนที่นำเข้า</div>')+'</section>';
   }
@@ -523,7 +523,7 @@ x=>x.replace("(preview.length?","(isAdmin()&&preview.length?")
       const rows=state.homeworkSubmissions.filter(x=>x.roster_id===studentId&&assignmentMap.has(x.assignment_id)).filter(x=>lessonFilter==="all"||Number(assignmentMap.get(x.assignment_id).lesson_number)===Number(lessonFilter)).sort((a,b)=>String(assignmentMap.get(b.assignment_id).meeting_date).localeCompare(String(assignmentMap.get(a.assignment_id).meeting_date)));
       body=rows.map(x=>{
         const a=assignmentMap.get(x.assignment_id);
-         return '<tr><td>'+dateLabel(a.meeting_date)+'</td><td>บทที่ '+a.lesson_number+'</td><td>'+esc(a.homework_title||"การบ้าน")+'</td><td>'+(isAdmin()?'<select id="za-history-status-'+x.id+'" data-za-history-status="'+x.id+'"><option value="pending" '+(x.status==="pending"?"selected":"")+' >ยังไม่ส่ง</option><option value="submitted" '+(x.status==="submitted"?"selected":"")+' >ส่งแล้ว</option></select>':(x.status==="submitted"?"ส่งแล้ว":"ยังไม่ส่ง"))+'</td><td>'+dateTimeLabel(x.checked_at)+'</td><td>'+(isAdmin()?'<button type="button" class="za-link" data-za-history-save="'+x.id+'">บันทึก</button>':'<span class="za-help">อ่านอย่างเดียว</span>')+'</td></tr>';
+         return '<tr><td>'+dateLabel(a.meeting_date)+'</td><td>บทที่ '+a.lesson_number+'</td><td>'+esc(a.homework_title||"การบ้าน")+'</td><td>'+(isStaff()?'<select id="za-history-status-'+x.id+'" data-za-history-status="'+x.id+'"><option value="pending" '+(x.status==="pending"?"selected":"")+' >ยังไม่ส่ง</option><option value="submitted" '+(x.status==="submitted"?"selected":"")+' >ส่งแล้ว</option></select>':(x.status==="submitted"?"ส่งแล้ว":"ยังไม่ส่ง"))+'</td><td>'+dateTimeLabel(x.checked_at)+'</td><td>'+(isStaff()?'<button type="button" class="za-link" data-za-history-save="'+x.id+'">บันทึก</button>':'<span class="za-help">อ่านอย่างเดียว</span>')+'</td></tr>';
       }).join("");
       if(!rows.length)body='<tr><td colspan="6">ไม่พบประวัติการส่งของนักเรียนและบทเรียนที่เลือก</td></tr>';
     }else{
@@ -531,12 +531,12 @@ x=>x.replace("(preview.length?","(isAdmin()&&preview.length?")
       body=rows.map(a=>{
         const submissions=state.homeworkSubmissions.filter(x=>x.assignment_id===a.id);
         const done=submissions.filter(x=>x.status==="submitted").length;
-         return '<tr><td>'+dateLabel(a.meeting_date)+'</td><td>บทที่ '+a.lesson_number+'</td><td>'+esc(a.homework_title||"การบ้าน")+'</td><td>'+done+'/'+state.roster.length+' คน</td><td>'+Math.max(0,state.roster.length-done)+' คน</td><td>'+(isAdmin()?'<div class="za-homework-row-actions"><button type="button" class="za-link" data-za-homework-edit="'+a.id+'">เปิดแก้ไข</button><button type="button" class="za-homework-delete" data-za-homework-delete-open="'+a.id+'">ลบ</button></div>':'<span class="za-help">อ่านอย่างเดียว</span>')+'</td></tr>';
+         return '<tr><td>'+dateLabel(a.meeting_date)+'</td><td>บทที่ '+a.lesson_number+'</td><td>'+esc(a.homework_title||"การบ้าน")+'</td><td>'+done+'/'+state.roster.length+' คน</td><td>'+Math.max(0,state.roster.length-done)+' คน</td><td>'+(isStaff()?'<div class="za-homework-row-actions"><button type="button" class="za-link" data-za-homework-edit="'+a.id+'">เปิดแก้ไข</button>'+(isAdmin()?'<button type="button" class="za-homework-delete" data-za-homework-delete-open="'+a.id+'">ลบ</button>':'')+'</div>':'<span class="za-help">อ่านอย่างเดียว</span>')+'</td></tr>';
       }).join("");
       if(!rows.length)body='<tr><td colspan="6">ยังไม่มีประวัติการตรวจการบ้านในบทเรียนที่เลือก</td></tr>';
     }
     return '<section class="za-panel"><div class="za-panel-head"><div><h2>ประวัติการส่งการบ้าน</h2><p>ตรวจสอบได้ทั้งภาพรวมรายบทเรียนและประวัติรายบุคคล พร้อมแก้ไขสถานะย้อนหลัง</p></div></div>'+
-       '<div class="za-homework-mode">'+(isAdmin()?'<button type="button" class="za-secondary" data-za-homework-mode="check">ตรวจการส่งการบ้าน</button>':'')+'<button type="button" class="za-primary" data-za-homework-mode="history">ประวัติการส่งการบ้าน</button></div>'+
+       '<div class="za-homework-mode"><button type="button" class="za-secondary" data-za-homework-mode="check">ตรวจการส่งการบ้าน</button><button type="button" class="za-primary" data-za-homework-mode="history">ประวัติการส่งการบ้าน</button></div>'+
       '<div class="za-homework-history-filters"><label>เลือกบทเรียน<select id="za-hw-history-lesson">'+lessonOptions+'</select></label><label>เลือกนักเรียน<select id="za-hw-history-student">'+studentOptions+'</select></label></div>'+
       '<div class="za-table-wrap"><table><thead><tr>'+(studentId?'<th>วันที่เรียน</th><th>บทเรียน</th><th>การบ้าน</th><th>สถานะ</th><th>ตรวจล่าสุด</th><th>แก้ไข</th>':'<th>วันที่เรียน</th><th>บทเรียน</th><th>การบ้าน</th><th>ส่งแล้ว</th><th>ยังไม่ส่ง</th><th>จัดการ</th>')+'</tr></thead><tbody>'+body+'</tbody></table></div>'+
       '<p class="za-help">รายชื่อใช้รหัสประจำตัวนักเรียนในทะเบียนเดิม ไม่รวมบุคคลจากการเปรียบเทียบชื่อ จึงยังแสดงนักเรียนที่มีชื่อซ้ำเป็นคนละรายการ</p></section>';
@@ -566,7 +566,7 @@ x=>x.replace("(preview.length?","(isAdmin()&&preview.length?")
     '</div>';
   }
   function drawHomework(){
-    if(!isAdmin()){state.homeworkMode="history";return drawHomeworkHistory();}
+    if(!isStaff()){state.homeworkMode="history";return drawHomeworkHistory();}
     if(state.homeworkMode==="history")return drawHomeworkHistory();
     const assignments=state.homeworkAssignments.filter(x=>x.meeting_date===state.selectedDate);
     const selected=assignments.find(x=>x.id===state.selectedHomeworkAssignment&&Number(x.lesson_number)===Number(state.homeworkLessonNumber))||assignments.find(x=>Number(x.lesson_number)===Number(state.homeworkLessonNumber))||null;
@@ -624,7 +624,7 @@ x=>x.replace("(preview.length?","(isAdmin()&&preview.length?")
   function draw(){
     if(!root)return;
     if(!isAdmin()&&state.tab==="import")state.tab="overview";
-    if(!isAdmin())state.homeworkMode="history";
+    if(!isStaff())state.homeworkMode="history";
     const visibleTabs=isAdmin()?TABS:TABS.filter(([id])=>id!=="import");
     const panel=state.tab==="overview"?drawOverview():state.tab==="import"?drawImport():state.tab==="daily"?drawDaily():state.tab==="individual"?drawIndividual():state.tab==="members"?drawMembers():state.tab==="raw"?drawRaw():drawHomework();
     root.innerHTML='<div class="za-page"><header class="za-header"><div><span>ZOOM ATTENDANCE · 学习考勤</span><h1>ระบบจัดการเวลาเรียน</h1><p>สำหรับครูและผู้ดูแลระบบ · เริ่มนับ 19:00 น. · ผ่านเมื่อเรียนอย่างน้อย 30 นาที</p></div><div class="za-header-actions"><span class="za-role">'+esc(profile?.role||"")+'</span><button class="za-secondary" data-za-reload '+(state.loading?"disabled":"")+'>↻ รีเฟรชข้อมูล</button></div></header>'+
@@ -854,7 +854,7 @@ x=>x.replace("(preview.length?","(isAdmin()&&preview.length?")
     await load();state.tab="raw";state.message="บันทึกการจับคู่รายชื่อแล้ว";draw();
   }
   async function saveLessonHomework(){
-    if(!isAdmin()){flash(adminOnlyMessage,true);return;}
+    if(!isStaff()){flash(adminOnlyMessage,true);return;}
     if(state.homeworkBusy)return;
 
     // Date input.value is ISO YYYY-MM-DD even when the browser displays a localized date.
@@ -1028,7 +1028,7 @@ x=>x.replace("(preview.length?","(isAdmin()&&preview.length?")
     }
   }
   async function updateHomeworkHistorySubmission(id){
-    if(!isAdmin()){flash(adminOnlyMessage,true);return;}
+    if(!isStaff()){flash(adminOnlyMessage,true);return;}
     const row=state.homeworkSubmissions.find(x=>x.id===id);
     const select=$("#za-history-status-"+CSS.escape(id),root);
     if(!row||!select)return;
