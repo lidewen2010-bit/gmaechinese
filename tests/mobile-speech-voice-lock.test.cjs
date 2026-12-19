@@ -85,7 +85,7 @@ test("mobile neutral-tone phrases use exact Audio-CMN HSK word clips", () => {
     ["tóufa", "头发", ["word-593453d1"]],
     ["nàme", "那么", ["word-90a34e48"]],
     ["hēi de", "黑的", ["hei1", "word-7684"]],
-    ["gēge", "哥哥", ["word-54e454e4"]],
+    ["gēge", "哥哥", ["word-54e554e5"]],
     ["lái ba", "来吧", ["lai2", "word-5427"]],
     ["mèimei", "妹妹", ["word-59b959b9"]]
   ];
@@ -425,7 +425,7 @@ test("same-origin Audio-CMN route serves only allowlisted MP3 syllables", async 
   assert.equal(hair.status, 200);
   assert.match(requests[2], /64k\/hsk\/cmn-%E5%A4%B4%E5%8F%91\.mp3$/);
 
-  const sibling = await context.__testOnRequestGet({ params: { syllable: "word-54e454e4" } });
+  const sibling = await context.__testOnRequestGet({ params: { syllable: "word-54e554e5" } });
   assert.equal(sibling.status, 200);
   assert.match(requests[3], /64k\/hsk\/cmn-%E5%93%A5%E5%93%A5\.mp3$/);
 
