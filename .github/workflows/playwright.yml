@@ -13,5 +13,8 @@ jobs:
         with:
           node-version: 22
       - run: npm install
+      - run: node --check chinese-audio.js
+      - run: node --input-type=module --check < functions/api/tts.js
+      - run: node --input-type=module --check < lesson-viewer.js
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
