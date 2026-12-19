@@ -1368,11 +1368,57 @@ function latestAssessmentRows(rows){
   return String(row.lesson_id||"")+"|"+String(category);
  });
 }
+function isSpeakingSummaryRow(row){
+ const details=row?.details&&typeof row.details==="object"?row.details:row;
+ return details?.speaking_assessment===true||row?.speaking_assessment===true;
+}
+function normalizeReportChinese(value){
+ return String(value||"").normalize("NFC").replace(/[\\s\\u3000，。！？、；：,.!?;:'"“”‘’（）()【】\\[\\]…·—-]/g,"");
+}
+function reportEditDistance(a,b){
+ const x=[...a],y=[...b];let previous=Array.from({length:y.length+1},(_,i)=>i);
+ for(let i=1;i<=x.length;i++){
+  const current=[i];
+  for(let j=1;j<=y.length;j++)current[j]=Math.min(current[j-1]+1,previous[j]+1,previous[j-1]+(x[i-1]===y[j-1]?0:1));
+  previous=current;
+ }
+ return previous[y.length];
+}
+function speakingReportScore(row){
+ const details=row?.details&&typeof row.details==="object"?row.details:row||{};
+ if(isSpeakingSummaryRow(row)){
+  const value=details.speaking_test_score??row?.speaking_test_score;
+  const score=value===null||value===undefined||value===""?NaN:Number(value);
+  return Number.isFinite(score)&&score>=0&&score<=100?score:null;
+ }
+ const stored=details.speaking_practice_score??row?.speaking_practice_score??row?.score;
+ if(stored!==null&&stored!==undefined&&stored!==""&&Number.isFinite(Number(stored))){
+  const score=Number(stored);
+  return score>=0&&score<=100?score:null;
+ }
+ const phrase=String(details.phrase||row?.phrase||"");
+ const recognized=String(details.recognized_text||row?.recognized_text||"");
+ const target=normalizeReportChinese(phrase),spoken=normalizeReportChinese(recognized);
+ if(!target||!spoken)return null;
+ return Math.max(0,Math.round((1-reportEditDistance(target,spoken)/Math.max(target.length,spoken.length))*100));
+}
+function speakingReportPercent(row){
+ const details=row?.details&&typeof row.details==="object"?row.details:row||{};
+ if(isSpeakingSummaryRow(row)){
+  const stored=details.speaking_test_percent??row?.speaking_test_percent;
+  if(stored!==null&&stored!==undefined&&stored!==""&&Number.isFinite(Number(stored)))return Math.max(0,Math.min(100,Number(stored)));
+  const score=speakingReportScore(row);
+  const max=Number(details.speaking_test_max_score??row?.speaking_test_max_score??100);
+  return score!==null&&Number.isFinite(max)&&max>0?Math.max(0,Math.min(100,score/max*100)):null;
+ }
+ return speakingReportScore(row);
+}
 function activityPercent(row){
  const storedPercent=row?.percent??row?.game_percent??row?.details?.game_percent;
  if(storedPercent!==null&&storedPercent!==undefined&&storedPercent!==""&&Number.isFinite(Number(storedPercent))){
   return Math.max(0,Math.min(100,Number(storedPercent)));
  }
+ if(row?.activity_type==="speaking"||isSpeakingSummaryRow(row))return speakingReportPercent(row);
  const score=Number(row?.score??row?.game_score??row?.details?.game_score??row?.details?.score);
  const max=Number(row?.max_score??row?.game_max_score??row?.details?.game_max_score??row?.details?.max_score);
  return Number.isFinite(score)&&Number.isFinite(max)&&max>0?Math.max(0,Math.min(100,score/max*100)):null;
@@ -1471,7 +1517,9 @@ function calculateLearnerDashboardMetrics(learnerId,publishedLessons,publishedNo
  const listeningQuizAverage=averageNumber(listeningQuizRows.map(activityPercent).filter(x=>x!==null));
  const listeningPercent=listeningQuizAverage===null?null:Math.max(0,Math.min(100,Math.round(listeningQuizAverage)));
 
- const speakingRows=learnerActivities.filter(x=>x.activity_type==="speaking"&&activityPercent(x)!==null);
+ const allSpeakingActivityRows=learnerActivities.filter(row=>row.activity_type==="speaking");
+ const speakingSummaryRows=allSpeakingActivityRows.filter(isSpeakingSummaryRow);
+ const speakingRows=allSpeakingActivityRows.filter(row=>!isSpeakingSummaryRow(row)&&activityPercent(row)!==null);
  const latestSpeakingRows=latestActivityRows(speakingRows,row=>{
   const phrase=row.details?.phrase||row.activity_name||row.activity_key;
   return row.lesson_id+"|"+phrase;
@@ -1481,7 +1529,8 @@ function calculateLearnerDashboardMetrics(learnerId,publishedLessons,publishedNo
   return row.lesson_id+"|"+phrase;
  }));
  const speakingCoverage=phraseTotal?Math.min(100,Math.round(spokenPhrases.size/phraseTotal*100)):null;
- const speakingTestRows=learnerActivities.filter(row=>row.activity_type==="assessment"&&(row.category||row.details?.category)==="speaking");
+ const verifiedSpeakingRows=learnerActivities.filter(row=>row.activity_type==="assessment"&&(row.category||row.details?.category)==="speaking"&&activityPercent(row)!==null);
+ const speakingTestRows=[...verifiedSpeakingRows,...speakingSummaryRows].filter(row=>activityPercent(row)!==null);
  const speakingAccuracy=averageNumber((speakingTestRows.length?speakingTestRows:speakingRows).map(activityPercent).filter(x=>x!==null));
  const speakingPercent=speakingAccuracy===null?null:Math.max(0,Math.min(100,Math.round(speakingAccuracy)));
 
