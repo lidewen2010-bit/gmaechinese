@@ -41,6 +41,9 @@ jobs:
             "functions/api/audio-cmn/[syllable].js",
             "tests/mobile-speech-voice-lock.test.cjs",
             "tests/mandarin-pronunciation.test.cjs",
+            "SPEAKING-MENU-FREEZE.md",
+            ".github/CODEOWNERS",
+            ".github/workflows/speaking-menu-freeze-guard.yml",
           ]);
 
           const base = process.env.BASE_SHA;
