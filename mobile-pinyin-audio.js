@@ -10,7 +10,6 @@
   "use strict";
 
   const AUDIO_COMMIT="3b48e380c5eb5d23c1d3d815d52c182a812c81c8";
-  const AUDIO_BASE="https://raw.githubusercontent.com/hugolpz/audio-cmn/"+AUDIO_COMMIT+"/64k/syllabs/cmn-";
   const AUDIO_PROXY="/api/audio-cmn/";
   const DEFAULT_MOBILE_RATE=1.0;
   const SUPPORTED_MOBILE_RATES=[0.75,0.9,1.0,1.15,1.3,1.5];
@@ -38,6 +37,16 @@
     try{window.localStorage?.setItem(MOBILE_RATE_STORAGE_KEY,String(mobileRate));}catch{}
     return mobileRate;
   }
+
+  /*
+   * Standard Pinyin syllable inventory adapted from pinyin-split (ISC License).
+   * Copyright (c) 2020, Pepe Becker.
+   * Permission to use, copy, modify, and/or distribute this software for any
+   * purpose with or without fee is hereby granted, provided that the above
+   * copyright notice and this permission notice appear in all copies.
+   * THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES.
+   */
+  const PINYIN_SYLLABLES=new Set(["a","ai","an","ang","ao","ba","bai","ban","bang","bao","bei","ben","beng","bi","bian","biao","bie","bin","bing","bo","bu","ca","cai","can","cang","cao","ce","cei","cen","ceng","cha","chai","chan","chang","chao","che","chen","cheng","chi","chong","chou","chu","chua","chuai","chuan","chuang","chui","chun","chuo","ci","cong","cou","cu","cuan","cui","cun","cuo","da","dai","dan","dang","dao","de","dei","den","deng","di","dian","diao","die","ding","diu","dong","dou","du","duan","dui","dun","duo","e","ei","en","er","fa","fan","fang","fei","fen","feng","fo","fou","fu","ga","gai","gan","gang","gao","ge","gei","gen","geng","gong","gou","gu","gua","guai","guan","guang","gui","gun","guo","ha","hai","han","hang","hao","he","hei","hen","heng","hm","hng","hong","hou","hu","hua","huai","huan","huang","hui","hun","huo","ji","jia","jian","jiang","jiao","jie","jin","jing","jiong","jiu","ju","juan","jue","jun","ka","kai","kan","kang","kao","ke","kei","ken","keng","kong","kou","ku","kua","kuai","kuan","kuang","kui","kun","kuo","lü","la","lai","lan","lang","lao","le","lüe","lei","leng","li","lia","lian","liang","liao","lie","lin","ling","liu","long","lou","lu","luan","lun","luo","m","ma","mai","man","mang","mao","me","mei","men","meng","mi","mian","miao","mie","min","ming","miu","mo","mou","mu","n","nü","na","nai","nan","nang","nao","ne","nüe","nei","nen","neng","ng","ni","nian","niang","niao","nie","nin","ning","niu","nong","nou","nu","nuan","nuo","o","ou","pa","pai","pan","pang","pao","pei","pen","peng","pi","pian","piao","pie","pin","ping","po","pou","pu","qi","qia","qian","qiang","qiao","qie","qin","qing","qiong","qiu","qu","quan","que","qun","ran","rang","rao","re","ren","reng","ri","rong","rou","ru","rua","ruan","rui","run","ruo","sa","sai","san","sang","sao","se","sei","sen","seng","sha","shai","shan","shang","shao","she","shei","shen","sheng","shi","shou","shu","shua","shuai","shuan","shuang","shui","shun","shuo","si","song","sou","su","suan","sui","sun","suo","ta","tai","tan","tang","tao","te","teng","ti","tian","tiao","tie","ting","tong","tou","tu","tuan","tui","tun","tuo","wa","wai","wan","wang","wei","wen","weng","wo","wu","xi","xia","xian","xiang","xiao","xie","xin","xing","xiong","xiu","xu","xuan","xue","xun","ya","yan","yang","yao","ye","yi","yin","ying","yong","you","yu","yuan","yue","yun","za","zai","zan","zang","zao","ze","zei","zen","zeng","zha","zhai","zhan","zhang","zhao","zhe","zhei","zhen","zheng","zhi","zhong","zhou","zhu","zhua","zhuai","zhuan","zhuang","zhui","zhun","zhuo","zi","zong","zou","zuan","zui","zun","zuo","zu"]);
 
   const TONE_MAP={
     "ā":["a",1],"á":["a",2],"ǎ":["a",3],"à":["a",4],
@@ -193,6 +202,41 @@
     return result;
   }
 
+  function normalizePinyinSyllable(value){
+    return String(value||"")
+      .normalize("NFD")
+      .replace(/[\u0304\u0301\u030c\u0300]/g,"")
+      .normalize("NFC")
+      .toLowerCase()
+      .replace(/^([jqxy])v/,"$1u")
+      .replace(/v/g,"ü");
+  }
+
+  // Preserve the original tone-marked characters while splitting joined word Pinyin.
+  // Examples: bàba -> bà + ba; tóufa -> tóu + fa; xióngmāo -> xióng + māo.
+  function splitJoinedPinyinToken(token){
+    const original=String(token||"");
+    const normalized=normalizePinyinSyllable(original);
+    if(PINYIN_SYLLABLES.has(normalized))return [original];
+
+    const parts=[];
+    let end=original.length;
+    while(end>0){
+      let start=-1;
+      // Longest valid suffix first; this follows the segmentation strategy of pinyin-split.
+      for(let candidateStart=0;candidateStart<end;candidateStart++){
+        if(PINYIN_SYLLABLES.has(normalizePinyinSyllable(original.slice(candidateStart,end)))){
+          start=candidateStart;
+          break;
+        }
+      }
+      if(start<0)return null;
+      parts.unshift(original.slice(start,end));
+      end=start;
+    }
+    return parts.length?parts:null;
+  }
+
   function parsePinyinSteps(pinyinText,applySandhi=true){
     let raw=String(pinyinText||"")
       .replace(/^[A-Za-zÀ-žĀ-ǚ\s]+[:：]\s*/,"")
@@ -210,10 +254,15 @@
         if(syllables.length)syllables[syllables.length-1].pauseAfter=pause;
         continue;
       }
-      const words=chunk.trim().split(/\s+/).filter(Boolean);
+      const words=chunk.trim().replace(/[’']/g," ").split(/\s+/).filter(Boolean);
       for(const word of words){
-        const parsed=pinyinTokenToSyllable(word);
-        if(parsed)syllables.push({...parsed,pauseAfter:0});
+        const tokens=splitJoinedPinyinToken(word);
+        if(!tokens)return [];
+        for(const token of tokens){
+          const parsed=pinyinTokenToSyllable(token);
+          if(!parsed)return [];
+          syllables.push({...parsed,pauseAfter:0});
+        }
       }
     }
 
@@ -254,7 +303,7 @@
   async function playFile(file,playToken){
     if(!/^[a-z0-9-]+$/i.test(file))return false;
     return new Promise(resolve=>{
-      const audio=new Audio(AUDIO_BASE+file+".mp3");
+      const audio=new Audio(AUDIO_PROXY+encodeURIComponent(file));
       audio.playbackRate=mobileRate;
       currentAudio=audio;
       let finished=false;
@@ -277,30 +326,49 @@
     });
   }
 
-  async function playLegacySequence(steps,button,playToken){
-    let failed=0;
-    for(const step of steps){
-      if(playToken!==tokenState.value)break;
-      let stepOk=false;
+  async function resolveAvailableSteps(steps,playToken){
+    if(typeof fetch!=="function")return null;
+    const resolved=await Promise.all(steps.map(async step=>{
       for(const file of step.candidates){
-        if(playToken!==tokenState.value)break;
-        if(await playFile(file,playToken)){stepOk=true;break;}
+        if(playToken!==tokenState.value)return null;
+        if(!/^[a-z0-9-]+$/i.test(file))continue;
+        try{
+          const response=await fetch(AUDIO_PROXY+encodeURIComponent(file),{
+            method:"GET",mode:"same-origin",credentials:"same-origin",cache:"force-cache"
+          });
+          if(!response.ok)continue;
+          const type=response.headers.get("content-type")||"";
+          if(type&&!/^audio\//i.test(type))continue;
+          return file;
+        }catch(error){
+          // Continue to the next tone spelling only; never skip a whole syllable.
+        }
       }
-      if(!stepOk)failed++;
-      if(step.pauseAfterSeconds>0){
-        await new Promise(resolve=>setTimeout(resolve,step.pauseAfterSeconds*1000));
+      return null;
+    }));
+    if(playToken!==tokenState.value||resolved.some(file=>!file))return null;
+    return resolved;
+  }
+
+  async function playLegacySequence(files,button,playToken){
+    let failed=false;
+    for(const file of files){
+      if(playToken!==tokenState.value)break;
+      if(!await playFile(file,playToken)){
+        failed=true;
+        break; // Never continue speaking after one syllable fails.
       }
     }
     if(playToken===tokenState.value){
       resetButton(button);
       activeButton=null;
       if(failed){
-        if(button)button.title="มีไฟล์เสียงบางรายการเล่นไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ต";
+        if(button)button.title="เสียงบางพยางค์เล่นไม่ได้ ระบบหยุดเพื่อไม่ให้อ่านประโยคไม่ครบ";
         const status=document.querySelector("[data-audio-status]");
-        if(status)status.textContent="มีไฟล์เสียงบางรายการเปิดไม่ได้ กรุณาตรวจสอบการเชื่อมต่อ";
+        if(status)status.textContent="เสียงบางพยางค์เล่นไม่ได้ ระบบหยุดเพื่อไม่ให้อ่านประโยคไม่ครบ กรุณาลองใหม่";
       }
     }
-    return failed===0;
+    return !failed;
   }
 
   function getMobileAudioContext(){
@@ -424,10 +492,22 @@
         const played=await playMobileSequence(steps,button,playToken,context,resumePromise);
         if(played)return true;
         if(playToken!==tokenState.value)return false;
-        // CORS/decode/browser restrictions: fall back to the original media-element player.
       }
     }
-    return playLegacySequence(steps,button,playToken);
+
+    // Preflight the complete phrase before playback. This prevents a missing syllable
+    // from being silently skipped or leaving the learner with a partial sentence.
+    const resolvedFiles=await resolveAvailableSteps(steps,playToken);
+    if(playToken!==tokenState.value)return false;
+    if(!resolvedFiles){
+      resetButton(button);
+      activeButton=null;
+      if(button)button.title="หาไฟล์เสียงไม่ครบทุกพยางค์ จึงหยุดเพื่อไม่ให้อ่านประโยคขาด";
+      const status=document.querySelector("[data-audio-status]");
+      if(status)status.textContent="หาไฟล์เสียงไม่ครบทุกพยางค์ จึงหยุดเพื่อไม่ให้อ่านประโยคขาด กรุณาตรวจสอบอินเทอร์เน็ต";
+      return false;
+    }
+    return playLegacySequence(resolvedFiles,button,playToken);
   }
 
   // This file is invoked only on mobile by chinese-audio.js.
