@@ -1156,7 +1156,7 @@ body.home-redesign .brand-mark img,body.home-redesign .home-hero-art img{max-wid
 <footer>BIRD CHINESE CLASS AI THAILAND · 学中文 · 快乐学习</footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="chinese-audio.js?v=20261219-mobile-audio-2"></script>
+<script src="chinese-audio.js?v=20261219-locked-central-mandarin-3"></script>
 <script src="pinyin-audio-sequences.js?v=20261219-mobile-audio-2"></script>
 <script src="course-lessons.js?v=20261216-2"></script>
 <script src="student-activity.js?v=20261218-listening-history-1"></script>
@@ -2480,6 +2480,12 @@ if(!cfg.url||!cfg.anonKey){
  if(error||!session?.user){window.location.replace("member.html");}
  else{
   user=session.user;
+  // Authenticated dashboard activities share the same locked Mandarin voice.
+  window.BirdChineseAudio?.setSessionProvider(async()=>{
+   const {data:{session:activeSession},error:sessionError}=await supabase.auth.getSession();
+   if(sessionError)throw sessionError;
+   return activeSession?.access_token||"";
+  });
   await loadData();
   supabase.auth.onAuthStateChange((event,newSession)=>{
    if(event==="SIGNED_OUT"||!newSession?.user)window.location.replace("member.html");
