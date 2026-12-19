@@ -135,7 +135,8 @@
         method:"POST",
         headers:{
           "Content-Type":"application/json",
-          "Authorization":"Bearer "+accessToken
+          "Authorization":"Bearer "+accessToken,
+          "apikey":window.GMAE_SUPABASE_CONFIG?.anonKey||""
         },
         body:JSON.stringify({text:phrase}),
         cache:"no-store",
