@@ -1264,6 +1264,8 @@ function calculateLearnerDashboardMetrics(learnerId,publishedLessons,publishedNo
  const completionRows=learnerActivities.filter(x=>x.activity_type==="lesson_completion"&&x.status==="confirmed");
  const completedLessonIds=new Set(completionRows.map(x=>x.lesson_id));
  const completedLessonCount=Math.min(publishedLessons.length,completedLessonIds.size);
+ // Legacy dashboard summary field: count only lessons explicitly confirmed complete.
+ const passedLessons=completedLessonCount;
  const lessonActivityPercent=publishedLessons.length?Math.round(recordedLessons/publishedLessons.length*100):null;
  const lessonCompletionPercent=publishedLessons.length?Math.round(completedLessonCount/publishedLessons.length*100):null;
 
