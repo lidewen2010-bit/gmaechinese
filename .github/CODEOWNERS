@@ -14,3 +14,6 @@
 /SPEAKING-MENU-FREEZE.md @lidewen2010-bit
 /.github/CODEOWNERS @lidewen2010-bit
 /.github/workflows/speaking-menu-freeze-guard.yml @lidewen2010-bit
+/supabase/migrations/ @lidewen2010-bit
+/tests/speaking-assessment-persistence.test.cjs @lidewen2010-bit
+/.github/workflows/mobile-speech-voice-lock.yml @lidewen2010-bit

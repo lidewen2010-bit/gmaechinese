@@ -33,7 +33,8 @@ The PR freeze guard protects these paths:
 - `course-lessons.js` — shared lesson data/module loader used by the menu.
 - `student-activity.js` — persistence and retrieval of speaking/listening activity and history.
 - `PINYIN-PRONUNCIATION-STANDARD.md` — pronunciation standard reference.
-- `tests/mobile-speech-voice-lock.test.cjs` and `tests/mandarin-pronunciation.test.cjs` — regression coverage.
+- `tests/mobile-speech-voice-lock.test.cjs`, `tests/mandarin-pronunciation.test.cjs` and `tests/speaking-assessment-persistence.test.cjs` — regression coverage.
+- `supabase/migrations/` — all database migrations and stored-procedure changes.
 - `SPEAKING-MENU-FREEZE.md`, `.github/CODEOWNERS` and `.github/workflows/speaking-menu-freeze-guard.yml` — freeze policy and its guard. These must not be weakened or removed without explicit authorization.
 
 The full `dashboard.html` file is protected because the menu is mounted inside this shared page and its HTML/CSS/script references are coupled. Changes to unrelated Dashboard sections in that same file also require explicit authorization while this freeze is active.

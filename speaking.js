@@ -358,13 +358,37 @@ function localListeningHistory(){
  try{const rows=JSON.parse(localStorage.getItem("bird-listening-history-v1-"+userId)||"[]");return Array.isArray(rows)?rows.filter(x=>x&&typeof x==="object"):[];}catch{return [];}
 }
 function listeningHistory(){return Array.isArray(remoteListeningHistory)?remoteListeningHistory:localListeningHistory();}
-function recentHistory(){return history().filter(x=>x.lesson_id===lessonId).slice(0,8);}
+function isSpeakingAssessmentRow(row){
+ return row?.speaking_assessment===true||row?.details?.speaking_assessment===true;
+}
+function recentHistory(){return history().filter(x=>x.lesson_id===lessonId&&!isSpeakingAssessmentRow(x)).slice(0,8);}
+function localLegacySpeakingTests(){
+ try{
+  const rows=JSON.parse(localStorage.getItem("bird-assessment-history-v1-"+userId)||"[]");
+  return Array.isArray(rows)?rows.filter(x=>x&&x.lesson_id===lessonId&&x.category==="speaking"): [];
+ }catch{return [];}
+}
 function recentListeningHistory(){
  return listeningHistory().filter(x=>x.lesson_id===lessonId).slice().sort((a,b)=>new Date(b.played_at||b.created_at||b.completed_at||0)-new Date(a.played_at||a.created_at||a.completed_at||0)).slice(0,8);
 }
 function uniquePhraseKey(row){return String(row.phrase_key||row.phrase||row.activity_name||row.id||"").trim();}
+function speakingPracticeRows(){
+ return history().filter(x=>x.lesson_id===lessonId&&!isSpeakingAssessmentRow(x)).map(row=>{
+  const phraseText=String(row.phrase||row.details?.phrase||"");
+  const recognized=String(row.recognized_text||row.details?.recognized_text||"");
+  const stored=row.speaking_practice_score??row.details?.speaking_practice_score??row.score;
+  let score=stored===null||stored===undefined||stored===""?NaN:Number(stored);
+  // Older RPC records retained recognized text but discarded the score.
+  // Recalculate those legacy practice scores using the same recognition metric.
+  if(!Number.isFinite(score)&&phraseText&&recognized){
+   const target=lesson().phrases.find(item=>normalizeChinese(item.h)===normalizeChinese(phraseText))?.h||phraseText;
+   score=Number(calculateScore(target,recognized));
+  }
+  return {...row,phrase:phraseText,recognized_text:recognized,score,percent:score};
+ }).filter(row=>Number.isFinite(row.score)&&row.score>=0&&row.score<=100);
+}
 function speakingStats(){
- const rows=history().filter(x=>x.lesson_id===lessonId&&Number.isFinite(Number(x.score)));
+ const rows=speakingPracticeRows();
  const unique=new Set(rows.map(uniquePhraseKey).filter(Boolean));
  const tests=speakingTestRows();
  const scoreRows=tests.length?tests:rows;
@@ -433,7 +457,22 @@ function quizForLesson(){
  return {state:listeningQuiz,questions:qs};
 }
 function speakingTestRows(){
- return remoteListeningTests.filter(x=>x.lesson_id===lessonId&&x.category==="speaking"&&Number.isFinite(Number(x.percent??x.score)));
+ const persisted=history().filter(x=>x.lesson_id===lessonId&&isSpeakingAssessmentRow(x)).map(x=>({
+  ...x,
+  category:"speaking",
+  category_name:"แบบทดสอบการพูด",
+  score:Number(x.speaking_test_score??x.details?.speaking_test_score),
+  max_score:Number(x.speaking_test_max_score??x.details?.speaking_test_max_score),
+  percent:Number(x.speaking_test_percent??x.details?.speaking_test_percent),
+  completed_at:x.completed_at||x.occurred_at||x.created_at
+ })).filter(x=>Number.isFinite(x.percent));
+ const seen=new Set(persisted.map(x=>String(x.id||x.activity_key||"")));
+ const legacy=localLegacySpeakingTests().filter(x=>!seen.has(String(x.id||""))).map(x=>({
+  ...x,
+  category_name:x.category_name||"แบบทดสอบการพูด",
+  completed_at:x.completed_at||x.created_at
+ })).filter(x=>Number.isFinite(Number(x.percent??x.score)));
+ return [...persisted,...legacy].sort((a,b)=>new Date(b.completed_at||b.created_at||0)-new Date(a.completed_at||a.created_at||0));
 }
 function shuffleItems(items){
  const a=items.slice();
@@ -443,34 +482,58 @@ function shuffleItems(items){
 async function saveAssessmentResult(category,score,maxScore,details){
  const percent=maxScore>0?Math.max(0,Math.min(100,Math.round(score/maxScore*100))):0;
  const completedAt=new Date().toISOString();
- const label=category==="listening"?"แบบทดสอบการฟัง":"แบบทดสอบการพูด";
- const row={
-  id:(window.crypto?.randomUUID?.()||Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,9)),
-  lesson_id:lessonId,category,category_name:label,score,max_score:maxScore,percent,
-  completed_at:completedAt,created_at:completedAt,
-  details:{...(details||{}),category,category_name:label,test_kind:category}
+ const id=(window.crypto?.randomUUID?.()||Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,9));
+ const label="แบบทดสอบการพูด";
+ const totalQuestions=Math.max(0,Number(details?.total_questions)||lesson().phrases.length);
+ const completedQuestions=Math.max(0,Math.min(totalQuestions,Number(details?.completed_questions)||speakingTest.scores.length));
+ const localRow={
+  id,lesson_id:lessonId,category:"speaking",category_name:label,
+  score,max_score:maxScore,percent,completed_at:completedAt,created_at:completedAt,
+  details:{...(details||{}),category:"speaking",category_name:label,test_kind:"speaking",practice_only:true}
  };
- const local=Array.isArray(remoteListeningTests)?remoteListeningTests.slice():[];
- local.unshift(row);
- try{localStorage.setItem("bird-assessment-history-v1-"+userId,JSON.stringify(local.slice(0,200)));}catch{}
- remoteListeningTests=local;
- let saved=null;
+ // Keep the previous local history format as a fallback for older clients and offline sessions.
+ const localTests=localLegacySpeakingTests();
+ localTests.unshift(localRow);
+ try{
+  const all=JSON.parse(localStorage.getItem("bird-assessment-history-v1-"+userId)||"[]");
+  const other=Array.isArray(all)?all.filter(x=>x?.category!=="speaking"):[];
+  localStorage.setItem("bird-assessment-history-v1-"+userId,JSON.stringify([...localTests,...other].slice(0,200)));
+ }catch{}
+ const practiceRow={
+  id,lesson_id:lessonId,speaking_assessment:true,
+  speaking_test_score:score,speaking_test_max_score:maxScore,
+  speaking_test_total_questions:totalQuestions,
+  speaking_test_completed_questions:completedQuestions,
+  method:"browser-speech-recognition",
+  created_at:completedAt
+ };
+ let saved=null,errorMessage="";
  if(window.BirdActivityStore?.isConfigured()){
   try{
-   const result=await window.BirdActivityStore.save("assessment",row);
+   const result=await window.BirdActivityStore.save("speaking",practiceRow);
    if(result.ok){
     saved=result.data||null;
-    remoteListeningTests=await window.BirdActivityStore.list("assessment",lessonId);
-   }else sayStatus("บันทึกผลสอบในอุปกรณ์แล้ว แต่ยังซิงค์ฐานข้อมูลไม่สำเร็จ","warning");
-  }catch(error){sayStatus("เก็บผลสอบในอุปกรณ์แล้ว · "+(error.message||"รอซิงค์ฐานข้อมูล"),"warning");}
- }
+    remoteHistory=await window.BirdActivityStore.list("speaking",lessonId);
+   }else errorMessage=result.error?.message||"บันทึกผลพูดลงฐานข้อมูลไม่สำเร็จ";
+  }catch(error){errorMessage=error?.message||"บันทึกผลพูดลงฐานข้อมูลไม่สำเร็จ";}
+ }else errorMessage="ยังไม่ได้เชื่อมต่อฐานข้อมูลกลาง";
  const record=saved||{
-  user_id:userId,lesson_id:lessonId,activity_type:"assessment",activity_key:row.id,
-  activity_name:label,category,score,max_score:maxScore,percent,
-  status:percent>=80?"passed":"needs_practice",details:row.details,occurred_at:completedAt
+  id,activity_key:id,user_id:userId,lesson_id:lessonId,
+  activity_type:"speaking",activity_name:label,category:"speaking",status:"practice_only",
+  speaking_assessment:true,speaking_test_score:score,speaking_test_max_score:maxScore,
+  speaking_test_percent:percent,speaking_test_total_questions:totalQuestions,
+  speaking_test_completed_questions:completedQuestions,
+  details:{practice_only:true,speaking_assessment:true,speaking_test_score:score,
+   speaking_test_max_score:maxScore,speaking_test_percent:percent,
+   speaking_test_total_questions:totalQuestions,speaking_test_completed_questions:completedQuestions},
+  occurred_at:completedAt,completed_at:completedAt,created_at:completedAt
  };
+ if(!saved){
+  const existing=Array.isArray(remoteHistory)?remoteHistory.slice():history().slice();
+  remoteHistory=[record,...existing.filter(x=>String(x.id||x.activity_key||"")!==id)];
+ }
  window.dispatchEvent(new CustomEvent("bird-activity-updated",{detail:{record}}));
- return {record,percent};
+ return {record,percent,saved:!!saved,error:errorMessage};
 }
 function renderListeningQuiz(){
  const {state,questions}=quizForLesson();
@@ -597,11 +660,13 @@ async function finishSpeakingTest(){
  const total=speakingTest.scores.reduce((sum,x)=>sum+Number(x.score),0);
  const average=Math.round(total/speakingTest.scores.length);
  speakingTest.active=false;speakingTest.done=true;speakingTest.saved=true;speakingTest.resultScore=average;
- await saveAssessmentResult("speaking",average,100,{
+ const result=await saveAssessmentResult("speaking",average,100,{
   total_questions:lesson().phrases.length,completed_questions:speakingTest.scores.length,
   question_scores:speakingTest.scores.map(x=>({phrase:x.phrase,score:x.score})),method:"browser-speech-recognition"
  });
- render();sayStatus("บันทึกผลแบบทดสอบการพูดแล้ว · คะแนน "+average+"%","success");
+ render();
+ if(result.saved)sayStatus("บันทึกผลแบบทดสอบการพูดลงฐานข้อมูลแล้ว · คะแนน "+average+"%","success");
+ else sayStatus("คำนวณคะแนนได้ "+average+"% แต่ยังบันทึกลงฐานข้อมูลไม่สำเร็จ · "+(result.error||"เก็บสำรองในอุปกรณ์แล้ว"),"warning");
 }
 function speakingHistoryHtml(){
  const rows=recentHistory();
