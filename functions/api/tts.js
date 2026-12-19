@@ -58,7 +58,8 @@ export async function onRequestPost({ request, env, waitUntil }) {
   }
 
   const authorization = request.headers.get("Authorization") || "";
-  const publicApiKey = request.headers.get("apikey") || "";\n  if (!publicApiKey) return jsonError("ไม่พบกุญแจเชื่อมต่อระบบสมาชิก", 503);\n  const accessToken = authorization.startsWith("Bearer ")
+  const publicApiKey = request.headers.get("apikey") || "";
+  if (!publicApiKey) return jsonError("ไม่พบกุญแจเชื่อมต่อระบบสมาชิก", 503);\n  const accessToken = authorization.startsWith("Bearer ")
     ? authorization.slice(7).trim()
     : "";
   if (!accessToken) return jsonError("กรุณาเข้าสู่ระบบก่อนใช้เสียงอ่าน", 401);
