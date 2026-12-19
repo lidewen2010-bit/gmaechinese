@@ -101,14 +101,14 @@
     }
     const pinyin=String(options?.pinyin||button?.getAttribute?.("data-pinyin")||"").trim();
     if(!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)){
-      if(playRecordedPinyinFallback(pinyin,button))return;
+      if(playRecordedPinyinFallback(pinyin,button))return true;
       showToast("เบราว์เซอร์นี้ไม่มีเสียง Mandarin และรายการนี้ไม่มีพินอินสำหรับเสียงสำรอง");
       setStatus("ไม่พบเสียง Mandarin หรือข้อมูลพินอินสำหรับเสียงสำรอง");
       return;
     }
     const voice=bestVoice();
     if(!voice){
-      if(playRecordedPinyinFallback(pinyin,button))return;
+      if(playRecordedPinyinFallback(pinyin,button))return true;
       setStatus("ไม่พบเสียง Mandarin (zh-CN) และไม่มีพินอินสำหรับเสียงสำรองในรายการนี้");
       showToast("ไม่พบเสียงจีนกลาง กรุณาติดตั้ง Chinese (Mandarin / Simplified) หรือใช้รายการที่มีพินอิน");
       return;
