@@ -60,12 +60,13 @@
           surfaceTone:Number(step.surfaceTone)||0,
           contour:String(step.contour||"full"),
           rule:String(step.rule||"lexical"),
+          erhua:step.erhua===true,
           wordIndex:Number.isInteger(step.wordIndex)?step.wordIndex:null,
           phraseIndex:Number.isInteger(step.phraseIndex)?step.phraseIndex:null
         };
       }
-      return {candidates:[],pauseAfterSeconds:0};
-    }).filter(step=>step.candidates.length);
+      return {candidates:[],pauseAfterSeconds:0,erhua:false};
+    });
   }
 
   async function playFile(file,playToken,playbackRate=mobileRate){
@@ -249,6 +250,16 @@
     const playbackRate=isMobileAudioDevice()?mobileRate:normalizeMobileRate(options.rate??1.0);
     if(!steps.length)return false;
     stopPlayback();
+    if(steps.some(step=>!step.candidates.length)){
+      if(button)resetButton(button);
+      const hasErhua=steps.some(step=>step.erhua||step.rule==="erhua-requires-native-tts");
+      const message=hasErhua
+        ?"คำนี้มีเสียง儿化 ซึ่งไฟล์เสียงบันทึกสำรองยังไม่มี กรุณาใช้เสียง Mandarin TTS ที่ติดตั้งในเครื่อง"
+        :"พินอินรายการนี้ไม่มีไฟล์เสียงที่รองรับ ระบบหยุดเพื่อป้องกันการอ่านไม่ครบ";
+      const status=document.querySelector("[data-audio-status]");
+      if(status)status.textContent=message;
+      return false;
+    }
     activeButton=button||null;
     const playToken=tokenState.value;
     if(button){
