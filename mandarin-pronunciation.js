@@ -266,7 +266,8 @@
     }
     const targetHanzi=String(options.hanzi||"");
     const targetCount=countHanzi(targetHanzi);
-    const alignmentMismatch=targetCount>0&&targetCount!==syllables.length;
+    const hasErhua=syllables.some(item=>item.erhua===true);
+    const alignmentMismatch=targetCount>0&&targetCount!==syllables.length&&!hasErhua;
     if(alignmentMismatch){
       syllables.forEach(item=>{
         item.audioUnsupported=true;
