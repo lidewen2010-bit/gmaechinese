@@ -631,3 +631,14 @@ test("lesson assessment pass threshold is 50 percent in the UI and database migr
   assert.match(migrationSource, /'threshold_percent',50/);
   assert.match(migrationSource, /reclassified_under_threshold_percent/);
 });
+
+test("listening quiz and speaking example pass their Pinyin to the recorded Mandarin fallback", () => {
+  const speakingSource = fs.readFileSync(root + "/speaking.js", "utf8");
+  const dashboardHtml = fs.readFileSync(root + "/dashboard.html", "utf8");
+  assert.match(speakingSource, /function pinyinForAudioItem\(item\)/);
+  assert.match(speakingSource, /pinyin:pinyinForAudioItem\(current\)/);
+  assert.match(speakingSource, /pinyin:pinyinForAudioItem\(q\)/);
+  assert.match(speakingSource, /hanzi:current\.h/);
+  assert.match(speakingSource, /hanzi:q\.h/);
+  assert.match(dashboardHtml, /speaking\.js\?v=20261219-listening-pinyin-fallback-1/);
+});

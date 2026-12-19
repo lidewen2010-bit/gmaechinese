@@ -41,12 +41,31 @@ function sayStatus(message,type="info"){
 }
 function speakTarget(){
  if(window.BirdChineseAudio?.speak){
-  window.BirdChineseAudio.speak(phrase().h,root?.querySelector('[data-speaking-action="example"]'),{rate:0.9,onStart:()=>{recordListeningPlay();},onStatus:(msg,type)=>sayStatus(msg,type)});
+  const current=phrase();
+  window.BirdChineseAudio.speak(current.h,root?.querySelector('[data-speaking-action="example"]'),{
+   rate:0.9,hanzi:current.h,pinyin:pinyinForAudioItem(current),
+   onStart:()=>{recordListeningPlay();},onStatus:(msg,type)=>sayStatus(msg,type)
+  });
   return;
  }
  sayStatus("ระบบเสียงกลางยังไม่พร้อม กรุณาโหลดหน้าใหม่","error");
 }
 function normalizeChinese(s){return String(s||"").normalize("NFC").replace(/[\s\u3000，。！？、；：,.!?;:'"“”‘’（）()【】\[\]…·—-]/g,"");}
+function pinyinForAudioItem(item){
+ const direct=String(item?.p||item?.pinyin||"").trim();
+ if(direct)return direct;
+ const target=normalizeChinese(item?.h||item?.audio||"");
+ if(!target)return "";
+ const gameModule=window.BirdCourseStore?.moduleData(lessonId,"game");
+ const sources=[
+  ...(Array.isArray(lesson()?.phrases)?lesson().phrases:[]),
+  ...(Array.isArray(lesson()?.sentences)?lesson().sentences:[]),
+  ...(Array.isArray(gameModule?.sentences)?gameModule.sentences:[]),
+  ...(Array.isArray(gameModule?.vocab)?gameModule.vocab:[])
+ ];
+ const match=sources.find(candidate=>normalizeChinese(candidate?.h||"")===target);
+ return String(match?.p||match?.pinyin||"").trim();
+}
 function editDistance(a,b){
  const x=[...a],y=[...b];let prev=Array.from({length:y.length+1},(_,i)=>i);
  for(let i=1;i<=x.length;i++){
@@ -354,7 +373,11 @@ async function handleListeningQuizAction(event){
   const index=Number(button.dataset.listeningIndex),q=questions[index];
   if(!q)return;
   if(window.BirdChineseAudio?.speak){
-   window.BirdChineseAudio.speak(q.h,button,{rate:0.9,onStart:()=>{state.audioPlayed=true;recordListeningPlay(q,index,"listening-quiz");root?.querySelectorAll("[data-listening-quiz-action=answer]").forEach(option=>option.disabled=false);sayStatus("ฟังเสียงแล้ว · เลือกคำแปลที่ถูกต้อง","info");},onStatus:(msg,type)=>sayStatus(msg,type)});
+   window.BirdChineseAudio.speak(q.h,button,{
+     rate:0.9,hanzi:q.h,pinyin:pinyinForAudioItem(q),
+     onStart:()=>{state.audioPlayed=true;recordListeningPlay(q,index,"listening-quiz");root?.querySelectorAll("[data-listening-quiz-action=answer]").forEach(option=>option.disabled=false);sayStatus("ฟังเสียงแล้ว · เลือกคำแปลที่ถูกต้อง","info");},
+     onStatus:(msg,type)=>sayStatus(msg,type)
+    });
   }else sayStatus("ระบบเสียงกลางยังไม่พร้อม กรุณาโหลดหน้าใหม่","error");
   return;
  }
