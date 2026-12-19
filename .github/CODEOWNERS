@@ -1,0 +1,13 @@
+# Frozen Listening & Speaking menu — request owner review for these paths.
+/dashboard.html @lidewen2010-bit
+/speaking.js @lidewen2010-bit
+/chinese-audio.js @lidewen2010-bit
+/mobile-pinyin-audio.js @lidewen2010-bit
+/mandarin-pronunciation.js @lidewen2010-bit
+/pinyin-audio-sequences.js @lidewen2010-bit
+/course-lessons.js @lidewen2010-bit
+/student-activity.js @lidewen2010-bit
+/PINYIN-PRONUNCIATION-STANDARD.md @lidewen2010-bit
+/functions/api/audio-cmn/ @lidewen2010-bit
+/tests/mobile-speech-voice-lock.test.cjs @lidewen2010-bit
+/tests/mandarin-pronunciation.test.cjs @lidewen2010-bit
