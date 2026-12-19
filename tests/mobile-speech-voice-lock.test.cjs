@@ -277,6 +277,6 @@ test("mobile player asset cache version is refreshed on all student pages", () =
   for (const file of ["dashboard.html", "lesson.html", "vocabulary.html"]) {
     const html = fs.readFileSync(root + "/" + file, "utf8");
     assert.match(html, /mobile-pinyin-audio\.js\?v=20261219-mobile-speed-control-1/);
-    assert.match(html, /chinese-audio\.js\?v=20261219-mobile-audio-restored-1/);
+    assert.match(html, /chinese-audio\.js\?v=20261219-shared-desktop-tts-mobile-1/);
   }
 });
