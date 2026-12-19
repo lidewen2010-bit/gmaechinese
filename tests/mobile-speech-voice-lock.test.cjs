@@ -457,7 +457,7 @@ test("mobile player asset cache version is refreshed on all student pages", () =
     assert.match(html, /chinese-audio\.js\?v=20261219-standard-mandarin-engine-1/);
   }
   const lessonHtml = fs.readFileSync(root + "/lesson.html", "utf8");
-  assert.match(lessonHtml, /lesson-viewer\.js\?v=20261219-neutral-tone-word-audio-1/);
+  assert.match(lessonHtml, /lesson-viewer\.js\?v=20261219-phonetic-exercise-audio-1/);
   assert.match(lessonHtml, /pinyin-audio-sequences\.js\?v=20261219-mobile-phonetic-web-audio-1/);
 });
 
