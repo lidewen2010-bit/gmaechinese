@@ -1373,7 +1373,7 @@ function isSpeakingSummaryRow(row){
  return details?.speaking_assessment===true||row?.speaking_assessment===true;
 }
 function normalizeReportChinese(value){
- return String(value||"").normalize("NFC").replace(/[\\s\\u3000，。！？、；：,.!?;:'"“”‘’（）()【】\\[\\]…·—-]/g,"");
+ return String(value||"").normalize("NFC").replace(/[\s\u3000，。！？、；：,.!?;:'"“”‘’（）()【】\[\]…·—-]/g,"");
 }
 function reportEditDistance(a,b){
  const x=[...a],y=[...b];let previous=Array.from({length:y.length+1},(_,i)=>i);
@@ -2284,6 +2284,7 @@ function progressSkillRows(chapterData){
  const allGames=chapterData.flatMap(x=>x.gameRows);
  const allSpeech=chapterData.flatMap(x=>x.speechRows);
  const allSpeakingTests=chapterData.flatMap(x=>x.speakingTestRows||[]);
+ const allListeningTests=chapterData.flatMap(x=>x.testRows).filter(x=>x.category==="listening");
  const allListening=chapterData.flatMap(x=>x.listeningRows||[]);
  const listeningExpected=chapterData.reduce((sum,x)=>sum+Math.max(0,Number(x.listeningTotal)||0),0);
  const listeningKeys=new Set(allListening.map(x=>String(x.lesson_id)+"|"+String(x.phrase_key||x.phrase||x.activity_name||"")).filter(x=>!x.endsWith("|")));
