@@ -457,7 +457,7 @@ test("mobile player asset cache version is refreshed on all student pages", () =
     assert.match(html, /chinese-audio\.js\?v=20261219-standard-mandarin-engine-1/);
   }
   const lessonHtml = fs.readFileSync(root + "/lesson.html", "utf8");
-  assert.match(lessonHtml, /lesson-viewer\.js\?v=20261219-phonetic-exercise-audio-1/);
+  assert.match(lessonHtml, /lesson-viewer\.js\?v=20261219-assessment-pass-50-1/);
   assert.match(lessonHtml, /pinyin-audio-sequences\.js\?v=20261219-mobile-phonetic-web-audio-1/);
 });
 
@@ -613,7 +613,7 @@ test("lesson phonetic practice cards use Pinyin-derived recorded audio rather th
 test("lesson page refreshes pronunciation and viewer assets for Pinyin-driven practice audio", () => {
   const html = fs.readFileSync(root + "/lesson.html", "utf8");
   assert.match(html, /mandarin-pronunciation\.js\?v=20261219-phonetic-exercise-audio-1/);
-  assert.match(html, /lesson-viewer\.js\?v=20261219-phonetic-exercise-audio-1/);
+  assert.match(html, /lesson-viewer\.js\?v=20261219-assessment-pass-50-1/);
 });
 
 test("lesson assessment pass threshold is 50 percent in the UI and database migration", () => {
