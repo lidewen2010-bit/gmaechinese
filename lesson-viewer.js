@@ -300,7 +300,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     const sectionAudioTokens = new Map();
     const rememberAudioPinyin = item => {
       const x = asTriple(item);
-      const hanzi = (chineseOnly(x.h).match(/[\u3400-\u9fff]+/g) || []).join("");
+      const sourceHanzi = chineseOnly(x.h).replace(/〇[（(]零[）)]/g,"〇");
+      const hanzi = (sourceHanzi.match(/[\u3400-\u4dbf\u4e00-\u9fff〇]/g) || []).join("");
       if (hanzi && x.p) sectionAudioPinyin.set(hanzi, x.p);
       if (hanzi && x.tokens?.length) sectionAudioTokens.set(hanzi, x.tokens.slice());
     };
@@ -312,7 +313,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     });
     const getAudioTarget = value => {
       const raw = chineseOnly(String(value || "").trim());
-      const hanzi = (raw.match(/[\u3400-\u9fff]+/g) || []).join("");
+      const normalized = raw.replace(/〇[（(]零[）)]/g,"〇");
+      const hanzi = (normalized.match(/[\u3400-\u4dbf\u4e00-\u9fff〇]/g) || []).join("");
       if (hanzi) return hanzi;
       return "";
     };
@@ -359,23 +361,28 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
         '<u class="substitution-highlight">'+esc(target)+'</u>'+
         esc(value.slice(index+target.length));
     };
-    const renderGuidedSubstitutionAudio = (hanzi,pinyin,label) =>
-      '<button type="button" class="sound-mini guided-substitution-audio" data-say="'+esc(hanzi)+'"'+
-        (pinyin ? ' data-pinyin="'+esc(pinyin)+'"' : '')+
+    const renderGuidedSubstitutionAudio = (hanzi,pinyin,label,tokens) => {
+      const target = getAudioTarget(hanzi);
+      const pinyinText = String(pinyin || getAudioPinyin(target) || '').trim();
+      const wordTokens = Array.isArray(tokens) && tokens.length ? tokens : sectionAudioTokens.get(target);
+      return '<button type="button" class="sound-mini guided-substitution-audio" data-say="'+esc(target || hanzi)+'"'+
+        (pinyinText ? ' data-pinyin="'+esc(pinyinText)+'"' : '')+
+        (wordTokens?.length ? ' data-tokens="'+esc(JSON.stringify(wordTokens))+'"' : '')+
         ' aria-label="ฟังเสียง '+esc(label || hanzi)+'">🔊 ฟังเสียง</button>';
+    };
     const renderGuidedSubstitution = item => {
       const base = String(item.base || "");
       const baseLine = '<div class="guided-substitution-line">'+
         '<span class="guided-substitution-label">'+esc(item.questionLabel || "")+'</span>'+
         '<span class="guided-substitution-hanzi" lang="zh">'+highlightSubstitutionTerm(base,item.underline)+'</span>'+
-        renderGuidedSubstitutionAudio(base,item.basePinyin,base)+
+        renderGuidedSubstitutionAudio(base,item.basePinyin,base,item.baseTokens || item.tokens)+
       '</div>'+
       (item.basePinyin ? '<div class="guided-substitution-pinyin">'+esc(item.basePinyin)+'</div>' : '');
       const answerLine = item.answer
         ? '<div class="guided-substitution-line">'+
             '<span class="guided-substitution-label">'+esc(item.answerLabel || "B.")+'</span>'+
             '<span class="guided-substitution-hanzi" lang="zh">'+esc(item.answer)+'</span>'+
-            renderGuidedSubstitutionAudio(item.answer,item.answerPinyin,item.answer)+
+            renderGuidedSubstitutionAudio(item.answer,item.answerPinyin,item.answer,item.answerTokens)+
           '</div>'+
           (item.answerPinyin ? '<div class="guided-substitution-pinyin">'+esc(item.answerPinyin)+'</div>' : '')
         : '';
@@ -391,7 +398,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
           '<div class="guided-substitution-result">'+
             '<span class="guided-substitution-hanzi" lang="zh">'+esc(sentence.hanzi || "")+'</span>'+
             (sentence.pinyin ? '<span class="guided-substitution-pinyin">'+esc(sentence.pinyin)+'</span>' : '')+
-            renderGuidedSubstitutionAudio(sentence.hanzi,sentence.pinyin,sentence.hanzi)+
+            renderGuidedSubstitutionAudio(sentence.hanzi,sentence.pinyin,sentence.hanzi,sentence.tokens)+
           '</div>'
         ).join("")+'</div>'+
       '</article>';
@@ -408,7 +415,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
         return '<div class="chapter4-choice-card">'+
           '<span class="chapter4-choice-hanzi" lang="zh">'+esc(hanzi)+'</span>'+
           (pinyin ? '<span class="chapter4-choice-pinyin">'+esc(pinyin)+'</span>' : '')+
-          renderGuidedSubstitutionAudio(hanzi,pinyin,hanzi)+
+          renderGuidedSubstitutionAudio(hanzi,pinyin,hanzi,typeof choice === "object" ? choice.tokens : null)+
         '</div>';
       }).join("");
       const sentenceCards = sentences.map(sentence=>
