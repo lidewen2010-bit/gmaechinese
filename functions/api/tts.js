@@ -97,12 +97,17 @@ export async function onRequestPost({ request, env, waitUntil }) {
   const cacheMaterial = JSON.stringify({ text, profile: VOICE_PROFILE });
   const hash = await sha256(cacheMaterial);
   const cacheKey = new Request(requestUrl.origin + "/__bird-tts-cache/" + hash, { method: "GET" });
-  const cache = caches.default;
-  const cached = await cache.match(cacheKey);
-  if (cached) {
-    const headers = new Headers(cached.headers);
-    headers.set("X-Bird-Audio-Cache", "HIT");
-    return new Response(cached.body, { status: 200, headers });
+  let cache = null;
+  try {
+    cache = caches.default;
+    const cached = await cache.match(cacheKey);
+    if (cached) {
+      const headers = new Headers(cached.headers);
+      headers.set("X-Bird-Audio-Cache", "HIT");
+      return new Response(cached.body, { status: 200, headers });
+    }
+  } catch (cacheReadError) {
+    console.warn("BIRD Mandarin TTS cache read failed", cacheReadError?.message || cacheReadError);
   }
 
   if (!consumeRateLimit(authUser.id)) {
@@ -149,6 +154,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
     // Cache failure must never suppress an otherwise valid audio response.
     stage = "cache_audio";
     try {
+      if (!cache) throw new Error("Audio cache unavailable");
       await cache.put(cacheKey, new Response(audioBytes.slice(0), {
         status: 200,
         headers: {
