@@ -36,8 +36,8 @@ function loadChineseAudio({ userAgent, voices, mobileRate = 1.0 }) {
     speechSynthesis,
     BirdMobilePinyinAudio: {
       isMobileAudioDevice() { return /Android|iPhone|iPad|iPod|Mobile/i.test(userAgent || ""); },
-      playPinyinFallback(pinyin, button) {
-        fallbackCalls.push({ pinyin, button });
+      playPinyinFallback(pinyin, button, options = {}) {
+        fallbackCalls.push({ pinyin, button, options });
         return Promise.resolve(true);
       },
       getPlaybackRate() { return mobileRate; }
@@ -136,7 +136,39 @@ test("mobile uses recorded Mandarin fallback when no system Mandarin voice is in
   const button = { getAttribute(name) { return name === "data-pinyin" ? "nǐ hǎo" : null; } };
   assert.equal(api.speak("你好", button), true);
   assert.equal(fallbackCalls.length, 1);
-  assert.deepEqual(fallbackCalls[0], { pinyin: "nǐ hǎo", button });
+  assert.deepEqual(fallbackCalls[0], {
+    pinyin: "nǐ hǎo", button,
+    options: { hanzi: "你好", tokens: null, rate: undefined }
+  });
+  assert.deepEqual(speechCalls, []);
+});
+
+test("English-only system voices are rejected for Mandarin speech", () => {
+  const { api, fallbackCalls, speechCalls } = loadChineseAudio({
+    userAgent: "Mozilla/5.0 (Linux; Android 14) Mobile",
+    voices: [{ name: "English", lang: "en-US" }]
+  });
+  const button = { getAttribute(name) { return name === "data-pinyin" ? "nǐ hǎo" : null; } };
+  assert.equal(api.bestVoice(), null);
+  assert.equal(api.speak("你好", button), true);
+  assert.equal(fallbackCalls.length, 1);
+  assert.deepEqual(speechCalls, []);
+});
+
+test("Desktop page playback rate is passed to shared Pinyin fallback", () => {
+  const { api, fallbackCalls, speechCalls } = loadChineseAudio({
+    userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+    voices: []
+  });
+  const button = {
+    getAttribute(name) {
+      if (name === "data-pinyin") return "nǐ hǎo";
+      return null;
+    }
+  };
+  assert.equal(api.speak("你好", button, { rate: 0.86 }), true);
+  assert.equal(fallbackCalls.length, 1);
+  assert.equal(fallbackCalls[0].options.rate, 0.86);
   assert.deepEqual(speechCalls, []);
 });
 
