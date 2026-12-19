@@ -6,6 +6,7 @@ const vm = require("node:vm");
 
 const root = process.cwd();
 const mobileSource = fs.readFileSync(root + "/mobile-pinyin-audio.js", "utf8");
+const pronunciationSource = fs.readFileSync(root + "/mandarin-pronunciation.js", "utf8");
 const chineseAudioSource = fs.readFileSync(root + "/chinese-audio.js", "utf8");
 
 function loadPinyinAudio(userAgent) {
@@ -14,7 +15,8 @@ function loadPinyinAudio(userAgent) {
     addEventListener() {},
     matchMedia() { return { matches: false }; }
   };
-  const document = { addEventListener() {}, querySelectorAll() { return []; } };
+  const document = { readyState:"loading", addEventListener() {}, querySelectorAll() { return []; } };
+  vm.runInNewContext(pronunciationSource, { window }, { filename: "mandarin-pronunciation.js" });
   vm.runInNewContext(mobileSource, { window, document, Audio: function Audio() {} }, { filename: "mobile-pinyin-audio.js" });
   return window.BirdMobilePinyinAudio;
 }
@@ -42,10 +44,11 @@ function loadChineseAudio({ userAgent, voices, mobileRate = 1.0 }) {
     }
   };
   const document = {
+    readyState:"loading",
     addEventListener() {},
     querySelectorAll() { return []; },
     getElementById() { return null; },
-    createElement() { return { style: {}, setAttribute() {} }; },
+    createElement() { return { style: {}, setAttribute() {}, addEventListener() {} }; },
     body: { appendChild() {} }
   };
   function SpeechSynthesisUtterance(text) { this.text = text; }
@@ -216,6 +219,7 @@ test("mobile does not play a partial phrase when one recorded syllable is missin
     this.play = () => { played.push(this.url); return Promise.resolve(); };
     this.pause = () => {};
   }
+  vm.runInNewContext(pronunciationSource, { window }, { filename: "mandarin-pronunciation.js" });
   vm.runInNewContext(mobileSource, {
     window, document, fetch, Audio: MockAudio, setTimeout
   }, { filename: "mobile-pinyin-audio.js" });
@@ -301,6 +305,7 @@ test("mobile Web Audio fetches sandhi-correct syllables and schedules them with 
       async arrayBuffer() { return new ArrayBuffer(12); }
     };
   };
+  vm.runInNewContext(pronunciationSource, { window }, { filename: "mandarin-pronunciation.js" });
   vm.runInNewContext(mobileSource, { window, document, fetch, Audio: function Audio() {}, setTimeout }, {
     filename: "mobile-pinyin-audio.js"
   });
@@ -351,9 +356,11 @@ test("same-origin Audio-CMN route serves only allowlisted MP3 syllables", async 
 test("mobile player asset cache version is refreshed on all student pages", () => {
   for (const file of ["dashboard.html", "lesson.html", "vocabulary.html"]) {
     const html = fs.readFileSync(root + "/" + file, "utf8");
-    assert.match(html, /mobile-pinyin-audio\.js\?v=20261219-mobile-pinyin-segmentation-2/);
-    assert.match(html, /chinese-audio\.js\?v=20261219-mobile-mandarin-fallback-1/);
+    assert.match(html, /mandarin-pronunciation\.js\?v=20261219-standard-mandarin-engine-1/);
+    assert.match(html, /mobile-pinyin-audio\.js\?v=20261219-standard-mandarin-engine-1/);
+    assert.match(html, /chinese-audio\.js\?v=20261219-standard-mandarin-engine-1/);
   }
   const lessonHtml = fs.readFileSync(root + "/lesson.html", "utf8");
-  assert.match(lessonHtml, /lesson-viewer\.js\?v=20261219-audio-pinyin-data-1/);
+  assert.match(lessonHtml, /lesson-viewer\.js\?v=20261219-standard-mandarin-engine-1/);
+  assert.match(lessonHtml, /pinyin-audio-sequences\.js\?v=20261219-standard-mandarin-engine-1/);
 });
