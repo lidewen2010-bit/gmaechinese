@@ -115,6 +115,18 @@ test("mobile uses the same browser Mandarin TTS voice path as Desktop", () => {
   assert.equal(speechUtterances[0].volume, 1.0);
 });
 
+test("mobile uses recorded Mandarin fallback when no system Mandarin voice is installed", () => {
+  const { api, fallbackCalls, speechCalls } = loadChineseAudio({
+    userAgent: "Mozilla/5.0 (Linux; Android 14) Mobile",
+    voices: []
+  });
+  const button = { getAttribute(name) { return name === "data-pinyin" ? "nǐ hǎo" : null; } };
+  assert.equal(api.speak("你好", button), true);
+  assert.equal(fallbackCalls.length, 1);
+  assert.deepEqual(fallbackCalls[0], { pinyin: "nǐ hǎo", button });
+  assert.deepEqual(speechCalls, []);
+});
+
 test("mobile speed selector controls the rate of the same phrase-level TTS voice", () => {
   const { api, fallbackCalls, speechUtterances } = loadChineseAudio({
     userAgent: "Mozilla/5.0 (Linux; Android 14) Mobile",
