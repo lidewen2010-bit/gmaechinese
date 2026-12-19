@@ -128,7 +128,7 @@
         const action=control.getAttribute("data-mobile-audio-control");
         if(action==="pause")pausePlayback();
         else if(action==="resume")resumePlayback();
-        else if(action==="stop")window.BirdChineseAudio?.stop?.()||stopPlayback();
+        else if(action==="stop"){if(window.BirdChineseAudio?.stop)window.BirdChineseAudio.stop();else stopPlayback();}
       });
     });
     select.addEventListener("change",()=>{
