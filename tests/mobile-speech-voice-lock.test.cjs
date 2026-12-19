@@ -425,7 +425,7 @@ test("mobile player asset cache version is refreshed on all student pages", () =
   }
   const lessonHtml = fs.readFileSync(root + "/lesson.html", "utf8");
   assert.match(lessonHtml, /lesson-viewer\.js\?v=20261219-neutral-tone-word-audio-1/);
-  assert.match(lessonHtml, /pinyin-audio-sequences\.js\?v=20261219-standard-mandarin-engine-1/);
+  assert.match(lessonHtml, /pinyin-audio-sequences\.js\?v=20261219-mobile-phonetic-web-audio-1/);
 });
 
 test("review vocabulary speaker buttons include Pinyin for recorded fallback", () => {
@@ -468,7 +468,7 @@ test("collapsed mobile speed control keeps the current rate visible and refreshe
   assert.ok(mobileSource.includes("🔊 ${formatMobileRate(mobileRate)}×"));
   for (const file of ["dashboard.html", "lesson.html", "vocabulary.html"]) {
     const html = fs.readFileSync(root + "/" + file, "utf8");
-    assert.match(html, /mobile-pinyin-audio\.js\?v=20261219-collapsible-speed-panel-1/);
+    assert.match(html, /mobile-pinyin-audio\.js\?v=20261219-mobile-phonetic-web-audio-1/);
   }
 });
 
