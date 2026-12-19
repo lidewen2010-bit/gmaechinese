@@ -301,7 +301,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     const rememberAudioPinyin = item => {
       const x = asTriple(item);
       const sourceHanzi = chineseOnly(x.h).replace(/〇[（(]零[）)]/g,"〇");
-      const hanzi = (sourceHanzi.match(/[\u3400-\u4dbf\u4e00-\u9fff〇]/g) || []).join("");
+      const hanzi = (sourceHanzi.match(/[\u3400-\u4dbf\u4e00-\u9fff〇0-9]/g) || []).join("");
       if (hanzi && x.p) sectionAudioPinyin.set(hanzi, x.p);
       if (hanzi && x.tokens?.length) sectionAudioTokens.set(hanzi, x.tokens.slice());
     };
@@ -314,7 +314,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     const getAudioTarget = value => {
       const raw = chineseOnly(String(value || "").trim());
       const normalized = raw.replace(/〇[（(]零[）)]/g,"〇");
-      const hanzi = (normalized.match(/[\u3400-\u4dbf\u4e00-\u9fff〇]/g) || []).join("");
+      const hanzi = (normalized.match(/[\u3400-\u4dbf\u4e00-\u9fff〇0-9]/g) || []).join("");
       if (hanzi) return hanzi;
       return "";
     };
