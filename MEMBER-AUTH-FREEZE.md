@@ -71,6 +71,7 @@ The member-page PR freeze guard protects:
 - `member.html` — complete member page layout, registration, sign-in, recovery, and password reset.
 - `MEMBER-AUTH-FREEZE.md` — this policy.
 - `.github/workflows/member-auth-freeze-guard.yml` — automatic PR enforcement.
+- `.github/workflows/password-recovery.yml` — CI workflow that runs the recovery and freeze regression tests.
 - `tests/member-auth-freeze.test.cjs` — layout and authentication regression checks.
 
 ## Authorization to unfreeze
