@@ -396,6 +396,16 @@ async function syncLegacySpeakingTestsToDatabase(selectedLesson){
   };
   const result=await store.save("speaking",practiceRow);
   if(!result?.ok)throw (result?.error||new Error("ซิงค์ผลแบบทดสอบพูดเดิมไม่สำเร็จ"));
+  const saved=result.data||{};
+  window.dispatchEvent(new CustomEvent("bird-activity-updated",{detail:{record:{
+   ...saved,id,activity_key:id,user_id:userId,lesson_id:selectedLesson,
+   activity_type:"speaking",activity_name:"แบบทดสอบการพูด",category:"speaking",
+   status:"practice_only",speaking_assessment:true,
+   speaking_test_score:score,speaking_test_max_score:maxScore,
+   speaking_test_percent:Math.round(score/maxScore*10000)/100,
+   speaking_test_total_questions:totalQuestions,speaking_test_completed_questions:completedQuestions,
+   occurred_at:saved.occurred_at||practiceRow.created_at,completed_at:saved.occurred_at||practiceRow.created_at
+  }}}));
   syncedIds.add(id);synced++;
  }
  if(synced)remoteHistory=await store.list("speaking",selectedLesson);
