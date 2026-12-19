@@ -71,7 +71,7 @@
   }
 
   function getMandarinVoices(){
-    if(!("speechSynthesis" in window)) return [];
+    if(!("speechSynthesis" in window) || typeof window.SpeechSynthesisUtterance !== "function") return [];
     const all = window.speechSynthesis.getVoices() || [];
     cachedVoices = all.filter(isMandarinVoice).slice().sort((a,b)=>voiceScore(b)-voiceScore(a));
     return cachedVoices;
@@ -208,7 +208,7 @@
           '<button type="button" data-bird-audio-preview>▶ ทดลองเสียง</button>'+
           '<button type="button" data-bird-audio-stop>■ หยุดเสียง</button>'+
         '</div>'+
-        '<p class="bird-audio-help">เสียงที่แสดงคือเสียงที่ติดตั้งและเบราว์เซอร์มองเห็นในอุปกรณ์นี้ การเปลี่ยนมือถือหรือคอมพิวเตอร์อาจทำให้รายการเสียงต่างกัน</p>'+
+        '<p class="bird-audio-help">มือถือ Samsung: การตั้งค่า → การจัดการทั่วไป → แปลงข้อความเป็นเสียง → แตะรูปเฟืองข้างเครื่องมือเสียง → ติดตั้งข้อมูลเสียง → ดาวน์โหลด Chinese / Mandarin จากนั้นกลับมาเลือกเสียงในหน้านี้ · รายการเสียงขึ้นอยู่กับเครื่องที่ใช้งาน</p>'+
         '<div data-bird-audio-panel-status aria-live="polite"></div>'+
       '</div>'+
       '<button type="button" class="bird-audio-toggle" aria-expanded="false" aria-label="ตั้งค่าเสียงภาษาจีน">🎧 ตั้งค่าเสียง</button>';
@@ -273,7 +273,7 @@
   function playOne(text, voice, ticket, button, options){
     return new Promise(resolve=>{
       if(ticket !== playbackToken){resolve(false);return;}
-      const utterance = new SpeechSynthesisUtterance(text);
+      const utterance = new window.SpeechSynthesisUtterance(text);
       utterance.voice = voice;
       utterance.lang = voice.lang || "zh-CN";
       const askedRate = Number(options && options.rate);
@@ -352,7 +352,7 @@
     if(ticket !== playbackToken) return false;
     if(button){
       button.dataset.idleText = button.dataset.idleText || button.textContent;
-      button.textContent = "正在播放…";
+      button.textContent = "กำลังอ่าน…";
       button.setAttribute("aria-busy","true");
       activeButton = button;
     }
