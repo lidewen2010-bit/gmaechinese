@@ -216,6 +216,7 @@
       .replace(/[\u0304\u0301\u030c\u0300]/g,"")
       .normalize("NFC")
       .toLowerCase()
+      .replace(/[1-5]/g,"")
       .replace(/^([jqxy])v/,"$1u")
       .replace(/v/g,"ü");
   }
