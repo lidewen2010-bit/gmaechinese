@@ -36,6 +36,17 @@
       return {voice:v,score};
     }).sort((a,b)=>b.score-a.score)[0].voice;
   }
+  // Mobile keeps its own installed Mandarin voice; never switch to another recorded voice.
+  function isMobileSpeechDevice(){
+    const ua=String(window.navigator?.userAgent||"");
+    if(/Android|iPhone|iPad|iPod|Mobile/i.test(ua))return true;
+    try{
+      const coarse=window.matchMedia?.("(pointer: coarse)")?.matches;
+      const width=Math.min(Number(window.innerWidth)||0,Number(window.innerHeight)||0);
+      return Boolean(coarse&&width>0&&width<1000);
+    }catch{return false;}
+  }
+
   function showToast(message){
     let toast=document.getElementById("birdAudioToast");
     if(!toast){
@@ -90,33 +101,23 @@
       report(msg,"warning");
       return false;
     }
+    const mobileDevice=isMobileSpeechDevice();
     if(!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)){
-      const msg="เบราว์เซอร์นี้ไม่รองรับเสียงอ่านภาษาจีน";
+      const msg=mobileDevice
+        ?"โทรศัพท์นี้ไม่มีระบบเสียงอ่าน Mandarin ที่รองรับ จึงไม่สลับไปใช้เสียงชุดอื่น"
+        :"เบราว์เซอร์นี้ไม่รองรับเสียงอ่านภาษาจีน";
       showToast(msg);
-      setStatus("อุปกรณ์นี้ไม่รองรับเสียงอ่านอัตโนมัติ");
+      setStatus(msg);
       report(msg,"error");
       return false;
     }
     const voice=bestVoice();
     if(!voice){
-      const pinyinFallback=opts.pinyin||button?.getAttribute?.("data-pinyin")||"";
-      if(pinyinFallback&&window.BirdPinyinAudio?.playPinyinFallback){
-        window.BirdPinyinAudio.playPinyinFallback(pinyinFallback,button).then(ok=>{
-          if(ok){
-            setStatus("เล่นเสียงพยางค์จาก Audio-CMN (อุปกรณ์นี้ไม่มีเสียง TTS ภาษาจีน)");
-            if(typeof opts.onStart==="function"){try{opts.onStart();}catch{}}
-            report("เล่นเสียงพยางค์ภาษาจีนจาก Audio-CMN","info");
-          }else{
-            const msg="ไม่พบเสียงจีนกลางในอุปกรณ์ กรุณาติดตั้งเสียง Chinese (Mandarin / Simplified) หรือตรวจสอบอินเทอร์เน็ต";
-            setStatus("ไม่พบเสียง Mandarin (zh-CN) ในอุปกรณ์นี้");
-            showToast(msg);
-            report(msg,"error");
-          }
-        });
-        return true;
-      }
-      const msg="ไม่พบเสียงจีนกลางในอุปกรณ์ กรุณาติดตั้งเสียง Chinese (Mandarin / Simplified) หรือใช้ไฟล์เสียงเจ้าของภาษา";
-      setStatus("ไม่พบเสียง Mandarin (zh-CN) ในอุปกรณ์นี้");
+      // Do not silently switch the phone to a different speaker made from stitched syllables.
+      const msg=mobileDevice
+        ?"ยังไม่พบเสียง Mandarin ที่ติดตั้งในโทรศัพท์ กรุณาเปิดการตั้งค่าเสียงพูดและติดตั้ง Chinese (Mandarin / Simplified) แล้วลองอีกครั้ง"
+        :"ไม่พบเสียงจีนกลางในอุปกรณ์ กรุณาติดตั้งเสียง Chinese (Mandarin / Simplified) หรือใช้ไฟล์เสียงเจ้าของภาษา";
+      setStatus(msg);
       showToast(msg);
       report(msg,"error");
       return false;
@@ -126,12 +127,21 @@
       const utterance=new SpeechSynthesisUtterance(phrase);
       utterance.voice=voice;
       utterance.lang=voice.lang||"zh-CN";
-      utterance.rate=(typeof opts.rate==="number"&&opts.rate>=0.5&&opts.rate<=1.5)?opts.rate:0.92;
+      // Normalize mobile pacing only; keep the selected voice, pitch and volume unchanged.
+      // Desktop retains its existing per-page rate values exactly.
+      utterance.rate=mobileDevice?1.0:((typeof opts.rate==="number"&&opts.rate>=0.5&&opts.rate<=1.5)?opts.rate:0.92);
       utterance.pitch=1.0;
       utterance.volume=1.0;
       utterance.onstart=()=>{markButton(button,true);setStatus("เสียงอ่าน: "+voice.name+" · "+voice.lang);if(typeof opts.onStart==="function"){try{opts.onStart();}catch{}}};
       utterance.onend=()=>markButton(button,false);
-      utterance.onerror=()=>{markButton(button,false);showToast("เสียงอ่านขัดข้อง กรุณาลองกดอีกครั้ง");};
+      utterance.onerror=()=>{
+        markButton(button,false);
+        const msg=mobileDevice
+          ?"เสียง Mandarin ของระบบโทรศัพท์เล่นไม่สำเร็จ กรุณาตรวจสอบการตั้งค่าเสียงพูด"
+          :"เสียงอ่านขัดข้อง กรุณาลองกดอีกครั้ง";
+        showToast(msg);
+        report(msg,"error");
+      };
       window.speechSynthesis.speak(utterance);
       return true;
     }catch(e){
