@@ -53,12 +53,12 @@ export async function onRequestPost({ request, env, waitUntil }) {
   if (!env.AI || typeof env.AI.run !== "function") {
     return jsonError("ระบบเสียง Mandarin กลางยังไม่ได้เปิดใช้งานบน Preview", 503);
   }
-  if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) {
+  if (!env.SUPABASE_URL) {
     return jsonError("ระบบตรวจสอบบัญชีเสียงยังไม่ได้ตั้งค่า", 503);
   }
 
   const authorization = request.headers.get("Authorization") || "";
-  const accessToken = authorization.startsWith("Bearer ")
+  const publicApiKey = request.headers.get("apikey") || "";\n  if (!publicApiKey) return jsonError("ไม่พบกุญแจเชื่อมต่อระบบสมาชิก", 503);\n  const accessToken = authorization.startsWith("Bearer ")
     ? authorization.slice(7).trim()
     : "";
   if (!accessToken) return jsonError("กรุณาเข้าสู่ระบบก่อนใช้เสียงอ่าน", 401);
@@ -68,7 +68,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
   try {
     authResponse = await fetch(env.SUPABASE_URL.replace(/\/$/, "") + "/auth/v1/user", {
       headers: {
-        apikey: env.SUPABASE_ANON_KEY,
+        apikey: publicApiKey,
         Authorization: "Bearer " + accessToken
       }
     });
