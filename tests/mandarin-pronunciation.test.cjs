@@ -108,7 +108,10 @@ test("neutral-tone lexicon handles common words by lexical context", () => {
     ["gēge", "哥哥", ["word-54e554e5"]],
     ["lái ba", "来吧", ["lai2", "word-5427"]],
     ["mèimei", "妹妹", ["word-59b959b9"]],
-    ["nǐ hǎo ma", "你好吗", ["ni2", "hao3", "word-5417"]]
+    ["nǐ hǎo ma", "你好吗", ["ni2", "hao3", "word-5417"]],
+    ["nǎ ge", "哪个", ["word-54ea4e2a"]],
+    ["zhè ge", "这个", ["word-8fd94e2a"]],
+    ["nà ge", "那个", ["word-90a34e2a"]]
   ];
   for (const [pinyin, hanzi, expected] of cases) {
     assert.deepEqual(filenames(engine, pinyin, { hanzi }), expected, hanzi);
