@@ -119,7 +119,7 @@ test("neutral-tone lexicon handles common words by lexical context", () => {
 
 test("joined Pinyin, tone-number Pinyin, apostrophes and dialogue labels are parsed completely", () => {
   const engine = loadEngine();
-  assert.deepEqual(filenames(engine, "bàba", { hanzi: "爸爸" }), ["ba4", "ba5"]);
+  assert.deepEqual(filenames(engine, "bàba", { hanzi: "爸爸" }), ["word-72387238"]);
   assert.deepEqual(filenames(engine, "tóufa", { hanzi: "头发" }), ["tou2", "fa5"]);
   assert.deepEqual(filenames(engine, "yǎnjing", { hanzi: "眼睛" }), ["yan3", "jing5"]);
   assert.deepEqual(filenames(engine, "Tiān'ānmén", { hanzi: "天安门" }), ["tian1", "an1", "men2"]);
@@ -141,8 +141,8 @@ test("surface pronunciation is separate; input Pinyin is never mutated", () => {
 
 test("ellipsis placeholders pause instead of making the whole phrase unplayable", () => {
   const engine = loadEngine();
-  assert.deepEqual(filenames(engine, "…jí le", { hanzi: "极了" }), ["ji2", "le5"]);
-  assert.deepEqual(filenames(engine, "yào……le", { hanzi: "要了" }), ["yao4", "le5"]);
+  assert.deepEqual(filenames(engine, "…jí le", { hanzi: "极了" }), ["ji2", "word-4e86"]);
+  assert.deepEqual(filenames(engine, "yào……le", { hanzi: "要了" }), ["yao4", "word-4e86"]);
 });
 
 test("erhua remains one unsupported syllable rather than being spoken as an extra er syllable", () => {
