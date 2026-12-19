@@ -102,6 +102,12 @@ test("neutral-tone lexicon handles common words by lexical context", () => {
     ["nǐ de", "你的", ["ni3", "word-7684"]],
     ["xuéshēng", "学生", ["word-5b66751f"]],
     ["péngyou", "朋友", ["word-670b53cb"]],
+    ["tóufa", "头发", ["word-593453d1"]],
+    ["nàme", "那么", ["word-90a34e48"]],
+    ["hēi de", "黑的", ["hei1", "word-7684"]],
+    ["gēge", "哥哥", ["word-54e454e4"]],
+    ["lái ba", "来吧", ["lai2", "word-5427"]],
+    ["mèimei", "妹妹", ["word-59b959b9"]],
     ["nǐ hǎo ma", "你好吗", ["ni2", "hao3", "word-5417"]]
   ];
   for (const [pinyin, hanzi, expected] of cases) {
