@@ -412,7 +412,7 @@ test("mobile player asset cache version is refreshed on all student pages", () =
   for (const file of ["dashboard.html", "lesson.html", "vocabulary.html"]) {
     const html = fs.readFileSync(root + "/" + file, "utf8");
     assert.match(html, /mandarin-pronunciation\.js\?v=20261219-standard-mandarin-engine-1/);
-    assert.match(html, /mobile-pinyin-audio\.js\?v=20261219-standard-mandarin-engine-1/);
+    assert.match(html, /mobile-pinyin-audio\.js\?v=20261219-collapsible-speed-panel-1/);
     assert.match(html, /chinese-audio\.js\?v=20261219-standard-mandarin-engine-1/);
   }
   const lessonHtml = fs.readFileSync(root + "/lesson.html", "utf8");
@@ -445,4 +445,21 @@ test("review vocabulary speaker buttons include Pinyin for recorded fallback", (
     "test-student"
   );
   assert.match(reviewRoot.innerHTML, /data-say="你好" data-pinyin="nǐ hǎo"/);
+});
+
+test("mobile speed panel starts collapsed and can be expanded or collapsed accessibly", () => {
+  assert.match(mobileSource, /panel\.classList\.add\("is-collapsed"\)/);
+  assert.match(mobileSource, /data-speed-toggle/);
+  assert.match(mobileSource, /aria-expanded="false"/);
+  assert.match(mobileSource, /panel\.classList\.toggle\("is-collapsed"\)/);
+  assert.match(mobileSource, /formatMobileRate\(mobileRate\)/);
+  assert.match(mobileSource, /\.is-collapsed[\s\S]*\.speed-actions\{display:none\}/);
+});
+
+test("collapsed mobile speed control keeps the current rate visible and refreshes page cache", () => {
+  assert.ok(mobileSource.includes("🔊 ${formatMobileRate(mobileRate)}×"));
+  for (const file of ["dashboard.html", "lesson.html", "vocabulary.html"]) {
+    const html = fs.readFileSync(root + "/" + file, "utf8");
+    assert.match(html, /mobile-pinyin-audio\.js\?v=20261219-collapsible-speed-panel-1/);
+  }
 });
