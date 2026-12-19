@@ -171,5 +171,5 @@
       setStatus(v?"เสียงอ่านที่เลือก: "+v.name+" · "+v.lang:"ไม่พบเสียง Mandarin zh-CN ในเครื่องนี้");
     },900);
   }
-  window.BirdChineseAudio={speak,refreshVoices,bestVoice};
+  window.BirdChineseAudio={speak,refreshVoices,bestVoice,isMobileAudioDevice};
 })();
