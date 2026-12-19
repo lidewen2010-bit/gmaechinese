@@ -315,9 +315,12 @@ function dispatchActivityUpdate(record,type,row){
 }
 async function recordListeningPlay(item=phrase(),itemIndex=phraseIndex,source="speaking-practice"){
  const current=item||phrase(),playedAt=new Date().toISOString();
+ const hanzi=current.h||current.audio||"";
+ const pinyin=current.p||current.pinyin||pinyinForAudioItem(current);
+ const translation=current.m||current.translation||"";
  const row={id:(window.crypto?.randomUUID?.()||Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,9)),
-  lesson_id:lessonId,phrase:current.h,pinyin:current.p,translation:current.m,
-  phrase_key:current.n||String(Number(itemIndex)+1),played_at:playedAt,source};
+  lesson_id:lessonId,phrase:hanzi,pinyin,translation,
+  phrase_key:current.n||current.phrase_key||String(Number(itemIndex)+1),played_at:playedAt,source};
  const local=localListeningHistory();local.unshift(row);
  try{localStorage.setItem("bird-listening-history-v1-"+userId,JSON.stringify(local.slice(0,200)));}catch{}
  remoteListeningHistory=local;
@@ -332,14 +335,15 @@ async function recordListeningPlay(item=phrase(),itemIndex=phraseIndex,source="s
  dispatchActivityUpdate(savedRecord,"listening",row);refreshListeningUi();
 }
 function listeningQuestions(){
- const gameModule=window.BirdCourseStore?.moduleData(lessonId,"game");
- const gameSentences=Array.isArray(gameModule?.sentences)?gameModule.sentences:[];
- return gameSentences.length?gameSentences:(lesson().phrases||[]);
+ const assessmentModule=window.BirdCourseStore?.moduleData(lessonId,"assessment");
+ const listeningTests=assessmentModule?.tests?.listening;
+ return Array.isArray(listeningTests)?listeningTests:[];
 }
 function quizForLesson(){
  const qs=listeningQuestions();
- if(!listeningQuiz||listeningQuiz.lessonId!==lessonId){
-  listeningQuiz={lessonId,index:0,score:0,answered:false,correct:false,selected:null,audioPlayed:false,done:false,saved:false};
+ if(!listeningQuiz||listeningQuiz.lessonId!==lessonId||!Array.isArray(listeningQuiz.answers)){
+  listeningQuiz={lessonId,index:0,score:0,answers:Array(qs.length).fill(null),answered:false,
+   selected:null,audioPlayed:false,done:false,saved:false,submitting:false,result:null,submitError:""};
  }
  return {state:listeningQuiz,questions:qs};
 }
@@ -385,17 +389,26 @@ async function saveAssessmentResult(category,score,maxScore,details){
 }
 function renderListeningQuiz(){
  const {state,questions}=quizForLesson();
- if(!questions.length)return '<section class="speaking-test-panel"><h2>🎧 แบบทดสอบการฟัง</h2><p>บทเรียนนี้ยังไม่มีประโยคสำหรับสร้างแบบทดสอบ</p></section>';
+ if(!questions.length)return '<section class="speaking-test-panel"><h2>🎧 แบบทดสอบการฟัง</h2><p>บทเรียนนี้ยังไม่มีข้อสอบการฟังที่เชื่อมกับระบบตรวจคะแนนกลาง กรุณาติดต่อผู้สอน</p></section>';
  if(state.done){
-  const percent=Math.round(state.score/questions.length*100);
-  return '<section class="speaking-test-panel"><div class="speaking-test-panel-head"><div><span>LISTENING ASSESSMENT</span><h2>ผลแบบทดสอบการฟัง</h2></div><strong class="speaking-test-result">'+percent+'%</strong></div><p>ตอบถูก '+state.score+' / '+questions.length+' ข้อ</p><button class="speaking-test-button" type="button" data-listening-quiz-action="restart">ทำแบบทดสอบฟังอีกครั้ง</button></section>';
+  const result=state.result||{};
+  const percent=Number(result.percent)||0;
+  const score=Number(result.score)||0;
+  const maxScore=Number(result.max_score)||questions.length;
+  const passed=result.status==="passed"||percent>=50;
+  return '<section class="speaking-test-panel"><div class="speaking-test-panel-head"><div><span>LISTENING ASSESSMENT</span><h2>ผลแบบทดสอบการฟัง</h2></div><strong class="speaking-test-result">'+percent+'%</strong></div>'+
+   '<p>ตรวจจากฐานข้อมูลแล้ว · ตอบถูก '+score+' / '+maxScore+' ข้อ</p>'+
+   '<p class="speaking-test-feedback '+(passed?'correct':'incorrect')+'">'+(passed?'✓ ผ่านเกณฑ์อย่างน้อย 50%':'ยังไม่ผ่านเกณฑ์ 50% · สามารถทำแบบทดสอบอีกครั้งได้')+'</p>'+
+   '<button class="speaking-test-button" type="button" data-listening-quiz-action="restart">ทำแบบทดสอบฟังอีกครั้ง</button></section>';
  }
  const q=questions[state.index];
- const options=shuffleItems([{item:q,index:state.index},...shuffleItems(questions.map((item,index)=>({item,index})).filter(x=>x.index!==state.index)).slice(0,3)]);
- return '<section class="speaking-test-panel"><div class="speaking-test-panel-head"><div><span>LISTENING ASSESSMENT</span><h2>🎧 แบบทดสอบการฟัง</h2><p>ฟังเสียงภาษาจีน แล้วเลือกคำแปลภาษาไทยให้ถูกต้อง</p></div><strong class="speaking-test-progress">ข้อ '+(state.index+1)+' / '+questions.length+'</strong></div>'+
+ const choices=Array.isArray(q?.choices)?q.choices:[];
+ return '<section class="speaking-test-panel"><div class="speaking-test-panel-head"><div><span>LISTENING ASSESSMENT</span><h2>🎧 แบบทดสอบการฟัง</h2><p>'+esc(q?.prompt||"ฟังเสียงภาษาจีน แล้วเลือกคำตอบที่ถูกต้อง")+'</p></div><strong class="speaking-test-progress">ข้อ '+(state.index+1)+' / '+questions.length+'</strong></div>'+
   '<div class="listening-quiz-play-area"><div class="listen-icon">🎧</div><button type="button" class="speaking-test-button" data-listening-quiz-action="play" data-listening-index="'+state.index+'">🔊 กดฟังเสียงภาษาจีน</button><small>กดฟังได้อีกครั้งก่อนเลือกคำตอบ</small></div>'+
-  '<div class="listening-quiz-options">'+options.map(option=>'<button type="button" class="listening-quiz-option" data-listening-quiz-action="answer" data-answer-index="'+option.index+'" '+(!state.audioPlayed||state.answered?'disabled':'')+'>'+esc(option.item.m)+'</button>').join("")+'</div>'+
-  (state.answered?'<div class="listening-quiz-feedback '+(state.correct?'correct':'incorrect')+'">'+(state.correct?'✓ ถูกต้อง':'คำตอบที่ถูกต้อง: '+esc(q.m))+'</div><button type="button" class="speaking-test-button" data-listening-quiz-action="next">'+(state.index===questions.length-1?'ดูผลคะแนนการฟัง':'ข้อถัดไป →')+'</button>':'')+
+  '<div class="listening-quiz-options">'+choices.map((choice,index)=>'<button type="button" class="listening-quiz-option" data-listening-quiz-action="answer" data-answer-index="'+index+'" '+(!state.audioPlayed||state.answered||state.submitting?'disabled':'')+'>'+String.fromCharCode(65+index)+' · '+esc(choice)+'</button>').join("")+'</div>'+
+  (state.answered?'<div class="listening-quiz-feedback correct">บันทึกคำตอบแล้ว · ระบบจะตรวจคะแนนจากฐานข้อมูลเมื่อส่งครบทุกข้อ</div>'+
+   '<button type="button" class="speaking-test-button" data-listening-quiz-action="next" '+(state.submitting?'disabled':'')+'>'+(state.submitting?'กำลังส่งคำตอบ…':state.index===questions.length-1?'ส่งคำตอบเพื่อตรวจคะแนน':'ข้อถัดไป →')+'</button>':'')+
+  (state.submitError?'<p class="speaking-status error">'+esc(state.submitError)+'</p>':'')+
   '</section>';
 }
 function renderSpeakingTestPanel(){
@@ -426,31 +439,53 @@ async function handleListeningQuizAction(event){
     state.audioPlayed=true;
     recordListeningPlay(q,index,"listening-quiz");
     root?.querySelectorAll("[data-listening-quiz-action=answer]").forEach(option=>option.disabled=false);
-    sayStatus("ฟังเสียงแล้ว · เลือกคำแปลที่ถูกต้อง","info");
+    sayStatus("ฟังเสียงแล้ว · เลือกคำตอบที่ถูกต้อง","info");
    },
    onStatus:(msg,type)=>sayStatus(msg,type)
   });
   return;
  }
  if(action==="answer"){
-  if(state.answered||state.done)return;
+  if(state.answered||state.done||state.submitting)return;
   if(!state.audioPlayed){sayStatus("กรุณากดฟังเสียงภาษาจีนก่อนเลือกคำตอบ","warning");return;}
-  state.selected=Number(button.dataset.answerIndex);
-  state.answered=true;state.correct=state.selected===state.index;
-  if(state.correct)state.score++;
+  const q=questions[state.index];
+  const selected=Number(button.dataset.answerIndex);
+  if(!Number.isInteger(selected)||selected<0||selected>=(q?.choices?.length||0))return;
+  state.selected=selected;
+  state.answers[state.index]=selected;
+  state.answered=true;
   render();return;
  }
  if(action==="next"){
-  if(!state.answered)return;
-  if(state.index===questions.length-1){
-   state.done=true;state.saved=true;
-   await saveAssessmentResult("listening",state.score,questions.length,{total_questions:questions.length,correct_answers:state.score,method:"audio-listening-multiple-choice"});
-  }else{state.index++;state.answered=false;state.correct=false;state.selected=null;state.audioPlayed=false;}
-  render();return;
+  if(!state.answered||state.submitting)return;
+  if(state.index<questions.length-1){
+   state.index++;
+   state.answered=false;state.selected=null;state.audioPlayed=false;state.submitError="";
+   render();return;
+  }
+  state.submitting=true;state.submitError="";render();
+  const submit=window.BirdActivityStore?.submitAssessment;
+  if(typeof submit!=="function"){
+   state.submitting=false;state.submitError="ระบบตรวจคะแนนกลางยังไม่พร้อม กรุณาโหลดหน้าใหม่";
+   render();sayStatus(state.submitError,"error");return;
+  }
+  const result=await submit(lessonId,"listening",state.answers);
+  state.submitting=false;
+  if(!result?.ok){
+   state.submitError=result?.error?.message||"ส่งคำตอบให้ระบบตรวจคะแนนไม่สำเร็จ กรุณาลองอีกครั้ง";
+   render();sayStatus(state.submitError,"error");return;
+  }
+  state.result=result.data||{};
+  state.score=Number(result.data?.score)||0;
+  state.done=true;state.saved=true;state.submitError="";
+  render();
+  sayStatus("ตรวจคะแนนการฟังจากฐานข้อมูลแล้ว "+(Number(result.data?.percent)||0)+"%","success");
+  return;
  }
  if(action==="restart"){
-  listeningQuiz={lessonId,index:0,score:0,answered:false,correct:false,selected:null,done:false,saved:false};
-  render();
+  listeningQuiz={lessonId,index:0,score:0,answers:Array(questions.length).fill(null),answered:false,
+   selected:null,audioPlayed:false,done:false,saved:false,submitting:false,result:null,submitError:""};
+  render();return;
  }
 }
 async function handleSpeakingTestAction(event){
