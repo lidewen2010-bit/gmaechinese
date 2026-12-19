@@ -36,7 +36,7 @@
       return {voice:v,score};
     }).sort((a,b)=>b.score-a.score)[0].voice;
   }
-  // Mobile keeps its own installed Mandarin voice; never switch to another recorded voice.
+  // Mobile uses the same browser-native Mandarin voice selection as Desktop.
   function isMobileSpeechDevice(){
     const ua=String(window.navigator?.userAgent||"");
     if(/Android|iPhone|iPad|iPod|Mobile/i.test(ua))return true;
@@ -89,31 +89,6 @@
     if(isMobileSpeechDevice()) window.BirdMobilePinyinAudio?.stop?.();
     if(activeButton) markButton(activeButton,false);
   }
-  function playMobilePinyinFallback(pinyin,button,opts,report){
-    const syllables=String(pinyin||button?.getAttribute?.("data-pinyin")||"").trim();
-    const player=window.BirdMobilePinyinAudio;
-    if(!syllables||!player?.playPinyinFallback)return false;
-    setStatus("กำลังเล่นเสียง Mandarin บนมือถือ");
-    Promise.resolve(player.playPinyinFallback(syllables,button)).then(ok=>{
-      if(ok){
-        setStatus("เสียง Mandarin · เชื่อมพยางค์และปรับวรรณยุกต์ตามบริบท");
-        if(typeof opts?.onStart==="function"){try{opts.onStart();}catch{}}
-        if(typeof report==="function")report("เล่นเสียง Mandarin บนมือถือ","info");
-      }else{
-        const msg="เล่นเสียง Mandarin ไม่สำเร็จ กรุณาลองอีกครั้งเมื่อต่ออินเทอร์เน็ต";
-        setStatus(msg);
-        showToast(msg);
-        if(typeof report==="function")report(msg,"error");
-      }
-    }).catch(()=>{
-      const msg="โหลดเสียง Mandarin ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ต";
-      setStatus(msg);
-      showToast(msg);
-      if(typeof report==="function")report(msg,"error");
-    });
-    return true;
-  }
-
   function speak(text,button,options){
     const opts=(options&&typeof options==="object")?options:{};
     const report=(msg,type)=>{if(typeof opts.onStatus==="function") opts.onStatus(msg,type||"info");};
@@ -128,10 +103,8 @@
       return false;
     }
     const mobileDevice=isMobileSpeechDevice();
-    const pinyin=String(opts.pinyin||button?.getAttribute?.("data-pinyin")||"").trim();
-    // Restore the previously tested connected Audio-CMN path for mobile lesson Pinyin.
-    // This branch is mobile-only; Desktop continues through its original TTS code below.
-    if(mobileDevice&&pinyin&&playMobilePinyinFallback(pinyin,button,opts,report))return true;
+    // Both platforms use the same browser-native Mandarin TTS voice and phrase-level playback.
+    // Mobile's local speed selector adjusts utterance.rate without replacing the voice.
     if(!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)){
       const msg=mobileDevice
         ?"โทรศัพท์นี้ไม่มีระบบเสียงอ่าน Mandarin ที่รองรับ จึงไม่สลับไปใช้เสียงชุดอื่น"
@@ -176,9 +149,11 @@
       const utterance=new SpeechSynthesisUtterance(phrase);
       utterance.voice=voice;
       utterance.lang=voice.lang||"zh-CN";
-      // Normalize mobile pacing only; keep the selected voice, pitch and volume unchanged.
-      // Desktop retains its existing per-page rate values exactly.
-      utterance.rate=mobileDevice?1.0:((typeof opts.rate==="number"&&opts.rate>=0.5&&opts.rate<=1.5)?opts.rate:0.92);
+      // Desktop keeps its existing per-page rate values. Mobile uses the same TTS engine
+      // and selected voice, with its own on-device speed control (default 1.0×).
+      const requestedRate=(typeof opts.rate==="number"&&opts.rate>=0.5&&opts.rate<=1.5)?opts.rate:0.92;
+      const selectedMobileRate=mobileDevice?window.BirdMobilePinyinAudio?.getPlaybackRate?.():null;
+      utterance.rate=mobileDevice&&Number.isFinite(selectedMobileRate)?selectedMobileRate:requestedRate;
       utterance.pitch=1.0;
       utterance.volume=1.0;
       utterance.onstart=()=>{markButton(button,true);setStatus("เสียงอ่าน: "+voice.name+" · "+voice.lang);if(typeof opts.onStart==="function"){try{opts.onStart();}catch{}}};
