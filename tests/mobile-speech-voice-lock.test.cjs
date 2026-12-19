@@ -448,12 +448,16 @@ test("same-origin Audio-CMN route serves only allowlisted MP3 syllables", async 
 test("mobile player asset cache version is refreshed on all student pages", () => {
   for (const file of ["dashboard.html", "lesson.html", "vocabulary.html"]) {
     const html = fs.readFileSync(root + "/" + file, "utf8");
-    assert.match(html, /mandarin-pronunciation\.js\?v=20261219-neutral-tone-word-audio-1/);
+    if (file === "lesson.html") {
+      assert.match(html, /mandarin-pronunciation\.js\?v=20261219-phonetic-exercise-audio-1/);
+    } else {
+      assert.match(html, /mandarin-pronunciation\.js\?v=20261219-neutral-tone-word-audio-1/);
+    }
     assert.match(html, /mobile-pinyin-audio\.js\?v=20261219-mobile-phonetic-web-audio-1/);
     assert.match(html, /chinese-audio\.js\?v=20261219-standard-mandarin-engine-1/);
   }
   const lessonHtml = fs.readFileSync(root + "/lesson.html", "utf8");
-  assert.match(lessonHtml, /lesson-viewer\.js\?v=20261219-neutral-tone-word-audio-1/);
+  assert.match(lessonHtml, /lesson-viewer\.js\?v=20261219-phonetic-exercise-audio-1/);
   assert.match(lessonHtml, /pinyin-audio-sequences\.js\?v=20261219-mobile-phonetic-web-audio-1/);
 });
 
@@ -596,4 +600,18 @@ test("phonetic card clicks route through mobile Web Audio and preserve pause/res
   button.dataset.audioPaused = "true";
   await clickHandler({ target: { closest() { return button; } } });
   assert.equal(mobileCalls[mobileCalls.length - 1].action, "resume");
+});
+
+test("lesson phonetic practice cards use Pinyin-derived recorded audio rather than TTS-only Hanzi", () => {
+  const lessonViewerSource = fs.readFileSync(root + "/lesson-viewer.js", "utf8");
+  assert.match(lessonViewerSource, /toAudioSequenceAttribute\(item\.pinyin,\{hanzi:practiceHanzi/);
+  assert.match(lessonViewerSource, /data-audio-seq=/);
+  assert.match(lessonViewerSource, /data-say=.*data-pinyin=/);
+  assert.match(lessonViewerSource, /audioSeq\s*\?/);
+});
+
+test("lesson page refreshes pronunciation and viewer assets for Pinyin-driven practice audio", () => {
+  const html = fs.readFileSync(root + "/lesson.html", "utf8");
+  assert.match(html, /mandarin-pronunciation\.js\?v=20261219-phonetic-exercise-audio-1/);
+  assert.match(html, /lesson-viewer\.js\?v=20261219-phonetic-exercise-audio-1/);
 });

@@ -390,6 +390,11 @@
     }
     return output;
   }
+  function toAudioSequenceAttribute(pinyinText,options={}){
+    const steps=toAudioSteps(pinyinText,options);
+    if(!steps.length||steps.some(step=>!Array.isArray(step.candidates)||!step.candidates.length))return "";
+    return steps.map(step=>step.candidates.join("|")).join(",");
+  }
   function toneMark(clean,tone){
     if(tone===5)return clean.replace(/v/g,"ü");
     const chars=Array.from(clean.replace(/v/g,"ü"));
@@ -415,7 +420,7 @@
     }).join(" ");
   }
   window.BirdMandarinPronunciation={
-    parsePinyin,toAudioSteps,formatSurfacePinyin,
+    parsePinyin,toAudioSteps,toAudioSequenceAttribute,formatSurfacePinyin,
     splitJoinedPinyinToken,normalizePinyinSyllable,
     applyToneSandhi(syllables,options={}){
       const cloned=(syllables||[]).map(item=>({...item,surfaceTone:item.baseTone,contour:"full",rule:"lexical"}));

@@ -138,6 +138,15 @@ test("joined Pinyin, tone-number Pinyin, apostrophes and dialogue labels are par
   assert.deepEqual(filenames(engine, "ni3hao3", { applySandhi:false }), ["ni3", "hao3"]);
 });
 
+test("phonetic exercise pinyin maps to its exact recorded syllable sequence", () => {
+  const engine = loadEngine();
+  assert.equal(engine.toAudioSequenceAttribute("bā", { hanzi: "八" }), "ba1");
+  assert.equal(engine.toAudioSequenceAttribute("pā", { hanzi: "啪" }), "pa1");
+  assert.equal(engine.toAudioSequenceAttribute("pǎ", { hanzi: "啪" }), "pa3");
+  assert.equal(engine.toAudioSequenceAttribute("nǐ hǎo", { hanzi: "你好" }), "ni2,hao3");
+  assert.equal(engine.toAudioSequenceAttribute("nǎ ge", { hanzi: "哪个" }), "word-54ea4e2a");
+});
+
 test("surface pronunciation is separate; input Pinyin is never mutated", () => {
   const engine = loadEngine();
   const original = "nǐ hǎo";

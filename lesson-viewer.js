@@ -614,14 +614,23 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     // Book-based phonetic drills are stored in learning.exercises for each lesson.
     // Render only source-backed content; no synthetic questions or unverified audio.
     const exerciseSections = Array.isArray(L.exercises?.sections) ? L.exercises.sections : [];
-    const renderPracticeItem = item =>
-      '<article class="phonetic-practice-card">'+
+    const renderPracticeItem = item => {
+      const practiceHanzi=normalizeAudioHanzi(item.hanzi||"");
+      const pronunciation=window.BirdMandarinPronunciation;
+      const audioSeq=item.hanzi&&item.pinyin&&typeof pronunciation?.toAudioSequenceAttribute==="function"
+        ?pronunciation.toAudioSequenceAttribute(item.pinyin,{hanzi:practiceHanzi,tokens:item.tokens||undefined})
+        :"";
+      const audioButton=item.hanzi&&item.pinyin
+        ?audioSeq
+          ?'<button class="sound phonetic-practice-sound" type="button" data-audio-seq="'+esc(audioSeq)+'" data-idle-text="🔊 ฟังเสียง '+esc(item.pinyin)+'" aria-label="ฟังเสียงตามพินอิน '+esc(item.pinyin)+'">🔊 ฟังเสียง</button>'
+          :'<button class="sound phonetic-practice-sound" type="button" data-say="'+esc(item.hanzi)+'" data-pinyin="'+esc(item.pinyin)+'" aria-label="ฟังเสียง '+esc(item.pinyin)+'">🔊 ฟังเสียง</button>'
+        :"";
+      return '<article class="phonetic-practice-card">'+
         '<div class="phonetic-practice-pinyin">'+esc(item.pinyin || "")+'</div>'+
         '<div class="phonetic-practice-hanzi" lang="zh">'+esc(item.hanzi || "")+'</div>'+
-        (item.hanzi && item.pinyin
-          ? '<button class="sound phonetic-practice-sound" type="button" data-say="'+esc(item.hanzi)+'" data-pinyin="'+esc(item.pinyin)+'" aria-label="ฟังเสียง '+esc(item.pinyin)+'">🔊 ฟังเสียง</button>'
-          : '')+
+        audioButton+
       '</article>';
+    };
     const bookExerciseHtml = exerciseSections.length
       ? exerciseSections.map(section=>{
           const heading = '<h4>'+esc(section.titleZh || "")+
