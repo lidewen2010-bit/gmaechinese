@@ -28,7 +28,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
   // （名词） is a grammar label; （儿） is an optional erhua annotation.
   const normalizeAudioHanzi = value => chineseOnly(String(value || "").trim())
     .replace(/〇[（(]零[）)]/g,"〇")
-    .replace(/[（(][^）)]*[）)]/g,"")
+    .replace(/[（(]儿[）)]/g,"")
+    .replace(/[（(](?:名词|动词|形容词|副词|量词|代词|数词|助词|介词|连词)[）)]/g,"")
     .replace(/[【】\[\]]/g,"")
     .replace(/[\s，,。！？!?；;、]/g,"");
   const speak = value => {
