@@ -131,6 +131,7 @@
       let end=index+1;
       while(end<syllables.length&&syllables[end].surfaceTone===3&&
             !syllables[end-1].pauseAfterSeconds&&syllables[end].phraseIndex===phrase)end++;
+      const runLength=end-index;
 
       // With a 3+ syllable run and no usable word boundary, do not guess.
       // Keep lexical third tones until tokens or a known Hanzi lexical group is available.
