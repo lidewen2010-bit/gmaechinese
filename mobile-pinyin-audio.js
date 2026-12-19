@@ -36,6 +36,138 @@
     catch{return DEFAULT_MOBILE_RATE;}
   }
 
+  function mountMobileSpeedControl(){
+    if(!isMobileAudioDevice()||!document.body||typeof document.createElement!=="function")return;
+    if(document.getElementById?.("bird-mobile-audio-speed-control"))return;
+
+    const style=document.createElement("style");
+    style.textContent=`
+      #bird-mobile-audio-speed-control{
+        position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));
+        transform:translateX(-50%);z-index:10000;display:flex;align-items:center;
+        gap:9px;max-width:calc(100vw - 20px);padding:9px 12px;
+        border:1px solid #cbdccf;border-radius:16px;background:#fffdf7;
+        color:#183b32;box-shadow:0 5px 22px rgba(24,59,50,.18);
+        font:600 13px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;
+      }
+      #bird-mobile-audio-speed-control label{white-space:nowrap}
+      #bird-mobile-audio-speed-control select{
+        max-width:145px;padding:7px 9px;border:1px solid #b9cfc0;
+        border-radius:10px;background:#f2f7f1;color:#183b32;font:inherit;
+      }
+      #bird-mobile-audio-speed-control [data-speed-hint]{
+        max-width:116px;color:#60756b;font-size:11px;font-weight:500;
+      }
+    `;
+    (document.head||document.body).appendChild(style);
+
+    const panel=document.createElement("div");
+    panel.id="bird-mobile-audio-speed-control";
+    panel.setAttribute("role","group");
+    panel.setAttribute("aria-label","ตัวปรับความเร็วเสียงบนมือถือ");
+    panel.innerHTML=`
+      <label for="bird-mobile-audio-speed">ความเร็วเสียง</label>
+      <select id="bird-mobile-audio-speed" aria-label="เลือกความเร็วเสียง">
+        <option value="0.75">ช้า 0.75×</option>
+        <option value="0.9">ช้าเล็กน้อย 0.9×</option>
+        <option value="1">ปกติ 1.0×</option>
+        <option value="1.15">เร็ว 1.15×</option>
+        <option value="1.3">เร็วขึ้น 1.3×</option>
+        <option value="1.5">เร็วมาก 1.5×</option>
+      </select>
+      <span data-speed-hint aria-live="polite">ใช้กับเสียงครั้งต่อไป</span>
+      <button type="button" data-mobile-audio-control="pause" aria-label="พักเสียง" style="border:0;background:#e8f2ec;border-radius:9px;padding:7px 9px;color:#183b32;font:inherit">⏸</button>
+      <button type="button" data-mobile-audio-control="resume" aria-label="เล่นเสียงต่อ" style="border:0;background:#e8f2ec;border-radius:9px;padding:7px 9px;color:#183b32;font:inherit">▶</button>
+      <button type="button" data-mobile-audio-control="stop" aria-label="หยุดเสียง" style="border:0;background:#f7ece7;border-radius:9px;padding:7px 9px;color:#6a3528;font:inherit">■</button>
+    `;
+    document.body.appendChild(panel);
+
+    const select=panel.querySelector("select");
+    const hint=panel.querySelector("[data-speed-hint]");
+    if(!select)return;
+    select.value=String(mobileRate);
+    panel.querySelectorAll("[data-mobile-audio-control]").forEach(control=>{
+      control.addEventListener("click",()=>{
+        const action=control.getAttribute("data-mobile-audio-control");
+        if(action==="pause"){
+          if(window.BirdChineseAudio?.pause)window.BirdChineseAudio.pause();else pausePlayback();
+        }else if(action==="resume"){
+          if(window.BirdChineseAudio?.resume)window.BirdChineseAudio.resume();else resumePlayback();
+        }else if(action==="stop"){
+          if(window.BirdChineseAudio?.stop)window.BirdChineseAudio.stop();else stopPlayback();
+        }
+      });
+    });
+    select.addEventListener("change",()=>{
+      const wasPlaying=Boolean(currentAudio||activeMobileSources.length);
+      if(wasPlaying){
+        if(window.BirdChineseAudio?.stop)window.BirdChineseAudio.stop();else stopPlayback();
+      }
+      const rate=setMobilePlaybackRate(select.value);
+      if(hint)hint.textContent=wasPlaying
+        ?"ตั้งค่าแล้ว · กดฟังอีกครั้ง"
+        :"บันทึกความเร็วแล้ว";
+      select.value=String(rate);
+    });
+  }
+
+  function initializeMobileSpeedControl(){
+    if(document.readyState==="loading"){
+      document.addEventListener("DOMContentLoaded",mountMobileSpeedControl,{once:true});
+    }else{
+      mountMobileSpeedControl();
+    }
+  }
+
+  function resetButton(button){
+    if(!button)return;
+    button.removeAttribute("aria-busy");
+    button.dataset.audioPaused="false";
+    button.textContent=button.dataset.idleText||"🔊 ฟังเสียง";
+  }
+
+  function pausePlayback(){
+    if(currentAudio)currentAudio.pause();
+    if(mobileContext&&mobileContext.state==="running"&&activeMobileSources.length){
+      mobileContext.suspend().catch(()=>{});
+    }
+    if(activeButton){
+      activeButton.dataset.audioPaused="true";
+      activeButton.textContent="▶ เล่นต่อ";
+    }
+    const status=document.querySelector("[data-audio-status]");
+    if(status)status.textContent="พักเสียงแล้ว · กด ▶ เพื่อเล่นต่อ";
+  }
+
+  function resumePlayback(){
+    if(currentAudio)currentAudio.play().catch(()=>{});
+    if(mobileContext&&mobileContext.state==="suspended"&&activeMobileSources.length){
+      mobileContext.resume().catch(()=>{});
+    }
+    if(activeButton){
+      activeButton.dataset.audioPaused="false";
+      activeButton.textContent="กำลังเล่น…";
+    }
+    const status=document.querySelector("[data-audio-status]");
+    if(status)status.textContent="กำลังเล่นเสียง Mandarin ต่อ";
+  }
+
+  function stopPlayback(){
+    tokenState.value++;
+    if(currentAudio){
+      const audio=currentAudio;
+      try{audio.pause();audio.currentTime=0;}catch{}
+      audio._birdFinish?.(false);
+      currentAudio=null;
+    }
+    activeMobileSources.forEach(source=>{
+      try{source.onended=null;source.stop(0);source.disconnect();}catch{}
+    });
+    activeMobileSources=[];
+    resetButton(activeButton);
+    activeButton=null;
+  }
+
   function setMobilePlaybackRate(value){
     mobileRate=normalizeMobileRate(value);
     try{window.localStorage?.setItem(MOBILE_RATE_STORAGE_KEY,String(mobileRate));}catch{}
