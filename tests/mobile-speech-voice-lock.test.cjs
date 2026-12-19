@@ -171,6 +171,67 @@ test("mobile audio decodes from the same-origin cache proxy and retains the fixe
   assert.match(proxy, /max-age=31536000, immutable/);
 });
 
+test("mobile splits joined Pinyin syllables inside common vocabulary words", () => {
+  const api = loadPinyinAudio("Android");
+  const cases = [
+    ["bàba", ["ba4", "ba5"]],
+    ["tóufa", ["tou2", "fa5"]],
+    ["yǎnjing", ["yan3", "jing5"]],
+    ["gāoxìng", ["gao1", "xing4"]],
+    ["xióngmāo", ["xiong2", "mao1"]]
+  ];
+  for (const [word, expected] of cases) {
+    const actual = api.parsePinyinSteps(word, false).map(step => step.candidates[0]);
+    assert.deepEqual(actual, expected, word);
+  }
+});
+
+test("mobile does not play a partial phrase when one recorded syllable is missing", async () => {
+  const requested = [];
+  const played = [];
+  const window = {
+    navigator: { userAgent: "Mozilla/5.0 (Linux; Android 14) Mobile" },
+    matchMedia() { return { matches: true }; }
+  };
+  const document = {
+    readyState: "complete",
+    addEventListener() {},
+    createElement() { return { style: {}, setAttribute() {}, addEventListener() {} }; },
+    body: { appendChild() {} },
+    getElementById() { return null; },
+    querySelectorAll() { return []; }
+  };
+  const fetch = async url => {
+    requested.push(String(url));
+    const exists = !String(url).endsWith("/hao3");
+    return {
+      ok: exists,
+      headers: { get() { return exists ? "audio/mpeg" : "text/plain"; } }
+    };
+  };
+  function MockAudio(url) {
+    this.url = String(url);
+    this.play = () => { played.push(this.url); return Promise.resolve(); };
+    this.pause = () => {};
+  }
+  vm.runInNewContext(mobileSource, {
+    window, document, fetch, Audio: MockAudio, setTimeout
+  }, { filename: "mobile-pinyin-audio.js" });
+  const button = {
+    dataset: {}, textContent: "🔊 ฟังเสียง",
+    setAttribute() {}, removeAttribute() {}
+  };
+  const result = await window.BirdMobilePinyinAudio.playPinyinFallback("nǐ hǎo", button);
+  assert.equal(result, false);
+  assert.deepEqual(requested, ["/api/audio-cmn/ni2", "/api/audio-cmn/hao3"]);
+  assert.deepEqual(played, []);
+});
+
+test("lesson grammar example audio buttons include the visible Pinyin for mobile fallback", () => {
+  const lessonViewerSource = fs.readFileSync(root + "/lesson-viewer.js", "utf8");
+  assert.match(lessonViewerSource, /data-pinyin=.*audioPinyin/);
+});
+
 test("mobile playback uses normal speed and a short inter-syllable gap", () => {
   assert.match(mobileSource, /const DEFAULT_MOBILE_RATE=1\.0/);
   assert.match(mobileSource, /source\.playbackRate\.value=mobileRate/);
@@ -288,7 +349,7 @@ test("same-origin Audio-CMN route serves only allowlisted MP3 syllables", async 
 test("mobile player asset cache version is refreshed on all student pages", () => {
   for (const file of ["dashboard.html", "lesson.html", "vocabulary.html"]) {
     const html = fs.readFileSync(root + "/" + file, "utf8");
-    assert.match(html, /mobile-pinyin-audio\.js\?v=20261219-mobile-speed-control-1/);
+    assert.match(html, /mobile-pinyin-audio\.js\?v=20261219-mobile-pinyin-segmentation-2/);
     assert.match(html, /chinese-audio\.js\?v=20261219-shared-desktop-tts-mobile-1/);
   }
 });
