@@ -131,8 +131,8 @@ test("mobile audio decodes from the same-origin cache proxy and retains the fixe
   assert.match(proxy, /max-age=31536000, immutable/);
 });
 
-test("mobile playback uses faster rate and a short inter-syllable gap", () => {
-  assert.match(mobileSource, /const MOBILE_RATE=1\.07/);
+test("mobile playback uses normal speed and a short inter-syllable gap", () => {
+  assert.match(mobileSource, /const MOBILE_RATE=1\.0/);
   assert.match(mobileSource, /const MOBILE_GAP_SECONDS=0\.025/);
   assert.match(mobileSource, /source\.start\(startAt\)/);
   assert.match(mobileSource, /Promise\.all\(steps\.map/);
