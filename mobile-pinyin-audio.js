@@ -53,20 +53,79 @@
     const style=document.createElement("style");
     style.textContent=`
       #bird-mobile-audio-speed-control{
-        position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));
-        transform:translateX(-50%);z-index:10000;display:flex;align-items:center;
-        gap:9px;max-width:calc(100vw - 20px);padding:9px 12px;
-        border:1px solid #cbdccf;border-radius:16px;background:#fffdf7;
+        position:fixed;right:max(10px,env(safe-area-inset-right));
+        bottom:max(10px,env(safe-area-inset-bottom));left:auto;
+        z-index:10000;width:min(370px,calc(100vw - 20px));
+        box-sizing:border-box;display:grid;
+        grid-template-columns:minmax(0,1fr) auto;
+        grid-template-areas:"heading heading" "select select" "hint actions";
+        align-items:center;gap:8px 10px;padding:11px 12px;
+        border:1px solid #cbdccf;border-radius:17px;background:#fffdf7;
         color:#183b32;box-shadow:0 5px 22px rgba(24,59,50,.18);
         font:600 13px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;
       }
-      #bird-mobile-audio-speed-control label{white-space:nowrap}
+      #bird-mobile-audio-speed-control *{box-sizing:border-box}
+      #bird-mobile-audio-speed-control .speed-heading{
+        grid-area:heading;display:flex;align-items:center;
+        justify-content:space-between;gap:12px;min-width:0;
+      }
+      #bird-mobile-audio-speed-control label{white-space:nowrap;font-weight:800}
       #bird-mobile-audio-speed-control select{
-        max-width:145px;padding:7px 9px;border:1px solid #b9cfc0;
-        border-radius:10px;background:#f2f7f1;color:#183b32;font:inherit;
+        grid-area:select;width:100%;min-width:0;max-width:none;
+        padding:9px 11px;border:1px solid #b9cfc0;
+        border-radius:11px;background:#f2f7f1;color:#183b32;font:inherit;
       }
       #bird-mobile-audio-speed-control [data-speed-hint]{
-        max-width:116px;color:#60756b;font-size:11px;font-weight:500;
+        grid-area:hint;min-width:0;max-width:none;color:#60756b;
+        font-size:10px;font-weight:500;overflow-wrap:anywhere;
+      }
+      #bird-mobile-audio-speed-control .speed-actions{
+        grid-area:actions;display:flex;align-items:center;gap:6px;
+      }
+      #bird-mobile-audio-speed-control [data-mobile-audio-control]{
+        min-width:38px;min-height:38px;border:0;background:#e8f2ec;
+        border-radius:10px;padding:7px 9px;color:#183b32;
+        font:700 15px/1 system-ui,-apple-system,"Segoe UI",sans-serif;
+        cursor:pointer;touch-action:manipulation;
+      }
+      #bird-mobile-audio-speed-control [data-mobile-audio-control="stop"]{
+        background:#f7ece7;color:#6a3528;
+      }
+      #bird-mobile-audio-speed-control [data-speed-toggle]{
+        flex:0 0 auto;border:1px solid #d5e4da;background:#e8f2ec;
+        color:#1b6655;border-radius:10px;padding:7px 10px;
+        min-height:34px;font:800 12px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;
+        cursor:pointer;touch-action:manipulation;
+      }
+      #bird-mobile-audio-speed-control.is-collapsed{
+        display:flex;width:auto;max-width:calc(100vw - 20px);
+        min-height:42px;gap:0;padding:6px 8px;border-radius:999px;
+      }
+      #bird-mobile-audio-speed-control.is-collapsed .speed-heading label,
+      #bird-mobile-audio-speed-control.is-collapsed select,
+      #bird-mobile-audio-speed-control.is-collapsed [data-speed-hint],
+      #bird-mobile-audio-speed-control.is-collapsed .speed-actions{display:none}
+      #bird-mobile-audio-speed-control.is-collapsed .speed-heading{
+        display:flex;justify-content:flex-end;
+      }
+      #bird-mobile-audio-speed-control.is-collapsed [data-speed-toggle]{
+        min-height:30px;border:0;border-radius:999px;
+        background:#e8f2ec;padding:6px 12px;font-size:12px;
+      }
+      #bird-mobile-audio-speed-control button:focus-visible,
+      #bird-mobile-audio-speed-control select:focus-visible{
+        outline:3px solid #70b9a2;outline-offset:2px;
+      }
+      @media(min-width:560px){
+        #bird-mobile-audio-speed-control{
+          grid-template-columns:auto minmax(120px,145px) minmax(0,1fr) auto;
+          grid-template-areas:"heading select hint actions";
+          width:min(650px,calc(100vw - 28px));
+        }
+        #bird-mobile-audio-speed-control .speed-heading{grid-area:heading}
+        #bird-mobile-audio-speed-control select{grid-area:select}
+        #bird-mobile-audio-speed-control [data-speed-hint]{grid-area:hint}
+        #bird-mobile-audio-speed-control .speed-actions{grid-area:actions}
       }
     `;
     (document.head||document.body).appendChild(style);
@@ -75,8 +134,12 @@
     panel.id="bird-mobile-audio-speed-control";
     panel.setAttribute("role","group");
     panel.setAttribute("aria-label","ตัวปรับความเร็วเสียงบนมือถือ");
+    panel.classList.add("is-collapsed");
     panel.innerHTML=`
-      <label for="bird-mobile-audio-speed">ความเร็วเสียง</label>
+      <div class="speed-heading">
+        <label for="bird-mobile-audio-speed">ความเร็วเสียง</label>
+        <button type="button" data-speed-toggle aria-controls="bird-mobile-audio-speed" aria-expanded="false" aria-label="ขยายตัวปรับความเร็วเสียง">🔊 ${formatMobileRate(mobileRate)}×</button>
+      </div>
       <select id="bird-mobile-audio-speed" aria-label="เลือกความเร็วเสียง">
         <option value="0.75">ช้า 0.75×</option>
         <option value="0.9">ช้าเล็กน้อย 0.9×</option>
@@ -86,16 +149,29 @@
         <option value="1.5">เร็วมาก 1.5×</option>
       </select>
       <span data-speed-hint aria-live="polite">ใช้กับเสียงครั้งต่อไป</span>
-      <button type="button" data-mobile-audio-control="pause" aria-label="พักเสียง" style="border:0;background:#e8f2ec;border-radius:9px;padding:7px 9px;color:#183b32;font:inherit">⏸</button>
-      <button type="button" data-mobile-audio-control="resume" aria-label="เล่นเสียงต่อ" style="border:0;background:#e8f2ec;border-radius:9px;padding:7px 9px;color:#183b32;font:inherit">▶</button>
-      <button type="button" data-mobile-audio-control="stop" aria-label="หยุดเสียง" style="border:0;background:#f7ece7;border-radius:9px;padding:7px 9px;color:#6a3528;font:inherit">■</button>
+      <div class="speed-actions" aria-label="ควบคุมการเล่นเสียง">
+        <button type="button" data-mobile-audio-control="pause" aria-label="พักเสียง">⏸</button>
+        <button type="button" data-mobile-audio-control="resume" aria-label="เล่นเสียงต่อ">▶</button>
+        <button type="button" data-mobile-audio-control="stop" aria-label="หยุดเสียง">■</button>
+      </div>
     `;
     document.body.appendChild(panel);
 
     const select=panel.querySelector("select");
     const hint=panel.querySelector("[data-speed-hint]");
-    if(!select)return;
+    const toggle=panel.querySelector("[data-speed-toggle]");
+    if(!select||!toggle)return;
     select.value=String(mobileRate);
+
+    toggle.addEventListener("click",()=>{
+      const collapsed=panel.classList.toggle("is-collapsed");
+      toggle.setAttribute("aria-expanded",String(!collapsed));
+      toggle.setAttribute("aria-label",collapsed?"ขยายตัวปรับความเร็วเสียง":"ย่อแถบความเร็วเสียง");
+      toggle.textContent=collapsed
+        ?`🔊 ${formatMobileRate(mobileRate)}×`
+        :"ย่อแถบ −";
+    });
+
     panel.querySelectorAll("[data-mobile-audio-control]").forEach(control=>{
       control.addEventListener("click",()=>{
         const action=control.getAttribute("data-mobile-audio-control");
@@ -118,9 +194,15 @@
         ?"ตั้งค่าแล้ว · กดฟังอีกครั้ง"
         :"บันทึกความเร็วแล้ว";
       select.value=String(rate);
+      if(panel.classList.contains("is-collapsed")){
+        toggle.textContent=`🔊 ${formatMobileRate(rate)}×`;
+      }
     });
   }
 
+  function formatMobileRate(rate){
+    return Number(rate).toFixed(2).replace(/0$/,"");
+  }
   function initializeMobileSpeedControl(){
     if(document.readyState==="loading"){
       document.addEventListener("DOMContentLoaded",mountMobileSpeedControl,{once:true});
