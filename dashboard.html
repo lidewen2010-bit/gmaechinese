@@ -48,6 +48,7 @@ button,a,input{font:inherit}a{color:inherit;text-decoration:none}button{cursor:p
 .nav-item:hover{background:#f2faf6;color:var(--teal-dark)}.nav-item.active{background:linear-gradient(100deg,#159b8b,#078578);color:#fff;box-shadow:0 3px 8px #0f8f8325}.nav-item.active small{color:#ddf8ef}
 .content{min-width:0}.mobile-menu{display:none}
 .notice{padding:10px 13px;border-radius:12px;background:#f0f7f4;border:1px solid var(--line);color:#587068;margin-bottom:12px;font-size:12px}
+.membership-expiry-notice{margin:0 0 12px;padding:12px 15px;border:1px solid #f0d49b;border-radius:13px;background:#fff7e4;color:#76551c;font-size:12px;font-weight:700}.membership-expiry-notice strong{display:block;font-size:13px;margin-bottom:2px}
 .welcome{background:#fff;border:1px solid #d5eee5;border-radius:18px;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:18px;box-shadow:var(--shadow);margin-bottom:13px}
 .welcome-left{display:flex;align-items:center;gap:12px}.welcome-icon{width:46px;height:46px;border-radius:15px;background:#fff4d9;display:grid;place-items:center;font-size:23px}.welcome h1{font-size:19px;margin:0 0 2px}.welcome p{font-size:11px;color:var(--muted);margin:0}
 .progress-box{width:min(250px,35%);border:1px solid #d8eee5;background:#f8fffb;border-radius:13px;padding:10px 12px}.progress-head{display:flex;justify-content:space-between;gap:8px;font-size:11px;font-weight:800;color:#42665d}.progress-track{height:8px;border-radius:99px;background:#e6f2ed;margin-top:8px;overflow:hidden}.progress-fill{height:100%;background:linear-gradient(90deg,#0ea596,#7cdbb8);border-radius:99px;width:0}
@@ -2454,6 +2455,18 @@ function render(view=currentView){
    nextHtml=currentView==="home"?renderHomeFallback(error):'<div class="loading">หน้านี้โหลดไม่สำเร็จ กรุณาลองเลือกเมนูอีกครั้ง หรือโหลดหน้าใหม่</div>';
   }
   root.innerHTML=nextHtml;
+  if(profile?.role==="student"&&membershipAccess?.has_access&&membershipAccess.expires_at){
+   const remainingDays=Math.ceil((new Date(membershipAccess.expires_at).getTime()-Date.now())/86400000);
+   if(remainingDays>=0&&remainingDays<=30){
+    const notice=document.createElement("aside");
+    notice.className="membership-expiry-notice";
+    const expiryDate=new Intl.DateTimeFormat("th-TH",{day:"numeric",month:"long",year:"numeric"}).format(new Date(membershipAccess.expires_at));
+    notice.textContent=remainingDays===0
+     ?"สมาชิกของคุณจะหมดอายุวันนี้ ("+expiryDate+") กรุณาติดต่อ Admin เพื่อรับรหัสต่ออายุ"
+     :"สมาชิกของคุณจะหมดอายุในอีก "+remainingDays+" วัน ("+expiryDate+") กรุณาติดต่อ Admin เพื่อรับรหัสต่ออายุ";
+    root.prepend(notice);
+   }
+  }
  document.body.classList.toggle("report-view",currentView==="progress");
   document.body.classList.toggle("home-redesign",currentView==="home");
   const homeTopNav=document.getElementById("homeTopNav");
