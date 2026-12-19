@@ -47,6 +47,7 @@ function loadChineseAudio({ userAgent, voices }) {
     body: { appendChild() {} }
   };
   function SpeechSynthesisUtterance(text) { this.text = text; }
+  window.SpeechSynthesisUtterance = SpeechSynthesisUtterance;
   vm.runInNewContext(chineseAudioSource, {
     window, document, SpeechSynthesisUtterance,
     setTimeout() {}, clearTimeout() {}
