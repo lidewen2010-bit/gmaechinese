@@ -1,0 +1,30 @@
+name: Mobile speech voice lock and audio restore
+
+on:
+  push:
+    branches:
+      - fix/mobile-speech-voice-lock-20261219
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check JavaScript syntax
+        run: |
+          node --check chinese-audio.js
+          node --check mobile-pinyin-audio.js
+          node --check 'functions/api/audio-cmn/[syllable].js'
+      - name: Test mobile connected Mandarin and Desktop preservation
+        run: node --test tests/mobile-speech-voice-lock.test.cjs

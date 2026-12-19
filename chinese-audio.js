@@ -36,6 +36,17 @@
       return {voice:v,score};
     }).sort((a,b)=>b.score-a.score)[0].voice;
   }
+  // Mobile keeps its own installed Mandarin voice; never switch to another recorded voice.
+  function isMobileSpeechDevice(){
+    const ua=String(window.navigator?.userAgent||"");
+    if(/Android|iPhone|iPad|iPod|Mobile/i.test(ua))return true;
+    try{
+      const coarse=window.matchMedia?.("(pointer: coarse)")?.matches;
+      const width=Math.min(Number(window.innerWidth)||0,Number(window.innerHeight)||0);
+      return Boolean(coarse&&width>0&&width<1000);
+    }catch{return false;}
+  }
+
   function showToast(message){
     let toast=document.getElementById("birdAudioToast");
     if(!toast){
@@ -75,8 +86,34 @@
   function stop(){
     if(currentAudio){currentAudio.pause();currentAudio.currentTime=0;currentAudio=null;}
     if("speechSynthesis" in window) window.speechSynthesis.cancel();
+    if(isMobileSpeechDevice()) window.BirdMobilePinyinAudio?.stop?.();
     if(activeButton) markButton(activeButton,false);
   }
+  function playMobilePinyinFallback(pinyin,button,opts,report){
+    const syllables=String(pinyin||button?.getAttribute?.("data-pinyin")||"").trim();
+    const player=window.BirdMobilePinyinAudio;
+    if(!syllables||!player?.playPinyinFallback)return false;
+    setStatus("กำลังเล่นเสียง Mandarin บนมือถือ");
+    Promise.resolve(player.playPinyinFallback(syllables,button)).then(ok=>{
+      if(ok){
+        setStatus("เสียง Mandarin · เชื่อมพยางค์และปรับวรรณยุกต์ตามบริบท");
+        if(typeof opts?.onStart==="function"){try{opts.onStart();}catch{}}
+        if(typeof report==="function")report("เล่นเสียง Mandarin บนมือถือ","info");
+      }else{
+        const msg="เล่นเสียง Mandarin ไม่สำเร็จ กรุณาลองอีกครั้งเมื่อต่ออินเทอร์เน็ต";
+        setStatus(msg);
+        showToast(msg);
+        if(typeof report==="function")report(msg,"error");
+      }
+    }).catch(()=>{
+      const msg="โหลดเสียง Mandarin ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ต";
+      setStatus(msg);
+      showToast(msg);
+      if(typeof report==="function")report(msg,"error");
+    });
+    return true;
+  }
+
   function speak(text,button,options){
     const opts=(options&&typeof options==="object")?options:{};
     const report=(msg,type)=>{if(typeof opts.onStatus==="function") opts.onStatus(msg,type||"info");};
@@ -90,33 +127,46 @@
       report(msg,"warning");
       return false;
     }
+    const mobileDevice=isMobileSpeechDevice();
+    const pinyin=String(opts.pinyin||button?.getAttribute?.("data-pinyin")||"").trim();
+    // Restore the previously tested connected Audio-CMN path for mobile lesson Pinyin.
+    // This branch is mobile-only; Desktop continues through its original TTS code below.
+    if(mobileDevice&&pinyin&&playMobilePinyinFallback(pinyin,button,opts,report))return true;
     if(!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)){
-      const msg="เบราว์เซอร์นี้ไม่รองรับเสียงอ่านภาษาจีน";
+      const msg=mobileDevice
+        ?"โทรศัพท์นี้ไม่มีระบบเสียงอ่าน Mandarin ที่รองรับ จึงไม่สลับไปใช้เสียงชุดอื่น"
+        :"เบราว์เซอร์นี้ไม่รองรับเสียงอ่านภาษาจีน";
       showToast(msg);
-      setStatus("อุปกรณ์นี้ไม่รองรับเสียงอ่านอัตโนมัติ");
+      setStatus(msg);
       report(msg,"error");
       return false;
     }
     const voice=bestVoice();
     if(!voice){
-      const pinyinFallback=opts.pinyin||button?.getAttribute?.("data-pinyin")||"";
-      if(pinyinFallback&&window.BirdPinyinAudio?.playPinyinFallback){
-        window.BirdPinyinAudio.playPinyinFallback(pinyinFallback,button).then(ok=>{
-          if(ok){
-            setStatus("เล่นเสียงพยางค์จาก Audio-CMN (อุปกรณ์นี้ไม่มีเสียง TTS ภาษาจีน)");
-            if(typeof opts.onStart==="function"){try{opts.onStart();}catch{}}
-            report("เล่นเสียงพยางค์ภาษาจีนจาก Audio-CMN","info");
-          }else{
-            const msg="ไม่พบเสียงจีนกลางในอุปกรณ์ กรุณาติดตั้งเสียง Chinese (Mandarin / Simplified) หรือตรวจสอบอินเทอร์เน็ต";
-            setStatus("ไม่พบเสียง Mandarin (zh-CN) ในอุปกรณ์นี้");
-            showToast(msg);
-            report(msg,"error");
-          }
-        });
-        return true;
+      // Keep the original Desktop Audio-CMN fallback. A phone must not silently switch
+      // to a different speaker made from stitched syllables.
+      if(!mobileDevice){
+        const pinyinFallback=opts.pinyin||button?.getAttribute?.("data-pinyin")||"";
+        if(pinyinFallback&&window.BirdPinyinAudio?.playPinyinFallback){
+          window.BirdPinyinAudio.playPinyinFallback(pinyinFallback,button).then(ok=>{
+            if(ok){
+              setStatus("เล่นเสียงพยางค์จาก Audio-CMN (อุปกรณ์นี้ไม่มีเสียง TTS ภาษาจีน)");
+              if(typeof opts.onStart==="function"){try{opts.onStart();}catch{}}
+              report("เล่นเสียงพยางค์ภาษาจีนจาก Audio-CMN","info");
+            }else{
+              const msg="ไม่พบเสียงจีนกลางในอุปกรณ์ กรุณาติดตั้งเสียง Chinese (Mandarin / Simplified) หรือตรวจสอบอินเทอร์เน็ต";
+              setStatus("ไม่พบเสียง Mandarin (zh-CN) ในอุปกรณ์นี้");
+              showToast(msg);
+              report(msg,"error");
+            }
+          });
+          return true;
+        }
       }
-      const msg="ไม่พบเสียงจีนกลางในอุปกรณ์ กรุณาติดตั้งเสียง Chinese (Mandarin / Simplified) หรือใช้ไฟล์เสียงเจ้าของภาษา";
-      setStatus("ไม่พบเสียง Mandarin (zh-CN) ในอุปกรณ์นี้");
+      const msg=mobileDevice
+        ?"ยังไม่พบเสียง Mandarin ที่ติดตั้งในโทรศัพท์ กรุณาเปิดการตั้งค่าเสียงพูดและติดตั้ง Chinese (Mandarin / Simplified) แล้วลองอีกครั้ง"
+        :"ไม่พบเสียงจีนกลางในอุปกรณ์ กรุณาติดตั้งเสียง Chinese (Mandarin / Simplified) หรือใช้ไฟล์เสียงเจ้าของภาษา";
+      setStatus(msg);
       showToast(msg);
       report(msg,"error");
       return false;
@@ -126,12 +176,21 @@
       const utterance=new SpeechSynthesisUtterance(phrase);
       utterance.voice=voice;
       utterance.lang=voice.lang||"zh-CN";
-      utterance.rate=(typeof opts.rate==="number"&&opts.rate>=0.5&&opts.rate<=1.5)?opts.rate:0.92;
+      // Normalize mobile pacing only; keep the selected voice, pitch and volume unchanged.
+      // Desktop retains its existing per-page rate values exactly.
+      utterance.rate=mobileDevice?1.0:((typeof opts.rate==="number"&&opts.rate>=0.5&&opts.rate<=1.5)?opts.rate:0.92);
       utterance.pitch=1.0;
       utterance.volume=1.0;
       utterance.onstart=()=>{markButton(button,true);setStatus("เสียงอ่าน: "+voice.name+" · "+voice.lang);if(typeof opts.onStart==="function"){try{opts.onStart();}catch{}}};
       utterance.onend=()=>markButton(button,false);
-      utterance.onerror=()=>{markButton(button,false);showToast("เสียงอ่านขัดข้อง กรุณาลองกดอีกครั้ง");};
+      utterance.onerror=()=>{
+        markButton(button,false);
+        const msg=mobileDevice
+          ?"เสียง Mandarin ของระบบโทรศัพท์เล่นไม่สำเร็จ กรุณาตรวจสอบการตั้งค่าเสียงพูด"
+          :"เสียงอ่านขัดข้อง กรุณาลองกดอีกครั้ง";
+        showToast(msg);
+        report(msg,"error");
+      };
       window.speechSynthesis.speak(utterance);
       return true;
     }catch(e){
@@ -165,5 +224,5 @@
       setStatus(v?"เสียงอ่านที่เลือก: "+v.name+" · "+v.lang:"ไม่พบเสียง Mandarin zh-CN ในเครื่องนี้");
     },900);
   }
-  window.BirdChineseAudio={speak,playRecorded,stop,refreshVoices,bestVoice};
+  window.BirdChineseAudio={speak,playRecorded,stop,refreshVoices,bestVoice,isMobileAudioDevice:isMobileSpeechDevice};
 })();
