@@ -185,7 +185,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       chapterInitialsHtml+
       chapterFinalsHtml+
       fullChartHtml+
-      '<p class="sound-note" data-audio-status aria-live="polite">แหล่งเสียง: <a href="https://github.com/hugolpz/audio-cmn" target="_blank" rel="noopener">Audio-CMN (CC BY-SA 4.0, 2015), Chen Wang, Hugo Pierre Lopez</a></p>';
+      '<p class="sound-note" data-audio-status aria-live="polite">แหล่งเสียงพยางค์: <a href="https://github.com/hugolpz/audio-cmn" target="_blank" rel="noopener">Audio-CMN (CC BY-SA 4.0, 2015), Chen Wang, Hugo Pierre Lopez</a> · เสียงคำ/ตัวอักษร 轻声: <a href="https://github.com/hugolpz/audio-cmn" target="_blank" rel="noopener">Audio-CMN HSK (CC BY-SA 4.0, 2015), Yue Tan, Nicolas Vion, Hugo Pierre Lopez</a></p>';
   }
 
   function wordCard(item, label, extraClass) {

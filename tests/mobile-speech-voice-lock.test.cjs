@@ -74,12 +74,13 @@ test("third-tone chains apply sandhi to all syllables except the last", () => {
   assert.deepEqual(Array.from(unresolved, x => x.candidates[0]), ["wo3", "ye3", "hen3", "hao3"]);
 });
 
-test("mobile neutral syllable fallback does not substitute a first-tone clip", () => {
+test("mobile neutral-tone phrases use exact Audio-CMN HSK word clips", () => {
   const api = loadPinyinAudio("Android");
-  const steps = api.parsePinyinSteps("māma", true, { hanzi: "妈妈" });
-  assert.deepEqual(Array.from(steps[0].candidates), ["ma1"]);
-  assert.deepEqual(Array.from(steps[1].candidates), ["ma5"]);
-  assert.equal(steps[1].surfaceTone, 5);
+  const steps = api.parsePinyinSteps("nǐ hǎo ma", true, { hanzi: "你好吗" });
+  assert.deepEqual(Array.from(steps, step => step.candidates[0]), ["ni2", "hao3", "word-5417"]);
+  assert.equal(steps[2].surfaceTone, 5);
+  const word = api.parsePinyinSteps("māma", true, { hanzi: "妈妈" });
+  assert.deepEqual(Array.from(word, step => step.candidates[0]), ["word-59885988"]);
 });
 
 test("不 changes to second tone before a fourth tone", () => {
@@ -403,20 +404,27 @@ test("same-origin Audio-CMN route serves only allowlisted MP3 syllables", async 
   assert.equal(requests.length, 1);
   assert.match(requests[0], /cmn-ni2\.mp3$/);
 
+  const neutral = await context.__testOnRequestGet({ params: { syllable: "word-5417" } });
+  assert.equal(neutral.status, 200);
+  assert.equal(neutral.headers.get("x-bird-audio-source"), "Audio-CMN-HSK-Word");
+  assert.match(requests[1], /64k\/hsk\/cmn-%E5%90%97\.mp3$/);
+
   const invalid = await context.__testOnRequestGet({ params: { syllable: "../secret" } });
   assert.equal(invalid.status, 400);
-  assert.equal(requests.length, 1);
+  const unapprovedWord = await context.__testOnRequestGet({ params: { syllable: "word-4e2d" } });
+  assert.equal(unapprovedWord.status, 400);
+  assert.equal(requests.length, 2);
 });
 
 test("mobile player asset cache version is refreshed on all student pages", () => {
   for (const file of ["dashboard.html", "lesson.html", "vocabulary.html"]) {
     const html = fs.readFileSync(root + "/" + file, "utf8");
-    assert.match(html, /mandarin-pronunciation\.js\?v=20261219-standard-mandarin-engine-1/);
+    assert.match(html, /mandarin-pronunciation\.js\?v=20261219-neutral-tone-word-audio-1/);
     assert.match(html, /mobile-pinyin-audio\.js\?v=20261219-collapsible-speed-panel-1/);
     assert.match(html, /chinese-audio\.js\?v=20261219-standard-mandarin-engine-1/);
   }
   const lessonHtml = fs.readFileSync(root + "/lesson.html", "utf8");
-  assert.match(lessonHtml, /lesson-viewer\.js\?v=20261219-standard-mandarin-engine-1/);
+  assert.match(lessonHtml, /lesson-viewer\.js\?v=20261219-neutral-tone-word-audio-1/);
   assert.match(lessonHtml, /pinyin-audio-sequences\.js\?v=20261219-standard-mandarin-engine-1/);
 });
 

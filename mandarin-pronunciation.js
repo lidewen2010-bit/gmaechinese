@@ -19,9 +19,17 @@
     o:["o","ō","ó","ǒ","ò"],u:["u","ū","ú","ǔ","ù"],v:["ü","ǖ","ǘ","ǚ","ǜ"]
   };
   const NEUTRAL_WORDS={
-    "妈妈":[1],"爸爸":[1],"谢谢":[1],"什么":[1],"我们":[1],"你的":[1],
-    "学生":[1],"朋友":[1],"孩子":[1]
+    "妈妈":[1],"爸爸":[1],"谢谢":[1],"什么":[1],"我们":[1],
+    "学生":[1],"朋友":[1],"孩子":[1],"你们":[1],"他们":[1],"她们":[1],
+    "吗":[0],"呢":[0],"吧":[0],"了":[0],"的":[0]
   };
+  // These exact lexical items have verified word/character recordings in Audio-CMN's
+  // HSK collection. Whole-word clips preserve the natural neutral-tone syllable
+  // and avoid substituting the deleted tone-5 syllable copies.
+  const NEUTRAL_WORD_AUDIO=new Set([
+    "妈妈","爸爸","谢谢","什么","我们","学生","朋友","孩子","你们","他们","她们",
+    "吗","呢","吧","了","的"
+  ]);
   const HANZI_NUMBER_CHARS="零〇一二三四五六七八九十百千万两";
   const HANZI_RE=/[\u3400-\u4dbf\u4e00-\u9fff〇0-9]/g;
   // Common lexical groups needed to resolve multi-third-tone phrases when
@@ -107,14 +115,31 @@
     for(const [word,positions] of Object.entries(NEUTRAL_WORDS)){
       let at=source.indexOf(word);
       while(at>=0){
+        const matched=[];
         positions.forEach(position=>{
           const index=at+position;
-          if(syllables[index]){
-            syllables[index].surfaceTone=5;
-            syllables[index].contour="neutral";
-            syllables[index].rule="lexical-neutral";
-          }
+          const item=syllables[index];
+          if(!item)return;
+          // Single-character particles can be polyphonic (for example 了 liǎo).
+          // Only resolve them as neutral when the supplied Pinyin is unmarked/tone 5.
+          if(word.length===1&&item.baseTone!==5)return;
+          item.surfaceTone=5;
+          item.contour="neutral";
+          item.rule="lexical-neutral";
+          matched.push(index);
         });
+        if(matched.length&&NEUTRAL_WORD_AUDIO.has(word)){
+          const group=word+"@"+at;
+          for(let offset=0;offset<word.length;offset++){
+            const item=syllables[at+offset];
+            if(item){
+              item.neutralAudioGroup=group;
+              item.neutralAudioWord=word;
+              item.neutralAudioStart=at;
+              item.neutralAudioLength=word.length;
+            }
+          }
+        }
         at=source.indexOf(word,at+1);
       }
     }
@@ -318,13 +343,40 @@
   function toneFilename(item){
     return item.clean+String(item.surfaceTone);
   }
+  function neutralWordFilename(word){
+    const hex=Array.from(String(word||"")).map(char=>
+      char.codePointAt(0).toString(16).padStart(4,"0")
+    ).join("");
+    return "word-"+hex;
+  }
   function toAudioSteps(pinyinText,options={}){
     const syllables=parsePinyin(pinyinText,{...options,applySandhi:options.applySandhi!==false});
-    return syllables.map(item=>{
-      // Audio-CMN's tone-5 filenames are copies of tone 1, not true neutral-tone
-      // recordings. Never substitute a full tone-1 clip for a neutral syllable.
+    const output=[];
+    for(let index=0;index<syllables.length;){
+      const item=syllables[index];
+      if(item.neutralAudioGroup){
+        const group=item.neutralAudioGroup;
+        let end=index+1;
+        while(end<syllables.length&&syllables[end].neutralAudioGroup===group)end++;
+        const last=syllables[end-1];
+        const candidates=item.audioUnsupported?[]:[neutralWordFilename(item.neutralAudioWord)];
+        output.push({
+          original:syllables.slice(index,end).map(x=>x.original).join(" "),
+          clean:item.neutralAudioWord,baseTone:item.baseTone,
+          surfaceTone:5,contour:"neutral-word",rule:"lexical-neutral-word-audio",
+          candidates:[...new Set(candidates)],
+          pauseAfterSeconds:last.pauseAfterSeconds||0,
+          wordIndex:item.wordIndex,phraseIndex:item.phraseIndex,
+          erhua:false,audioUnsupported:item.audioUnsupported===true,
+          audioWord:item.neutralAudioWord
+        });
+        index=end;
+        continue;
+      }
+      // Audio-CMN removed tone-5 syllable files because they copied tone 1.
+      // Unsupported neutral syllables must never silently use a full tone-1 clip.
       const candidates=item.audioUnsupported?[]:[toneFilename(item)];
-      return {
+      output.push({
         original:item.original,clean:item.clean,baseTone:item.baseTone,
         surfaceTone:item.surfaceTone,contour:item.contour,rule:item.rule,
         candidates:[...new Set(candidates)],
@@ -332,8 +384,10 @@
         wordIndex:item.wordIndex,phraseIndex:item.phraseIndex,
         erhua:item.erhua===true,
         audioUnsupported:item.audioUnsupported===true
-      };
-    });
+      });
+      index++;
+    }
+    return output;
   }
   function toneMark(clean,tone){
     if(tone===5)return clean.replace(/v/g,"ü");

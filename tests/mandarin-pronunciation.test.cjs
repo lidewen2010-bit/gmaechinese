@@ -81,37 +81,45 @@ test("不 sandhi changes before fourth tone and stays before first, second and t
   assert.deepEqual(filenames(engine, "shì bu shì", { hanzi: "是不是" }), ["shi4", "bu2", "shi4"]);
 });
 
-test("neutral-tone fallback never substitutes a full first-tone recording", () => {
+test("neutral-tone fallback uses one genuine HSK word recording, not a tone-1 syllable substitute", () => {
   const engine = loadEngine();
   const steps = engine.toAudioSteps("māma", { hanzi: "妈妈" });
-  assert.deepEqual(Array.from(steps[0].candidates), ["ma1"]);
-  assert.deepEqual(Array.from(steps[1].candidates), ["ma5"]);
-  assert.equal(steps[1].surfaceTone, 5);
-  assert.equal(steps[1].contour, "neutral");
+  assert.equal(steps.length, 1);
+  assert.deepEqual(Array.from(steps[0].candidates), ["word-59885988"]);
+  assert.equal(steps[0].audioWord, "妈妈");
+  assert.equal(steps[0].surfaceTone, 5);
+  assert.equal(steps[0].contour, "neutral-word");
 });
 
 test("neutral-tone lexicon handles common words by lexical context", () => {
   const engine = loadEngine();
   const cases = [
-    ["māma", "妈妈", ["ma1", "ma5"]],
-    ["bàba", "爸爸", ["ba4", "ba5"]],
-    ["xièxie", "谢谢", ["xie4", "xie5"]],
-    ["shénme", "什么", ["shen2", "me5"]],
-    ["wǒmen", "我们", ["wo3", "men5"]],
-    ["nǐ de", "你的", ["ni3", "de5"]],
-    ["xuéshēng", "学生", ["xue2", "sheng5"]],
-    ["péngyou", "朋友", ["peng2", "you5"]]
+    ["māma", "妈妈", ["word-59885988"]],
+    ["bàba", "爸爸", ["word-72387238"]],
+    ["xièxie", "谢谢", ["word-8c228c22"]],
+    ["shénme", "什么", ["word-4ec04e48"]],
+    ["wǒmen", "我们", ["word-62114eec"]],
+    ["nǐ de", "你的", ["ni3", "word-7684"]],
+    ["xuéshēng", "学生", ["word-5b66751f"]],
+    ["péngyou", "朋友", ["word-670b53cb"]],
+    ["nǐ hǎo ma", "你好吗", ["ni2", "hao3", "word-5417"]]
   ];
   for (const [pinyin, hanzi, expected] of cases) {
     assert.deepEqual(filenames(engine, pinyin, { hanzi }), expected, hanzi);
   }
+  assert.deepEqual(filenames(engine, "ma", { hanzi: "吗" }), ["word-5417"]);
+  assert.deepEqual(filenames(engine, "ne", { hanzi: "呢" }), ["word-5462"]);
+  assert.deepEqual(filenames(engine, "ba", { hanzi: "吧" }), ["word-5427"]);
+  assert.deepEqual(filenames(engine, "le", { hanzi: "了" }), ["word-4e86"]);
+  assert.deepEqual(filenames(engine, "de", { hanzi: "的" }), ["word-7684"]);
+  assert.deepEqual(filenames(engine, "liǎo", { hanzi: "了" }), ["liao3"]);
   // Repeated characters are not automatically neutral when no lexical entry is known.
   assert.deepEqual(filenames(engine, "shānshān"), ["shan1", "shan1"]);
 });
 
 test("joined Pinyin, tone-number Pinyin, apostrophes and dialogue labels are parsed completely", () => {
   const engine = loadEngine();
-  assert.deepEqual(filenames(engine, "bàba", { hanzi: "爸爸" }), ["ba4", "ba5"]);
+  assert.deepEqual(filenames(engine, "bàba", { hanzi: "爸爸" }), ["word-72387238"]);
   assert.deepEqual(filenames(engine, "tóufa", { hanzi: "头发" }), ["tou2", "fa5"]);
   assert.deepEqual(filenames(engine, "yǎnjing", { hanzi: "眼睛" }), ["yan3", "jing5"]);
   assert.deepEqual(filenames(engine, "Tiān'ānmén", { hanzi: "天安门" }), ["tian1", "an1", "men2"]);
@@ -133,8 +141,8 @@ test("surface pronunciation is separate; input Pinyin is never mutated", () => {
 
 test("ellipsis placeholders pause instead of making the whole phrase unplayable", () => {
   const engine = loadEngine();
-  assert.deepEqual(filenames(engine, "…jí le", { hanzi: "极了" }), ["ji2", "le5"]);
-  assert.deepEqual(filenames(engine, "yào……le", { hanzi: "要了" }), ["yao4", "le5"]);
+  assert.deepEqual(filenames(engine, "…jí le", { hanzi: "极了" }), ["ji2", "word-4e86"]);
+  assert.deepEqual(filenames(engine, "yào……le", { hanzi: "要了" }), ["yao4", "word-4e86"]);
 });
 
 test("erhua remains one unsupported syllable rather than being spoken as an extra er syllable", () => {

@@ -1,26 +1,50 @@
-/* BIRD CHINESE CLASS AI — same-origin proxy for pinned Audio-CMN syllables.
-   Public CC BY-SA 4.0 audio assets; fixed upstream and strict syllable allowlist.
-   Used only by the mobile connected-audio path so Web Audio can decode MP3 files.
+/* BIRD CHINESE CLASS AI — same-origin proxy for pinned Audio-CMN syllable and HSK word audio.
+   Assets are CC BY-SA 4.0; fixed upstream commit and strict allowlists.
+   HSK word/character clips provide genuine contextual neutral-tone audio (轻声).
 */
 const AUDIO_COMMIT="3b48e380c5eb5d23c1d3d815d52c182a812c81c8";
 const AUDIO_BASE="https://raw.githubusercontent.com/hugolpz/audio-cmn/"+AUDIO_COMMIT+"/64k/syllabs/cmn-";
+const AUDIO_WORD_BASE="https://raw.githubusercontent.com/hugolpz/audio-cmn/"+AUDIO_COMMIT+"/64k/hsk/cmn-";
+const AUDIO_CMN_NEUTRAL_WORDS=new Set([
+  "妈妈","爸爸","谢谢","什么","我们","学生","朋友","孩子","你们","他们","她们",
+  "吗","呢","吧","了","的"
+]);
 
-export async function onRequestGet({params}) {
-  const syllable=String(params?.syllable||"").toLowerCase();
-  if(!/^[a-z0-9-]{1,16}$/.test(syllable)) {
-    return new Response("Invalid syllable",{status:400});
+function decodeWordKey(value){
+  const match=/^word-((?:[0-9a-f]{4}){1,4})$/.exec(value);
+  if(!match)return null;
+  const chunks=match[1].match(/[0-9a-f]{4}/g)||[];
+  const word=String.fromCharCode(...chunks.map(chunk=>parseInt(chunk,16)));
+  return AUDIO_CMN_NEUTRAL_WORDS.has(word)?word:null;
+}
+
+export async function onRequestGet({params}){
+  const audioKey=String(params?.syllable||"").toLowerCase();
+  let audioUrl="";
+  let source="Audio-CMN-Syllable";
+
+  if(audioKey.startsWith("word-")){
+    const word=decodeWordKey(audioKey);
+    if(!word)return new Response("Neutral-tone word audio is not allowlisted",{status:400});
+    audioUrl=AUDIO_WORD_BASE+encodeURIComponent(word)+".mp3";
+    source="Audio-CMN-HSK-Word";
+  }else{
+    if(!/^[a-z0-9-]{1,16}$/.test(audioKey)){
+      return new Response("Invalid syllable",{status:400});
+    }
+    audioUrl=AUDIO_BASE+encodeURIComponent(audioKey)+".mp3";
   }
 
-  try {
-    const upstream=await fetch(AUDIO_BASE+encodeURIComponent(syllable)+".mp3",{
+  try{
+    const upstream=await fetch(audioUrl,{
       method:"GET",
       headers:{Accept:"audio/mpeg"}
     });
-    if(!upstream.ok) {
-      return new Response("Audio syllable not found",{status:404,headers:{"Cache-Control":"public, max-age=300"}});
+    if(!upstream.ok){
+      return new Response("Audio asset not found",{status:404,headers:{"Cache-Control":"public, max-age=300"}});
     }
     const contentType=upstream.headers.get("content-type")||"";
-    if(contentType&&!/^audio\//i.test(contentType)) {
+    if(contentType&&!/^audio\//i.test(contentType)){
       return new Response("Upstream did not return audio",{status:502});
     }
     return new Response(upstream.body,{
@@ -28,11 +52,11 @@ export async function onRequestGet({params}) {
       headers:{
         "Content-Type":"audio/mpeg",
         "Cache-Control":"public, max-age=31536000, immutable",
-        "X-Bird-Audio-Source":"Audio-CMN",
+        "X-Bird-Audio-Source":source,
         "X-Content-Type-Options":"nosniff"
       }
     });
-  } catch {
+  }catch{
     return new Response("Audio source unavailable",{status:502,headers:{"Cache-Control":"no-store"}});
   }
 }
