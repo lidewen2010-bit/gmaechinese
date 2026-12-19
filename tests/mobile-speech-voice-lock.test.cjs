@@ -652,6 +652,6 @@ test("mobile listening assessment uses recorded Pinyin audio directly without re
   assert.match(speakingSource, /mobilePlayer\.playPinyinFallback\(pinyin,button,\{hanzi,rate\}\)/);
   assert.match(speakingSource, /playMandarinItem\(q,button/);
   assert.match(speakingSource, /playMandarinItem\(current,root/);
-  assert.match(speakingSource, /window\.BirdChineseAudio\?\.speak\(hanzi,button,\{rate,hanzi,pinyin,onStart,onStatus\}\)/);
+  assert.match(speakingSource, /window\\.BirdChineseAudio\\.speak\\(hanzi,button,\\{rate,hanzi,pinyin,onStart,onStatus\\}\\)/);
   assert.match(dashboardHtml, /speaking\.js\?v=20261219-mobile-direct-listening-audio-1/);
 });
