@@ -207,7 +207,7 @@ test("mobile splits joined Pinyin syllables inside common vocabulary words", () 
     ["ni3hao3", ["ni3", "hao3"]]
   ];
   for (const [word, expected] of cases) {
-    const actual = api.parsePinyinSteps(word, false).map(step => step.candidates[0]);
+    const actual = Array.from(api.parsePinyinSteps(word, false), step => step.candidates[0]);
     assert.deepEqual(actual, expected, word);
   }
 });
