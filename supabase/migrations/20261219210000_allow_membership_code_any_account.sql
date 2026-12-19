@@ -48,7 +48,7 @@ BEGIN
   WHERE code = btrim(p_code)
   FOR UPDATE;
 
-  -- Deliberately do not inspect assigned_email: any registered account may use the code.
+  -- Activation codes are not tied to an account email.
   IF NOT FOUND
      OR v_code.status <> 'unused'
      OR (v_code.redeem_by IS NOT NULL AND v_code.redeem_by <= now()) THEN
