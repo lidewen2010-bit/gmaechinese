@@ -28,6 +28,13 @@ function jsonError(message, status) {
 export function isAudioContentType(value) {
   return /^audio\//i.test(String(value || "").trim());
 }
+
+export function isGatewayPaymentError(error) {
+  const statusValues = [error?.status, error?.statusCode, error?.response?.status, error?.cause?.status, error?.cause?.statusCode];
+  if (statusValues.some(value => Number(value) === 402)) return true;
+  const message = [error?.message, error?.cause?.message, String(error || "")].filter(Boolean).join(" ");
+  return (/\\b402\\b|payment_defaulted|insufficient.{0,24}balance|payment.{0,24}(failed|required|declined)/i).test(message);
+}
 function consumeRateLimit(userId) {
   const now = Date.now();
   const current = userWindows.get(userId);
@@ -128,6 +135,8 @@ export async function onRequestPost({ request, env, waitUntil }) {
       emotion: VOICE_PROFILE.emotion,
       format: VOICE_PROFILE.format,
       sample_rate: VOICE_PROFILE.sample_rate
+    }, {
+      gateway: { id: "default" }
     });
 
     stage = "read_model_result";
@@ -171,14 +180,23 @@ export async function onRequestPost({ request, env, waitUntil }) {
     }
     return response;
   } catch (error) {
-    // Keep full details in Cloudflare logs; return only a stage code to the signed-in learner.
+    // Keep full details in Cloudflare logs; show a safe, actionable billing message to learners.
+    const paymentError = isGatewayPaymentError(error);
     console.error("BIRD Mandarin TTS failed", {
       stage,
       name: error?.name || "Error",
+      status: error?.status || error?.statusCode || error?.response?.status || null,
+      paymentError,
       message: String(error?.message || error).slice(0, 240)
     });
+    if (paymentError) {
+      return Response.json({
+        code: "AI_GATEWAY_PAYMENT_REQUIRED",
+        error: "ระบบเสียง Mandarin ถูกปฏิเสธการชำระเงินจาก Cloudflare AI Gateway (HTTP 402) กรุณาเติมเครดิต AI Gateway หรือเพิ่มคีย์ MiniMax แบบ BYOK ใน Gateway default แล้วลองใหม่"
+      }, { status: 402, headers: { "Cache-Control": "no-store" } });
+    }
     return Response.json(
-      { error: "สร้างเสียงไม่สำเร็จ (ขั้นตอน " + stage + ") กรุณาลองใหม่" },
+      { error: "สร้างเสียงไม่สำเร็จ (ขั้นตอน " + stage + ") กรุณาตรวจสอบระบบแล้วลองใหม่" },
       { status: 502, headers: { "Cache-Control": "no-store" } }
     );
   }
