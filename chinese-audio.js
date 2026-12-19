@@ -83,12 +83,12 @@
     try{
       currentAudio=new Audio(url);
       markButton(button,true);
-      currentAudio.onended=()=>{currentAudio=null;markButton(button,false);};
-      currentAudio.onerror=()=>{currentAudio=null;markButton(button,false);showToast("ไฟล์เสียงนี้เปิดไม่ได้ กรุณาตรวจสอบไฟล์ MP3");};
+      currentAudio.onended=()=>{currentAudio=null;markButton(button,false);showDesktopControls(false);};
+      currentAudio.onerror=()=>{currentAudio=null;markButton(button,false);showDesktopControls(false);showToast("ไฟล์เสียงนี้เปิดไม่ได้ กรุณาตรวจสอบไฟล์ MP3");};
       await currentAudio.play();
       setStatus("กำลังเล่นเสียงบันทึก");
       showDesktopControls(true);
-    }catch(e){currentAudio=null;markButton(button,false);showToast("ไม่สามารถเล่นไฟล์เสียงได้");}
+    }catch(e){currentAudio=null;markButton(button,false);showDesktopControls(false);showToast("ไม่สามารถเล่นไฟล์เสียงได้");}
   }
   function pause(){
     speechPaused=true;
@@ -135,27 +135,31 @@
     if(!pinyin||typeof player?.playPinyinFallback!=="function")return false;
     const parsed=window.BirdMandarinPronunciation?.parsePinyin?.(pinyin,{hanzi,tokens})||[];
     const hasErhua=parsed.some(item=>item.erhua||item.rule==="erhua-requires-native-tts");
+    const hasNeutral=parsed.some(item=>item.surfaceTone===5||item.contour==="neutral");
     try{
       if("speechSynthesis" in window)window.speechSynthesis.cancel();
       speechState=null;
       speechPaused=false;
       setStatus("กำลังใช้เสียง Mandarin บันทึกตามพินอินและวรรณยุกต์");
+      showDesktopControls(true);
       const playback=player.playPinyinFallback(pinyin,button,{hanzi,tokens,rate:opts.rate});
       Promise.resolve(playback).then(ok=>{
         if(ok){
           setStatus("เล่นเสียง Mandarin สำเร็จ · ใช้กฎออกเสียงมาตรฐาน");
           if(typeof opts.onStart==="function"){try{opts.onStart();}catch{}}
           report("เล่นเสียง Mandarin จากไฟล์บันทึก","info");
-          showDesktopControls(true);
+          showDesktopControls(false);
         }else{
           const msg=hasErhua
             ?"ประโยคนี้มีเสียง儿化 เช่น 哪儿/这儿 ซึ่งไฟล์เสียงสำรองไม่มีเสียงที่ตรง กรุณาติดตั้งเสียง Chinese (Mandarin) ในการตั้งค่าโทรศัพท์เพื่อให้อ่านได้ถูกต้อง"
-            :"เสียง Mandarin มีพยางค์ที่ไม่มีไฟล์เสียง ระบบจึงไม่อ่านประโยคขาด กรุณาตรวจสอบอินเทอร์เน็ตหรือลองอีกครั้ง";
-          setStatus(msg);showToast(msg);report(msg,"error");
+            :hasNeutral
+              ?"ประโยคนี้มีเสียงเบา 轻声 แต่คลังเสียงสำรองไม่มีไฟล์เสียงเบาที่ถูกต้อง กรุณาติดตั้งเสียง Chinese (Mandarin) ในการตั้งค่าอุปกรณ์"
+              :"เสียง Mandarin มีพยางค์ที่ไม่มีไฟล์เสียง ระบบจึงไม่อ่านประโยคขาด กรุณาตรวจสอบอินเทอร์เน็ตหรือลองอีกครั้ง";
+          setStatus(msg);showToast(msg);report(msg,"error");showDesktopControls(false);
         }
       }).catch(()=>{
         const msg="เสียง Mandarin มีข้อผิดพลาด กรุณาตรวจสอบอินเทอร์เน็ตและลองใหม่";
-        setStatus(msg);showToast(msg);report(msg,"error");
+        setStatus(msg);showToast(msg);report(msg,"error");showDesktopControls(false);
       });
       return true;
     }catch(e){return false;}
@@ -254,6 +258,7 @@
           speechState=null;markButton(button,false);
           setStatus("อ่านครบทุกประโยคแล้ว");
           report("อ่านครบทุกประโยคแล้ว","success");
+          showDesktopControls(false);
           return;
         }
         const chunk=state.chunks[state.index];
@@ -277,6 +282,7 @@
         utterance.onerror=()=>{
           if(speechState!==state)return;
           speechState=null;markButton(button,false);
+          showDesktopControls(false);
           if(startRecordedFallback(button,{...opts,hanzi:phrase},report))return;
           const msg="เสียงอ่านหยุดก่อนจบประโยค กรุณาลองอีกครั้ง";
           setStatus(msg);showToast(msg);report(msg,"error");
