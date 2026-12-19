@@ -670,3 +670,18 @@ test("Android listening playback is detected independently of the mobile player 
   assert.match(headersSource, /\/speaking\.js\*[\s\S]*?Cache-Control: no-store/);
   assert.match(headersSource, /\/mobile-pinyin-audio\.js\*[\s\S]*?Cache-Control: no-store/);
 });
+
+test("listening assessment uses published listening tests and submits selected indexes to the verified RPC", () => {
+  const speakingSource = fs.readFileSync(root + "/speaking.js", "utf8");
+  const studentActivitySource = fs.readFileSync(root + "/student-activity.js", "utf8");
+  const dashboardHtml = fs.readFileSync(root + "/dashboard.html", "utf8");
+  assert.match(speakingSource, /moduleData\(lessonId,"assessment"\)/);
+  assert.match(speakingSource, /assessmentModule\?\.tests\?\.listening/);
+  assert.match(speakingSource, /choices\.map\(\(choice,index\)/);
+  assert.match(speakingSource, /state\.answers\[state\.index\]=selected/);
+  assert.match(speakingSource, /submit\(lessonId,"listening",state\.answers\)/);
+  assert.match(speakingSource, /ตรวจคะแนนจากฐานข้อมูล/);
+  assert.doesNotMatch(speakingSource, /state\.correct=state\.selected===state\.index/);
+  assert.ok(studentActivitySource.includes('client.rpc("submit_lesson_assessment",{p_lesson_id:String(lessonId),p_category:String(category),p_answers:selectedIndexes})'));
+  assert.match(dashboardHtml, /speaking\.js\?v=20261219-server-verified-listening-assessment-1/);
+});
