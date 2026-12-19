@@ -229,7 +229,7 @@ test("mobile does not play a partial phrase when one recorded syllable is missin
 
 test("lesson grammar example audio buttons include the visible Pinyin for mobile fallback", () => {
   const lessonViewerSource = fs.readFileSync(root + "/lesson-viewer.js", "utf8");
-  assert.match(lessonViewerSource, /data-pinyin=.*audioPinyin/);
+  assert.ok(lessonViewerSource.includes("audioPinyin ? ' data-pinyin="));
 });
 
 test("mobile playback uses normal speed and a short inter-syllable gap", () => {
@@ -350,6 +350,8 @@ test("mobile player asset cache version is refreshed on all student pages", () =
   for (const file of ["dashboard.html", "lesson.html", "vocabulary.html"]) {
     const html = fs.readFileSync(root + "/" + file, "utf8");
     assert.match(html, /mobile-pinyin-audio\.js\?v=20261219-mobile-pinyin-segmentation-2/);
-    assert.match(html, /chinese-audio\.js\?v=20261219-shared-desktop-tts-mobile-1/);
+    assert.match(html, /chinese-audio\.js\?v=20261219-mobile-mandarin-fallback-1/);
   }
+  const lessonHtml = fs.readFileSync(root + "/lesson.html", "utf8");
+  assert.match(lessonHtml, /lesson-viewer\.js\?v=20261219-audio-pinyin-data-1/);
 });
