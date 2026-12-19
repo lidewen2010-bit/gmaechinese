@@ -1296,8 +1296,8 @@ button:not(.primary):not(.danger){border-color:#d2e2dc}
 <script src="review.js?v=20261219-review-pinyin-audio-1"></script>
 <script src="speaking.js?v=20261219-learning-report-score-sync-1"></script>
 <script src="tests.js?v=20261219-listening-pinyin-verified-1"></script>
-<script src="zoom-attendance.js?v=20261218-import-lesson-select-1"></script>
-<script src="course-admin.js?v=20261218-admin-only-publish-no-fill-3"></script>
+<script src="zoom-attendance.js?v=20261219-admin-only-management-1"></script>
+<script src="course-admin.js?v=20261219-admin-only-all-lessons-1"></script>
 <script src="membership.js?v=20261218-membership-email-binding-3"></script>
 <script src="supabase-config.js"></script>
 <script type="module">
@@ -1696,7 +1696,7 @@ function replayDateLabel(value){
  return Number.isNaN(d.getTime())?String(value):new Intl.DateTimeFormat("th-TH",{day:"numeric",month:"long",year:"numeric"}).format(d);
 }
 function replayAdminPanel(){
- if(!["teacher","admin"].includes(profile?.role))return "";
+ if(profile?.role!=="admin")return "";
  const options=courseLessonRows.slice().sort((a,b)=>Number(a.lesson_number)-Number(b.lesson_number)).map(l=>
   '<option value="'+escapeHTML(l.id)+'">บทที่ '+Number(l.lesson_number)+' · '+escapeHTML(l.title_zh||l.title_th||"")+(l.status==="published"?"":" (ฉบับร่าง)")+'</option>'
  ).join("");
@@ -1741,7 +1741,7 @@ function attachReplayAdmin(){
  });
  form.addEventListener("submit",async e=>{
   e.preventDefault();
-  if(!["teacher","admin"].includes(profile?.role)){toast("เฉพาะครูและผู้ดูแลระบบเท่านั้นที่จัดการวิดีโอได้");return;}
+  if(profile?.role!=="admin"){toast("เฉพาะ Admin เท่านั้นที่จัดการวิดีโอเรียนย้อนหลังได้");return;}
   const get=id=>root.querySelector(id);
   const id=get("#replayRecordId").value.trim(),lessonId=get("#replayLessonId").value,date=get("#replayLessonDate").value,url=get("#replayVideoUrl").value.trim(),file=get("#replayCoverFile").files?.[0]||null;
   const videoId=replayVideoId(url),lesson=courseLessonRows.find(x=>x.id===lessonId),old=replayVideos.find(x=>x.id===id)||null,button=get("#replaySaveButton"),message=get("#replayFormMessage");
@@ -2091,7 +2091,7 @@ function renderHome(){
   {view:'progress',icon:'▥',label:'รายงานผล'},
   {view:'profile',icon:'♙',label:'โปรไฟล์'}
  ];
- if(staff)nav.splice(2,0,{view:'courseAdmin',icon:'✎',label:'จัดการบทเรียน'});
+ if(profile?.role==="admin")nav.splice(2,0,{view:'courseAdmin',icon:'✎',label:'จัดการบทเรียน'});
  if(staff)nav.push({view:'zoom',icon:'◷',label:'เวลาเรียน Zoom'});
  if(profile?.role==="admin")nav.push({view:'membershipAdmin',icon:'♙',label:'จัดการสมาชิก'});
  return '<div class="home-page">'+
@@ -2550,7 +2550,7 @@ function renderHomeFallback(error){
  const staff=["teacher","admin"].includes(profile?.role);
  const displayName=escapeHTML(profile?.display_name||user?.user_metadata?.display_name||user?.email?.split("@")[0]||"ผู้เรียน");
  const nav=[{view:"home",icon:"⌂",label:"หน้าหลัก"},{view:"lessons",icon:"▤",label:"บทเรียน"},{view:"review",icon:"词",label:"คำศัพท์"},{view:"speaking",icon:"♬",label:"ฝึกฟัง–พูด"},{view:"tests",icon:"▣",label:"แบบทดสอบ"},{view:"games",icon:"♧",label:"เกมการเรียนรู้"},{view:"replay",icon:"▷",label:"วิดีโอย้อนหลัง"},{view:"progress",icon:"▥",label:"รายงานผล"},{view:"profile",icon:"♙",label:"โปรไฟล์"}];
- if(staff)nav.splice(2,0,{view:"courseAdmin",icon:"✎",label:"จัดการบทเรียน"});
+ if(profile?.role==="admin")nav.splice(2,0,{view:"courseAdmin",icon:"✎",label:"จัดการบทเรียน"});
  if(staff)nav.push({view:"zoom",icon:"◷",label:"เวลาเรียน Zoom"});
  if(profile?.role==="admin")nav.push({view:"membershipAdmin",icon:"♙",label:"จัดการสมาชิก"});
  const visible=Array.isArray(lessons)?lessons.filter(x=>x&&x.status==="published").slice().sort((a,b)=>Number(a.number??a.lesson_number)-Number(b.number??b.lesson_number)):[];
@@ -2564,7 +2564,7 @@ function renderHomeFallback(error){
 function render(view=currentView){
  // Keep curriculum management available only to teachers and admins.
  // This also blocks direct links such as ?view=courseAdmin for students.
- if(view==="courseAdmin"&&!["teacher","admin"].includes(profile?.role)){
+ if(view==="courseAdmin"&&profile?.role!=="admin"){
   view="home";
  }
  if(view==="membershipAdmin"&&profile?.role!=="admin"){
@@ -2577,7 +2577,7 @@ function render(view=currentView){
   if(!membershipAccess.has_access){showMembershipGate();return;}
  }
  restoreMembershipLayout();
- if(view==="courseAdmin"&&!["teacher","admin"].includes(profile?.role)){
+ if(view==="courseAdmin"&&profile?.role!=="admin"){
   view="home";
   const params=new URLSearchParams(location.search);
   if(params.get("view")==="courseAdmin"){
@@ -2598,9 +2598,10 @@ function render(view=currentView){
   document.body.classList.toggle("home-redesign",currentView==="home");
   const homeTopNav=document.getElementById("homeTopNav");
   const homeStaff=["teacher","admin"].includes(profile?.role);
+  const homeAdmin=profile?.role==="admin";
   if(homeTopNav){
    homeTopNav.querySelectorAll("[data-view]").forEach(button=>button.classList.toggle("active",button.dataset.view===currentView));
-   document.getElementById("homeCourseAdminTopNav").hidden=!homeStaff;
+   document.getElementById("homeCourseAdminTopNav").hidden=!homeAdmin;
    document.getElementById("homeZoomTopNav").hidden=!homeStaff;
   }
  document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===currentView));
@@ -2718,7 +2719,7 @@ async function loadData(){
  profile=profileRows.find(x=>x.id===user.id)||{id:user.id,display_name:user.user_metadata?.display_name||"",avatar_key:"panda",role:"student",created_at:user.created_at};
  studentProfiles=profileRows.filter(x=>x.role==="student");
  let linkedByEmail={attendanceLinked:0,homeworkLinked:0,errors:[]};
- if(["teacher","admin"].includes(profile.role)){
+ if(profile.role==="admin"){
   linkedByEmail=await persistExactEmailAccountLinks(profileRows);
   if(linkedByEmail.errors.length)toast("จับคู่ด้วยอีเมลบางรายการยังบันทึกไม่ได้: "+linkedByEmail.errors.join(" · "));
  }
@@ -2762,7 +2763,7 @@ async function loadData(){
  await loadReplayVideos();
  const displayName=profile.display_name||user.user_metadata?.display_name||user.email?.split("@")[0]||"ผู้เรียน";
  document.getElementById("zoomAttendanceNav").hidden=!["teacher","admin"].includes(profile.role);
- document.getElementById("courseAdminNav").hidden=!["teacher","admin"].includes(profile.role);
+ document.getElementById("courseAdminNav").hidden=profile.role!=="admin";
  document.getElementById("topName").textContent=displayName;
   document.getElementById("topAvatar").textContent=profileAvatar(profile.avatar_key).emoji;
  document.getElementById("topRole").textContent=profile.role==="teacher"?"ครูผู้สอน":profile.role==="admin"?"ผู้ดูแลระบบ":"นักเรียน";

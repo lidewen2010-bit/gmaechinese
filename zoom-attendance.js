@@ -39,6 +39,8 @@
   const durationLabel=seconds=>{const mins=Math.max(0,Math.floor(Number(seconds||0)/60)),hours=Math.floor(mins/60);return hours?hours+" ชม. "+(mins%60)+" นาที":mins+" นาที";};
   const studentName=p=>p?.display_name||p?.email||"ไม่ระบุชื่อ";
   const isStaff=()=>["teacher","admin"].includes(profile?.role);
+  const isAdmin=()=>profile?.role==="admin";
+  const adminOnlyMessage="เฉพาะ Admin เท่านั้นที่แก้ไขหรือนำเข้าข้อมูลได้";
   const flash=(message,error=false)=>{state.message=message;state.messageError=error;draw();};
   const cutoffUtc=date=>{const [y,m,d]=String(date).split("-").map(Number);return Date.UTC(y,m-1,d,12,0,0);};
 
@@ -233,7 +235,7 @@
     });
   }
   async function autoLinkExistingAttendance(records,profiles,roster){
-    if(!isStaff()||!records?.length)return records||[];
+    if(!isAdmin()||!records?.length)return records||[];
     const emails=new Map(),displayNames=new Map(),rosterNames=new Map();
     (profiles||[]).forEach(p=>{
       if(p.email){
@@ -335,7 +337,7 @@
     const out=[];let from=0;while(true){const {data,error}=await db.from(table).select(columns).order(orderColumn,{ascending}).range(from,from+999);if(error)throw error;out.push(...(data||[]));if(!data||data.length<1000)break;from+=1000;if(from>=10000)break;}return out;
   }
   async function syncStudentAccountsIntoRoster(profiles,existingRoster,assignments){
-    if(!isStaff())return {roster:existingRoster,added:0,errors:[]};
+    if(!isAdmin())return {roster:existingRoster,added:0,errors:[]};
     const roster=[...(existingRoster||[])];
     const knownEmails=new Set(roster.map(x=>norm(x.email)).filter(Boolean));
     const accounts=(profiles||[]).filter(x=>x.role==="student"&&String(x.email||"").trim());
@@ -423,7 +425,7 @@
   function drawSessionLessonMap(){
     const sessions=(state.sessions||[]).slice().sort((a,b)=>String(a.meeting_date).localeCompare(String(b.meeting_date)));
     return '<section class="za-panel"><div class="za-panel-head"><div><h2>กำหนดบทเรียนให้วันเรียน Zoom</h2><p>เลือกว่ารายงาน Zoom ของแต่ละวันเป็นบทใด เพื่อคำนวณเปอร์เซ็นต์เวลาเรียนรายบท · เริ่มนับ 19:00 น. · อย่างน้อย 30 นาที = 100%</p></div></div>'+
-      (sessions.length?'<div class="za-table-wrap"><table><thead><tr><th>วันที่เรียน Zoom</th><th>บทเรียน</th><th>เกณฑ์ผ่าน</th></tr></thead><tbody>'+sessions.map(session=>'<tr><td>'+dateLabel(session.meeting_date)+'</td><td><select class="za-session-lesson-select" data-za-session-lesson="'+esc(session.meeting_date)+'">'+sessionLessonOptions(session.lesson_number)+'</select></td><td>'+(Number(session.pass_threshold_minutes)||30)+' นาที = 100%</td></tr>').join("")+'</tbody></table></div>':'<div class="za-empty">ยังไม่มีวันเรียน Zoom ที่นำเข้า</div>')+
+      (sessions.length?'<div class="za-table-wrap"><table><thead><tr><th>วันที่เรียน Zoom</th><th>บทเรียน</th><th>เกณฑ์ผ่าน</th></tr></thead><tbody>'+sessions.map(session=>'<tr><td>'+dateLabel(session.meeting_date)+'</td><td>'+(isAdmin()?'<select class="za-session-lesson-select" data-za-session-lesson="'+esc(session.meeting_date)+'">'+sessionLessonOptions(session.lesson_number)+'</select>':esc(session.lesson_number?homeworkLessonLabel(session.lesson_number):"ยังไม่กำหนด"))+'</td><td>'+(Number(session.pass_threshold_minutes)||30)+' นาที = 100%</td></tr>').join("")+'</tbody></table></div>':'<div class="za-empty">ยังไม่มีวันเรียน Zoom ที่นำเข้า</div>')+
       '<p class="za-help">บันทึกทันทีเมื่อเลือกบทเรียน · วันเรียนที่ยังไม่กำหนดบทจะรวมในภาพรวมทุกบท แต่ยังไม่ถูกนำไปคิดเปอร์เซ็นต์รายบท</p></section>';
   }
   function drawImport(){
@@ -436,7 +438,7 @@
   function drawDaily(){
     const imported=hasImport(state.selectedDate),d=summarize(state.selectedDate);
     const makeRow=x=>'<tr><td>'+esc(x.student?.display_name||x.student_name)+'</td><td>'+esc(x.student?.email||x.student_email||"—")+'</td><td>'+hhmm(x.rows.map(r=>r.join_at).filter(Boolean).sort()[0])+'</td><td>'+hhmm(x.latest?.leave_at)+'</td><td>'+durationLabel(x.seconds)+'</td><td>'+statusPill(x.passed)+'</td><td>'+(x.user_id?'<span class="za-pill pass">จับคู่แล้ว</span>':'<span class="za-pill fail">ยังไม่จับคู่</span>')+'</td></tr>';
-    const makeUnidentifiedRow=x=>{const key=x.rows[0]?.id||"";return '<tr><td><input class="za-identity-name" data-za-identity-name="'+esc(key)+'" value="'+esc(x.student_name||"")+'" readonly aria-label="ชื่อผู้เข้าร่วมที่ตรวจสอบแล้ว"></td><td>'+esc(x.identityReason)+'</td><td>'+hhmm(x.rows.map(r=>r.join_at).filter(Boolean).sort()[0])+'</td><td>'+hhmm(x.latest?.leave_at)+'</td><td>'+durationLabel(x.seconds)+'</td><td>'+x.rows.length+'</td><td><button type="button" class="za-link za-identity-edit" data-za-edit-identity="'+esc(key)+'">แก้ไขชื่อ</button><button type="button" class="za-primary za-identity-verify" data-za-verify-identity="'+esc(key)+'">ยืนยันชื่อและคืนเข้ากลุ่มผ่าน/ไม่ผ่าน</button><small class="za-help">ระบบคำนวณผลตามเวลาเรียนจริง</small></td></tr>';};
+     const makeUnidentifiedRow=x=>{const key=x.rows[0]?.id||"";return '<tr><td>'+(isAdmin()?'<input class="za-identity-name" data-za-identity-name="'+esc(key)+'" value="'+esc(x.student_name||"")+'" readonly aria-label="ชื่อผู้เข้าร่วมที่ตรวจสอบแล้ว">':esc(x.student_name||"—"))+'</td><td>'+esc(x.identityReason)+'</td><td>'+hhmm(x.rows.map(r=>r.join_at).filter(Boolean).sort()[0])+'</td><td>'+hhmm(x.latest?.leave_at)+'</td><td>'+durationLabel(x.seconds)+'</td><td>'+x.rows.length+'</td><td>'+(isAdmin()?'<button type="button" class="za-link za-identity-edit" data-za-edit-identity="'+esc(key)+'">แก้ไขชื่อ</button><button type="button" class="za-primary za-identity-verify" data-za-verify-identity="'+esc(key)+'">ยืนยันชื่อและคืนเข้ากลุ่มผ่าน/ไม่ผ่าน</button>':'<span class="za-help">อ่านอย่างเดียว · รอ Admin ตรวจสอบ</span>')+'<small class="za-help">ระบบคำนวณผลตามเวลาเรียนจริง</small></td></tr>';};
     return '<section class="za-panel"><div class="za-panel-head"><div><h2>สรุปรายวัน · '+dateLabel(state.selectedDate)+'</h2><p>แยกผู้เรียนที่ระบุชื่อได้ ผู้ไม่ผ่าน และผู้เข้าร่วมที่ไม่สามารถระบุตัวตนได้</p></div>'+dateControl()+'</div>'+
       (!imported?'<div class="za-warning">ยังไม่ได้นำเข้ารายงาน Zoom ของวันที่เลือก <button class="za-primary" data-za-goto="import">นำเข้าไฟล์</button></div>':"")+
       (imported&&!state.students.length?'<div class="za-warning">ยังไม่มีบัญชีนักเรียน (role = student) ในระบบ รายงานจะแสดงผู้เข้าร่วมจาก Zoom ตามชื่อและเวลา แต่ยังเชื่อมบัญชีหรือสรุปผู้ขาดเรียนตามทะเบียนไม่ได้</div>':"")+
@@ -496,18 +498,18 @@
       '<td>'+(x.error?'<span class="za-pill fail">'+esc(x.error)+'</span>':x.conflict?'<span class="za-pill fail">อีเมลกับโทรศัพท์ตรงคนละราย</span>':x.duplicateInFile?'<span class="za-pill fail">ข้อมูลซ้ำในไฟล์</span>':x.existing_id?'<span class="za-pill pass">อัปเดตข้อมูลเดิม</span>':'<span class="za-pill pass">เพิ่มรายชื่อใหม่</span>')+'</td>'+
       '</tr>').join("");
     const tableHead='<tr><th>ชื่อ-สกุล</th><th>ชื่อเล่น</th><th>อายุ</th><th>อาชีพ</th><th>หมายเลขโทรศัพท์</th><th>Line ID</th><th>อีเมล</th><th>ที่อยู่</th><th>จังหวัดที่พักอาศัย</th><th>ระดับความรู้ภาษาจีน</th><th>เหตุผลที่ต้องการเรียนภาษาจีน</th></tr>';
-    return '<section class="za-panel"><div class="za-panel-head"><div><h2>ประวัติผู้สมัครเรียน</h2><p>บัญชี Login '+state.students.length+' คน · ทะเบียนนักเรียนที่นำเข้า '+state.roster.length+' คน</p></div><div class="za-member-actions"><button type="button" class="za-primary" data-za-roster-pick>นำเข้าข้อมูลนักเรียน</button><input type="file" id="za-roster-file" accept=".csv,text/csv" hidden><button type="button" class="za-secondary" data-za-roster-template>ดาวน์โหลดแม่แบบ CSV</button><input id="za-member-search" class="za-search" placeholder="ค้นหาชื่อเล่น ชื่อ-สกุล โทรศัพท์ อีเมล หรือจังหวัด" value="'+esc(query)+'"></div></div>'+
+     return '<section class="za-panel"><div class="za-panel-head"><div><h2>ประวัติผู้สมัครเรียน</h2><p>บัญชี Login '+state.students.length+' คน · ทะเบียนนักเรียนที่นำเข้า '+state.roster.length+' คน</p></div><div class="za-member-actions">'+(isAdmin()?'<button type="button" class="za-primary" data-za-roster-pick>นำเข้าข้อมูลนักเรียน</button><input type="file" id="za-roster-file" accept=".csv,text/csv" hidden><button type="button" class="za-secondary" data-za-roster-template>ดาวน์โหลดแม่แบบ CSV</button>':'<span class="za-help">สิทธิ์ดูข้อมูลเท่านั้น · การจัดการทะเบียนสงวนไว้สำหรับ Admin</span>')+'<input id="za-member-search" class="za-search" placeholder="ค้นหาชื่อเล่น ชื่อ-สกุล โทรศัพท์ อีเมล หรือจังหวัด" value="'+esc(query)+'"></div></div>'+
       '<p class="za-help">หัวข้อทะเบียนและแม่แบบนำเข้าจัดตามแบบฟอร์มสมัครเรียน 11 รายการ · รองรับ CSV UTF-8</p>'+
-      (state.rosterFile?'<div class="za-file-status">ไฟล์ที่เลือก: '+esc(state.rosterFile.name)+'</div>':"")+
-      (state.rosterPreviewError?'<div class="za-error">'+esc(state.rosterPreviewError)+'</div>':"")+
-      (preview.length?'<section class="za-roster-preview"><div class="za-panel-head"><div><h3>ตรวจสอบข้อมูลก่อนนำเข้า</h3><p>'+preview.length+' แถว · เพิ่มใหม่ '+toInsert+' · อัปเดต '+toUpdate+' · ข้าม/ตรวจสอบ '+(preview.length-valid.length)+'</p></div><button type="button" class="za-primary" data-za-roster-save '+(state.rosterBusy||!valid.length?"disabled":"")+'>บันทึกข้อมูลนักเรียน</button></div><div class="za-table-wrap"><table><thead><tr><th>แถว</th>'+tableHead+'<th>สถานะ</th></tr></thead><tbody>'+previewRows+'</tbody></table></div>'+(preview.length>30?'<p class="za-help">แสดงตัวอย่าง 30 แถวแรก ระบบตรวจสอบครบทุกแถว</p>':"")+'</section>':"")+
+      (isAdmin()&&state.rosterFile?'<div class="za-file-status">ไฟล์ที่เลือก: '+esc(state.rosterFile.name)+'</div>':"")+
+      (isAdmin()&&state.rosterPreviewError?'<div class="za-error">'+esc(state.rosterPreviewError)+'</div>':"")+
+      (isAdmin()&&preview.length?'<section class="za-roster-preview"><div class="za-panel-head"><div><h3>ตรวจสอบข้อมูลก่อนนำเข้า</h3><p>'+preview.length+' แถว · เพิ่มใหม่ '+toInsert+' · อัปเดต '+toUpdate+' · ข้าม/ตรวจสอบ '+(preview.length-valid.length)+'</p></div><button type="button" class="za-primary" data-za-roster-save '+(state.rosterBusy||!valid.length?"disabled":"")+'>บันทึกข้อมูลนักเรียน</button></div><div class="za-table-wrap"><table><thead><tr><th>แถว</th>'+tableHead+'<th>สถานะ</th></tr></thead><tbody>'+previewRows+'</tbody></table></div>'+(preview.length>30?'<p class="za-help">แสดงตัวอย่าง 30 แถวแรก ระบบตรวจสอบครบทุกแถว</p>':"")+'</section>':"")+
       '<h3>บัญชีนักเรียนในระบบ</h3><p class="za-help">รายชื่อนี้เป็นบัญชีที่สมัครเข้าสู่ระบบ BIRD CHINESE AI แล้ว</p><div class="za-table-wrap"><table><thead><tr><th>ชื่อผู้สมัคร</th><th>อีเมล</th><th>สมัครเมื่อ</th><th>เวลาเรียนสะสม</th><th>รายงานรายบุคคล</th></tr></thead><tbody>'+accountRows+'</tbody></table></div>'+(accounts.length?"":'<div class="za-empty">ไม่พบบัญชีผู้เรียนตามคำค้น</div>')+
       '<h3>ทะเบียนนักเรียนที่นำเข้า</h3><p class="za-help">เรียงหัวข้อตามข้อมูลสมัครเรียนในภาพ</p><div class="za-table-wrap za-roster-table"><table><thead>'+tableHead+'</thead><tbody>'+rosterRows+'</tbody></table></div>'+(roster.length?"":'<div class="za-empty">ยังไม่มีทะเบียนนักเรียนที่นำเข้า</div>')+'</section>';
   }
   function drawRaw(){
     const rows=state.filterRaw==="all"?state.records:state.records.filter(x=>x.meeting_date===state.selectedDate);
     return '<section class="za-panel"><div class="za-panel-head"><div><h2>รายการดิบจาก Zoom</h2><p>เก็บข้อมูลต้นฉบับทุกแถวเพื่อสอบทาน · '+rows.length+' แถว</p></div><div class="za-inline-controls"><select id="za-raw-filter"><option value="today" '+(state.filterRaw==="today"?"selected":"")+'>วันที่เลือก</option><option value="all" '+(state.filterRaw==="all"?"selected":"")+'>ทุกวันที่นำเข้า</option></select>'+dateControl()+'</div></div><div class="za-table-wrap"><table><thead><tr><th>วันที่</th><th>ชื่อ Zoom</th><th>อีเมล</th><th>เข้า</th><th>ออก</th><th>เวลาหลัง 19:00</th><th>ข้อมูลต้นฉบับ</th><th>จับคู่ผู้เรียน</th><th>บันทึก</th></tr></thead><tbody>'+
-      rows.map(r=>'<tr><td>'+dateLabel(r.meeting_date)+'</td><td>'+esc(r.student_name)+'</td><td>'+esc(r.student_email||"—")+'</td><td>'+hhmm(r.join_at)+'</td><td>'+hhmm(r.leave_at)+'</td><td>'+durationLabel(r.eligible_seconds)+'</td><td><details class="za-raw-json"><summary>ดูข้อมูลดิบ</summary><pre>'+esc(JSON.stringify(r.raw_data,null,2))+'</pre></details></td><td><select data-za-match="'+r.id+'"><option value="">ไม่จับคู่</option>'+state.students.map(p=>'<option value="'+p.id+'" '+(p.id===r.user_id?"selected":"")+'>'+esc(studentName(p))+'</option>').join("")+'</select></td><td><button class="za-link" data-za-rematch="'+r.id+'">บันทึก</button></td></tr>').join("")+
+       rows.map(r=>'<tr><td>'+dateLabel(r.meeting_date)+'</td><td>'+esc(r.student_name)+'</td><td>'+esc(r.student_email||"—")+'</td><td>'+hhmm(r.join_at)+'</td><td>'+hhmm(r.leave_at)+'</td><td>'+durationLabel(r.eligible_seconds)+'</td><td><details class="za-raw-json"><summary>ดูข้อมูลดิบ</summary><pre>'+esc(JSON.stringify(r.raw_data,null,2))+'</pre></details></td><td>'+(isAdmin()?'<select data-za-match="'+r.id+'"><option value="">ไม่จับคู่</option>'+state.students.map(p=>'<option value="'+p.id+'" '+(p.id===r.user_id?"selected":"")+'>'+esc(studentName(p))+'</option>').join("")+'</select>':esc(state.students.find(p=>p.id===r.user_id)?studentName(state.students.find(p=>p.id===r.user_id)):"ยังไม่จับคู่"))+'</td><td>'+(isAdmin()?'<button class="za-link" data-za-rematch="'+r.id+'">บันทึก</button>':'<span class="za-help">อ่านอย่างเดียว</span>')+'</td></tr>').join("")+
       '</tbody></table></div></section>';
   }
   function drawHomeworkHistory(){
@@ -521,7 +523,7 @@
       const rows=state.homeworkSubmissions.filter(x=>x.roster_id===studentId&&assignmentMap.has(x.assignment_id)).filter(x=>lessonFilter==="all"||Number(assignmentMap.get(x.assignment_id).lesson_number)===Number(lessonFilter)).sort((a,b)=>String(assignmentMap.get(b.assignment_id).meeting_date).localeCompare(String(assignmentMap.get(a.assignment_id).meeting_date)));
       body=rows.map(x=>{
         const a=assignmentMap.get(x.assignment_id);
-        return '<tr><td>'+dateLabel(a.meeting_date)+'</td><td>บทที่ '+a.lesson_number+'</td><td>'+esc(a.homework_title||"การบ้าน")+'</td><td><select id="za-history-status-'+x.id+'" data-za-history-status="'+x.id+'"><option value="pending" '+(x.status==="pending"?"selected":"")+'>ยังไม่ส่ง</option><option value="submitted" '+(x.status==="submitted"?"selected":"")+'>ส่งแล้ว</option></select></td><td>'+dateTimeLabel(x.checked_at)+'</td><td><button type="button" class="za-link" data-za-history-save="'+x.id+'">บันทึก</button></td></tr>';
+         return '<tr><td>'+dateLabel(a.meeting_date)+'</td><td>บทที่ '+a.lesson_number+'</td><td>'+esc(a.homework_title||"การบ้าน")+'</td><td>'+(isStaff()?'<select id="za-history-status-'+x.id+'" data-za-history-status="'+x.id+'"><option value="pending" '+(x.status==="pending"?"selected":"")+' >ยังไม่ส่ง</option><option value="submitted" '+(x.status==="submitted"?"selected":"")+' >ส่งแล้ว</option></select>':(x.status==="submitted"?"ส่งแล้ว":"ยังไม่ส่ง"))+'</td><td>'+dateTimeLabel(x.checked_at)+'</td><td>'+(isStaff()?'<button type="button" class="za-link" data-za-history-save="'+x.id+'">บันทึก</button>':'<span class="za-help">อ่านอย่างเดียว</span>')+'</td></tr>';
       }).join("");
       if(!rows.length)body='<tr><td colspan="6">ไม่พบประวัติการส่งของนักเรียนและบทเรียนที่เลือก</td></tr>';
     }else{
@@ -529,12 +531,12 @@
       body=rows.map(a=>{
         const submissions=state.homeworkSubmissions.filter(x=>x.assignment_id===a.id);
         const done=submissions.filter(x=>x.status==="submitted").length;
-        return '<tr><td>'+dateLabel(a.meeting_date)+'</td><td>บทที่ '+a.lesson_number+'</td><td>'+esc(a.homework_title||"การบ้าน")+'</td><td>'+done+'/'+state.roster.length+' คน</td><td>'+Math.max(0,state.roster.length-done)+' คน</td><td><div class="za-homework-row-actions"><button type="button" class="za-link" data-za-homework-edit="'+a.id+'">เปิดแก้ไข</button><button type="button" class="za-homework-delete" data-za-homework-delete-open="'+a.id+'">ลบ</button></div></td></tr>';
+         return '<tr><td>'+dateLabel(a.meeting_date)+'</td><td>บทที่ '+a.lesson_number+'</td><td>'+esc(a.homework_title||"การบ้าน")+'</td><td>'+done+'/'+state.roster.length+' คน</td><td>'+Math.max(0,state.roster.length-done)+' คน</td><td>'+(isStaff()?'<div class="za-homework-row-actions"><button type="button" class="za-link" data-za-homework-edit="'+a.id+'">เปิดแก้ไข</button>'+(isAdmin()?'<button type="button" class="za-homework-delete" data-za-homework-delete-open="'+a.id+'">ลบ</button>':'')+'</div>':'<span class="za-help">อ่านอย่างเดียว</span>')+'</td></tr>';
       }).join("");
       if(!rows.length)body='<tr><td colspan="6">ยังไม่มีประวัติการตรวจการบ้านในบทเรียนที่เลือก</td></tr>';
     }
     return '<section class="za-panel"><div class="za-panel-head"><div><h2>ประวัติการส่งการบ้าน</h2><p>ตรวจสอบได้ทั้งภาพรวมรายบทเรียนและประวัติรายบุคคล พร้อมแก้ไขสถานะย้อนหลัง</p></div></div>'+
-      '<div class="za-homework-mode"><button type="button" class="za-secondary" data-za-homework-mode="check">ตรวจการส่งการบ้าน</button><button type="button" class="za-primary" data-za-homework-mode="history">ประวัติการส่งการบ้าน</button></div>'+
+       '<div class="za-homework-mode"><button type="button" class="za-secondary" data-za-homework-mode="check">ตรวจการส่งการบ้าน</button><button type="button" class="za-primary" data-za-homework-mode="history">ประวัติการส่งการบ้าน</button></div>'+
       '<div class="za-homework-history-filters"><label>เลือกบทเรียน<select id="za-hw-history-lesson">'+lessonOptions+'</select></label><label>เลือกนักเรียน<select id="za-hw-history-student">'+studentOptions+'</select></label></div>'+
       '<div class="za-table-wrap"><table><thead><tr>'+(studentId?'<th>วันที่เรียน</th><th>บทเรียน</th><th>การบ้าน</th><th>สถานะ</th><th>ตรวจล่าสุด</th><th>แก้ไข</th>':'<th>วันที่เรียน</th><th>บทเรียน</th><th>การบ้าน</th><th>ส่งแล้ว</th><th>ยังไม่ส่ง</th><th>จัดการ</th>')+'</tr></thead><tbody>'+body+'</tbody></table></div>'+
       '<p class="za-help">รายชื่อใช้รหัสประจำตัวนักเรียนในทะเบียนเดิม ไม่รวมบุคคลจากการเปรียบเทียบชื่อ จึงยังแสดงนักเรียนที่มีชื่อซ้ำเป็นคนละรายการ</p></section>';
@@ -564,6 +566,7 @@
     '</div>';
   }
   function drawHomework(){
+    if(!isStaff()){state.homeworkMode="history";return drawHomeworkHistory();}
     if(state.homeworkMode==="history")return drawHomeworkHistory();
     const assignments=state.homeworkAssignments.filter(x=>x.meeting_date===state.selectedDate);
     const selected=assignments.find(x=>x.id===state.selectedHomeworkAssignment&&Number(x.lesson_number)===Number(state.homeworkLessonNumber))||assignments.find(x=>Number(x.lesson_number)===Number(state.homeworkLessonNumber))||null;
@@ -620,9 +623,12 @@
   }
   function draw(){
     if(!root)return;
+    if(!isAdmin()&&state.tab==="import")state.tab="overview";
+    if(!isStaff())state.homeworkMode="history";
+    const visibleTabs=isAdmin()?TABS:TABS.filter(([id])=>id!=="import");
     const panel=state.tab==="overview"?drawOverview():state.tab==="import"?drawImport():state.tab==="daily"?drawDaily():state.tab==="individual"?drawIndividual():state.tab==="members"?drawMembers():state.tab==="raw"?drawRaw():drawHomework();
     root.innerHTML='<div class="za-page"><header class="za-header"><div><span>ZOOM ATTENDANCE · 学习考勤</span><h1>ระบบจัดการเวลาเรียน</h1><p>สำหรับครูและผู้ดูแลระบบ · เริ่มนับ 19:00 น. · ผ่านเมื่อเรียนอย่างน้อย 30 นาที</p></div><div class="za-header-actions"><span class="za-role">'+esc(profile?.role||"")+'</span><button class="za-secondary" data-za-reload '+(state.loading?"disabled":"")+'>↻ รีเฟรชข้อมูล</button></div></header>'+
-      '<nav class="za-tabs">'+TABS.map(([id,label])=>'<button type="button" data-za-tab="'+id+'" class="'+(state.tab===id?"active":"")+'">'+label+'</button>').join("")+'</nav>'+
+      '<nav class="za-tabs">'+visibleTabs.map(([id,label])=>'<button type="button" data-za-tab="'+id+'" class="'+(state.tab===id?"active":"")+'">'+label+'</button>').join("")+'</nav>'+
       (state.message?'<div class="'+(state.messageError?"za-error":"za-success")+'">'+esc(state.message)+'</div>':"")+(state.loading?'<div class="za-loading">กำลังโหลดข้อมูล…</div>':panel)+(state.homeworkDeleteId?drawHomeworkDeleteModal():"")+'</div>';
     root.querySelectorAll("[data-za-tab]").forEach(b=>b.addEventListener("click",()=>{state.tab=b.dataset.zaTab;draw();}));
      root.querySelectorAll("[data-za-session-lesson]").forEach(select=>select.addEventListener("change",async e=>{
@@ -698,6 +704,7 @@
 
   }
   function downloadRosterTemplate(){
+    if(!isAdmin()){flash(adminOnlyMessage,true);return;}
     const content="\uFEFFชื่อ-สกุล,ชื่อเล่น,อายุ,อาชีพ,หมายเลขโทรศัพท์,Line ID,อีเมล,ที่อยู่,จังหวัดที่พักอาศัย,ระดับความรู้ภาษาจีน,เหตุผลที่ต้องการเรียนภาษาจีน\r\nสมชาย ใจดี,สมชาย,43,ครู,0812345678,somchai.line,somchai@example.com,อำเภอเมือง,กรุงเทพมหานคร,มีพื้นฐานเล็กน้อย,ใช้สื่อสาร\r\n";
     const blob=new Blob([content],{type:"text/csv;charset=utf-8"});
     const url=URL.createObjectURL(blob),a=document.createElement("a");
@@ -705,6 +712,7 @@
     document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
   }
   async function saveRosterImport(){
+    if(!isAdmin()){flash(adminOnlyMessage,true);return;}
     if(!state.rosterPreview.length||state.rosterBusy)return;
     const rows=state.rosterPreview.filter(x=>!x.error&&!x.conflict&&!x.duplicateInFile);
     if(!rows.length){flash("ไม่มีแถวข้อมูลที่พร้อมนำเข้า",true);return;}
@@ -756,6 +764,7 @@
     draw();
   }
   async function persistImportLessonMapping(date=state.selectedDate,lessonNumber=state.importLessonNumber){
+    if(!isAdmin())throw new Error(adminOnlyMessage);
     const n=Number(lessonNumber);
     if(!date)throw new Error("กรุณาเลือกวันที่เรียน");
     if(!Number.isInteger(n)||n<1||n>20)throw new Error("กรุณาเลือกบทเรียนที่ 1–20");
@@ -766,6 +775,7 @@
     return data;
   }
   async function saveImportLessonMapping(){
+    if(!isAdmin()){flash(adminOnlyMessage,true);return;}
     const date=$("#za-import-date",root)?.value||state.selectedDate;
     const lessonNumber=$("#za-import-lesson",root)?.value||state.importLessonNumber;
     try{await persistImportLessonMapping(date,lessonNumber);state.message="บันทึก "+dateLabel(date)+" เป็น "+homeworkLessonLabel(Number(lessonNumber))+" แล้ว · เชื่อมกับรายงานผลการเรียนเวลาเรียน Zoom";state.messageError=false;}
@@ -785,6 +795,7 @@
     catch(error){state.preview=[];state.previewError=error.message||String(error);draw();}
   }
   async function saveImport(){
+    if(!isAdmin()){flash(adminOnlyMessage,true);return;}
     if(!state.preview.length||state.busy)return;if(!Number.isInteger(Number(state.importLessonNumber))||Number(state.importLessonNumber)<1||Number(state.importLessonNumber)>20){state.message="กรุณาเลือกบทเรียนก่อนบันทึกรายงาน Zoom";state.messageError=true;draw();return;}state.busy=true;draw();let batchId=null;const count=state.preview.length;
     try{
       const {data:batch,error}=await db.from("zoom_attendance_imports").insert({meeting_date:state.selectedDate,file_name:state.previewFile,imported_by:user.id,row_count:count,cutoff_time:"19:00:00",pass_threshold_minutes:30,source_timezone:ZONE}).select("id").single();
@@ -796,6 +807,7 @@
     finally{state.busy=false;}
   }
   function editIdentityName(recordId,button){
+    if(!isAdmin())return;
     const input=root.querySelector('[data-za-identity-name="'+CSS.escape(recordId)+'"]');
     if(!input)return;
     input.readOnly=false;
@@ -805,6 +817,7 @@
     button.textContent="กำลังแก้ไขชื่อ";
   }
   async function verifyIdentity(recordId){
+    if(!isAdmin()){flash(adminOnlyMessage,true);return;}
     const record=state.records.find(x=>x.id===recordId);
     if(!record){flash("ไม่พบรายการที่ต้องการแก้ไข กรุณารีเฟรชข้อมูล",true);return;}
     const input=root.querySelector('[data-za-identity-name="'+CSS.escape(recordId)+'"]');
@@ -833,6 +846,7 @@
     $(target,root)?.scrollIntoView({behavior:"smooth",block:"start"});
   }
   async function rematch(id){
+    if(!isAdmin()){flash(adminOnlyMessage,true);return;}
     const select=root.querySelector('[data-za-match="'+CSS.escape(id)+'"]'),uid=select?.value||null,record=state.records.find(x=>x.id===id);if(!record)return;
     const person=state.students.find(x=>x.id===uid);
     const {error}=await db.from("zoom_attendance_records").update({user_id:uid,match_method:uid?"manual":"unmatched",student_email:person?.email||record.student_email}).eq("id",id);
@@ -840,6 +854,7 @@
     await load();state.tab="raw";state.message="บันทึกการจับคู่รายชื่อแล้ว";draw();
   }
   async function saveLessonHomework(){
+    if(!isStaff()){flash(adminOnlyMessage,true);return;}
     if(state.homeworkBusy)return;
 
     // Date input.value is ISO YYYY-MM-DD even when the browser displays a localized date.
@@ -1013,6 +1028,7 @@
     }
   }
   async function updateHomeworkHistorySubmission(id){
+    if(!isStaff()){flash(adminOnlyMessage,true);return;}
     const row=state.homeworkSubmissions.find(x=>x.id===id);
     const select=$("#za-history-status-"+CSS.escape(id),root);
     if(!row||!select)return;
@@ -1031,6 +1047,7 @@
     draw();
   }
   async function deleteHomeworkAssignment(){
+    if(!isAdmin()){flash(adminOnlyMessage,true);return;}
     const id=state.homeworkDeleteId;
     const assignment=state.homeworkAssignments.find(x=>x.id===id);
     if(!assignment||state.homeworkDeleteBusy||!isStaff())return;
@@ -1085,6 +1102,7 @@
       root.dataset.zaHomeworkSaveDelegated="1";
     }
     if(!isStaff()){root.innerHTML='<section class="za-panel"><h2>ไม่มีสิทธิ์เข้าถึง</h2><p>เมนูนี้สำหรับบัญชีครูและผู้ดูแลระบบเท่านั้น</p></section>';return;}
+    if(!isAdmin()){state.tab=state.tab==="import"?"overview":state.tab;state.homeworkMode="history";}
     installStyle();load();
   }
   window.BirdZoomAttendance={mount};
