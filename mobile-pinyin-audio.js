@@ -26,6 +26,10 @@
     const rate=Number(value);
     return SUPPORTED_MOBILE_RATES.includes(rate)?rate:DEFAULT_MOBILE_RATE;
   }
+  function normalizePlaybackRate(value,fallback=1.0){
+    const rate=Number(value);
+    return Number.isFinite(rate)&&rate>=0.5&&rate<=1.5?rate:fallback;
+  }
 
   function readStoredMobileRate(){
     try{return normalizeMobileRate(window.localStorage?.getItem(MOBILE_RATE_STORAGE_KEY));}
@@ -73,7 +77,7 @@
     if(!/^[a-z0-9-]+$/i.test(file))return false;
     return new Promise(resolve=>{
       const audio=new Audio(AUDIO_PROXY+encodeURIComponent(file));
-      audio.playbackRate=normalizeMobileRate(playbackRate);
+      audio.playbackRate=normalizePlaybackRate(playbackRate);
       currentAudio=audio;
       let finished=false;
       const finish=ok=>{
@@ -247,7 +251,7 @@
 
   async function playSequence(rawSteps,button,options={}){
     const steps=normalizeSteps(rawSteps);
-    const playbackRate=isMobileAudioDevice()?mobileRate:normalizeMobileRate(options.rate??1.0);
+    const playbackRate=isMobileAudioDevice()?mobileRate:normalizePlaybackRate(options.rate??1.0);
     if(!steps.length)return false;
     stopPlayback();
     if(steps.some(step=>!step.candidates.length)){
