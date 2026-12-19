@@ -1370,38 +1370,68 @@ function latestAssessmentRows(rows){
  });
 }
 function activityPercent(row){
- if(row?.percent!==null&&row?.percent!==undefined&&row?.percent!==""&&Number.isFinite(Number(row.percent))){
-  return Math.max(0,Math.min(100,Number(row.percent)));
+ const storedPercent=row?.percent??row?.game_percent??row?.details?.game_percent;
+ if(storedPercent!==null&&storedPercent!==undefined&&storedPercent!==""&&Number.isFinite(Number(storedPercent))){
+  return Math.max(0,Math.min(100,Number(storedPercent)));
  }
- const score=Number(row?.score),max=Number(row?.max_score);
+ const score=Number(row?.score??row?.game_score??row?.details?.game_score??row?.details?.score);
+ const max=Number(row?.max_score??row?.game_max_score??row?.details?.game_max_score??row?.details?.max_score);
  return Number.isFinite(score)&&Number.isFinite(max)&&max>0?Math.max(0,Math.min(100,score/max*100)):null;
+}
+function writingCharacterFromActivity(row){
+ const key=String(row?.activity_key||row?.id||"");
+ const prefix="writing-character:";
+ if(!key.startsWith(prefix))return "";
+ try{return decodeURIComponent(key.slice(prefix.length));}
+ catch{return key.slice(prefix.length);}
+}
+function writingGameProgress(rows){
+ const latestByCharacter=new Map(),legacy=[];
+ (rows||[]).forEach(row=>{
+  const character=writingCharacterFromActivity(row);
+  if(!character){legacy.push(row);return;}
+  const previous=latestByCharacter.get(character);
+  const rowTime=new Date(row.occurred_at||row.completed_at||row.created_at||0).getTime()||0;
+  const previousTime=previous?new Date(previous.occurred_at||previous.completed_at||previous.created_at||0).getTime()||0:0;
+  if(!previous||rowTime>=previousTime)latestByCharacter.set(character,row);
+ });
+ const completedCharacters=[...latestByCharacter.entries()]
+  .filter(([,row])=>activityPercent(row)>=100)
+  .map(([character])=>character);
+ // Legacy rows have no character identity. Preserve up to five successful attempts
+ // as progress units, without adding them to newly identified character records.
+ const legacyProgress=Math.min(5,legacy.filter(row=>activityPercent(row)>=100).length);
+ const completed=Math.min(5,Math.max(completedCharacters.length,legacyProgress));
+ return {completed,expected:5,percent:Math.round(completed/5*100),completedCharacters,legacyProgress};
 }
 function gamePerformanceSummary(rows,lessonIds){
  const ids=[...new Set((lessonIds||[]).filter(Boolean))];
  if(!ids.length)return {percent:null,played:0,expected:0,modeScores:[]};
  const modeScores=DASHBOARD_GAME_MODES.map(mode=>{
-  let scoreTotal=0,played=0,attempts=0;
+  let scoreTotal=0,played=0,attempts=0,completedCharacters=0;
   ids.forEach(lessonId=>{
    const matches=(rows||[]).filter(row=>row.lesson_id===lessonId&&(row.game_type||row.category||row.details?.game_type)===mode&&activityPercent(row)!==null);
    if(!matches.length)return;
    played++;attempts+=matches.length;
    let score;
    if(mode==="writing"){
-    const values=matches.map(activityPercent).filter(x=>x!==null);
-    score=values.length?values.reduce((sum,x)=>sum+x,0)/values.length:0;
+    const writing=writingGameProgress(matches);
+    score=writing.percent;
+    completedCharacters+=writing.completed;
    }else{
     matches.sort((a,b)=>new Date(b.occurred_at||b.completed_at||b.created_at||0)-new Date(a.occurred_at||a.completed_at||a.created_at||0));
     score=activityPercent(matches[0])??0;
    }
    scoreTotal+=score;
   });
-  return {mode,score:scoreTotal/ids.length,played,attempts};
+  return {mode,score:scoreTotal/ids.length,played,attempts,...(mode==="writing"?{completedCharacters,expectedCharacters:ids.length*5}:{})};
  });
  const played=modeScores.reduce((sum,x)=>sum+x.played,0);
  const expected=ids.length*DASHBOARD_GAME_MODES.length;
  const percent=played?Math.round(modeScores.reduce((sum,x)=>sum+x.score,0)/DASHBOARD_GAME_MODES.length):null;
  return {percent,played,expected,modeScores};
 }
+
 function calculateLearnerDashboardMetrics(learnerId,publishedLessons,publishedNote){
  const publishedIds=new Set(publishedLessons.map(x=>x.id));
  const chapterData=publishedLessons.map(x=>progressLessonData(x.id,learnerId));
@@ -2113,10 +2143,11 @@ function progressLessonData(lessonId,learnerId=user?.id){
   lesson_id:x.lesson_id,
   category:x.category||undefined,
   category_name:type==="assessment"?x.activity_name:undefined,
+  activity_key:x.activity_key||undefined,
   game_type:type==="game"?(x.category||(x.details||{}).game_type):undefined,
-  score:x.score===null||x.score===undefined?x.details?.score:Number(x.score),
-  max_score:x.max_score===null||x.max_score===undefined?x.details?.max_score:Number(x.max_score),
-  percent:x.percent===null||x.percent===undefined?x.details?.percent:Number(x.percent),
+  score:x.score===null||x.score===undefined?(type==="game"?(x.details?.game_score??x.details?.score):x.details?.score):Number(x.score),
+  max_score:x.max_score===null||x.max_score===undefined?(type==="game"?(x.details?.game_max_score??x.details?.max_score):x.details?.max_score):Number(x.max_score),
+  percent:x.percent===null||x.percent===undefined?(type==="game"?(x.details?.game_percent??x.details?.percent):x.details?.percent):Number(x.percent),
   status:x.status,
   completed_at:x.occurred_at,
   created_at:x.occurred_at
@@ -2267,11 +2298,13 @@ function progressRecommendations(chapterData){
   const modeScores=Array.isArray(data.gameModeScores)?data.gameModeScores:[];
   const gamePercent=data.gamePercent===null?0:Math.round(Number(data.gamePercent)||0);
   if(data.gameExpected>0&&(data.gamePercent===null||data.gamePercent<100)){
-   const notPlayed=modeScores.filter(mode=>!mode.played);
-   const belowFull=modeScores.filter(mode=>mode.played&&Number(mode.score)<100);
+   const notPlayed=modeScores.filter(mode=>!mode.played&&mode.mode!=="writing");
+   const belowFull=modeScores.filter(mode=>mode.played&&Number(mode.score)<100&&mode.mode!=="writing");
+   const writingMode=modeScores.find(mode=>mode.mode==="writing");
    const gameDetails=[];
    if(notPlayed.length)gameDetails.push("ยังไม่เล่น: "+notPlayed.map(mode=>gameLabels[mode.mode]||mode.mode).join("、"));
    if(belowFull.length)gameDetails.push("คะแนนยังไม่เต็ม: "+belowFull.map(mode=>(gameLabels[mode.mode]||mode.mode)+" "+Math.round(Number(mode.score)||0)+"%").join("、"));
+   if(writingMode)gameDetails.push("ฝึกเขียนอักษรจีนสำเร็จ "+Math.max(0,Math.min(5,Number(writingMode.completedCharacters)||0))+"/5 ตัว");
    addTask(
     gamePercent,
     "เล่นเกมการเรียนรู้ให้ครบ",

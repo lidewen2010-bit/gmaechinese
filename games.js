@@ -55,6 +55,7 @@
     ["builder","4. Sentence Builder","เรียงประโยค"],
     ["writing","5. Chinese Writing","ฝึกเขียนและลำดับขีด"]
   ];
+  const WRITING_CHARACTER_COUNT = 5;
 
   let root = null, userId = "", lessonId = "lesson-01", mode = "flashcards", availableLessons=[];
   let flash = null, matching = null, fill = null, builder = null;
@@ -100,10 +101,14 @@
       new Date(b.completed_at||b.occurred_at||0)-new Date(a.completed_at||a.occurred_at||0)
     );
   }
-  async function saveAttempt(type, score, max) {
-    const row={id:(window.crypto?.randomUUID?.()||Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,9)),lesson_id:lessonId,game_type:type,score,max_score:max,completed_at:new Date().toISOString()};
+  async function saveAttempt(type, score, max, activityKey="") {
+    const stableKey=String(activityKey||"").trim();
+    const recordId=stableKey||(window.crypto?.randomUUID?.()||Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,9));
+    const row={id:recordId,...(stableKey?{activity_key:stableKey}:{}),lesson_id:lessonId,game_type:type,score,max_score:max,completed_at:new Date().toISOString()};
     const localRows=attempts();
-    localRows.unshift(row);
+    const existingIndex=localRows.findIndex(item=>String(item.id||item.activity_key||"")===recordId);
+    if(existingIndex>=0)localRows[existingIndex]={...localRows[existingIndex],...row};
+    else localRows.unshift(row);
     try { localStorage.setItem(attemptsKey(),JSON.stringify(localRows.slice(0,100))); } catch {}
     remoteAttempts=localRows;
     const store=window.BirdActivityStore;
@@ -123,10 +128,20 @@
       '</select><a class="game-content-link" href="lesson.html?lesson='+encodeURIComponent(lessonId)+'">เปิดเนื้อหาบทเรียน ↗</a></div>';
   }
   function historyHtml() {
-    const rows=attempts().filter(x=>x.lesson_id===lessonId).slice(0,5);
+    const allRows=attempts().filter(x=>x.lesson_id===lessonId);
+    const rows=allRows.slice(0,5);
+    const writing=writingProgressSummary(allRows);
     return '<div class="game-history"><b>ผลการเล่นล่าสุดของบทนี้</b>'+
-      (rows.length?'<div class="game-history-list">'+rows.map(x=>'<span>'+esc(TYPES.find(t=>t[0]===x.game_type)?.[2]||x.game_type)+' · '+x.score+'/'+x.max_score+'</span>').join("")+'</div>':'<p>ยังไม่มีประวัติการเล่นเกมในบทนี้</p>')+
-      '<small>ผลเกมบันทึกในฐานข้อมูลกลางตามบัญชีผู้เรียนและบทเรียน'+(activitySyncWarning?' · '+esc(activitySyncWarning):'')+'</small></div>';
+      (rows.length?'<div class="game-history-list">'+rows.map(x=>{
+        const type=x.game_type||x.category||x.details?.game_type;
+        const label=TYPES.find(t=>t[0]===type)?.[2]||type;
+        if(type==="writing"){
+          const character=writingCharacterFromRow(x);
+          return '<span>'+esc(label)+' · '+(character?esc(character)+' · 1/1':writing.completed+'/'+writing.expected+' ตัวอักษร (ประวัติเดิม)')+'</span>';
+        }
+        return '<span>'+esc(label)+' · '+esc(x.score??x.details?.game_score??"—")+'/'+esc(x.max_score??x.details?.game_max_score??"—")+'</span>';
+      }).join("")+'</div>':'<p>ยังไม่มีประวัติการเล่นเกมในบทนี้</p>')+
+      '<small>Chinese Writing ผ่านแล้ว '+writing.completed+'/'+writing.expected+' ตัวอักษร · ผลเกมบันทึกในฐานข้อมูลกลางตามบัญชีผู้เรียนและบทเรียน'+(activitySyncWarning?' · '+esc(activitySyncWarning):'')+'</small></div>';
   }
 
   function gameScoreValue(row) {
@@ -136,18 +151,49 @@
     const max=Number(row?.max_score??row?.details?.game_max_score??row?.details?.max_score);
     return Number.isFinite(score)&&Number.isFinite(max)&&max>0?Math.max(0,Math.min(100,score/max*100)):null;
   }
+  function writingCharacterFromRow(row) {
+    const key=String(row?.activity_key||row?.id||"");
+    const prefix="writing-character:";
+    if(!key.startsWith(prefix))return "";
+    try{return decodeURIComponent(key.slice(prefix.length));}
+    catch{return key.slice(prefix.length);}
+  }
+  function writingProgressSummary(rows) {
+    const matches=(rows||[]).filter(row=>(row.game_type||row.category||row.details?.game_type)==="writing"&&gameScoreValue(row)!==null);
+    const latestByCharacter=new Map(),legacy=[];
+    matches.forEach(row=>{
+      const character=writingCharacterFromRow(row);
+      if(!character){legacy.push(row);return;}
+      const previous=latestByCharacter.get(character);
+      const rowTime=new Date(row.completed_at||row.occurred_at||row.created_at||0).getTime()||0;
+      const previousTime=previous?new Date(previous.completed_at||previous.occurred_at||previous.created_at||0).getTime()||0:0;
+      if(!previous||rowTime>=previousTime)latestByCharacter.set(character,row);
+    });
+    const completedCharacters=[...latestByCharacter.entries()]
+      .filter(([,row])=>gameScoreValue(row)>=100)
+      .map(([character])=>character);
+    // Old writing records did not store the character identity. Preserve up to five
+    // successful legacy attempts as progress units rather than discarding that history.
+    const legacyProgress=Math.min(WRITING_CHARACTER_COUNT,legacy.filter(row=>gameScoreValue(row)>=100).length);
+    const completed=Math.min(WRITING_CHARACTER_COUNT,Math.max(completedCharacters.length,legacyProgress));
+    return {
+      completed,
+      expected:WRITING_CHARACTER_COUNT,
+      percent:Math.round(completed/WRITING_CHARACTER_COUNT*100),
+      completedCharacters,
+      legacyProgress
+    };
+  }
   function gameScoreSummary(rows) {
     const scores=TYPES.map(([type,label])=>{
       const matches=(rows||[]).filter(row=>(row.game_type||row.category||row.details?.game_type)===type&&gameScoreValue(row)!==null);
-      if(!matches.length)return {type,label,percent:0,played:false,attempts:0};
-      let percent=null;
       if(type==="writing"){
-        const values=matches.map(gameScoreValue).filter(x=>x!==null);
-        percent=values.length?values.reduce((sum,x)=>sum+x,0)/values.length:0;
-      }else{
-        matches.sort((a,b)=>new Date(b.completed_at||b.occurred_at||b.created_at||0)-new Date(a.completed_at||a.occurred_at||a.created_at||0));
-        percent=gameScoreValue(matches[0]);
+        const writing=writingProgressSummary(matches);
+        return {type,label,percent:writing.percent,played:writing.completed>0,attempts:matches.length,characterCount:writing.completed,expectedCharacters:writing.expected,completedCharacters:writing.completedCharacters};
       }
+      if(!matches.length)return {type,label,percent:0,played:false,attempts:0};
+      matches.sort((a,b)=>new Date(b.completed_at||b.occurred_at||b.created_at||0)-new Date(a.completed_at||a.occurred_at||a.created_at||0));
+      const percent=gameScoreValue(matches[0]);
       return {type,label,percent:Math.max(0,Math.min(100,percent||0)),played:true,attempts:matches.length};
     });
     const percent=Math.round(scores.reduce((sum,item)=>sum+item.percent,0)/TYPES.length);
@@ -157,8 +203,8 @@
     const summary=gameScoreSummary(attempts().filter(row=>row.lesson_id===lessonId));
     return '<section class="game-overall-score"><div class="game-overall-score-head"><div><b>ความก้าวหน้ารวมเกมการเรียนรู้</b><small>รวมคะแนน 5 เกม · แต่ละเกมมีน้ำหนักเท่ากัน 20%</small></div><strong>'+summary.percent+'%</strong></div>'+
       '<div class="game-overall-score-track"><span style="width:'+summary.percent+'%"></span></div>'+
-      '<div class="game-overall-score-detail">ทำแล้ว '+summary.played+' / '+summary.total+' รูปแบบ'+summary.scores.map(x=>' · '+x.label.replace(/^\d+\. /,"")+': '+Math.round(x.percent)+'%').join("")+'</div>'+
-      '<small class="game-overall-score-note">เกมที่ยังไม่เล่นจะนับเป็น 0% ในคะแนนรวม และคะแนนเกมเขียนใช้ค่าเฉลี่ยจากผลการเขียนที่บันทึกไว้</small></section>';
+      '<div class="game-overall-score-detail">ทำแล้ว '+summary.played+' / '+summary.total+' รูปแบบ'+summary.scores.map(x=>' · '+x.label.replace(/^\d+\. /,"")+': '+(x.type==="writing"?x.characterCount+'/'+x.expectedCharacters+' ตัวอักษร':Math.round(x.percent)+'%')).join("")+'</div>'+
+      '<small class="game-overall-score-note">Chinese Writing นับจากอักษรที่เขียนผ่านไม่ซ้ำกัน 5 ตัว · เกมอื่นใช้คะแนนล่าสุดของแต่ละเกม</small></section>';
   }
   function tabsHtml() {
     return '<div class="game-type-tabs">'+TYPES.map(t=>'<button type="button" class="game-type-tab '+(mode===t[0]?'active':'')+'" data-game-mode="'+t[0]+'"><b>'+t[1]+'</b><small>'+t[2]+'</small></button>').join("")+'</div>';
@@ -315,8 +361,10 @@
     const selected=writingChars.find(item=>item.char===writingChar)||writingChars[0];
     if(!selected)return headerHtml("Chinese Writing · ฝึกเขียนอักษรจีน","คำศัพท์ในบทนี้ยังไม่มีชุดอักษรสำหรับฝึกเขียน","0 / 5 ตัว");
     if(writingChar!==selected.char)writingChar=selected.char;
-    return headerHtml("Chinese Writing · ฝึกเขียนอักษรจีน","อักษร 5 ตัวจากคำศัพท์บทนี้ · ไม่ซ้ำกับบทก่อนหน้า · เรียงขีดน้อยไปมาก","5 ตัว")+
-      '<div class="writing-game-layout"><div class="writing-char-list">'+writingChars.map((item,index)=>'<button class="writing-char '+(item.char===writingChar?'active':'')+'" data-action="writing-char" data-char="'+item.char+'" title="'+item.strokes+' ขีด"><span>'+item.char+'</span><small>'+(index+1)+'. '+item.strokes+' ขีด</small></button>').join("")+'</div>'+
+    const writingProgress=writingProgressSummary(attempts().filter(row=>row.lesson_id===lessonId));
+    const completedCharacters=new Set(writingProgress.completedCharacters);
+    return headerHtml("Chinese Writing · ฝึกเขียนอักษรจีน","อักษร 5 ตัวจากคำศัพท์บทนี้ · ผ่านแล้ว "+writingProgress.completed+"/"+writingProgress.expected+" ตัว · ไม่ซ้ำกับบทก่อนหน้า","ผ่าน "+writingProgress.completed+" / "+writingProgress.expected+" ตัว")+
+      '<div class="writing-game-layout"><div class="writing-char-list">'+writingChars.map((item,index)=>'<button class="writing-char '+(item.char===writingChar?'active ':'')+(completedCharacters.has(item.char)?'completed':'')+'" data-action="writing-char" data-char="'+item.char+'" title="'+item.strokes+' ขีด"><span>'+item.char+'</span><small>'+(index+1)+'. '+item.strokes+' ขีด'+(completedCharacters.has(item.char)?' · ✓ ผ่าน':'')+'</small></button>').join("")+'</div>'+
       '<div class="writing-stage"><div class="writing-stage-char" id="birdGameWriterChar">'+writingChar+'</div><div class="writing-stage-strokes">'+selected.strokes+' ขีด · '+(writingChars.findIndex(item=>item.char===writingChar)+1)+' / 5</div><div class="writing-stage-controls"><button class="game-secondary" data-action="writing-show">▶ ดูลำดับขีด</button><button class="game-primary" data-action="writing-quiz">✍️ ลองเขียน</button></div><div class="writing-writer" id="birdGameWriter"></div><p class="game-small-note" id="birdGameWriterStatus">เลือกอักษรแล้วกดดูตัวอย่างลำดับขีด</p><a class="game-content-link" href="game.html">เปิดเกมฝึกเขียนแบบเต็ม ↗</a></div></div>';
   }
 
@@ -346,7 +394,11 @@
     target.innerHTML="";
     try {
       const writer=HanziWriter.create("birdGameWriter",writingChar,{width:240,height:240,padding:12,showOutline:true,showCharacter:false,strokeAnimationSpeed:1,delayBetweenStrokes:450});
-      if(modeName==="quiz") writer.quiz({onComplete:()=>{status.textContent="ยอดเยี่ยม! เขียนตามลำดับขีดถูกต้อง";saveAttempt("writing",1,1);}});
+      if(modeName==="quiz") writer.quiz({onComplete:()=>{
+        status.textContent="ยอดเยี่ยม! เขียนตามลำดับขีดถูกต้อง";
+        const activityKey="writing-character:"+encodeURIComponent(writingChar);
+        saveAttempt("writing",1,1,activityKey);
+      }});
       else writer.animateCharacter({onComplete:()=>{status.textContent="แสดงลำดับขีดครบแล้ว";}});
     } catch(e) { status.textContent="ไม่พบข้อมูลลำดับขีดของอักษรนี้"; }
   }
