@@ -2091,7 +2091,7 @@ function renderHome(){
   {view:'progress',icon:'▥',label:'รายงานผล'},
   {view:'profile',icon:'♙',label:'โปรไฟล์'}
  ];
- if(staff)nav.splice(2,0,{view:'courseAdmin',icon:'✎',label:'จัดการบทเรียน'});
+ if(profile?.role==="admin")nav.splice(2,0,{view:'courseAdmin',icon:'✎',label:'จัดการบทเรียน'});
  if(staff)nav.push({view:'zoom',icon:'◷',label:'เวลาเรียน Zoom'});
  if(profile?.role==="admin")nav.push({view:'membershipAdmin',icon:'♙',label:'จัดการสมาชิก'});
  return '<div class="home-page">'+
@@ -2577,7 +2577,7 @@ function render(view=currentView){
   if(!membershipAccess.has_access){showMembershipGate();return;}
  }
  restoreMembershipLayout();
- if(view==="courseAdmin"&&!["teacher","admin"].includes(profile?.role)){
+ if(view==="courseAdmin"&&profile?.role!=="admin"){
   view="home";
   const params=new URLSearchParams(location.search);
   if(params.get("view")==="courseAdmin"){
