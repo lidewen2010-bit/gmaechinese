@@ -78,11 +78,14 @@ test("lesson grammar and phonetic cards pass their source Pinyin to audio", () =
   assert.match(viewer, /data-pinyin=\"'\+esc\(x\.p\)/);
 });
 
-test("Audio-CMN assets are pinned to the approved repository commit", () => {
-  assert.match(pinyinSource, /hugolpz\/audio-cmn\/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/);
-  assert.match(pinyinSource, /playPinyinFallback\(pinyinText,button\)/);
+test("Audio-CMN assets are pinned to the approved repository commit and served through the same-origin proxy", () => {
+  const proxy = fs.readFileSync(root + "/functions/api/audio-cmn/[syllable].js", "utf8");
+  assert.match(pinyinSource, /AUDIO_COMMIT="3b48e380c5eb5d23c1d3d815d52c182a812c81c8"/);
+  assert.match(pinyinSource, /AUDIO_PROXY="\\/api\\/audio-cmn\\/"/);
+  assert.match(proxy, /hugolpz\\/audio-cmn/);
+  assert.match(proxy, /3b48e380c5eb5d23c1d3d815d52c182a812c81c8/);
+  assert.match(pinyinSource, /playPinyinFallback\\(pinyinText,button\\)/);
 });
-
 test("all pages that use central speech load the recorded Pinyin fallback", () => {
   const dashboard = fs.readFileSync(root + "/dashboard.html", "utf8");
   const lesson = fs.readFileSync(root + "/lesson.html", "utf8");
