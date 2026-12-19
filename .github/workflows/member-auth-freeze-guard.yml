@@ -32,6 +32,7 @@ jobs:
             "member.html",
             "MEMBER-AUTH-FREEZE.md",
             ".github/workflows/member-auth-freeze-guard.yml",
+            ".github/workflows/password-recovery.yml",
             "tests/member-auth-freeze.test.cjs",
           ]);
 
