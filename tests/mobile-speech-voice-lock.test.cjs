@@ -83,8 +83,9 @@ test("mobile neutral-tone phrases use exact Audio-CMN HSK word clips", () => {
   assert.deepEqual(Array.from(word, step => step.candidates[0]), ["word-59885988"]);
   const neutralGe = api.parsePinyinSteps("nǎ ge", true, { hanzi: "哪个" });
   assert.deepEqual(Array.from(neutralGe, step => step.candidates[0]), ["word-54ea4e2a"]);
-  assert.equal(neutralGe[0].surfaceTone, 3);
-  assert.equal(neutralGe[1].surfaceTone, 5);
+  assert.equal(neutralGe.length, 1);
+  assert.equal(neutralGe[0].surfaceTone, 5);
+  assert.equal(neutralGe[0].audioWord, "哪个");
   const examples = [
     ["tóufa", "头发", ["word-593453d1"]],
     ["nàme", "那么", ["word-90a34e48"]],
