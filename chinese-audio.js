@@ -100,7 +100,11 @@
   }
   function resume(){
     speechPaused=false;
+    const shouldRestartChunk=Boolean(speechState&&"speechSynthesis" in window&&!window.speechSynthesis.speaking);
     if("speechSynthesis" in window)window.speechSynthesis.resume();
+    if(shouldRestartChunk&&speechState?.playNextChunk){
+      setTimeout(()=>speechState?.playNextChunk?.(),0);
+    }
     if(currentAudio)currentAudio.play().catch(()=>{});
     window.BirdMobilePinyinAudio?.resume?.();
     window.BirdPinyinAudio?.resume?.();
@@ -274,6 +278,7 @@
         };
         window.speechSynthesis.speak(utterance);
       };
+      speechState.playNextChunk=playNextChunk;
       playNextChunk();
       return true;
     }catch(e){
