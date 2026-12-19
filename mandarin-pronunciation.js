@@ -28,7 +28,7 @@
   // detailed word tokens are unavailable in the source lesson.
   const TONAL_COMPOUND_WORDS=new Set([
     "你好","很好","可以","展览","领导","老虎","水果","保险","洗脸",
-    "小狗","小姐","水果","展览馆","理想","手表","雨伞","老板","勇敢"
+    "小狗","小姐","理想","手表","雨伞","老板","勇敢"
   ]);
 
   function normalizePinyinSyllable(value){
