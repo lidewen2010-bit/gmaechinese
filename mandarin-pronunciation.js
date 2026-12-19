@@ -321,8 +321,9 @@
   function toAudioSteps(pinyinText,options={}){
     const syllables=parsePinyin(pinyinText,{...options,applySandhi:options.applySandhi!==false});
     return syllables.map(item=>{
+      // Audio-CMN's tone-5 filenames are copies of tone 1, not true neutral-tone
+      // recordings. Never substitute a full tone-1 clip for a neutral syllable.
       const candidates=item.audioUnsupported?[]:[toneFilename(item)];
-      if(!item.audioUnsupported&&item.surfaceTone===5)candidates.push(item.clean+"1");
       return {
         original:item.original,clean:item.clean,baseTone:item.baseTone,
         surfaceTone:item.surfaceTone,contour:item.contour,rule:item.rule,
