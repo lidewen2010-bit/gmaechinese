@@ -532,6 +532,11 @@
       if(!steps.length)return Promise.resolve(false);
       return playSequence(steps,button,options);
     },
+    // Pinyin phonetic cards already carry verified Audio-CMN filename sequences.
+    // Route these through Web Audio so AudioContext resumes during the user's tap.
+    playAudioSequence(rawSteps,button,options={}){
+      return playSequence(rawSteps,button,options);
+    },
     pause:pausePlayback,
     resume:resumePlayback,
     stop:stopPlayback,
