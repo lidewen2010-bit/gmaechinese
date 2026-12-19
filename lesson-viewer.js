@@ -782,6 +782,12 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     const db=createClient(cfg.url,cfg.anonKey);
     const {data:{session},error}=await db.auth.getSession();
     if(error||!session?.user){window.location.replace("member.html");return;}
+    // The signed-in lesson player always uses the same server-generated Mandarin voice.
+    window.BirdChineseAudio?.setSessionProvider(async()=>{
+      const {data:{session:activeSession},error:sessionError}=await db.auth.getSession();
+      if(sessionError)throw sessionError;
+      return activeSession?.access_token||"";
+    });
     const {data:profileRow,error:profileError}=await db.from("profiles").select("role").eq("id",session.user.id).maybeSingle();
     const isStaff=!profileError&&["teacher","admin"].includes(profileRow?.role);
     const {data:membershipStatus,error:membershipError}=await db.rpc("membership_access_status");
