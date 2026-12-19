@@ -44,6 +44,8 @@ jobs:
             "SPEAKING-MENU-FREEZE.md",
             ".github/CODEOWNERS",
             ".github/workflows/speaking-menu-freeze-guard.yml",
+            ".github/workflows/mobile-speech-voice-lock.yml",
+            "tests/speaking-assessment-persistence.test.cjs",
           ]);
 
           const base = process.env.BASE_SHA;
@@ -60,7 +62,9 @@ jobs:
           ).split(/\r?\n/).filter(Boolean);
 
           const blocked = changed.filter(path =>
-            protectedFiles.has(path) || path.startsWith("functions/api/audio-cmn/")
+            protectedFiles.has(path) ||
+            path.startsWith("functions/api/audio-cmn/") ||
+            path.startsWith("supabase/migrations/")
           );
 
           if (blocked.length === 0) {
