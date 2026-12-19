@@ -7,7 +7,7 @@ const { spawnSync } = require("node:child_process");
 
 const root = path.resolve(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "member.html"), "utf8");
-const moduleScript = html.match(/<script type="module">([\\s\\S]*?)<\\/script>/)?.[1] || "";
+const moduleScript = html.match(/<script type="module">([\s\S]*?)<\/script>/)?.[1] || "";
 
 test("member page provides an accessible forgot-password entry point", () => {
   assert.match(html, /id="forgotPasswordButton"[^>]*>ลืมรหัสผ่าน\?/);
@@ -23,8 +23,8 @@ test("recovery requests use the existing member-page redirect URL", () => {
 
 test("password recovery event shows the new-password form instead of opening Dashboard", () => {
   assert.match(moduleScript, /event==='PASSWORD_RECOVERY'\)\{showPasswordRecovery\(\);return;\}/);
-  assert.match(moduleScript, /id="passwordRecoveryPanel"/);
-  assert.match(moduleScript, /id="passwordUpdateForm"/);
+  assert.match(html, /id="passwordRecoveryPanel"/);
+  assert.match(html, /id="passwordUpdateForm"/);
 });
 
 test("new password is validated and updated through Supabase Auth", () => {
