@@ -67,35 +67,47 @@ function playMandarinItem(item,button,callbacks={}){
  const hanzi=String(item?.h||item?.audio||"").trim();
  const pinyin=pinyinForAudioItem(item);
  const mobilePlayer=window.BirdMobilePinyinAudio;
- const isMobile=typeof mobilePlayer?.isMobileAudioDevice==="function"&&mobilePlayer.isMobileAudioDevice();
+ const userAgent=String(window.navigator?.userAgent||"");
+ const isMobile=/Android|iPhone|iPad|iPod|Mobile/i.test(userAgent)||
+  Boolean(mobilePlayer?.isMobileAudioDevice?.())||
+  Boolean(window.BirdChineseAudio?.isMobileAudioDevice?.());
  const onStart=typeof callbacks.onStart==="function"?callbacks.onStart:()=>{};
  const onStatus=typeof callbacks.onStatus==="function"?callbacks.onStatus:sayStatus;
  const rate=Number.isFinite(Number(callbacks.rate))?Number(callbacks.rate):0.9;
 
- // Phones use recorded Pinyin directly; no installed Mandarin TTS voice is required.
- // playPinyinFallback resumes Web Audio synchronously inside the user's tap.
- if(isMobile&&pinyin&&typeof mobilePlayer?.playPinyinFallback==="function"){
-  onStatus("กำลังโหลดเสียง Mandarin จากไฟล์บันทึกตามพินอิน","info");
+ // Never fall back to SpeechSynthesis on a phone. The listening quiz must use
+ // the exact Pinyin recording even when Android has no Mandarin system voice.
+ if(isMobile){
+  if(!pinyin){
+   onStatus("ข้อมูลพินอินของเสียงข้อนี้ไม่ครบ จึงยังเล่นเสียงสำรองไม่ได้","error");
+   return false;
+  }
+  const player=mobilePlayer||window.BirdPinyinAudio;
+  if(typeof player?.playPinyinFallback!=="function"){
+   onStatus("เครื่องเล่นเสียงบันทึกของมือถือยังโหลดไม่สำเร็จ กรุณารีเฟรชหน้าเว็บ","error");
+   return false;
+  }
+  onStatus("กำลังโหลดไฟล์เสียง Mandarin ตามพินอิน","info");
   try{
-   const playback=mobilePlayer.playPinyinFallback(pinyin,button,{hanzi,rate});
+   const playback=player.playPinyinFallback(pinyin,button,{hanzi,rate});
    Promise.resolve(playback).then(ok=>{
     if(ok){
      onStart();
      onStatus("เริ่มเล่นเสียง Mandarin จากไฟล์บันทึกแล้ว","success");
     }else{
-     onStatus("เปิดเสียงบันทึก Mandarin ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง","error");
+     onStatus("ไฟล์เสียง Mandarin เล่นไม่ได้ โปรดตรวจสอบอินเทอร์เน็ตและการโหลดไฟล์เสียง","error");
     }
    }).catch(()=>{
-    onStatus("โหลดเสียง Mandarin ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง","error");
+    onStatus("โหลดไฟล์เสียง Mandarin ไม่สำเร็จ โปรดตรวจสอบอินเทอร์เน็ตแล้วลองใหม่","error");
    });
    return true;
   }catch(error){
-   onStatus("เริ่มเครื่องเล่นเสียง Mandarin ไม่สำเร็จ กรุณาลองอีกครั้ง","error");
+   onStatus("เริ่มเครื่องเล่นเสียง Mandarin ไม่สำเร็จ กรุณารีเฟรชหน้าเว็บ","error");
    return false;
   }
  }
 
- // Desktop keeps the existing native Mandarin TTS preference and recorded fallback.
+ // Desktop keeps its existing native Mandarin TTS preference and fallback.
  if(window.BirdChineseAudio?.speak){
   return window.BirdChineseAudio.speak(hanzi,button,{rate,hanzi,pinyin,onStart,onStatus});
  }
