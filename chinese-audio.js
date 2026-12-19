@@ -89,6 +89,36 @@
     if(isMobileSpeechDevice()) window.BirdMobilePinyinAudio?.stop?.();
     if(activeButton) markButton(activeButton,false);
   }
+  function startMobileRecordedFallback(button,opts,report){
+    const pinyin=String(opts.pinyin||button?.getAttribute?.("data-pinyin")||button?.dataset?.pinyin||"").trim();
+    const player=window.BirdMobilePinyinAudio;
+    if(!pinyin||typeof player?.playPinyinFallback!=="function")return false;
+    try{
+      if("speechSynthesis" in window)window.speechSynthesis.cancel();
+      setStatus("กำลังใช้เสียง Mandarin บันทึก");
+      const playback=player.playPinyinFallback(pinyin,button);
+      Promise.resolve(playback).then(ok=>{
+        if(ok){
+          setStatus("เสียง Mandarin บันทึก · ใช้เป็นเสียงสำรองของอุปกรณ์นี้");
+          if(typeof opts.onStart==="function"){try{opts.onStart();}catch{}}
+          report("ใช้เสียง Mandarin ที่บันทึกไว้เป็นเสียงสำรอง","info");
+        }else{
+          const msg="เปิดเสียง Mandarin สำรองไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตและระดับเสียง";
+          setStatus(msg);
+          showToast(msg);
+          report(msg,"error");
+        }
+      }).catch(()=>{
+        const msg="เปิดเสียง Mandarin สำรองไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตและระดับเสียง";
+        setStatus(msg);
+        showToast(msg);
+        report(msg,"error");
+      });
+      return true;
+    }catch(e){
+      return false;
+    }
+  }
   function speak(text,button,options){
     const opts=(options&&typeof options==="object")?options:{};
     const report=(msg,type)=>{if(typeof opts.onStatus==="function") opts.onStatus(msg,type||"info");};
@@ -106,8 +136,9 @@
     // Both platforms use the same browser-native Mandarin TTS voice and phrase-level playback.
     // Mobile's local speed selector adjusts utterance.rate without replacing the voice.
     if(!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)){
+      if(mobileDevice&&startMobileRecordedFallback(button,opts,report))return true;
       const msg=mobileDevice
-        ?"โทรศัพท์นี้ไม่มีระบบเสียงอ่าน Mandarin ที่รองรับ จึงไม่สลับไปใช้เสียงชุดอื่น"
+        ?"โทรศัพท์นี้ไม่มีระบบเสียงอ่าน Mandarin และไม่มีข้อมูลพินอินสำหรับเสียงสำรอง"
         :"เบราว์เซอร์นี้ไม่รองรับเสียงอ่านภาษาจีน";
       showToast(msg);
       setStatus(msg);
@@ -136,8 +167,9 @@
           return true;
         }
       }
+      if(mobileDevice&&startMobileRecordedFallback(button,opts,report))return true;
       const msg=mobileDevice
-        ?"ยังไม่พบเสียง Mandarin ที่ติดตั้งในโทรศัพท์ กรุณาเปิดการตั้งค่าเสียงพูดและติดตั้ง Chinese (Mandarin / Simplified) แล้วลองอีกครั้ง"
+        ?"ยังไม่พบเสียง Mandarin ในโทรศัพท์ และไม่มีพินอินสำหรับเสียงสำรอง กรุณาติดตั้ง Chinese (Mandarin / Simplified) ในการตั้งค่าเสียงพูด"
         :"ไม่พบเสียงจีนกลางในอุปกรณ์ กรุณาติดตั้งเสียง Chinese (Mandarin / Simplified) หรือใช้ไฟล์เสียงเจ้าของภาษา";
       setStatus(msg);
       showToast(msg);
@@ -160,8 +192,9 @@
       utterance.onend=()=>markButton(button,false);
       utterance.onerror=()=>{
         markButton(button,false);
+        if(mobileDevice&&startMobileRecordedFallback(button,opts,report))return;
         const msg=mobileDevice
-          ?"เสียง Mandarin ของระบบโทรศัพท์เล่นไม่สำเร็จ กรุณาตรวจสอบการตั้งค่าเสียงพูด"
+          ?"เสียง Mandarin ของระบบโทรศัพท์เล่นไม่สำเร็จ และไม่สามารถใช้เสียงสำรองได้"
           :"เสียงอ่านขัดข้อง กรุณาลองกดอีกครั้ง";
         showToast(msg);
         report(msg,"error");
