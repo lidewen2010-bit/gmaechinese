@@ -208,6 +208,7 @@
     let raw=originalText.replace(/[()（）\[\]]/g," ").trim();
     if(!raw)return [];
     // A:/B: are dialogue speaker labels, not spoken Pinyin syllables.
+    raw=raw.replace(/^[A-Za-zÀ-žĀ-ǚ][A-Za-zÀ-žĀ-ǚ\s]{0,23}[:：]\s*/,"");
     raw=raw.replace(/(^|[\s,，;；.!?！？。])([A-F])\s*[:：]\s*/gi,"$1");
     const chunks=raw.split(/([,，、;；.!?！？。]+)/).filter(Boolean);
     const syllables=[];
