@@ -735,7 +735,7 @@ test("Android speaking assessment uses SpeechRecognition as the only microphone 
   const speakingSource = fs.readFileSync(root + "/speaking.js", "utf8");
   const dashboardHtml = fs.readFileSync(root + "/dashboard.html", "utf8");
   const helperStart = speakingSource.indexOf("function startAndroidSpeechRecognition(Recognition){");
-  const helperEnd = speakingSource.indexOf("\\nasync function startRecording(){", helperStart);
+  const helperEnd = speakingSource.indexOf("async function startRecording(){", helperStart);
   assert.ok(helperStart >= 0 && helperEnd > helperStart, "Android recognition helper must exist");
   const androidHelper = speakingSource.slice(helperStart, helperEnd);
   assert.match(speakingSource, /function isAndroidSpeechRecognition\(\)/);
@@ -753,7 +753,7 @@ test("Android speaking assessment uses SpeechRecognition as the only microphone 
 test("Desktop speaking assessment keeps its existing MediaRecorder and SpeechRecognition flow", () => {
   const speakingSource = fs.readFileSync(root + "/speaking.js", "utf8");
   const start = speakingSource.indexOf("async function startRecording(){");
-  const end = speakingSource.indexOf("\\nfunction stopRecording(){", start);
+  const end = speakingSource.indexOf("function stopRecording(){", start);
   assert.ok(start >= 0 && end > start);
   const desktopPath = speakingSource.slice(start, end);
   assert.match(desktopPath, /navigator\.mediaDevices\.getUserMedia/);
