@@ -5,6 +5,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
   const root = document.getElementById("lessonRoot");
   const cfg = window.GMAE_SUPABASE_CONFIG || {};
+  const LESSON_ASSESSMENT_PASS_THRESHOLD = 50;
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   }[c]));
@@ -699,7 +700,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
         '<div class="book-exercise"><h3>'+(lessonNumber === 3 ? '课本练习 · Textbook exercises | แบบฝึกหัดจากหนังสือ' : '语音练习 · Phonetic drills | แบบฝึกเสียง')+'</h3>'+bookExerciseHtml+'</div>'+
         '<div class="book-exercise"><h3>แบบทดสอบท้ายบท · Chapter assessment</h3>'+categoryHtml+'</div>'+
         '<div class="lesson-completion-box" style="margin-top:18px;padding:18px;border:1px solid #cfe5dc;border-radius:16px;background:#f3faf6">'+
-          '<h3>ยืนยันการเรียนบทนี้</h3><p>ต้องผ่านแบบทดสอบท้ายบททั้ง 5 หมวดด้วยคะแนนอย่างน้อย 80% ทุกหมวด ระบบจะตรวจสอบผลจากฐานข้อมูลก่อนปลดล็อกบทถัดไป</p>'+
+          '<h3>ยืนยันการเรียนบทนี้</h3><p>ต้องผ่านแบบทดสอบท้ายบททั้ง 5 หมวดด้วยคะแนนอย่างน้อย '+LESSON_ASSESSMENT_PASS_THRESHOLD+'% ทุกหมวด ระบบจะตรวจสอบผลจากฐานข้อมูลก่อนปลดล็อกบทถัดไป</p>'+
           '<button type="button" class="btn" id="confirmLessonCompletion">ยืนยันว่าเรียนบทนี้แล้ว</button>'+
           '<span id="lessonCompletionStatus" role="status" style="display:block;margin-top:10px"></span>'+
         '</div>'+
@@ -847,7 +848,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       return;
     }
     if(!row.content&&!canReviewDraft){
-      root.innerHTML='<section class="panel lesson-locked-panel" style="max-width:680px;margin:36px auto;padding:34px;text-align:center;border:1px solid #d8e9df;border-radius:20px;background:#f4faf6"><div class="lesson-locked-icon" style="font-size:38px">🔒</div><h2>บทเรียนนี้ยังไม่ปลดล็อก</h2><p>ต้องเรียนบทก่อนหน้าและผ่านแบบทดสอบท้ายบททั้ง 5 หมวดด้วยคะแนนอย่างน้อย 80% ทุกหมวดก่อน จึงจะเข้าเรียนบทนี้ได้</p><a class="btn" href="dashboard.html?view=lessons">กลับไปหน้ารวมบทเรียน</a></section>';
+      root.innerHTML='<section class="panel lesson-locked-panel" style="max-width:680px;margin:36px auto;padding:34px;text-align:center;border:1px solid #d8e9df;border-radius:20px;background:#f4faf6"><div class="lesson-locked-icon" style="font-size:38px">🔒</div><h2>บทเรียนนี้ยังไม่ปลดล็อก</h2><p>ต้องเรียนบทก่อนหน้าและผ่านแบบทดสอบท้ายบททั้ง 5 หมวดด้วยคะแนนอย่างน้อย '+LESSON_ASSESSMENT_PASS_THRESHOLD+'% ทุกหมวดก่อน จึงจะเข้าเรียนบทนี้ได้</p><a class="btn" href="dashboard.html?view=lessons">กลับไปหน้ารวมบทเรียน</a></section>';
       return;
     }
     if(!row.content&&canReviewDraft){
@@ -865,7 +866,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
         previousConfirmed=previousRows.some(item=>item.status==="confirmed"&&item.server_verified===true);
       }else previousConfirmed=false;
       if(!previousConfirmed){
-        root.innerHTML='<section class="panel lesson-locked-panel" style="max-width:680px;margin:36px auto;padding:34px;text-align:center;border:1px solid #d8e9df;border-radius:20px;background:#f4faf6"><div class="lesson-locked-icon" style="font-size:38px">🔒</div><h2>บทเรียนนี้ยังไม่ปลดล็อก</h2><p>กรุณาผ่านแบบทดสอบท้ายบทก่อนหน้าให้ครบ 5 หมวด โดยได้คะแนนอย่างน้อย 80% ทุกหมวด</p><a class="btn" href="dashboard.html?view=lessons">กลับไปหน้ารวมบทเรียน</a></section>';
+        root.innerHTML='<section class="panel lesson-locked-panel" style="max-width:680px;margin:36px auto;padding:34px;text-align:center;border:1px solid #d8e9df;border-radius:20px;background:#f4faf6"><div class="lesson-locked-icon" style="font-size:38px">🔒</div><h2>บทเรียนนี้ยังไม่ปลดล็อก</h2><p>กรุณาผ่านแบบทดสอบท้ายบทก่อนหน้าให้ครบ 5 หมวด โดยได้คะแนนอย่างน้อย '+LESSON_ASSESSMENT_PASS_THRESHOLD+'% ทุกหมวด</p><a class="btn" href="dashboard.html?view=lessons">กลับไปหน้ารวมบทเรียน</a></section>';
         return;
       }
     }
@@ -893,13 +894,13 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       }
       if(confirmButton)confirmButton.disabled=true;
       const activity=await window.BirdActivityStore?.list("assessment",row.id).catch(()=>[]);
-      const passed=new Set((activity||[]).filter(item=>item.server_verified===true&&item.status==="passed"&&Number(item.percent)>=80).map(item=>item.category));
+      const passed=new Set((activity||[]).filter(item=>item.server_verified===true&&item.status==="passed"&&Number(item.percent)>=LESSON_ASSESSMENT_PASS_THRESHOLD).map(item=>item.category));
       const missing=requiredCategories.filter(category=>!passed.has(category));
       if(!missing.length){
         if(confirmButton)confirmButton.disabled=false;
         if(completionStatus)completionStatus.textContent="ผ่านเกณฑ์ครบทั้ง 5 หมวดแล้ว สามารถยืนยันเรียนจบบทนี้ได้";
       }else{
-        if(completionStatus)completionStatus.textContent="ยังต้องผ่าน: "+missing.map(category=>categoryNames[category]).join(" · ")+" (อย่างน้อย 80% ต่อหมวด)";
+        if(completionStatus)completionStatus.textContent="ยังต้องผ่าน: "+missing.map(category=>categoryNames[category]).join(" · ")+" (อย่างน้อย "+LESSON_ASSESSMENT_PASS_THRESHOLD+"% ต่อหมวด)";
       }
     };
     await refreshCompletionControl();

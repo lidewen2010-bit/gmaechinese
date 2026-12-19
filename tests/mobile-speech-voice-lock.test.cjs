@@ -457,7 +457,7 @@ test("mobile player asset cache version is refreshed on all student pages", () =
     assert.match(html, /chinese-audio\.js\?v=20261219-standard-mandarin-engine-1/);
   }
   const lessonHtml = fs.readFileSync(root + "/lesson.html", "utf8");
-  assert.match(lessonHtml, /lesson-viewer\.js\?v=20261219-phonetic-exercise-audio-1/);
+  assert.match(lessonHtml, /lesson-viewer\.js\?v=20261219-assessment-pass-50-1/);
   assert.match(lessonHtml, /pinyin-audio-sequences\.js\?v=20261219-mobile-phonetic-web-audio-1/);
 });
 
@@ -613,5 +613,21 @@ test("lesson phonetic practice cards use Pinyin-derived recorded audio rather th
 test("lesson page refreshes pronunciation and viewer assets for Pinyin-driven practice audio", () => {
   const html = fs.readFileSync(root + "/lesson.html", "utf8");
   assert.match(html, /mandarin-pronunciation\.js\?v=20261219-phonetic-exercise-audio-1/);
-  assert.match(html, /lesson-viewer\.js\?v=20261219-phonetic-exercise-audio-1/);
+  assert.match(html, /lesson-viewer\.js\?v=20261219-assessment-pass-50-1/);
+});
+
+test("lesson assessment pass threshold is 50 percent in the UI and database migration", () => {
+  const lessonViewerSource = fs.readFileSync(root + "/lesson-viewer.js", "utf8");
+  const migrationSource = fs.readFileSync(
+    root + "/supabase/migrations/20261219101848_set_assessment_pass_threshold_50_percent.sql",
+    "utf8"
+  );
+  assert.match(lessonViewerSource, /LESSON_ASSESSMENT_PASS_THRESHOLD\s*=\s*50/);
+  assert.match(lessonViewerSource, /Number\(item\.percent\)>=LESSON_ASSESSMENT_PASS_THRESHOLD/);
+  assert.match(lessonViewerSource, /อย่างน้อย '\+LESSON_ASSESSMENT_PASS_THRESHOLD\+'%/);
+  assert.doesNotMatch(lessonViewerSource, /80%|percent\)>=80/);
+  assert.match(migrationSource, /v_percent>=50/);
+  assert.match(migrationSource, /coalesce\(result\.percent,0\)>=50/);
+  assert.match(migrationSource, /'threshold_percent',50/);
+  assert.match(migrationSource, /reclassified_under_threshold_percent/);
 });
