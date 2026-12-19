@@ -234,6 +234,7 @@
       let start=-1;
       // Longest valid suffix first; this follows the segmentation strategy of pinyin-split.
       for(let candidateStart=0;candidateStart<end;candidateStart++){
+        if(/[1-5]/.test(original[candidateStart]))continue;
         if(PINYIN_SYLLABLES.has(normalizePinyinSyllable(original.slice(candidateStart,end)))){
           start=candidateStart;
           break;
