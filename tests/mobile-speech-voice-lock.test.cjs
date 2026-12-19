@@ -81,6 +81,10 @@ test("mobile neutral-tone phrases use exact Audio-CMN HSK word clips", () => {
   assert.equal(steps[2].surfaceTone, 5);
   const word = api.parsePinyinSteps("māma", true, { hanzi: "妈妈" });
   assert.deepEqual(Array.from(word, step => step.candidates[0]), ["word-59885988"]);
+  const neutralGe = api.parsePinyinSteps("nǎ ge", true, { hanzi: "哪个" });
+  assert.deepEqual(Array.from(neutralGe, step => step.candidates[0]), ["word-54ea4e2a"]);
+  assert.equal(neutralGe[0].surfaceTone, 3);
+  assert.equal(neutralGe[1].surfaceTone, 5);
   const examples = [
     ["tóufa", "头发", ["word-593453d1"]],
     ["nàme", "那么", ["word-90a34e48"]],
@@ -429,11 +433,15 @@ test("same-origin Audio-CMN route serves only allowlisted MP3 syllables", async 
   assert.equal(sibling.status, 200);
   assert.match(requests[3], /64k\/hsk\/cmn-%E5%93%A5%E5%93%A5\.mp3$/);
 
+  const which = await context.__testOnRequestGet({ params: { syllable: "word-54ea4e2a" } });
+  assert.equal(which.status, 200);
+  assert.match(requests[4], /64k\/hsk\/cmn-%E5%93%AA%E4%B8%AA\.mp3$/);
+
   const invalid = await context.__testOnRequestGet({ params: { syllable: "../secret" } });
   assert.equal(invalid.status, 400);
   const unapprovedWord = await context.__testOnRequestGet({ params: { syllable: "word-4e2d" } });
   assert.equal(unapprovedWord.status, 400);
-  assert.equal(requests.length, 4);
+  assert.equal(requests.length, 5);
 });
 
 test("mobile player asset cache version is refreshed on all student pages", () => {
