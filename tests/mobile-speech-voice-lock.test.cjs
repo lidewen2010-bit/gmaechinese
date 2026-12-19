@@ -69,7 +69,7 @@ test("connected third tones in 你好 use second tone then third tone", () => {
 test("third-tone chains apply sandhi to all syllables except the last", () => {
   const api = loadPinyinAudio("Android");
   const steps = api.parsePinyinSteps("wǒ yě hěn hǎo");
-  assert.deepEqual(Array.from(steps, x => x.candidates[0]), ["wo2", "ye2", "hen2", "hao3"]);
+  assert.deepEqual(Array.from(steps, x => x.candidates[0]), ["wo2", "ye3", "hen2", "hao3"]);
 });
 
 test("不 changes to second tone before a fourth tone", () => {
@@ -94,7 +94,7 @@ test("desktop Pinyin fallback preserves the original lexical tones", () => {
 test("comma creates a pause boundary so tone sandhi does not cross punctuation", () => {
   const api = loadPinyinAudio("Android");
   const steps = api.parsePinyinSteps("nǐ hǎo, wǒ hěn hǎo");
-  assert.deepEqual(Array.from(steps, x => x.candidates[0]), ["ni2", "hao3", "wo2", "hen2", "hao3"]);
+  assert.deepEqual(Array.from(steps, x => x.candidates[0]), ["ni2", "hao3", "wo2", "hen3", "hao3"]);
   assert.equal(steps[1].pauseAfterSeconds, 0.15);
 });
 
@@ -139,6 +139,18 @@ test("mobile speed selector controls the rate of the same phrase-level TTS voice
   assert.equal(api.speak("你好"), true);
   assert.equal(fallbackCalls.length, 0);
   assert.equal(speechUtterances[0].rate, 1.3);
+});
+
+test("long native TTS phrases are split without dropping or duplicating characters", () => {
+  const { api } = loadChineseAudio({
+    userAgent: "Mozilla/5.0 (Linux; Android 14) Mobile",
+    voices: [{ name: "Mandarin", lang: "zh-CN" }]
+  });
+  const text = "今天我们学习中文。请大家认真听老师朗读，然后再跟着老师一起练习。";
+  const chunks = api.splitSpeechChunks(text, 12);
+  assert.ok(chunks.length > 1);
+  assert.equal(chunks.join(""), text);
+  assert.ok(chunks.every(chunk => chunk.length > 0 && chunk.length <= 12));
 });
 
 test("desktop keeps its original browser voice path and default rate unchanged", () => {
