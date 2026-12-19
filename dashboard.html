@@ -1179,6 +1179,95 @@ button:not(.primary):not(.danger){border-color:#d2e2dc}
 @media(max-width:800px){.membership-generate-form{grid-template-columns:1fr 1fr}.membership-email-field{grid-column:1/-1}.membership-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.membership-generated-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:480px){.membership-gate-foot{align-items:flex-start;flex-direction:column}.membership-generate-form{grid-template-columns:1fr}.membership-email-field{grid-column:auto}.membership-generated-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.membership-admin-card{padding:12px}}
 
+
+/* MOBILE-REPORT-CARD-STACK-20261219
+   Keep report recommendations readable on narrow screens.
+   Desktop/tablet layouts above this breakpoint remain unchanged. */
+@media (max-width:720px){
+  .report-view .learning-report-grid,
+  .report-view .learning-report-grid.learning-report-grid-single,
+  .report-view .learning-report-bottom-grid,
+  .report-view .learning-report-bottom-grid.learning-report-bottom-grid-single{
+    grid-template-columns:minmax(0,1fr);
+    min-width:0;
+  }
+  .report-view .learning-report-panel,
+  .report-view .learning-advice-panel,
+  .report-view .learning-recommendations,
+  .report-view .learning-recommendation-group,
+  .report-view .learning-recommendation-task-list{
+    width:100%;
+    min-width:0;
+    max-width:100%;
+  }
+  .report-view .learning-report-panel{padding:12px}
+  .report-view .learning-recommendation-group{
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:10px;
+    padding:12px;
+  }
+  .report-view .learning-recommendation-head{
+    display:block;
+    min-width:0;
+    padding-bottom:10px;
+  }
+  .report-view .learning-recommendation-head>div,
+  .report-view .learning-recommendation-task>div{
+    width:100%;
+    min-width:0;
+    max-width:100%;
+  }
+  .report-view .learning-recommendation-head b{font-size:14px;line-height:1.45}
+  .report-view .learning-recommendation-head small{font-size:11px;line-height:1.6}
+  .report-view .learning-recommendation-task{
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    align-items:stretch;
+    justify-content:stretch;
+    gap:9px;
+    width:100%;
+    min-width:0;
+    padding:12px;
+  }
+  .report-view .learning-recommendation-task b{
+    font-size:13px;
+    line-height:1.5;
+    overflow-wrap:anywhere;
+  }
+  .report-view .learning-recommendation-task small{
+    display:block;
+    font-size:11px;
+    line-height:1.65;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    word-break:normal;
+  }
+  .report-view .learning-recommendation-task button{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:100%;
+    min-width:0;
+    max-width:100%;
+    min-height:42px;
+    margin:0;
+    padding:10px 12px;
+    font-size:12px;
+    line-height:1.4;
+    white-space:normal;
+    flex:none;
+  }
+  .report-view .learning-panel-title h2{font-size:17px;line-height:1.4}
+  .report-view .learning-panel-title p{font-size:11px;line-height:1.65}
+  .report-view .learning-data-note{font-size:10px;line-height:1.7}
+}
+@media (max-width:390px){
+  .report-view .learning-report-panel{padding:10px}
+  .report-view .learning-recommendation-group{padding:10px}
+  .report-view .learning-recommendation-task{padding:11px}
+}
+
 </style>
 <link rel="stylesheet" href="course-admin.css?v=20261218-admin-publish-toggle-1">
 </head>
