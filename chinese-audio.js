@@ -86,8 +86,34 @@
   function stop(){
     if(currentAudio){currentAudio.pause();currentAudio.currentTime=0;currentAudio=null;}
     if("speechSynthesis" in window) window.speechSynthesis.cancel();
+    if(isMobileSpeechDevice()) window.BirdMobilePinyinAudio?.stop?.();
     if(activeButton) markButton(activeButton,false);
   }
+  function playMobilePinyinFallback(pinyin,button,opts,report){
+    const syllables=String(pinyin||button?.getAttribute?.("data-pinyin")||"").trim();
+    const player=window.BirdMobilePinyinAudio;
+    if(!syllables||!player?.playPinyinFallback)return false;
+    setStatus("กำลังเล่นเสียง Mandarin บนมือถือ");
+    Promise.resolve(player.playPinyinFallback(syllables,button)).then(ok=>{
+      if(ok){
+        setStatus("เสียง Mandarin · เชื่อมพยางค์และปรับวรรณยุกต์ตามบริบท");
+        if(typeof opts?.onStart==="function"){try{opts.onStart();}catch{}}
+        if(typeof report==="function")report("เล่นเสียง Mandarin บนมือถือ","info");
+      }else{
+        const msg="เล่นเสียง Mandarin ไม่สำเร็จ กรุณาลองอีกครั้งเมื่อต่ออินเทอร์เน็ต";
+        setStatus(msg);
+        showToast(msg);
+        if(typeof report==="function")report(msg,"error");
+      }
+    }).catch(()=>{
+      const msg="โหลดเสียง Mandarin ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ต";
+      setStatus(msg);
+      showToast(msg);
+      if(typeof report==="function")report(msg,"error");
+    });
+    return true;
+  }
+
   function speak(text,button,options){
     const opts=(options&&typeof options==="object")?options:{};
     const report=(msg,type)=>{if(typeof opts.onStatus==="function") opts.onStatus(msg,type||"info");};
@@ -102,6 +128,10 @@
       return false;
     }
     const mobileDevice=isMobileSpeechDevice();
+    const pinyin=String(opts.pinyin||button?.getAttribute?.("data-pinyin")||"").trim();
+    // Restore the previously tested connected Audio-CMN path for mobile lesson Pinyin.
+    // This branch is mobile-only; Desktop continues through its original TTS code below.
+    if(mobileDevice&&pinyin&&playMobilePinyinFallback(pinyin,button,opts,report))return true;
     if(!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)){
       const msg=mobileDevice
         ?"โทรศัพท์นี้ไม่มีระบบเสียงอ่าน Mandarin ที่รองรับ จึงไม่สลับไปใช้เสียงชุดอื่น"
