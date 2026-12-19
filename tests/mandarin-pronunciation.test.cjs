@@ -78,8 +78,8 @@ test("不 sandhi changes before fourth tone and stays before first, second and t
 test("neutral-tone fallback never substitutes a full first-tone recording", () => {
   const engine = loadEngine();
   const steps = engine.toAudioSteps("māma", { hanzi: "妈妈" });
-  assert.deepEqual(steps[0].candidates, ["ma1"]);
-  assert.deepEqual(steps[1].candidates, ["ma5"]);
+  assert.deepEqual(Array.from(steps[0].candidates), ["ma1"]);
+  assert.deepEqual(Array.from(steps[1].candidates), ["ma5"]);
   assert.equal(steps[1].surfaceTone, 5);
   assert.equal(steps[1].contour, "neutral");
 });
@@ -112,7 +112,7 @@ test("joined Pinyin, tone-number Pinyin, apostrophes and dialogue labels are par
   assert.deepEqual(filenames(engine, "Dàwèi: Nǐ hǎo!", { hanzi: "你好" }), ["ni2", "hao3"]);
   assert.deepEqual(filenames(engine, "A: Nǐ hǎo. B: Wǒ hěn hǎo.", { hanzi: "你好我很好" }),
     ["ni2", "hao3", "wo3", "hen2", "hao3"]);
-  assert.deepEqual(filenames(engine, "ni3hao3"), ["ni3", "hao3"]);
+  assert.deepEqual(filenames(engine, "ni3hao3", { applySandhi:false }), ["ni3", "hao3"]);
 });
 
 test("surface pronunciation is separate; input Pinyin is never mutated", () => {
@@ -139,7 +139,10 @@ test("erhua remains one unsupported syllable rather than being spoken as an extr
     const erhua=parsed.find(item=>item.erhua);
     assert.ok(erhua,pinyin);
     assert.equal(erhua.rule,"erhua-requires-native-tts",pinyin);
-    assert.deepEqual(engine.toAudioSteps(pinyin,{hanzi}).filter(item=>item.erhua).map(item=>item.candidates),[[]],pinyin);
+    assert.deepEqual(
+      Array.from(engine.toAudioSteps(pinyin,{hanzi}).filter(item=>item.erhua),item=>Array.from(item.candidates)),
+      [[]],pinyin
+    );
   }
 });
 
@@ -156,7 +159,7 @@ test("surface metadata records lexical, sandhi, neutral and half-third contours"
   const engine = loadEngine();
   const parsed = engine.parsePinyin("nǐ hǎo, māma", { hanzi: "你好妈妈" });
   assert.equal(parsed[0].rule, "third-third-sandhi");
-  assert.equal(parsed[2].rule, "lexical-neutral");
+  assert.equal(parsed[3].rule, "lexical-neutral");
   assert.equal(parsed[3].contour, "neutral");
   assert.equal(parsed[1].pauseAfterSeconds, 0.15);
 });
