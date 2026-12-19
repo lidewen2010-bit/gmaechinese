@@ -655,3 +655,18 @@ test("mobile listening assessment uses recorded Pinyin audio directly without re
   assert.ok(speakingSource.includes("return window.BirdChineseAudio.speak(hanzi,button,{rate,hanzi,pinyin,onStart,onStatus});"));
   assert.match(dashboardHtml, /speaking\.js\?v=20261219-mobile-direct-listening-audio-1/);
 });
+
+test("Android listening playback is detected independently of the mobile player and never falls back to TTS", () => {
+  const speakingSource = fs.readFileSync(root + "/speaking.js", "utf8");
+  const dashboardHtml = fs.readFileSync(root + "/dashboard.html", "utf8");
+  const headersSource = fs.readFileSync(root + "/_headers", "utf8");
+  assert.match(speakingSource, /const userAgent=String\(window\.navigator\?\.userAgent\|\|""\)/);
+  assert.match(speakingSource, /\/Android\|iPhone\|iPad\|iPod\|Mobile\/i\.test\(userAgent\)/);
+  assert.match(speakingSource, /if\(isMobile\)\{/);
+  assert.match(speakingSource, /ข้อมูลพินอินของเสียงข้อนี้ไม่ครบ/);
+  assert.match(speakingSource, /เครื่องเล่นเสียงบันทึกของมือถือยังโหลดไม่สำเร็จ/);
+  assert.match(speakingSource, /const player=mobilePlayer\|\|window\.BirdPinyinAudio/);
+  assert.match(dashboardHtml, /speaking\.js\?v=20261219-android-listening-player-detection-2/);
+  assert.match(headersSource, /\/speaking\.js\*[\s\S]*?Cache-Control: no-store/);
+  assert.match(headersSource, /\/mobile-pinyin-audio\.js\*[\s\S]*?Cache-Control: no-store/);
+});
