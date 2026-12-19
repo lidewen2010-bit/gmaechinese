@@ -1,0 +1,141 @@
+name: Build Gemini handover source bundle
+
+on:
+  push:
+    branches:
+      - export/gemini-handover-20261219
+
+permissions:
+  contents: read
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main snapshot
+        uses: actions/checkout@v4
+        with:
+          ref: 36d84b8b5f99331fa4634bad63aa5112483aa969
+          fetch-depth: 0
+
+      - name: Prepare sanitized source bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/gemini-handover"
+          mkdir -p "$OUT"
+
+          # Main application source and shared modules.
+          FILES=(
+            index.html member.html membership.js dashboard.html
+            course-lessons.js course-admin.js course-lessons-schema.sql
+            supabase-schema.sql student-activity-schema.sql student-activity.js
+            lesson.html lessons.html lesson-01.html lesson-02.html
+            lesson-viewer.js lesson-theme.css lesson-data.js
+            lesson-replay-videos-schema.sql
+            games.js game.html speaking.js tests.js review.js vocabulary.html
+            chinese-audio.js mandarin-pronunciation.js mobile-pinyin-audio.js
+            pinyin-audio-sequences.js
+            zoom-attendance.js zoom-attendance.css zoom-attendance-schema.sql
+            functions/api/audio-cmn/[syllable].js
+            README.md MEMBER-SETUP.md ZOOM-ATTENDANCE-SETUP.md
+            PINYIN-PRONUNCIATION-STANDARD.md
+            templates/README.md templates/lesson-template.html
+            tests/mandarin-pronunciation.test.cjs
+            tests/mobile-speech-voice-lock.test.cjs
+            .github/workflows/install-bird-logo.yml
+            .github/workflows/mandarin-pronunciation.yml
+            .github/workflows/mobile-speech-voice-lock.yml
+            _headers
+            bird-chinese-ai-logo.webp bird-chinese-ai-logo-new.webp
+            bird-chinese-ai-logo-hd.webp
+          )
+
+          for f in "${FILES[@]}"; do
+            if [[ -f "$f" ]]; then
+              mkdir -p "$OUT/$(dirname "$f")"
+              cp "$f" "$OUT/$f"
+            fi
+          done
+
+          # Add SQL migration history (SQL only; no database dumps or rows).
+          if [[ -d supabase/migrations ]]; then
+            mkdir -p "$OUT/supabase/migrations"
+            cp supabase/migrations/*.sql "$OUT/supabase/migrations/"
+          fi
+
+          # Provide a safe configuration template instead of copying the live browser config.
+          cat > "$OUT/supabase-config.example.js" <<'EOF'
+          // Copy to supabase-config.js in a local/staging environment.
+          // Use the public anon/publishable key only. Never place service_role keys here.
+          window.GMAE_SUPABASE_CONFIG = {
+            url: "https://YOUR_PROJECT.supabase.co",
+            anonKey: "YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY"
+          };
+          EOF
+
+          # Preserve the known pending fixes separately from the deployed main source.
+          mkdir -p "$OUT/pending-prs/PR-4-zoom-attendance" "$OUT/pending-prs/PR-7-dashboard" "$OUT/pending-prs/PR-17-vocabulary-audio"
+          git fetch --no-tags origin \
+            refs/heads/fix/zoom-attendance-validation:refs/remotes/origin/fix/zoom-attendance-validation \
+            refs/heads/fix/home-dashboard-reference-error-20261219:refs/remotes/origin/fix/home-dashboard-reference-error-20261219 \
+            refs/heads/fix/vocabulary-audio-single-click-20261219:refs/remotes/origin/fix/vocabulary-audio-single-click-20261219
+
+          git show origin/fix/zoom-attendance-validation:zoom-attendance.js > "$OUT/pending-prs/PR-4-zoom-attendance/zoom-attendance.js" || true
+          git show origin/fix/home-dashboard-reference-error-20261219:dashboard.html > "$OUT/pending-prs/PR-7-dashboard/dashboard.html" || true
+          git show origin/fix/vocabulary-audio-single-click-20261219:vocabulary.html > "$OUT/pending-prs/PR-17-vocabulary-audio/vocabulary.html" || true
+          git show origin/fix/vocabulary-audio-single-click-20261219:tests/mobile-speech-voice-lock.test.cjs > "$OUT/pending-prs/PR-17-vocabulary-audio/mobile-speech-voice-lock.test.cjs" || true
+
+          cat > "$OUT/README_GEMINI_HANDOVER.md" <<'EOF'
+          # BIRD CHINESE CLASS AI THAILAND — Gemini Source Bundle
+          
+          This bundle contains the deployed application files from main snapshot:
+          36d84b8b5f99331fa4634bad63aa5112483aa969
+          
+          Repository: https://github.com/lidewen2010-bit/gmaechinese
+          Production: https://bird-chinese-class-ai-th.pages.dev
+          
+          ## Important
+          - The main source is the deployed baseline. Preserve its existing structure.
+          - Files under pending-prs/ are NOT merged to main. They are candidate fixes for comparison only.
+          - PR #4 proposes stricter Zoom Leave Time validation. Main still synthesizes Leave Time from Duration.
+          - PR #7 proposes declaring passedLessons. Main dashboard still references passedLessons without a local declaration in homeDashboardMetrics().
+          - PR #17 proposes stopping duplicate click propagation on standalone vocabulary.html. It is not merged.
+          - PR #18 (review-card Pinyin fallback) IS merged and already included in main.
+          - Audio PR #6/#8/#9 are older alternative branches; do not copy them wholesale into main. Main already has the shared Mandarin engine and Audio-CMN fallback.
+          - Do not reset Supabase or run SQL migrations automatically. Applied migration history is not fully represented in the repository.
+          - No student rows, database dump, Auth export, Storage object export, service_role key, or live supabase-config.js is included.
+          - supabase-config.example.js is a safe placeholder only.
+          
+          ## Next priorities
+          1. Fix the Dashboard passedLessons ReferenceError.
+          2. Fix Zoom attendance: require independently valid Join Time and Leave Time; Duration is metadata only and must not fabricate Leave Time.
+          3. Review pending PR #17 for duplicate click prevention.
+          4. Test audio in real Android/Samsung browser and desktop.
+          5. Complete a private backup of Supabase DB, Auth, and Storage before schema changes.
+          
+          ## Critical UI/data rules
+          - Vanilla HTML/CSS/JavaScript; Supabase JS v2; Cloudflare Pages.
+          - Preserve existing student records, scores, role data, and RLS.
+          - Never expose service_role/database secrets in frontend.
+          - Do not let public sign-up choose teacher/admin role.
+          - Lesson content must match each lesson's original PDF; no guessing.
+          - Pinyin and tone marks must be standard. Audio must match the actual Pinyin.
+          - Desktop speech behavior must be preserved; mobile keeps speed selector and fallback.
+          - Test preview before merging/deploying.
+          EOF
+
+          # Bundle source as one archive for direct upload to Gemini.
+          cd "$RUNNER_TEMP"
+          zip -qr "$RUNNER_TEMP/BIRD_CHINESE_CLASS_AI_GEMINI_SOURCE_2026-12-19.zip" gemini-handover
+          sha256sum "$RUNNER_TEMP/BIRD_CHINESE_CLASS_AI_GEMINI_SOURCE_2026-12-19.zip" > "$RUNNER_TEMP/BIRD_CHINESE_CLASS_AI_GEMINI_SOURCE_2026-12-19.sha256"
+
+      - name: Upload bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: BIRD_CHINESE_CLASS_AI_GEMINI_SOURCE_2026-12-19
+          path: |
+            ${{ runner.temp }}/BIRD_CHINESE_CLASS_AI_GEMINI_SOURCE_2026-12-19.zip
+            ${{ runner.temp }}/BIRD_CHINESE_CLASS_AI_GEMINI_SOURCE_2026-12-19.sha256
+          retention-days: 7
+          if-no-files-found: error
