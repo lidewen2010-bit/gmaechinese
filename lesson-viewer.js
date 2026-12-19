@@ -24,6 +24,13 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     const p = s.match(/^[^：:]{1,24}[：:]\s*(.*)$/);
     return (p ? p[1] : s).trim();
   };
+  // Use only the lexical headword for audio alignment. Bracketed text such as
+  // （名词） is a grammar label; （儿） is an optional erhua annotation.
+  const normalizeAudioHanzi = value => chineseOnly(String(value || "").trim())
+    .replace(/〇[（(]零[）)]/g,"〇")
+    .replace(/[（(][^）)]*[）)]/g,"")
+    .replace(/[【】\[\]]/g,"")
+    .replace(/[\s，,。！？!?；;、]/g,"");
   const speak = value => {
     const text = String(value || "").trim();
     if (!text) return;
@@ -300,7 +307,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     const sectionAudioTokens = new Map();
     const rememberAudioPinyin = item => {
       const x = asTriple(item);
-      const sourceHanzi = chineseOnly(x.h).replace(/〇[（(]零[）)]/g,"〇");
+      const sourceHanzi = normalizeAudioHanzi(x.h);
       const hanzi = (sourceHanzi.match(/[\u3400-\u4dbf\u4e00-\u9fff〇0-9]/g) || []).join("");
       if (hanzi && x.p) sectionAudioPinyin.set(hanzi, x.p);
       if (hanzi && x.tokens?.length) sectionAudioTokens.set(hanzi, x.tokens.slice());
@@ -312,8 +319,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       if (Array.isArray(group)) group.forEach(rememberAudioPinyin);
     });
     const getAudioTarget = value => {
-      const raw = chineseOnly(String(value || "").trim());
-      const normalized = raw.replace(/〇[（(]零[）)]/g,"〇");
+      const normalized = normalizeAudioHanzi(value);
       const hanzi = (normalized.match(/[\u3400-\u4dbf\u4e00-\u9fff〇0-9]/g) || []).join("");
       if (hanzi) return hanzi;
       return "";
