@@ -108,16 +108,44 @@
       let end=index+1;
       while(end<syllables.length&&syllables[end].surfaceTone===3&&
             !syllables[end-1].pauseAfterSeconds&&syllables[end].phraseIndex===phrase)end++;
-      const runLength=end-index;
-      // Group long third-tone runs into prosodic pairs. This avoids the simplistic
-      // "every third tone except the last becomes second tone" transformation.
-      for(let offset=0;offset+1<runLength;offset+=2){
-        const first=syllables[index+offset];
-        first.surfaceTone=2;
-        first.contour="rising";
-        first.rule="third-third-sandhi";
+
+      // Prefer a pair inside one known lexical token. For a long run, look one
+      // syllable ahead before pairing across a token boundary (e.g. [A][BC]).
+      let cursor=index;
+      while(cursor<end-1){
+        const current=syllables[cursor];
+        const next=syllables[cursor+1];
+        const nextAfter=syllables[cursor+2];
+        const sameWord=current.wordGroup!=null&&current.wordGroup===next.wordGroup;
+        const nextPairInsideWord=nextAfter&&next.wordGroup!=null&&next.wordGroup===nextAfter.wordGroup;
+        if(!sameWord&&nextPairInsideWord){
+          cursor++;
+          continue;
+        }
+        current.surfaceTone=2;
+        current.contour="rising";
+        current.rule="third-third-sandhi";
+        cursor+=2;
       }
       index=end;
+    }
+  }
+
+  function assignWordGroups(syllables,tokens){
+    if(!Array.isArray(tokens)||!tokens.length)return;
+    const groups=[];
+    for(let index=0;index<tokens.length;index++){
+      const token=String(tokens[index]||"");
+      const count=countHanzi(token);
+      if(count>0)groups.push({group:index,count});
+    }
+    const total=groups.reduce((sum,item)=>sum+item.count,0);
+    if(total!==syllables.length)return;
+    let syllableIndex=0;
+    for(const item of groups){
+      for(let i=0;i<item.count;i++){
+        syllables[syllableIndex++].wordGroup=item.group;
+      }
     }
   }
   function underlyingTone(item,next,hanziChars,index){
@@ -204,8 +232,8 @@
         wordIndex++;
       }
     }
-    const chars=Array.from(String(options.hanzi||"").match(HANZI_RE)||[]);
     if(options.applySandhi!==false){
+      assignWordGroups(syllables,options.tokens);
       applyNeutralLexicon(syllables,options.hanzi||"");
       applyThirdToneSandhi(syllables);
       applyYiBuSandhi(syllables,options.hanzi||"");
