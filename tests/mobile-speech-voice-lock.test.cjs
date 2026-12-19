@@ -178,7 +178,8 @@ test("mobile splits joined Pinyin syllables inside common vocabulary words", () 
     ["tóufa", ["tou2", "fa5"]],
     ["yǎnjing", ["yan3", "jing5"]],
     ["gāoxìng", ["gao1", "xing4"]],
-    ["xióngmāo", ["xiong2", "mao1"]]
+    ["xióngmāo", ["xiong2", "mao1"]],
+    ["ni3hao3", ["ni3", "hao3"]]
   ];
   for (const [word, expected] of cases) {
     const actual = api.parsePinyinSteps(word, false).map(step => step.candidates[0]);
