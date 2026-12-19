@@ -40,15 +40,12 @@ function sayStatus(message,type="info"){
  if(n){n.textContent=message;n.className="speaking-status "+type;}
 }
 function speakTarget(){
- if(window.BirdChineseAudio?.speak){
-  const current=phrase();
-  window.BirdChineseAudio.speak(current.h,root?.querySelector('[data-speaking-action="example"]'),{
-   rate:0.9,hanzi:current.h,pinyin:pinyinForAudioItem(current),
-   onStart:()=>{recordListeningPlay();},onStatus:(msg,type)=>sayStatus(msg,type)
-  });
-  return;
- }
- sayStatus("ระบบเสียงกลางยังไม่พร้อม กรุณาโหลดหน้าใหม่","error");
+ const current=phrase();
+ playMandarinItem(current,root?.querySelector('[data-speaking-action="example"]'),{
+  rate:0.9,
+  onStart:()=>{recordListeningPlay();},
+  onStatus:(msg,type)=>sayStatus(msg,type)
+ });
 }
 function normalizeChinese(s){return String(s||"").normalize("NFC").replace(/[\s\u3000，。！？、；：,.!?;:'"“”‘’（）()【】\[\]…·—-]/g,"");}
 function pinyinForAudioItem(item){
@@ -65,6 +62,45 @@ function pinyinForAudioItem(item){
  ];
  const match=sources.find(candidate=>normalizeChinese(candidate?.h||"")===target);
  return String(match?.p||match?.pinyin||"").trim();
+}
+function playMandarinItem(item,button,callbacks={}){
+ const hanzi=String(item?.h||item?.audio||"").trim();
+ const pinyin=pinyinForAudioItem(item);
+ const mobilePlayer=window.BirdMobilePinyinAudio;
+ const isMobile=typeof mobilePlayer?.isMobileAudioDevice==="function"&&mobilePlayer.isMobileAudioDevice();
+ const onStart=typeof callbacks.onStart==="function"?callbacks.onStart:()=>{};
+ const onStatus=typeof callbacks.onStatus==="function"?callbacks.onStatus:sayStatus;
+ const rate=Number.isFinite(Number(callbacks.rate))?Number(callbacks.rate):0.9;
+
+ // Phones use recorded Pinyin directly; no installed Mandarin TTS voice is required.
+ // playPinyinFallback resumes Web Audio synchronously inside the user's tap.
+ if(isMobile&&pinyin&&typeof mobilePlayer?.playPinyinFallback==="function"){
+  onStatus("กำลังโหลดเสียง Mandarin จากไฟล์บันทึกตามพินอิน","info");
+  try{
+   const playback=mobilePlayer.playPinyinFallback(pinyin,button,{hanzi,rate});
+   Promise.resolve(playback).then(ok=>{
+    if(ok){
+     onStart();
+     onStatus("เริ่มเล่นเสียง Mandarin จากไฟล์บันทึกแล้ว","success");
+    }else{
+     onStatus("เปิดเสียงบันทึก Mandarin ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง","error");
+    }
+   }).catch(()=>{
+    onStatus("โหลดเสียง Mandarin ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง","error");
+   });
+   return true;
+  }catch(error){
+   onStatus("เริ่มเครื่องเล่นเสียง Mandarin ไม่สำเร็จ กรุณาลองอีกครั้ง","error");
+   return false;
+  }
+ }
+
+ // Desktop keeps the existing native Mandarin TTS preference and recorded fallback.
+ if(window.BirdChineseAudio?.speak){
+  return window.BirdChineseAudio.speak(hanzi,button,{rate,hanzi,pinyin,onStart,onStatus});
+ }
+ onStatus("ระบบเสียง Mandarin ยังไม่พร้อม กรุณาโหลดหน้าใหม่","error");
+ return false;
 }
 function editDistance(a,b){
  const x=[...a],y=[...b];let prev=Array.from({length:y.length+1},(_,i)=>i);
@@ -372,13 +408,16 @@ async function handleListeningQuizAction(event){
  if(action==="play"){
   const index=Number(button.dataset.listeningIndex),q=questions[index];
   if(!q)return;
-  if(window.BirdChineseAudio?.speak){
-   window.BirdChineseAudio.speak(q.h,button,{
-     rate:0.9,hanzi:q.h,pinyin:pinyinForAudioItem(q),
-     onStart:()=>{state.audioPlayed=true;recordListeningPlay(q,index,"listening-quiz");root?.querySelectorAll("[data-listening-quiz-action=answer]").forEach(option=>option.disabled=false);sayStatus("ฟังเสียงแล้ว · เลือกคำแปลที่ถูกต้อง","info");},
-     onStatus:(msg,type)=>sayStatus(msg,type)
-    });
-  }else sayStatus("ระบบเสียงกลางยังไม่พร้อม กรุณาโหลดหน้าใหม่","error");
+  playMandarinItem(q,button,{
+   rate:0.9,
+   onStart:()=>{
+    state.audioPlayed=true;
+    recordListeningPlay(q,index,"listening-quiz");
+    root?.querySelectorAll("[data-listening-quiz-action=answer]").forEach(option=>option.disabled=false);
+    sayStatus("ฟังเสียงแล้ว · เลือกคำแปลที่ถูกต้อง","info");
+   },
+   onStatus:(msg,type)=>sayStatus(msg,type)
+  });
   return;
  }
  if(action==="answer"){
