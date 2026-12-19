@@ -65,6 +65,12 @@ test("一 preserves standalone, ordinal, number-sequence and month readings", ()
   assert.deepEqual(filenames(engine, "yī ge", { hanzi: "一个" }), ["yi2", "ge5"]);
 });
 
+test("ordinal 第一 is preserved without suppressing a later 一 in the same sentence", () => {
+  const engine = loadEngine();
+  assert.deepEqual(filenames(engine, "dì yī tiān, yī tiān", { hanzi: "第一天，一天" }),
+    ["di4", "yi1", "tian1", "yi4", "tian1"]);
+});
+
 test("不 sandhi changes before fourth tone and stays before first, second and third tones", () => {
   const engine = loadEngine();
   assert.deepEqual(filenames(engine, "bù shì", { hanzi: "不是" }), ["bu2", "shi4"]);
