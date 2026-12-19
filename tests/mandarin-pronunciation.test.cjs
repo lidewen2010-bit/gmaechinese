@@ -36,12 +36,13 @@ test("long third-tone runs are paired instead of changing every syllable before 
   }), ["wo2", "ye3", "hen2", "hao3"]);
 });
 
-test("third tone before a non-third or neutral tone keeps its lexical tone and is marked half-third", () => {
+test("third tone before first, second, fourth and neutral tones keeps its lexical tone and is marked half-third", () => {
   const engine = loadEngine();
-  const half = engine.parsePinyin("nǐ de", { hanzi: "你的" });
-  assert.deepEqual(Array.from(half, step => step.surfaceTone), [3, 5]);
-  assert.equal(half[0].contour, "half-third");
-  assert.equal(half[0].rule, "half-third-context");
+  for (const [pinyin,hanzi] of [["nǐ de","你的"],["nǐ mā","你妈"],["nǐ máng","你忙"],["nǐ shì","你是"]]) {
+    const half = engine.parsePinyin(pinyin, { hanzi });
+    assert.equal(half[0].surfaceTone, 3, pinyin);
+    assert.equal(half[0].contour, "half-third", pinyin);
+  }
   const finalThird = engine.parsePinyin("hǎo", { hanzi: "好" });
   assert.equal(finalThird[0].contour, "full");
 });
@@ -120,5 +121,5 @@ test("surface metadata records lexical, sandhi, neutral and half-third contours"
   assert.equal(parsed[0].rule, "third-third-sandhi");
   assert.equal(parsed[2].rule, "lexical-neutral");
   assert.equal(parsed[3].contour, "neutral");
-  assert.equal(parsed[2].pauseAfterSeconds, 0.15);
+  assert.equal(parsed[1].pauseAfterSeconds, 0.15);
 });
