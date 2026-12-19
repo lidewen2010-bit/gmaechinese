@@ -642,3 +642,16 @@ test("listening quiz and speaking example pass their Pinyin to the recorded Mand
   assert.match(speakingSource, /hanzi:q\.h/);
   assert.match(dashboardHtml, /speaking\.js\?v=20261219-listening-pinyin-fallback-1/);
 });
+
+test("mobile listening assessment uses recorded Pinyin audio directly without requiring Mandarin TTS", () => {
+  const speakingSource = fs.readFileSync(root + "/speaking.js", "utf8");
+  const dashboardHtml = fs.readFileSync(root + "/dashboard.html", "utf8");
+  assert.match(speakingSource, /function playMandarinItem\(item,button,callbacks=\{\}\)/);
+  assert.match(speakingSource, /const pinyin=pinyinForAudioItem\(item\)/);
+  assert.match(speakingSource, /isMobile&&pinyin&&typeof mobilePlayer\?\.playPinyinFallback==="function"/);
+  assert.match(speakingSource, /mobilePlayer\.playPinyinFallback\(pinyin,button,\{hanzi,rate\}\)/);
+  assert.match(speakingSource, /playMandarinItem\(q,button/);
+  assert.match(speakingSource, /playMandarinItem\(current,root/);
+  assert.match(speakingSource, /window\.BirdChineseAudio\?\.speak\(hanzi,button,\{rate,hanzi,pinyin,onStart,onStatus\}\)/);
+  assert.match(dashboardHtml, /speaking\.js\?v=20261219-mobile-direct-listening-audio-1/);
+});
