@@ -232,12 +232,12 @@
     // Speaker names before a colon are labels, not part of the spoken phrase.
     raw=raw.replace(/^[^:：]{1,48}[:：]\s*/,"");
     raw=raw.replace(/(^|[\s,，;；.!?！？。])([A-F])\s*[:：]\s*/gi,"$1");
-    const chunks=raw.split(/([,，、;；.!?！？。]+)/).filter(Boolean);
+    const chunks=raw.split(/([,，、;；.!?！？。…]+)/).filter(Boolean);
     const syllables=[];
     let wordIndex=0,phraseIndex=0;
     for(const chunk of chunks){
-      if(/^[,，、;；.!?！？。]+$/.test(chunk)){
-        const pause=/[.!?！？。]/.test(chunk)?0.28:0.15;
+      if(/^[,，、;；.!?！？。…]+$/.test(chunk)){
+        const pause=/[.!?！？。…]/.test(chunk)?0.28:0.15;
         if(syllables.length)syllables[syllables.length-1].pauseAfterSeconds=pause;
         phraseIndex++;
         continue;
