@@ -74,9 +74,9 @@ test("不 changes to second tone before a fourth tone", () => {
 
 test("一 changes by following tone, while ordinal 第一 keeps tone one", () => {
   const api = loadPinyinAudio("Android");
-  assert.deepEqual(api.parsePinyinSteps("yī bēi").map(x => x.candidates[0]), ["yi4", "bei1"]);
-  assert.deepEqual(api.parsePinyinSteps("yí gè").map(x => x.candidates[0]), ["yi2", "ge4"]);
-  assert.deepEqual(api.parsePinyinSteps("dì yī").map(x => x.candidates[0]), ["di4", "yi1"]);
+  assert.deepEqual(Array.from(api.parsePinyinSteps("yī bēi"), x => x.candidates[0]), ["yi4", "bei1"]);
+  assert.deepEqual(Array.from(api.parsePinyinSteps("yí gè"), x => x.candidates[0]), ["yi2", "ge4"]);
+  assert.deepEqual(Array.from(api.parsePinyinSteps("dì yī"), x => x.candidates[0]), ["di4", "yi1"]);
 });
 
 test("comma creates a pause boundary so tone sandhi does not cross punctuation", () => {
@@ -110,6 +110,8 @@ test("desktop keeps its original browser voice path unchanged", () => {
   });
   const button = { getAttribute(name) { return name === "data-pinyin" ? "nǐ hǎo" : null; } };
   api.speak("你好", button);
+  assert.equal(api.isMobileAudioDevice(), false);
+  assert.ok(api.bestVoice());
   assert.equal(fallbackCalls.length, 0);
   assert.deepEqual(speechCalls, ["你好"]);
 });
