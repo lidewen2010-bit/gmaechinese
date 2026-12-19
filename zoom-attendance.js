@@ -39,6 +39,8 @@
   const durationLabel=seconds=>{const mins=Math.max(0,Math.floor(Number(seconds||0)/60)),hours=Math.floor(mins/60);return hours?hours+" ชม. "+(mins%60)+" นาที":mins+" นาที";};
   const studentName=p=>p?.display_name||p?.email||"ไม่ระบุชื่อ";
   const isStaff=()=>["teacher","admin"].includes(profile?.role);
+  const isAdmin=()=>profile?.role==="admin";
+  const adminOnlyMessage="เฉพาะ Admin เท่านั้นที่แก้ไขหรือนำเข้าข้อมูลได้";
   const flash=(message,error=false)=>{state.message=message;state.messageError=error;draw();};
   const cutoffUtc=date=>{const [y,m,d]=String(date).split("-").map(Number);return Date.UTC(y,m-1,d,12,0,0);};
 
@@ -233,7 +235,7 @@
     });
   }
   async function autoLinkExistingAttendance(records,profiles,roster){
-    if(!isStaff()||!records?.length)return records||[];
+    if(!isAdmin()||!records?.length)return records||[];
     const emails=new Map(),displayNames=new Map(),rosterNames=new Map();
     (profiles||[]).forEach(p=>{
       if(p.email){
@@ -335,7 +337,7 @@
     const out=[];let from=0;while(true){const {data,error}=await db.from(table).select(columns).order(orderColumn,{ascending}).range(from,from+999);if(error)throw error;out.push(...(data||[]));if(!data||data.length<1000)break;from+=1000;if(from>=10000)break;}return out;
   }
   async function syncStudentAccountsIntoRoster(profiles,existingRoster,assignments){
-    if(!isStaff())return {roster:existingRoster,added:0,errors:[]};
+    if(!isAdmin())return {roster:existingRoster,added:0,errors:[]};
     const roster=[...(existingRoster||[])];
     const knownEmails=new Set(roster.map(x=>norm(x.email)).filter(Boolean));
     const accounts=(profiles||[]).filter(x=>x.role==="student"&&String(x.email||"").trim());
@@ -564,6 +566,7 @@
     '</div>';
   }
   function drawHomework(){
+    if(!isAdmin()){state.homeworkMode="history";return drawHomeworkHistory();}
     if(state.homeworkMode==="history")return drawHomeworkHistory();
     const assignments=state.homeworkAssignments.filter(x=>x.meeting_date===state.selectedDate);
     const selected=assignments.find(x=>x.id===state.selectedHomeworkAssignment&&Number(x.lesson_number)===Number(state.homeworkLessonNumber))||assignments.find(x=>Number(x.lesson_number)===Number(state.homeworkLessonNumber))||null;
@@ -620,9 +623,12 @@
   }
   function draw(){
     if(!root)return;
+    if(!isAdmin()&&state.tab==="import")state.tab="overview";
+    if(!isAdmin())state.homeworkMode="history";
+    const visibleTabs=isAdmin()?TABS:TABS.filter(([id])=>id!=="import");
     const panel=state.tab==="overview"?drawOverview():state.tab==="import"?drawImport():state.tab==="daily"?drawDaily():state.tab==="individual"?drawIndividual():state.tab==="members"?drawMembers():state.tab==="raw"?drawRaw():drawHomework();
     root.innerHTML='<div class="za-page"><header class="za-header"><div><span>ZOOM ATTENDANCE · 学习考勤</span><h1>ระบบจัดการเวลาเรียน</h1><p>สำหรับครูและผู้ดูแลระบบ · เริ่มนับ 19:00 น. · ผ่านเมื่อเรียนอย่างน้อย 30 นาที</p></div><div class="za-header-actions"><span class="za-role">'+esc(profile?.role||"")+'</span><button class="za-secondary" data-za-reload '+(state.loading?"disabled":"")+'>↻ รีเฟรชข้อมูล</button></div></header>'+
-      '<nav class="za-tabs">'+TABS.map(([id,label])=>'<button type="button" data-za-tab="'+id+'" class="'+(state.tab===id?"active":"")+'">'+label+'</button>').join("")+'</nav>'+
+      '<nav class="za-tabs">'+visibleTabs.map(([id,label])=>'<button type="button" data-za-tab="'+id+'" class="'+(state.tab===id?"active":"")+'">'+label+'</button>').join("")+'</nav>'+
       (state.message?'<div class="'+(state.messageError?"za-error":"za-success")+'">'+esc(state.message)+'</div>':"")+(state.loading?'<div class="za-loading">กำลังโหลดข้อมูล…</div>':panel)+(state.homeworkDeleteId?drawHomeworkDeleteModal():"")+'</div>';
     root.querySelectorAll("[data-za-tab]").forEach(b=>b.addEventListener("click",()=>{state.tab=b.dataset.zaTab;draw();}));
      root.querySelectorAll("[data-za-session-lesson]").forEach(select=>select.addEventListener("change",async e=>{
@@ -698,6 +704,7 @@
 
   }
   function downloadRosterTemplate(){
+    if(!isAdmin()){flash(adminOnlyMessage,true);return;}
     const content="\uFEFFชื่อ-สกุล,ชื่อเล่น,อายุ,อาชีพ,หมายเลขโทรศัพท์,Line ID,อีเมล,ที่อยู่,จังหวัดที่พักอาศัย,ระดับความรู้ภาษาจีน,เหตุผลที่ต้องการเรียนภาษาจีน\r\nสมชาย ใจดี,สมชาย,43,ครู,0812345678,somchai.line,somchai@example.com,อำเภอเมือง,กรุงเทพมหานคร,มีพื้นฐานเล็กน้อย,ใช้สื่อสาร\r\n";
     const blob=new Blob([content],{type:"text/csv;charset=utf-8"});
     const url=URL.createObjectURL(blob),a=document.createElement("a");
@@ -705,6 +712,7 @@
     document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
   }
   async function saveRosterImport(){
+    if(!isAdmin()){flash(adminOnlyMessage,true);return;}
     if(!state.rosterPreview.length||state.rosterBusy)return;
     const rows=state.rosterPreview.filter(x=>!x.error&&!x.conflict&&!x.duplicateInFile);
     if(!rows.length){flash("ไม่มีแถวข้อมูลที่พร้อมนำเข้า",true);return;}
@@ -756,6 +764,7 @@
     draw();
   }
   async function persistImportLessonMapping(date=state.selectedDate,lessonNumber=state.importLessonNumber){
+    if(!isAdmin())throw new Error(adminOnlyMessage);
     const n=Number(lessonNumber);
     if(!date)throw new Error("กรุณาเลือกวันที่เรียน");
     if(!Number.isInteger(n)||n<1||n>20)throw new Error("กรุณาเลือกบทเรียนที่ 1–20");
@@ -766,6 +775,7 @@
     return data;
   }
   async function saveImportLessonMapping(){
+    if(!isAdmin()){flash(adminOnlyMessage,true);return;}
     const date=$("#za-import-date",root)?.value||state.selectedDate;
     const lessonNumber=$("#za-import-lesson",root)?.value||state.importLessonNumber;
     try{await persistImportLessonMapping(date,lessonNumber);state.message="บันทึก "+dateLabel(date)+" เป็น "+homeworkLessonLabel(Number(lessonNumber))+" แล้ว · เชื่อมกับรายงานผลการเรียนเวลาเรียน Zoom";state.messageError=false;}
@@ -785,6 +795,7 @@
     catch(error){state.preview=[];state.previewError=error.message||String(error);draw();}
   }
   async function saveImport(){
+    if(!isAdmin()){flash(adminOnlyMessage,true);return;}
     if(!state.preview.length||state.busy)return;if(!Number.isInteger(Number(state.importLessonNumber))||Number(state.importLessonNumber)<1||Number(state.importLessonNumber)>20){state.message="กรุณาเลือกบทเรียนก่อนบันทึกรายงาน Zoom";state.messageError=true;draw();return;}state.busy=true;draw();let batchId=null;const count=state.preview.length;
     try{
       const {data:batch,error}=await db.from("zoom_attendance_imports").insert({meeting_date:state.selectedDate,file_name:state.previewFile,imported_by:user.id,row_count:count,cutoff_time:"19:00:00",pass_threshold_minutes:30,source_timezone:ZONE}).select("id").single();
@@ -796,6 +807,7 @@
     finally{state.busy=false;}
   }
   function editIdentityName(recordId,button){
+    if(!isAdmin())return;
     const input=root.querySelector('[data-za-identity-name="'+CSS.escape(recordId)+'"]');
     if(!input)return;
     input.readOnly=false;
@@ -805,6 +817,7 @@
     button.textContent="กำลังแก้ไขชื่อ";
   }
   async function verifyIdentity(recordId){
+    if(!isAdmin()){flash(adminOnlyMessage,true);return;}
     const record=state.records.find(x=>x.id===recordId);
     if(!record){flash("ไม่พบรายการที่ต้องการแก้ไข กรุณารีเฟรชข้อมูล",true);return;}
     const input=root.querySelector('[data-za-identity-name="'+CSS.escape(recordId)+'"]');
@@ -833,6 +846,7 @@
     $(target,root)?.scrollIntoView({behavior:"smooth",block:"start"});
   }
   async function rematch(id){
+    if(!isAdmin()){flash(adminOnlyMessage,true);return;}
     const select=root.querySelector('[data-za-match="'+CSS.escape(id)+'"]'),uid=select?.value||null,record=state.records.find(x=>x.id===id);if(!record)return;
     const person=state.students.find(x=>x.id===uid);
     const {error}=await db.from("zoom_attendance_records").update({user_id:uid,match_method:uid?"manual":"unmatched",student_email:person?.email||record.student_email}).eq("id",id);
@@ -840,6 +854,7 @@
     await load();state.tab="raw";state.message="บันทึกการจับคู่รายชื่อแล้ว";draw();
   }
   async function saveLessonHomework(){
+    if(!isAdmin()){flash(adminOnlyMessage,true);return;}
     if(state.homeworkBusy)return;
 
     // Date input.value is ISO YYYY-MM-DD even when the browser displays a localized date.
@@ -1013,6 +1028,7 @@
     }
   }
   async function updateHomeworkHistorySubmission(id){
+    if(!isAdmin()){flash(adminOnlyMessage,true);return;}
     const row=state.homeworkSubmissions.find(x=>x.id===id);
     const select=$("#za-history-status-"+CSS.escape(id),root);
     if(!row||!select)return;
@@ -1031,6 +1047,7 @@
     draw();
   }
   async function deleteHomeworkAssignment(){
+    if(!isAdmin()){flash(adminOnlyMessage,true);return;}
     const id=state.homeworkDeleteId;
     const assignment=state.homeworkAssignments.find(x=>x.id===id);
     if(!assignment||state.homeworkDeleteBusy||!isStaff())return;
@@ -1085,6 +1102,7 @@
       root.dataset.zaHomeworkSaveDelegated="1";
     }
     if(!isStaff()){root.innerHTML='<section class="za-panel"><h2>ไม่มีสิทธิ์เข้าถึง</h2><p>เมนูนี้สำหรับบัญชีครูและผู้ดูแลระบบเท่านั้น</p></section>';return;}
+    if(!isAdmin()){state.tab=state.tab==="import"?"overview":state.tab;state.homeworkMode="history";}
     installStyle();load();
   }
   window.BirdZoomAttendance={mount};
