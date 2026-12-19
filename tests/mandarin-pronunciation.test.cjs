@@ -105,7 +105,7 @@ test("neutral-tone lexicon handles common words by lexical context", () => {
     ["tóufa", "头发", ["word-593453d1"]],
     ["nàme", "那么", ["word-90a34e48"]],
     ["hēi de", "黑的", ["hei1", "word-7684"]],
-    ["gēge", "哥哥", ["word-54e454e4"]],
+    ["gēge", "哥哥", ["word-54e554e5"]],
     ["lái ba", "来吧", ["lai2", "word-5427"]],
     ["mèimei", "妹妹", ["word-59b959b9"]],
     ["nǐ hǎo ma", "你好吗", ["ni2", "hao3", "word-5417"]]
@@ -126,7 +126,7 @@ test("neutral-tone lexicon handles common words by lexical context", () => {
 test("joined Pinyin, tone-number Pinyin, apostrophes and dialogue labels are parsed completely", () => {
   const engine = loadEngine();
   assert.deepEqual(filenames(engine, "bàba", { hanzi: "爸爸" }), ["word-72387238"]);
-  assert.deepEqual(filenames(engine, "tóufa", { hanzi: "头发" }), ["tou2", "fa5"]);
+  assert.deepEqual(filenames(engine, "tóufa", { hanzi: "头发" }), ["word-593453d1"]);
   assert.deepEqual(filenames(engine, "yǎnjing", { hanzi: "眼睛" }), ["yan3", "jing5"]);
   assert.deepEqual(filenames(engine, "Tiān'ānmén", { hanzi: "天安门" }), ["tian1", "an1", "men2"]);
   assert.deepEqual(filenames(engine, "Dàwèi: Nǐ hǎo!", { hanzi: "你好" }), ["ni2", "hao3"]);
