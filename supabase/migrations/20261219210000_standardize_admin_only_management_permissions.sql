@@ -235,6 +235,10 @@ for update to authenticated
 using ((select public.is_gmae_admin()))
 with check ((select public.is_gmae_admin()));
 
+-- Table-level UPDATE privilege is needed for Admin to maintain role/email fields.
+-- RLS limits row scope, and the trigger below limits non-Admin self-service columns.
+grant update on public.profiles to authenticated;
+
 create or replace function public.guard_profile_self_service_columns()
 returns trigger
 language plpgsql
