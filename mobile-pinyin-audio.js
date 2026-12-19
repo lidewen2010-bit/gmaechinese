@@ -353,6 +353,7 @@
       return playSequence(steps,button);
     },
     stop:stopPlayback,
+    isMobileAudioDevice,
     parsePinyinSteps
   };
 })();
