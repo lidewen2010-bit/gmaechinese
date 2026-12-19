@@ -58,3 +58,36 @@ test("only the speaking script cache reference changes to load the persistence r
   assert.match(dashboard, /class="nav-item" data-view="speaking"/);
   assert.doesNotMatch(dashboard, /if\(view==="speaking"\)\{\s*view="home"/);
 });
+
+
+test("learning report reads practice-only speaking assessment summaries and legacy recognition scores", () => {
+  assert.match(dashboard, /function speakingReportPercent\(row\)[\s\S]*?speaking_test_percent/);
+  assert.match(dashboard, /function speakingReportScore\(row\)[\s\S]*?speaking_practice_score/);
+  assert.match(dashboard, /recognized_text/);
+  assert.match(dashboard, /const speakingTestRows=\[\.\.\.testRows\.filter\(x=>x\.category==="speaking"\),\.\.\.allSpeakingRows\.filter\(isSpeakingSummaryRow\)/);
+  assert.match(dashboard, /const speechRows=allSpeakingRows\.filter\(x=>!isSpeakingSummaryRow\(x\)/);
+  assert.match(dashboard, /const speakingTestCount=\(data\.speakingTestRows\|\|\[\]\)\.length/);
+});
+
+test("all report surfaces use the same speaking and listening score sources", () => {
+  assert.match(dashboard, /const speakingSummaryRows=allSpeakingActivityRows\.filter\(isSpeakingSummaryRow\)/);
+  assert.match(dashboard, /speakingActivities\.filter\(isSpeakingSummaryRow\)/);
+  assert.match(dashboard, /chapterData\.flatMap\(x=>x\.speakingTestRows\|\|\[\]\)/);
+  assert.match(dashboard, /const allListeningTests=chapterData\.flatMap\(x=>x\.testRows\)\.filter\(x=>x\.category==="listening"\)/);
+  assert.match(dashboard, /report_percent:activityPercent\(x\)/);
+});
+
+test("legacy local speaking test summaries are safely synced to the student's practice history", () => {
+  assert.match(speaking, /async function syncLegacySpeakingTestsToDatabase\(selectedLesson\)/);
+  assert.match(speaking, /await store\.save\("speaking",practiceRow\)/);
+  assert.match(speaking, /activity_type:"speaking"[\s\S]*?status:"practice_only"[\s\S]*?speaking_assessment:true/);
+  assert.match(speaking, /bird-activity-updated/);
+  assert.match(dashboard, /speaking\.js\?v=20261219-learning-report-score-sync-1/);
+});
+
+test("speaking menu and learning report preserve practice-only separation from verified assessment scores", () => {
+  assert.match(dashboard, /function speakingReportPercent\(row\)/);
+  assert.match(dashboard, /details\.speaking_assessment===true/);
+  assert.match(migration, /NULL,NULL,NULL,v_status,v_details,now\(\)/);
+  assert.doesNotMatch(migration, /'server_verified'\s*,\s*true/);
+});
