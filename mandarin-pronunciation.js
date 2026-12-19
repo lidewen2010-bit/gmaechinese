@@ -284,7 +284,8 @@
         surfaceTone:item.surfaceTone,contour:item.contour,rule:item.rule,
         candidates:[...new Set(candidates)],
         pauseAfterSeconds:item.pauseAfterSeconds||0,
-        wordIndex:item.wordIndex,phraseIndex:item.phraseIndex
+        wordIndex:item.wordIndex,phraseIndex:item.phraseIndex,
+        erhua:item.erhua===true
       };
     });
   }
