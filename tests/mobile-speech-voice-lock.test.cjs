@@ -357,3 +357,11 @@ test("mobile player asset cache version is refreshed on all student pages", () =
   const lessonHtml = fs.readFileSync(root + "/lesson.html", "utf8");
   assert.match(lessonHtml, /lesson-viewer\.js\?v=20261219-audio-pinyin-data-1/);
 });
+
+test("vocabulary click handler stops delegated duplicate playback", () => {
+  const vocabularySource = fs.readFileSync(root + "/vocabulary.html", "utf8");
+  assert.match(
+    vocabularySource,
+    /addEventListener\("click",event=>\{event\.stopPropagation\(\);speak\(b\.dataset\.say,b\.dataset\.pinyin\);\}\)/
+  );
+});
