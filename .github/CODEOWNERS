@@ -11,3 +11,6 @@
 /functions/api/audio-cmn/ @lidewen2010-bit
 /tests/mobile-speech-voice-lock.test.cjs @lidewen2010-bit
 /tests/mandarin-pronunciation.test.cjs @lidewen2010-bit
+/SPEAKING-MENU-FREEZE.md @lidewen2010-bit
+/.github/CODEOWNERS @lidewen2010-bit
+/.github/workflows/speaking-menu-freeze-guard.yml @lidewen2010-bit
