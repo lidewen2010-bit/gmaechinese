@@ -92,7 +92,7 @@
   }
 
   function normalizeAudioHanzi(value){
-    return String(value||"").normalize("NFC").replace(/[\\s\\u3000，。！？、；：,.!?;:'"“”‘’（）()【】\\[\\]…·—-]/g,"");
+    return String(value||"").normalize("NFC").replace(/[\s\u3000，。！？、；：,.!?;:'"“”‘’（）()【】\[\]…·—-]/g,"");
   }
   function pinyinForAssessmentQuestion(question){
     const direct=String(question?.pinyin||question?.p||"").trim();
