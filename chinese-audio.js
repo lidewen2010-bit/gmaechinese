@@ -23,19 +23,28 @@
   }
   function bestVoice(){
     refreshVoices();
-    if(!voices.length) return null;
-    return voices.map(v=>{
+    if(!voices.length)return null;
+    // Never select an English or other non-Mandarin voice merely because no
+    // zh-CN voice is installed. A missing Mandarin voice must enter the
+    // explicit fallback/error path instead of speaking Chinese incorrectly.
+    const mandarinVoices=voices.filter(v=>
+      /^zh[-_]CN(?:$|[-_])/i.test(String(v.lang||""))||
+      /^cmn[-_]CN(?:$|[-_])/i.test(String(v.lang||""))||
+      /^zh[-_]Hans(?:$|[-_])/i.test(String(v.lang||""))
+    );
+    if(!mandarinVoices.length)return null;
+    return mandarinVoices.map(v=>{
       let score=0;
-      if(/^zh[-_]CN$/i.test(v.lang)) score+=100;
-      else if(/^cmn[-_]CN$/i.test(v.lang)) score+=95;
-      else if(/^zh[-_]Hans/i.test(v.lang)) score+=85;
-      if(PREFERRED.test(v.name||"")) score+=40;
-      if(/neural|natural/i.test(v.name||"")) score+=25;
-      if(/huihui|kangkang/i.test(v.name||"")) score-=8;
-      if(/microsoft/i.test(v.name||"")) score+=12;
-      if(/google/i.test(v.name||"")) score+=14;
-      if(v.localService===false) score+=4;
-      if(v.default) score+=1;
+      if(/^zh[-_]CN(?:$|[-_])/i.test(v.lang))score+=100;
+      else if(/^cmn[-_]CN(?:$|[-_])/i.test(v.lang))score+=95;
+      else if(/^zh[-_]Hans/i.test(v.lang))score+=85;
+      if(PREFERRED.test(v.name||""))score+=40;
+      if(/neural|natural/i.test(v.name||""))score+=25;
+      if(/huihui|kangkang/i.test(v.name||""))score-=8;
+      if(/microsoft/i.test(v.name||""))score+=12;
+      if(/google/i.test(v.name||""))score+=14;
+      if(v.localService===false)score+=4;
+      if(v.default)score+=1;
       return {voice:v,score};
     }).sort((a,b)=>b.score-a.score)[0].voice;
   }
