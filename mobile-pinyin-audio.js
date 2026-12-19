@@ -31,6 +31,16 @@
     return Number.isFinite(rate)&&rate>=0.5&&rate<=1.5?rate:fallback;
   }
 
+  function isMobileAudioDevice(){
+    const ua=String(window.navigator?.userAgent||"");
+    if(/Android|iPhone|iPad|iPod|Mobile/i.test(ua))return true;
+    try{
+      const coarse=window.matchMedia?.("(pointer: coarse)")?.matches;
+      const width=Math.min(Number(window.innerWidth)||0,Number(window.innerHeight)||0);
+      return Boolean(coarse&&width>0&&width<1000);
+    }catch{return false;}
+  }
+
   function readStoredMobileRate(){
     try{return normalizeMobileRate(window.localStorage?.getItem(MOBILE_RATE_STORAGE_KEY));}
     catch{return DEFAULT_MOBILE_RATE;}
