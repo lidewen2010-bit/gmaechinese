@@ -224,7 +224,7 @@
       }
       if(item.clean!=="yi"||item.baseTone!==1||!next||item.pauseAfterSeconds)continue;
       const previous=syllables[i-1];
-      const isOrdinal=(char==="一"&&source.slice(0,i).includes("第"))||
+      const isOrdinal=(char==="一"&&source.slice(0,i).endsWith("第"))||
         (previous?.clean==="di"&&previous?.baseTone===4);
       const isNumericSequence=char==="一"&&i>0&&
         (HANZI_NUMBER_CHARS.includes(chars[i-1]||""))&&
