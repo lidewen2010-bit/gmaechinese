@@ -782,6 +782,12 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     const db=createClient(cfg.url,cfg.anonKey);
     const {data:{session},error}=await db.auth.getSession();
     if(error||!session?.user){window.location.replace("member.html");return;}
+    // Authenticated lesson audio uses the locked server-generated Mandarin profile.
+    window.BirdChineseAudio?.setSessionProvider(async()=>{
+      const {data:{session:activeSession},error:sessionError}=await db.auth.getSession();
+      if(sessionError)throw sessionError;
+      return activeSession?.access_token||"";
+    });
     if(!window.BirdCourseStore){root.innerHTML='<div class="error">ไม่พบระบบโหลดหลักสูตรกลาง</div>';return;}
     const course=await window.BirdCourseStore.configure(db,session.user);
     if(!course.ok){root.innerHTML='<div class="error">โหลดหลักสูตรไม่สำเร็จ: '+esc(course.error?.message||"")+'</div>';return;}
