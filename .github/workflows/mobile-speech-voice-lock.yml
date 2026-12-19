@@ -25,6 +25,10 @@ jobs:
         run: |
           node --check chinese-audio.js
           node --check mobile-pinyin-audio.js
+          node --check speaking.js
+          node --check student-activity.js
           node --check 'functions/api/audio-cmn/[syllable].js'
       - name: Test mobile connected Mandarin and Desktop preservation
         run: node --test tests/mobile-speech-voice-lock.test.cjs
+      - name: Test practice-only speaking score persistence
+        run: node --test tests/speaking-assessment-persistence.test.cjs
