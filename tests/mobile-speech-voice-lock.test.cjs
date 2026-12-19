@@ -420,7 +420,7 @@ test("mobile player asset cache version is refreshed on all student pages", () =
   for (const file of ["dashboard.html", "lesson.html", "vocabulary.html"]) {
     const html = fs.readFileSync(root + "/" + file, "utf8");
     assert.match(html, /mandarin-pronunciation\.js\?v=20261219-neutral-tone-word-audio-1/);
-    assert.match(html, /mobile-pinyin-audio\.js\?v=20261219-collapsible-speed-panel-1/);
+    assert.match(html, /mobile-pinyin-audio\.js\?v=20261219-mobile-phonetic-web-audio-1/);
     assert.match(html, /chinese-audio\.js\?v=20261219-standard-mandarin-engine-1/);
   }
   const lessonHtml = fs.readFileSync(root + "/lesson.html", "utf8");
@@ -470,4 +470,101 @@ test("collapsed mobile speed control keeps the current rate visible and refreshe
     const html = fs.readFileSync(root + "/" + file, "utf8");
     assert.match(html, /mobile-pinyin-audio\.js\?v=20261219-collapsible-speed-panel-1/);
   }
+});
+
+test("mobile phonetic audio sequences use the shared Web Audio player", async () => {
+  const starts = [];
+  const requested = [];
+  class MockAudioContext {
+    constructor() { this.state = "running"; this.currentTime = 1; this.destination = {}; }
+    resume() { this.state = "running"; return Promise.resolve(); }
+    async decodeAudioData() {
+      const samples = new Float32Array(100); samples.fill(0.05);
+      return {
+        duration: 0.2, numberOfChannels: 1, length: samples.length, sampleRate: 48000,
+        getChannelData() { return samples; }
+      };
+    }
+    createBufferSource() {
+      return {
+        playbackRate: { value: 1 }, connect() {}, disconnect() {},
+        start(time) { starts.push({ time, rate: this.playbackRate.value }); }, stop() {}
+      };
+    }
+  }
+  const window = {
+    navigator: { userAgent: "Mozilla/5.0 (Linux; Android 14) Mobile" },
+    AudioContext: MockAudioContext,
+    matchMedia() { return { matches: true }; }
+  };
+  const document = {
+    readyState: "loading", addEventListener() {},
+    createElement() { return { style: {}, setAttribute() {}, addEventListener() {} }; },
+    body: { appendChild() {} }, getElementById() { return null; },
+    querySelector() { return null; }, querySelectorAll() { return []; }
+  };
+  const fetch = async url => {
+    requested.push(String(url));
+    return {
+      ok: true,
+      headers: { get() { return "audio/mpeg"; } },
+      async arrayBuffer() { return new ArrayBuffer(12); }
+    };
+  };
+  vm.runInNewContext(pronunciationSource, { window }, { filename: "mandarin-pronunciation.js" });
+  vm.runInNewContext(mobileSource, { window, document, fetch, Audio: function Audio() {}, setTimeout }, {
+    filename: "mobile-pinyin-audio.js"
+  });
+  assert.equal(typeof window.BirdMobilePinyinAudio.playAudioSequence, "function");
+  const button = { dataset: {}, textContent: "🔊 ฟังเสียง bō", setAttribute() {}, removeAttribute() {} };
+  const ok = await window.BirdMobilePinyinAudio.playAudioSequence(["bo1", "po1"], button);
+  assert.equal(ok, true);
+  assert.deepEqual(requested, ["/api/audio-cmn/bo1", "/api/audio-cmn/po1"]);
+  assert.equal(starts.length, 2);
+  assert.equal(starts[0].rate, 1.0);
+});
+
+test("phonetic card clicks route through mobile Web Audio and preserve pause/resume", async () => {
+  const sequenceSource = fs.readFileSync(root + "/pinyin-audio-sequences.js", "utf8");
+  let clickHandler = null;
+  const mobileCalls = [];
+  const mobilePlayer = {
+    isMobileAudioDevice() { return true; },
+    async playAudioSequence(files, button) {
+      mobileCalls.push({ files, button });
+      button.setAttribute("aria-busy", "true");
+      button.dataset.audioPaused = "false";
+      return true;
+    },
+    pause() { mobileCalls.push({ action: "pause" }); },
+    resume() { mobileCalls.push({ action: "resume" }); }
+  };
+  const button = {
+    dataset: { audioSeq: "bo1,po1" },
+    hasAttribute() { return false; },
+    setAttribute() {},
+    textContent: "🔊 ฟังเสียง bō"
+  };
+  const document = {
+    addEventListener(type, callback) { if (type === "click") clickHandler = callback; },
+    querySelector() { return null; }
+  };
+  vm.runInNewContext(sequenceSource, {
+    window: { BirdMobilePinyinAudio: mobilePlayer },
+    document, Audio: function Audio() {},
+    fetch: async () => ({ ok: true, headers: { get() { return "audio/mpeg"; } } })
+  }, { filename: "pinyin-audio-sequences.js" });
+  assert.equal(typeof clickHandler, "function");
+  await clickHandler({ target: { closest() { return button; } } });
+  assert.equal(mobileCalls.length, 1);
+  assert.deepEqual(Array.from(mobileCalls[0].files), ["bo1", "po1"]);
+  assert.equal(mobileCalls[0].button, button);
+
+  button.hasAttribute = name => name === "aria-busy";
+  button.dataset.audioPaused = "false";
+  await clickHandler({ target: { closest() { return button; } } });
+  assert.equal(mobileCalls[mobileCalls.length - 1].action, "pause");
+  button.dataset.audioPaused = "true";
+  await clickHandler({ target: { closest() { return button; } } });
+  assert.equal(mobileCalls[mobileCalls.length - 1].action, "resume");
 });
