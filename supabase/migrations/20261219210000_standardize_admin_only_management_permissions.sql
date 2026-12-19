@@ -97,7 +97,7 @@ with check ((select public.is_gmae_admin()));
 
 -- ---------------------------------------------------------------------------
 -- 4. Zoom attendance and homework management tables.
---    Teacher/Admin can read; Admin alone can write.
+--    Teacher/Admin can read; teachers and Admin may create/edit homework and check submissions. Attendance imports, raw records, roster, and class mapping remain Admin-only.
 -- ---------------------------------------------------------------------------
 drop policy if exists "Zoom attendance homework: teacher admin only" on public.zoom_attendance_homework;
 drop policy if exists "Zoom attendance imports: teacher admin only" on public.zoom_attendance_imports;
@@ -110,11 +110,11 @@ drop policy if exists "Homework assignments: staff manage" on public.zoom_homewo
 drop policy if exists "Homework submissions: staff manage" on public.zoom_homework_submissions;
 
 drop policy if exists "Zoom attendance homework: admin manages" on public.zoom_attendance_homework;
-create policy "Zoom attendance homework: admin manages"
+create policy "Zoom attendance homework: staff manages"
 on public.zoom_attendance_homework
 for all to authenticated
-using ((select public.is_gmae_admin()))
-with check ((select public.is_gmae_admin()));
+using ((select public.is_gmae_teacher()))
+with check ((select public.is_gmae_teacher()));
 drop policy if exists "Zoom attendance homework: staff read" on public.zoom_attendance_homework;
 create policy "Zoom attendance homework: staff read"
 on public.zoom_attendance_homework
@@ -166,11 +166,11 @@ with check ((select public.is_gmae_admin()));
 -- The existing authenticated SELECT policy is intentionally retained.
 
 drop policy if exists "Homework assignments: admin manages" on public.zoom_homework_assignments;
-create policy "Homework assignments: admin manages"
+create policy "Homework assignments: staff manages"
 on public.zoom_homework_assignments
 for all to authenticated
-using ((select public.is_gmae_admin()))
-with check ((select public.is_gmae_admin()));
+using ((select public.is_gmae_teacher()))
+with check ((select public.is_gmae_teacher()));
 drop policy if exists "Homework assignments: staff read" on public.zoom_homework_assignments;
 create policy "Homework assignments: staff read"
 on public.zoom_homework_assignments
@@ -179,11 +179,11 @@ using ((select public.is_gmae_teacher()));
 -- Keep the existing assigned-student SELECT policy.
 
 drop policy if exists "Homework submissions: admin manages" on public.zoom_homework_submissions;
-create policy "Homework submissions: admin manages"
+create policy "Homework submissions: staff manages"
 on public.zoom_homework_submissions
 for all to authenticated
-using ((select public.is_gmae_admin()))
-with check ((select public.is_gmae_admin()));
+using ((select public.is_gmae_teacher()))
+with check ((select public.is_gmae_teacher()));
 drop policy if exists "Homework submissions: staff read" on public.zoom_homework_submissions;
 create policy "Homework submissions: staff read"
 on public.zoom_homework_submissions
@@ -192,16 +192,16 @@ using ((select public.is_gmae_teacher()));
 -- Keep the existing own-submission SELECT policy.
 
 -- ---------------------------------------------------------------------------
--- 5. Storage: teachers may view class materials, but only Admin may upload,
---    replace or remove homework samples and replay-video cover images.
+-- 5. Storage: teachers and Admin may upload, replace and remove homework samples;
+--    replay-video cover images remain Admin-only.
 -- ---------------------------------------------------------------------------
 drop policy if exists "Homework sample files: staff manage" on storage.objects;
 drop policy if exists "Homework sample files: admin manages" on storage.objects;
-create policy "Homework sample files: admin manages"
+create policy "Homework sample files: staff manages"
 on storage.objects
 for all to authenticated
-using (bucket_id = 'homework-samples' and (select public.is_gmae_admin()))
-with check (bucket_id = 'homework-samples' and (select public.is_gmae_admin()));
+using (bucket_id = 'homework-samples' and (select public.is_gmae_teacher()))
+with check (bucket_id = 'homework-samples' and (select public.is_gmae_teacher()));
 drop policy if exists "Homework sample files: staff read" on storage.objects;
 create policy "Homework sample files: staff read"
 on storage.objects
