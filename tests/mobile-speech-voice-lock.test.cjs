@@ -649,7 +649,7 @@ test("mobile listening assessment uses recorded Pinyin audio directly without re
   assert.match(speakingSource, /function playMandarinItem\(item,button,callbacks=\{\}\)/);
   assert.match(speakingSource, /const pinyin=pinyinForAudioItem\(item\)/);
   assert.match(speakingSource, /if\(isMobile\)\{/);
-  assert.match(speakingSource, /player\\.playPinyinFallback\\(pinyin,button,\\{hanzi,rate\\}\\)/);
+  assert.ok(speakingSource.includes("const playback=player.playPinyinFallback(pinyin,button,{hanzi,rate});"));
   assert.match(speakingSource, /playMandarinItem\(q,button/);
   assert.match(speakingSource, /playMandarinItem\(current,root/);
   assert.ok(speakingSource.includes("return window.BirdChineseAudio.speak(hanzi,button,{rate,hanzi,pinyin,onStart,onStatus});"));
