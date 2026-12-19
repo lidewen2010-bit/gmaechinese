@@ -52,3 +52,10 @@ test("the page module parses as JavaScript", () => {
     try { fs.unlinkSync(tempFile); } catch {}
   }
 });
+
+test("login card is displayed before the signup card", () => {
+  const loginCardIndex = html.indexOf('<section class="card"><h2>เข้าสู่ระบบ</h2>');
+  const signupCardIndex = html.indexOf('<section class="card"><h2>สมัครสมาชิก</h2>');
+  assert.ok(loginCardIndex >= 0, "login card must exist");
+  assert.ok(signupCardIndex > loginCardIndex, "login card must appear before signup card");
+});
