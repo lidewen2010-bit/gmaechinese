@@ -113,7 +113,26 @@
     }
     const voice=bestVoice();
     if(!voice){
-      // Do not silently switch the phone to a different speaker made from stitched syllables.
+      // Keep the original Desktop Audio-CMN fallback. A phone must not silently switch
+      // to a different speaker made from stitched syllables.
+      if(!mobileDevice){
+        const pinyinFallback=opts.pinyin||button?.getAttribute?.("data-pinyin")||"";
+        if(pinyinFallback&&window.BirdPinyinAudio?.playPinyinFallback){
+          window.BirdPinyinAudio.playPinyinFallback(pinyinFallback,button).then(ok=>{
+            if(ok){
+              setStatus("เล่นเสียงพยางค์จาก Audio-CMN (อุปกรณ์นี้ไม่มีเสียง TTS ภาษาจีน)");
+              if(typeof opts.onStart==="function"){try{opts.onStart();}catch{}}
+              report("เล่นเสียงพยางค์ภาษาจีนจาก Audio-CMN","info");
+            }else{
+              const msg="ไม่พบเสียงจีนกลางในอุปกรณ์ กรุณาติดตั้งเสียง Chinese (Mandarin / Simplified) หรือตรวจสอบอินเทอร์เน็ต";
+              setStatus("ไม่พบเสียง Mandarin (zh-CN) ในอุปกรณ์นี้");
+              showToast(msg);
+              report(msg,"error");
+            }
+          });
+          return true;
+        }
+      }
       const msg=mobileDevice
         ?"ยังไม่พบเสียง Mandarin ที่ติดตั้งในโทรศัพท์ กรุณาเปิดการตั้งค่าเสียงพูดและติดตั้ง Chinese (Mandarin / Simplified) แล้วลองอีกครั้ง"
         :"ไม่พบเสียงจีนกลางในอุปกรณ์ กรุณาติดตั้งเสียง Chinese (Mandarin / Simplified) หรือใช้ไฟล์เสียงเจ้าของภาษา";
