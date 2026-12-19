@@ -23,7 +23,7 @@
     "学生":[1],"朋友":[1],"孩子":[1]
   };
   const HANZI_NUMBER_CHARS="零〇一二三四五六七八九十百千万两";
-  const HANZI_RE=/[\u3400-\u4dbf\u4e00-\u9fff〇]/g;
+  const HANZI_RE=/[\u3400-\u4dbf\u4e00-\u9fff〇0-9]/g;
 
   function normalizePinyinSyllable(value){
     return String(value||"").normalize("NFD")
@@ -229,8 +229,8 @@
     // A slash in a vocabulary entry denotes an alternative reading; use the first
     // displayed standard reading for playback while preserving the displayed source.
     raw=raw.split(/\s*\/\s*/)[0].trim();
-    // A:/B: are dialogue speaker labels, not spoken Pinyin syllables.
-    raw=raw.replace(/^[A-Za-zÀ-žĀ-ǚ][A-Za-zÀ-žĀ-ǚ\s]{0,23}[:：]\s*/,"");
+    // Speaker names before a colon are labels, not part of the spoken phrase.
+    raw=raw.replace(/^[^:：]{1,48}[:：]\s*/,"");
     raw=raw.replace(/(^|[\s,，;；.!?！？。])([A-F])\s*[:：]\s*/gi,"$1");
     const chunks=raw.split(/([,，、;；.!?！？。]+)/).filter(Boolean);
     const syllables=[];
@@ -264,11 +264,20 @@
         wordIndex++;
       }
     }
+    const targetHanzi=String(options.hanzi||"");
+    const targetCount=countHanzi(targetHanzi);
+    const alignmentMismatch=targetCount>0&&targetCount!==syllables.length;
+    if(alignmentMismatch){
+      syllables.forEach(item=>{
+        item.audioUnsupported=true;
+        item.rule="pinyin-hanzi-alignment-mismatch";
+      });
+    }
     if(options.applySandhi!==false){
       assignWordGroups(syllables,options.tokens);
-      applyNeutralLexicon(syllables,options.hanzi||"");
+      applyNeutralLexicon(syllables,targetHanzi);
       applyThirdToneSandhi(syllables);
-      applyYiBuSandhi(syllables,options.hanzi||"");
+      applyYiBuSandhi(syllables,targetHanzi);
       markHalfThirdTones(syllables);
     }
     return syllables;
@@ -287,7 +296,8 @@
         candidates:[...new Set(candidates)],
         pauseAfterSeconds:item.pauseAfterSeconds||0,
         wordIndex:item.wordIndex,phraseIndex:item.phraseIndex,
-        erhua:item.erhua===true
+        erhua:item.erhua===true,
+        audioUnsupported:item.audioUnsupported===true
       };
     });
   }
