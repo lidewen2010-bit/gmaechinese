@@ -1,0 +1,121 @@
+name: Package BIRD CHINESE handover for Gemini
+
+on:
+  push:
+    branches:
+      - handover/package-for-gemini-20261219
+
+permissions:
+  contents: read
+
+jobs:
+  package-source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Production main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: handover-package/01-production-main
+
+      - name: Checkout latest Audio Preview
+        uses: actions/checkout@v4
+        with:
+          ref: fix/mobile-chinese-audio-20261219
+          path: handover-package/02-preview-audio
+
+      - name: Checkout Home fix Preview
+        uses: actions/checkout@v4
+        with:
+          ref: fix/home-dashboard-reference-error-20261219
+          path: handover-package/03-preview-home-fix
+
+      - name: Checkout QA gate branch
+        uses: actions/checkout@v4
+        with:
+          ref: qa/pre-release-regression-gate
+          path: handover-package/04-preview-qa-gate
+
+      - name: Add handover instructions and remove Git metadata
+        shell: bash
+        run: |
+          cat > handover-package/START_HERE_FOR_GEMINI.md <<'EOF'
+          # BIRD CHINESE CLASS AI THAILAND — Source handover
+
+          Package prepared: 19 December 2026.
+          Repository: https://github.com/lidewen2010-bit/gmaechinese
+          Production URL: https://bird-chinese-class-ai-th.pages.dev
+
+          ## IMPORTANT: read folders in this order
+
+          1. 01-production-main — authoritative code currently deployed to Production. Start here to understand the working application.
+          2. 02-preview-audio — separate Draft PR #6 branch with mobile voice improvements, sequential playback, Cloudflare Pages Function TTS, MIME validation fix, and AI Gateway payment-error handling.
+          3. 03-preview-home-fix — separate Draft PR #7 branch with the Home dashboard undefined passedLessons bug fix.
+          4. 04-preview-qa-gate — separate Draft PR #5 branch with QA harness, regression tests, Playwright/Supabase integration, and pre-release workflow.
+
+          ## Do not combine branches blindly
+
+          These are separate snapshots based on different commits. They are not a single tested combined release. Compare each branch to 01-production-main and selectively port changes after regression testing.
+
+          ## Current verified status
+
+          - Production branch: main. Do not overwrite it or push directly.
+          - PR #5: Draft, QA regression gate. Unit/regression tests were reported PASS 10/10, but live browser/Supabase integration is blocked until nine QA GitHub Actions secrets and QA accounts are configured.
+          - PR #6: Draft, Mandarin audio/mobile. GitHub Actions syntax and TTS MIME/payment-classifier tests passed; Cloudflare Preview deployment succeeded. Real audio is still blocked by Cloudflare AI Gateway HTTP 402 payment_defaulted. Billing/credit or a valid MiniMax BYOK provider key must be configured before audio can be verified.
+          - PR #7: Draft, Home dashboard fix. It defines passedLessons from completedLessonCount; preview deploy succeeded. It still needs a signed-in browser regression test.
+          - No PR above has been merged into main as of package preparation.
+
+          ## Tech stack
+
+          Production is HTML5, CSS3 and Vanilla JavaScript ES modules, Supabase JS v2, Supabase PostgreSQL/Auth/Storage/RLS, hosted on Cloudflare Pages. It is not a React/Vite application. The audio preview adds a Cloudflare Pages Function and Workers AI/AI Gateway binding.
+
+          ## Safety rules
+
+          - Do not put Supabase service_role keys, database passwords, MiniMax API keys, or Cloudflare secrets in frontend files, Git, issues, or logs.
+          - The Supabase anon/publishable key in supabase-config.js is intended for browser use with strict RLS; never replace it with service_role.
+          - Preserve student accounts, attendance, grades, homework and historical records.
+          - Do not change schema/RLS without reviewing impact and a migration plan.
+          - Do not merge/deploy until preview tests pass, including live Supabase RLS isolation for Student A/B and mobile/tablet/desktop checks.
+          - Lesson content must come from the matching source PDF; do not invent content or answers.
+          - Follow PINYIN-PRONUNCIATION-STANDARD.md and templates/README.md.
+          - Do not use browser alert(), confirm() or prompt(); use inline status, modal or toast.
+
+          ## Key files in Production
+
+          - dashboard.html: main dashboard and navigation.
+          - member.html / index.html: signup/login and session routing.
+          - lesson.html / lesson-viewer.js / lesson-theme.css: shared lesson reader.
+          - course-lessons.js / course-admin.js: central lesson content and teacher editor.
+          - student-activity.js: activity, progress and assessment recording.
+          - chinese-audio.js / pinyin-audio-sequences.js: shared recorded audio playback.
+          - games.js / game.html / review.js / tests.js / speaking.js: student learning modules.
+          - zoom-attendance.js / zoom-attendance.css: Zoom attendance, roster and homework management.
+          - *_schema.sql: Supabase schemas and RLS policies.
+
+          ## First task for the next AI
+
+          Inspect the actual database and current Production deployment before changing anything. Then review PR #5, #6 and #7 separately. Prioritize resolving the Cloudflare AI Gateway 402 billing blocker, safely validating the audio flow, validating the Home fix, and completing the release QA gate. Do not claim audio works until real playback succeeds on the target device.
+          EOF
+
+          find handover-package -type d -name .git -prune -exec rm -rf {} +
+
+          cat > handover-package/PACKAGE_CONTENTS.txt <<'EOF'
+          This archive contains four complete repository snapshots:
+          01-production-main
+          02-preview-audio
+          03-preview-home-fix
+          04-preview-qa-gate
+
+          It intentionally contains source/configuration/documentation files, not Git history or repository .git metadata.
+          Check START_HERE_FOR_GEMINI.md before editing.
+          EOF
+
+          zip -qr BIRD_CHINESE_CLASS_AI_THAILAND_GEMINI_HANDOVER.zip handover-package
+
+      - name: Upload source ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: BIRD-CHINESE-CLASS-AI-THAILAND-GEMINI-HANDOVER
+          path: BIRD_CHINESE_CLASS_AI_THAILAND_GEMINI_HANDOVER.zip
+          if-no-files-found: error
+          retention-days: 14
