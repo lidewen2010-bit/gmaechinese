@@ -36,6 +36,12 @@
       return {voice:v,score};
     }).sort((a,b)=>b.score-a.score)[0].voice;
   }
+  function isMobileAudioDevice(){
+    if(window.BirdPinyinAudio?.isMobileAudioDevice)return window.BirdPinyinAudio.isMobileAudioDevice();
+    const ua=String(window.navigator?.userAgent||"");
+    return /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
+  }
+
   function playRecordedPinyinFallback(pinyin,button){
     const syllables=String(pinyin||button?.getAttribute?.("data-pinyin")||"").trim();
     if(!syllables||!window.BirdPinyinAudio?.playPinyinFallback)return false;
@@ -100,6 +106,9 @@
       return;
     }
     const pinyin=String(options?.pinyin||button?.getAttribute?.("data-pinyin")||"").trim();
+    // Mobile uses native recorded syllables with connected playback and tone sandhi.
+    // Desktop speech behavior remains unchanged and locked.
+    if(isMobileAudioDevice()&&pinyin&&playRecordedPinyinFallback(pinyin,button))return true;
     if(!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)){
       if(playRecordedPinyinFallback(pinyin,button))return true;
       showToast("เบราว์เซอร์นี้ไม่มีเสียง Mandarin และรายการนี้ไม่มีพินอินสำหรับเสียงสำรอง");
