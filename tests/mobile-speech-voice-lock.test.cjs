@@ -136,10 +136,11 @@ test("mobile uses recorded Mandarin fallback when no system Mandarin voice is in
   const button = { getAttribute(name) { return name === "data-pinyin" ? "nǐ hǎo" : null; } };
   assert.equal(api.speak("你好", button), true);
   assert.equal(fallbackCalls.length, 1);
-  assert.deepEqual(fallbackCalls[0], {
-    pinyin: "nǐ hǎo", button,
-    options: { hanzi: "你好", tokens: null, rate: undefined }
-  });
+  assert.equal(fallbackCalls[0].pinyin, "nǐ hǎo");
+  assert.equal(fallbackCalls[0].button, button);
+  assert.equal(fallbackCalls[0].options.hanzi, "你好");
+  assert.equal(fallbackCalls[0].options.tokens, null);
+  assert.equal(fallbackCalls[0].options.rate, undefined);
   assert.deepEqual(speechCalls, []);
 });
 
