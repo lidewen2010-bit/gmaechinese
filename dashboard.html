@@ -46,7 +46,6 @@ button,a,input{font:inherit}a{color:inherit;text-decoration:none}button{cursor:p
 .nav-item[hidden]{display:none!important}
 .nav-item .nav-icon{width:20px;text-align:center;font-size:15px}.nav-item small{display:block;font-size:10px;font-weight:500;color:#89958f}
 .nav-item:hover{background:#f2faf6;color:var(--teal-dark)}.nav-item.active{background:linear-gradient(100deg,#159b8b,#078578);color:#fff;box-shadow:0 3px 8px #0f8f8325}.nav-item.active small{color:#ddf8ef}
-.nav-item.is-locked,.nav-item.is-locked:hover{opacity:.58;background:#f7faf8;color:#8b9a93;cursor:not-allowed;box-shadow:none}.nav-item.is-locked .nav-icon{filter:grayscale(1)}.nav-item.is-locked small{color:#89978f}
 .content{min-width:0}.mobile-menu{display:none}
 .notice{padding:10px 13px;border-radius:12px;background:#f0f7f4;border:1px solid var(--line);color:#587068;margin-bottom:12px;font-size:12px}
 .welcome{background:#fff;border:1px solid #d5eee5;border-radius:18px;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:18px;box-shadow:var(--shadow);margin-bottom:13px}
@@ -1260,7 +1259,7 @@ button:not(.primary):not(.danger){border-color:#d2e2dc}
   <button class="nav-item" data-view="replay"><span class="nav-icon">▷</span><span data-th="ดูย้อนหลัง" data-en="Replay">ดูย้อนหลัง<small>Replay</small></span></button>
   <button class="nav-item" data-view="review"><span class="nav-icon">◌</span><span data-th="ทบทวนคำศัพท์" data-en="Review">ทบทวนคำศัพท์<small>Review</small></span></button>
   <button class="nav-item" data-view="games"><span class="nav-icon">♧</span><span data-th="เกมการเรียนรู้" data-en="Games">เกมการเรียนรู้<small>Games</small></span></button>
-  <button class="nav-item is-locked" data-view="speaking" disabled aria-disabled="true" title="เมนูนี้ถูกล็อกชั่วคราว"><span class="nav-icon">🔒</span><span data-th="ฝึกฟังและพูด" data-en="Speaking">ฝึกฟังและพูด<small>🔒 ล็อกชั่วคราว</small></span></button>
+  <button class="nav-item" data-view="speaking"><span class="nav-icon">♬</span><span data-th="ฝึกฟังและพูด" data-en="Speaking">ฝึกฟังและพูด<small>Speaking</small></span></button>
   <button class="nav-item" data-view="tests"><span class="nav-icon">▣</span><span data-th="แบบทดสอบ" data-en="Tests">แบบทดสอบ<small>Tests</small></span></button>
   <button class="nav-item" data-view="progress"><span class="nav-icon">▥</span><span data-th="รายงานผลการเรียน" data-en="Learning Report">รายงานผลการเรียน<small>Learning Report</small></span></button>
   <button class="nav-item" data-view="zoom" id="zoomAttendanceNav" hidden><span class="nav-icon">◷</span><span data-th="จัดการเวลาเรียน" data-en="Attendance">จัดการเวลาเรียน<small>Zoom Attendance</small></span></button>
@@ -2502,17 +2501,6 @@ function renderHomeFallback(error){
 }
 
 function render(view=currentView){
-  // Keep the combined listening and speaking practice menu locked until explicitly authorized.
-  if(view==="speaking"){
-   view="home";
-   const params=new URLSearchParams(location.search);
-   if(params.get("view")==="speaking"){
-    params.delete("view");
-    const query=params.toString();
-    history.replaceState(null,"",location.pathname+(query?"?"+query:"")+location.hash);
-   }
-   toast("เมนูฝึกฟังและพูดถูกล็อกชั่วคราว รออนุญาตก่อนเปิดใช้งาน");
-  }
  // Keep curriculum management available only to teachers and admins.
  // This also blocks direct links such as ?view=courseAdmin for students.
  if(view==="courseAdmin"&&!["teacher","admin"].includes(profile?.role)){
