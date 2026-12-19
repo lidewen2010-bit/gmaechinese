@@ -26,42 +26,10 @@
     const rate=Number(value);
     return SUPPORTED_MOBILE_RATES.includes(rate)?rate:DEFAULT_MOBILE_RATE;
   }
-
-  function readStoredMobileRate(){
-    try{return normalizeMobileRate(window.localStorage?.getItem(MOBILE_RATE_STORAGE_KEY));}
-    catch{return DEFAULT_MOBILE_RATE;}
+  function normalizePlaybackRate(value,fallback=1.0){
+    const rate=Number(value);
+    return Number.isFinite(rate)&&rate>=0.5&&rate<=1.5?rate:fallback;
   }
-
-  function setMobilePlaybackRate(value){
-    mobileRate=normalizeMobileRate(value);
-    try{window.localStorage?.setItem(MOBILE_RATE_STORAGE_KEY,String(mobileRate));}catch{}
-    return mobileRate;
-  }
-
-  /*
-   * Standard Pinyin syllable inventory adapted from pinyin-split (ISC License).
-   * Copyright (c) 2020, Pepe Becker.
-   * Permission to use, copy, modify, and/or distribute this software for any
-   * purpose with or without fee is hereby granted, provided that the above
-   * copyright notice and this permission notice appear in all copies.
-   * THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
-   * WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
-   * MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
-   * ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
-   * WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
-   * ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
-   * OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
-   */
-  const PINYIN_SYLLABLES=new Set(["a","ai","an","ang","ao","ba","bai","ban","bang","bao","bei","ben","beng","bi","bian","biao","bie","bin","bing","bo","bu","ca","cai","can","cang","cao","ce","cei","cen","ceng","cha","chai","chan","chang","chao","che","chen","cheng","chi","chong","chou","chu","chua","chuai","chuan","chuang","chui","chun","chuo","ci","cong","cou","cu","cuan","cui","cun","cuo","da","dai","dan","dang","dao","de","dei","den","deng","di","dian","diao","die","ding","diu","dong","dou","du","duan","dui","dun","duo","e","ei","en","er","fa","fan","fang","fei","fen","feng","fo","fou","fu","ga","gai","gan","gang","gao","ge","gei","gen","geng","gong","gou","gu","gua","guai","guan","guang","gui","gun","guo","ha","hai","han","hang","hao","he","hei","hen","heng","hm","hng","hong","hou","hu","hua","huai","huan","huang","hui","hun","huo","ji","jia","jian","jiang","jiao","jie","jin","jing","jiong","jiu","ju","juan","jue","jun","ka","kai","kan","kang","kao","ke","kei","ken","keng","kong","kou","ku","kua","kuai","kuan","kuang","kui","kun","kuo","lü","la","lai","lan","lang","lao","le","lüe","lei","leng","li","lia","lian","liang","liao","lie","lin","ling","liu","long","lou","lu","luan","lun","luo","m","ma","mai","man","mang","mao","me","mei","men","meng","mi","mian","miao","mie","min","ming","miu","mo","mou","mu","n","nü","na","nai","nan","nang","nao","ne","nüe","nei","nen","neng","ng","ni","nian","niang","niao","nie","nin","ning","niu","nong","nou","nu","nuan","nuo","o","ou","pa","pai","pan","pang","pao","pei","pen","peng","pi","pian","piao","pie","pin","ping","po","pou","pu","qi","qia","qian","qiang","qiao","qie","qin","qing","qiong","qiu","qu","quan","que","qun","ran","rang","rao","re","ren","reng","ri","rong","rou","ru","rua","ruan","rui","run","ruo","sa","sai","san","sang","sao","se","sei","sen","seng","sha","shai","shan","shang","shao","she","shei","shen","sheng","shi","shou","shu","shua","shuai","shuan","shuang","shui","shun","shuo","si","song","sou","su","suan","sui","sun","suo","ta","tai","tan","tang","tao","te","teng","ti","tian","tiao","tie","ting","tong","tou","tu","tuan","tui","tun","tuo","wa","wai","wan","wang","wei","wen","weng","wo","wu","xi","xia","xian","xiang","xiao","xie","xin","xing","xiong","xiu","xu","xuan","xue","xun","ya","yan","yang","yao","ye","yi","yin","ying","yong","you","yu","yuan","yue","yun","za","zai","zan","zang","zao","ze","zei","zen","zeng","zha","zhai","zhan","zhang","zhao","zhe","zhei","zhen","zheng","zhi","zhong","zhou","zhu","zhua","zhuai","zhuan","zhuang","zhui","zhun","zhuo","zi","zong","zou","zuan","zui","zun","zuo","zu"]);
-
-  const TONE_MAP={
-    "ā":["a",1],"á":["a",2],"ǎ":["a",3],"à":["a",4],
-    "ē":["e",1],"é":["e",2],"ě":["e",3],"è":["e",4],
-    "ī":["i",1],"í":["i",2],"ǐ":["i",3],"ì":["i",4],
-    "ō":["o",1],"ó":["o",2],"ǒ":["o",3],"ò":["o",4],
-    "ū":["u",1],"ú":["u",2],"ǔ":["u",3],"ù":["u",4],
-    "ǖ":["v",1],"ǘ":["v",2],"ǚ":["v",3],"ǜ":["v",4],"ü":["v",0]
-  };
 
   function isMobileAudioDevice(){
     const ua=String(window.navigator?.userAgent||"");
@@ -71,6 +39,11 @@
       const width=Math.min(Number(window.innerWidth)||0,Number(window.innerHeight)||0);
       return Boolean(coarse&&width>0&&width<1000);
     }catch{return false;}
+  }
+
+  function readStoredMobileRate(){
+    try{return normalizeMobileRate(window.localStorage?.getItem(MOBILE_RATE_STORAGE_KEY));}
+    catch{return DEFAULT_MOBILE_RATE;}
   }
 
   function mountMobileSpeedControl(){
@@ -113,6 +86,9 @@
         <option value="1.5">เร็วมาก 1.5×</option>
       </select>
       <span data-speed-hint aria-live="polite">ใช้กับเสียงครั้งต่อไป</span>
+      <button type="button" data-mobile-audio-control="pause" aria-label="พักเสียง" style="border:0;background:#e8f2ec;border-radius:9px;padding:7px 9px;color:#183b32;font:inherit">⏸</button>
+      <button type="button" data-mobile-audio-control="resume" aria-label="เล่นเสียงต่อ" style="border:0;background:#e8f2ec;border-radius:9px;padding:7px 9px;color:#183b32;font:inherit">▶</button>
+      <button type="button" data-mobile-audio-control="stop" aria-label="หยุดเสียง" style="border:0;background:#f7ece7;border-radius:9px;padding:7px 9px;color:#6a3528;font:inherit">■</button>
     `;
     document.body.appendChild(panel);
 
@@ -120,9 +96,23 @@
     const hint=panel.querySelector("[data-speed-hint]");
     if(!select)return;
     select.value=String(mobileRate);
+    panel.querySelectorAll("[data-mobile-audio-control]").forEach(control=>{
+      control.addEventListener("click",()=>{
+        const action=control.getAttribute("data-mobile-audio-control");
+        if(action==="pause"){
+          if(window.BirdChineseAudio?.pause)window.BirdChineseAudio.pause();else pausePlayback();
+        }else if(action==="resume"){
+          if(window.BirdChineseAudio?.resume)window.BirdChineseAudio.resume();else resumePlayback();
+        }else if(action==="stop"){
+          if(window.BirdChineseAudio?.stop)window.BirdChineseAudio.stop();else stopPlayback();
+        }
+      });
+    });
     select.addEventListener("change",()=>{
       const wasPlaying=Boolean(currentAudio||activeMobileSources.length);
-      if(wasPlaying)stopPlayback();
+      if(wasPlaying){
+        if(window.BirdChineseAudio?.stop)window.BirdChineseAudio.stop();else stopPlayback();
+      }
       const rate=setMobilePlaybackRate(select.value);
       if(hint)hint.textContent=wasPlaying
         ?"ตั้งค่าแล้ว · กดฟังอีกครั้ง"
@@ -142,16 +132,42 @@
   function resetButton(button){
     if(!button)return;
     button.removeAttribute("aria-busy");
+    button.dataset.audioPaused="false";
     button.textContent=button.dataset.idleText||"🔊 ฟังเสียง";
+  }
+
+  function pausePlayback(){
+    if(currentAudio)currentAudio.pause();
+    if(mobileContext&&mobileContext.state==="running"&&activeMobileSources.length){
+      mobileContext.suspend().catch(()=>{});
+    }
+    if(activeButton){
+      activeButton.dataset.audioPaused="true";
+      activeButton.textContent="▶ เล่นต่อ";
+    }
+    const status=document.querySelector("[data-audio-status]");
+    if(status)status.textContent="พักเสียงแล้ว · กด ▶ เพื่อเล่นต่อ";
+  }
+
+  function resumePlayback(){
+    if(currentAudio)currentAudio.play().catch(()=>{});
+    if(mobileContext&&mobileContext.state==="suspended"&&activeMobileSources.length){
+      mobileContext.resume().catch(()=>{});
+    }
+    if(activeButton){
+      activeButton.dataset.audioPaused="false";
+      activeButton.textContent="กำลังเล่น…";
+    }
+    const status=document.querySelector("[data-audio-status]");
+    if(status)status.textContent="กำลังเล่นเสียง Mandarin ต่อ";
   }
 
   function stopPlayback(){
     tokenState.value++;
     if(currentAudio){
-      currentAudio.onended=null;
-      currentAudio.onerror=null;
-      currentAudio.pause();
-      try{currentAudio.currentTime=0;}catch{}
+      const audio=currentAudio;
+      try{audio.pause();audio.currentTime=0;}catch{}
+      audio._birdFinish?.(false);
       currentAudio=null;
     }
     activeMobileSources.forEach(source=>{
@@ -162,134 +178,16 @@
     activeButton=null;
   }
 
-  function pinyinTokenToSyllable(token){
-    const raw=String(token||"").toLowerCase();
-    const numericTone=raw.match(/([1-5])$/);
-    let tone=numericTone?Number(numericTone[1]):5;
-    let clean="";
-    for(const ch of raw){
-      if(TONE_MAP[ch]){
-        clean+=TONE_MAP[ch][0];
-        if(TONE_MAP[ch][1])tone=TONE_MAP[ch][1];
-      }else if(/[a-z]/.test(ch)){
-        clean+=ch;
-      }
-    }
-    if(!clean)return null;
-    const standard=clean.replace(/^([jqxy])v/,"$1u");
-    return {clean:standard,tone};
+  function setMobilePlaybackRate(value){
+    mobileRate=normalizeMobileRate(value);
+    try{window.localStorage?.setItem(MOBILE_RATE_STORAGE_KEY,String(mobileRate));}catch{}
+    return mobileRate;
   }
 
-  function applyToneSandhi(syllables){
-    const result=syllables.map(item=>({...item}));
-    // Third-tone sequences: every third tone except the final one becomes second tone.
-    let index=0;
-    while(index<result.length){
-      if(result[index].tone!==3){index++;continue;}
-      let end=index;
-      while(end+1<result.length&&!result[end].pauseAfter&&result[end+1].tone===3)end++;
-      if(end>index){
-        for(let i=index;i<end;i++)result[i].tone=2;
-        index=end+1;
-      }else index++;
-    }
-    // 不 bù becomes bú before a fourth-tone syllable.
-    for(let i=0;i<result.length-1;i++){
-      if(result[i].clean==="bu"&&result[i].tone===4&&result[i+1].tone===4&&!result[i].pauseAfter){
-        result[i].tone=2;
-      }
-    }
-    // 一 yī: yí before fourth tone; yì before other tones.
-    // Preserve yī in the ordinal pattern 第一 (dì yī).
-    for(let i=0;i<result.length-1;i++){
-      if(result[i].clean!=="yi"||result[i].tone!==1||result[i].pauseAfter)continue;
-      const isOrdinal=result[i-1]?.clean==="di"&&result[i-1]?.tone===4;
-      if(isOrdinal)continue;
-      result[i].tone=(result[i+1].tone===4||result[i+1].tone===5)?2:4;
-    }
-    return result;
-  }
-
-  function normalizePinyinSyllable(value){
-    return String(value||"")
-      .normalize("NFD")
-      .replace(/[\u0304\u0301\u030c\u0300]/g,"")
-      .normalize("NFC")
-      .toLowerCase()
-      .replace(/[1-5]/g,"")
-      .replace(/^([jqxy])v/,"$1u")
-      .replace(/v/g,"ü");
-  }
-
-  // Preserve the original tone-marked characters while splitting joined word Pinyin.
-  // Examples: bàba -> bà + ba; tóufa -> tóu + fa; xióngmāo -> xióng + māo.
-  function splitJoinedPinyinToken(token){
-    const original=String(token||"");
-    const normalized=normalizePinyinSyllable(original);
-    if(PINYIN_SYLLABLES.has(normalized))return [original];
-
-    const parts=[];
-    let end=original.length;
-    while(end>0){
-      let start=-1;
-      // Longest valid suffix first; this follows the segmentation strategy of pinyin-split.
-      for(let candidateStart=0;candidateStart<end;candidateStart++){
-        if(/[1-5]/.test(original[candidateStart]))continue;
-        if(PINYIN_SYLLABLES.has(normalizePinyinSyllable(original.slice(candidateStart,end)))){
-          start=candidateStart;
-          break;
-        }
-      }
-      if(start<0)return null;
-      parts.unshift(original.slice(start,end));
-      end=start;
-    }
-    return parts.length?parts:null;
-  }
-
-  function parsePinyinSteps(pinyinText,applySandhi=true){
-    let raw=String(pinyinText||"")
-      .replace(/^[A-Za-zÀ-žĀ-ǚ\s]+[:：]\s*/,"")
-      .toLowerCase()
-      .trim();
-    if(!raw)return [];
-
-    // Keep punctuation as short/long pause boundaries instead of joining across sentences.
-    const chunks=raw.split(/([,，、;；.!?！？。]+)/).filter(Boolean);
-    const syllables=[];
-    for(let chunkIndex=0;chunkIndex<chunks.length;chunkIndex++){
-      const chunk=chunks[chunkIndex];
-      if(/^[,，、;；.!?！？。]+$/.test(chunk)){
-        const pause=/[.!?！？。]/.test(chunk)?0.28:0.15;
-        if(syllables.length)syllables[syllables.length-1].pauseAfter=pause;
-        continue;
-      }
-      const words=chunk.trim().replace(/[’']/g," ").split(/\s+/).filter(Boolean);
-      for(const word of words){
-        const tokens=splitJoinedPinyinToken(word);
-        if(!tokens)return [];
-        for(const token of tokens){
-          const parsed=pinyinTokenToSyllable(token);
-          if(!parsed)return [];
-          syllables.push({...parsed,pauseAfter:0});
-        }
-      }
-    }
-
-    const spoken=applySandhi?applyToneSandhi(syllables):syllables;
-    return spoken.map(item=>{
-      const standard=item.clean;
-      const candidates=[];
-      if(item.tone===5){
-        candidates.push(standard+"5",standard+"1");
-      }else{
-        candidates.push(standard+item.tone);
-        if(/[jqxy]u/.test(standard)&&/[jqxy]v/.test(item.clean||"")){
-          candidates.push(item.clean+item.tone);
-        }
-      }
-      return {candidates:[...new Set(candidates)],pauseAfterSeconds:item.pauseAfter||0};
-    });
+  function parsePinyinSteps(pinyinText,applySandhi=true,options={}){
+    const engine=window.BirdMandarinPronunciation;
+    if(!engine||typeof engine.toAudioSteps!=="function")return [];
+    return engine.toAudioSteps(pinyinText,{...options,applySandhi:applySandhi!==false});
   }
 
   function normalizeSteps(steps){
@@ -303,18 +201,25 @@
           String(step.candidates||"").split("|");
         return {
           candidates:raw.map(x=>String(x).trim()).filter(Boolean),
-          pauseAfterSeconds:Math.max(0,Math.min(1,Number(step.pauseAfterSeconds)||0))
+          pauseAfterSeconds:Math.max(0,Math.min(1,Number(step.pauseAfterSeconds)||0)),
+          baseTone:Number(step.baseTone)||0,
+          surfaceTone:Number(step.surfaceTone)||0,
+          contour:String(step.contour||"full"),
+          rule:String(step.rule||"lexical"),
+          erhua:step.erhua===true,
+          wordIndex:Number.isInteger(step.wordIndex)?step.wordIndex:null,
+          phraseIndex:Number.isInteger(step.phraseIndex)?step.phraseIndex:null
         };
       }
-      return {candidates:[],pauseAfterSeconds:0};
-    }).filter(step=>step.candidates.length);
+      return {candidates:[],pauseAfterSeconds:0,erhua:false};
+    });
   }
 
-  async function playFile(file,playToken){
+  async function playFile(file,playToken,playbackRate=mobileRate){
     if(!/^[a-z0-9-]+$/i.test(file))return false;
     return new Promise(resolve=>{
       const audio=new Audio(AUDIO_PROXY+encodeURIComponent(file));
-      audio.playbackRate=mobileRate;
+      audio.playbackRate=normalizePlaybackRate(playbackRate);
       currentAudio=audio;
       let finished=false;
       const finish=ok=>{
@@ -322,9 +227,11 @@
         finished=true;
         audio.onended=null;
         audio.onerror=null;
+        audio._birdFinish=null;
         if(currentAudio===audio)currentAudio=null;
         resolve(ok);
       };
+      audio._birdFinish=finish;
       audio.onended=()=>finish(true);
       audio.onerror=()=>finish(false);
       const result=audio.play();
@@ -360,11 +267,11 @@
     return resolved;
   }
 
-  async function playLegacySequence(steps,button,playToken){
+  async function playLegacySequence(steps,button,playToken,playbackRate=mobileRate){
     let failed=false;
     for(const step of steps){
       if(playToken!==tokenState.value)break;
-      if(!await playFile(step.file,playToken)){
+      if(!await playFile(step.file,playToken,playbackRate)){
         failed=true;
         break; // Never continue speaking after one syllable fails.
       }
@@ -484,10 +391,21 @@
     }
   }
 
-  async function playSequence(rawSteps,button){
+  async function playSequence(rawSteps,button,options={}){
     const steps=normalizeSteps(rawSteps);
+    const playbackRate=isMobileAudioDevice()?mobileRate:normalizePlaybackRate(options.rate??1.0);
     if(!steps.length)return false;
     stopPlayback();
+    if(steps.some(step=>!step.candidates.length)){
+      if(button)resetButton(button);
+      const hasErhua=steps.some(step=>step.erhua||step.rule==="erhua-requires-native-tts");
+      const message=hasErhua
+        ?"คำนี้มีเสียง儿化 ซึ่งไฟล์เสียงบันทึกสำรองยังไม่มี กรุณาใช้เสียง Mandarin TTS ที่ติดตั้งในเครื่อง"
+        :"พินอินรายการนี้ไม่มีไฟล์เสียงที่รองรับ ระบบหยุดเพื่อป้องกันการอ่านไม่ครบ";
+      const status=document.querySelector("[data-audio-status]");
+      if(status)status.textContent=message;
+      return false;
+    }
     activeButton=button||null;
     const playToken=tokenState.value;
     if(button){
@@ -520,17 +438,20 @@
       if(status)status.textContent="หาไฟล์เสียงไม่ครบทุกพยางค์ จึงหยุดเพื่อไม่ให้อ่านประโยคขาด กรุณาตรวจสอบอินเทอร์เน็ต";
       return false;
     }
-    return playLegacySequence(resolvedFiles,button,playToken);
+    return playLegacySequence(resolvedFiles,button,playToken,playbackRate);
   }
 
   // This file is invoked only on mobile by chinese-audio.js.
   // Desktop continues to use its original browser speech path and original audio player.
   window.BirdMobilePinyinAudio={
-    playPinyinFallback(pinyinText,button){
-      const steps=parsePinyinSteps(pinyinText,true);
+    playPinyinFallback(pinyinText,button,options={}){
+      const hanzi=String(options.hanzi||button?.getAttribute?.("data-say")||"");
+      const steps=parsePinyinSteps(pinyinText,true,{...options,hanzi});
       if(!steps.length)return Promise.resolve(false);
-      return playSequence(steps,button);
+      return playSequence(steps,button,options);
     },
+    pause:pausePlayback,
+    resume:resumePlayback,
     stop:stopPlayback,
     isMobileAudioDevice,
     parsePinyinSteps,

@@ -1,0 +1,171 @@
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const vm = require("node:vm");
+
+const root = process.cwd();
+const engineSource = fs.readFileSync(root + "/mandarin-pronunciation.js", "utf8");
+
+function loadEngine() {
+  const window = {};
+  vm.runInNewContext(engineSource, { window }, { filename: "mandarin-pronunciation.js" });
+  return window.BirdMandarinPronunciation;
+}
+
+const filenames = (engine, pinyin, options = {}) =>
+  Array.from(engine.toAudioSteps(pinyin, options), step => step.candidates[0]);
+const tones = (engine, pinyin, options = {}) =>
+  Array.from(engine.parsePinyin(pinyin, options), step => step.surfaceTone);
+
+test("third-tone sandhi covers 你好, 很好 and 可以", () => {
+  const engine = loadEngine();
+  assert.deepEqual(filenames(engine, "nǐ hǎo"), ["ni2", "hao3"]);
+  assert.deepEqual(filenames(engine, "hěn hǎo"), ["hen2", "hao3"]);
+  assert.deepEqual(filenames(engine, "kě yǐ"), ["ke2", "yi3"]);
+});
+
+test("long third-tone runs are paired instead of changing every syllable before the last", () => {
+  const engine = loadEngine();
+  assert.deepEqual(filenames(engine, "wǒ yě hěn hǎo", { hanzi: "我也很好" }), ["wo2", "ye3", "hen2", "hao3"]);
+  assert.deepEqual(filenames(engine, "wǒ yě hěn hǎo"), ["wo3", "ye3", "hen3", "hao3"]);
+  assert.deepEqual(filenames(engine, "zhǎn lǎn guǎn", {
+    tokens: ["展览", "馆"]
+  }), ["zhan2", "lan3", "guan3"]);
+  assert.deepEqual(filenames(engine, "wǒ yě hěn hǎo", {
+    tokens: ["我", "也", "很好"]
+  }), ["wo2", "ye3", "hen2", "hao3"]);
+});
+
+test("third tone before first, second, fourth and neutral tones keeps its lexical tone and is marked half-third", () => {
+  const engine = loadEngine();
+  for (const [pinyin,hanzi] of [["nǐ de","你的"],["nǐ mā","你妈"],["nǐ máng","你忙"],["nǐ shì","你是"]]) {
+    const half = engine.parsePinyin(pinyin, { hanzi });
+    assert.equal(half[0].surfaceTone, 3, pinyin);
+    assert.equal(half[0].contour, "half-third", pinyin);
+  }
+  const finalThird = engine.parsePinyin("hǎo", { hanzi: "好" });
+  assert.equal(finalThird[0].contour, "full");
+});
+
+test("一 sandhi covers first, second, third and fourth following tones", () => {
+  const engine = loadEngine();
+  assert.deepEqual(filenames(engine, "yī tiān", { hanzi: "一天" }), ["yi4", "tian1"]);
+  assert.deepEqual(filenames(engine, "yī nián", { hanzi: "一年" }), ["yi4", "nian2"]);
+  assert.deepEqual(filenames(engine, "yī yǒu", { hanzi: "一有" }), ["yi4", "you3"]);
+  assert.deepEqual(filenames(engine, "yī cì", { hanzi: "一次" }), ["yi2", "ci4"]);
+});
+
+test("一 preserves standalone, ordinal, number-sequence and month readings", () => {
+  const engine = loadEngine();
+  assert.deepEqual(filenames(engine, "yī"), ["yi1"]);
+  assert.deepEqual(filenames(engine, "dì yī", { hanzi: "第一" }), ["di4", "yi1"]);
+  assert.deepEqual(filenames(engine, "shí yī", { hanzi: "十一" }), ["shi2", "yi1"]);
+  assert.deepEqual(filenames(engine, "yī yuè", { hanzi: "一月" }), ["yi1", "yue4"]);
+  assert.deepEqual(filenames(engine, "yī ge", { hanzi: "一个" }), ["yi2", "ge5"]);
+});
+
+test("ordinal 第一 is preserved without suppressing a later 一 in the same sentence", () => {
+  const engine = loadEngine();
+  assert.deepEqual(filenames(engine, "dì yī tiān, yī tiān", { hanzi: "第一天，一天" }),
+    ["di4", "yi1", "tian1", "yi4", "tian1"]);
+});
+
+test("不 sandhi changes before fourth tone and stays before first, second and third tones", () => {
+  const engine = loadEngine();
+  assert.deepEqual(filenames(engine, "bù shì", { hanzi: "不是" }), ["bu2", "shi4"]);
+  assert.deepEqual(filenames(engine, "bù duì", { hanzi: "不对" }), ["bu2", "dui4"]);
+  assert.deepEqual(filenames(engine, "bù hǎo", { hanzi: "不好" }), ["bu4", "hao3"]);
+  assert.deepEqual(filenames(engine, "bù gāo", { hanzi: "不高" }), ["bu4", "gao1"]);
+  assert.deepEqual(filenames(engine, "bù máng", { hanzi: "不忙" }), ["bu4", "mang2"]);
+  assert.deepEqual(filenames(engine, "shì bu shì", { hanzi: "是不是" }), ["shi4", "bu2", "shi4"]);
+});
+
+test("neutral-tone fallback never substitutes a full first-tone recording", () => {
+  const engine = loadEngine();
+  const steps = engine.toAudioSteps("māma", { hanzi: "妈妈" });
+  assert.deepEqual(Array.from(steps[0].candidates), ["ma1"]);
+  assert.deepEqual(Array.from(steps[1].candidates), ["ma5"]);
+  assert.equal(steps[1].surfaceTone, 5);
+  assert.equal(steps[1].contour, "neutral");
+});
+
+test("neutral-tone lexicon handles common words by lexical context", () => {
+  const engine = loadEngine();
+  const cases = [
+    ["māma", "妈妈", ["ma1", "ma5"]],
+    ["bàba", "爸爸", ["ba4", "ba5"]],
+    ["xièxie", "谢谢", ["xie4", "xie5"]],
+    ["shénme", "什么", ["shen2", "me5"]],
+    ["wǒmen", "我们", ["wo3", "men5"]],
+    ["nǐ de", "你的", ["ni3", "de5"]],
+    ["xuéshēng", "学生", ["xue2", "sheng5"]],
+    ["péngyou", "朋友", ["peng2", "you5"]]
+  ];
+  for (const [pinyin, hanzi, expected] of cases) {
+    assert.deepEqual(filenames(engine, pinyin, { hanzi }), expected, hanzi);
+  }
+  // Repeated characters are not automatically neutral when no lexical entry is known.
+  assert.deepEqual(filenames(engine, "shānshān"), ["shan1", "shan1"]);
+});
+
+test("joined Pinyin, tone-number Pinyin, apostrophes and dialogue labels are parsed completely", () => {
+  const engine = loadEngine();
+  assert.deepEqual(filenames(engine, "bàba", { hanzi: "爸爸" }), ["ba4", "ba5"]);
+  assert.deepEqual(filenames(engine, "tóufa", { hanzi: "头发" }), ["tou2", "fa5"]);
+  assert.deepEqual(filenames(engine, "yǎnjing", { hanzi: "眼睛" }), ["yan3", "jing5"]);
+  assert.deepEqual(filenames(engine, "Tiān'ānmén", { hanzi: "天安门" }), ["tian1", "an1", "men2"]);
+  assert.deepEqual(filenames(engine, "Dàwèi: Nǐ hǎo!", { hanzi: "你好" }), ["ni2", "hao3"]);
+  assert.deepEqual(filenames(engine, "A: Nǐ hǎo. B: Wǒ hěn hǎo.", { hanzi: "你好我很好" }),
+    ["ni2", "hao3", "wo3", "hen2", "hao3"]);
+  assert.deepEqual(filenames(engine, "ni3hao3", { applySandhi:false }), ["ni3", "hao3"]);
+});
+
+test("surface pronunciation is separate; input Pinyin is never mutated", () => {
+  const engine = loadEngine();
+  const original = "nǐ hǎo";
+  const parsed = engine.parsePinyin(original, { hanzi: "你好" });
+  assert.equal(original, "nǐ hǎo");
+  assert.deepEqual(Array.from(parsed, step => step.original), ["nǐ", "hǎo"]);
+  assert.deepEqual(Array.from(parsed, step => step.surfaceTone), [2, 3]);
+  assert.equal(engine.formatSurfacePinyin(original, { hanzi: "你好" }), "ní hǎo");
+});
+
+test("ellipsis placeholders pause instead of making the whole phrase unplayable", () => {
+  const engine = loadEngine();
+  assert.deepEqual(filenames(engine, "…jí le", { hanzi: "极了" }), ["ji2", "le5"]);
+  assert.deepEqual(filenames(engine, "yào……le", { hanzi: "要了" }), ["yao4", "le5"]);
+});
+
+test("erhua remains one unsupported syllable rather than being spoken as an extra er syllable", () => {
+  const engine = loadEngine();
+  for (const [pinyin,hanzi] of [["nǎr","哪儿"],["zhèr","这儿"],["wánr","玩儿"],["yíxiàr","一下儿"],["huā(r)","花儿"]]) {
+    const parsed=engine.parsePinyin(pinyin,{hanzi});
+    assert.equal(parsed.length,pinyin==="yíxiàr"?2:1,pinyin);
+    const erhua=parsed.find(item=>item.erhua);
+    assert.ok(erhua,pinyin);
+    assert.equal(erhua.rule,"erhua-requires-native-tts",pinyin);
+    assert.deepEqual(
+      Array.from(engine.toAudioSteps(pinyin,{hanzi}).filter(item=>item.erhua),item=>Array.from(item.candidates)),
+      [[]],pinyin
+    );
+  }
+});
+
+test("Pinyin-Hanzi misalignment refuses incomplete recorded fallback", () => {
+  const engine = loadEngine();
+  const mismatch=engine.toAudioSteps("shù",{hanzi:"数名词"});
+  assert.ok(mismatch.every(item=>item.candidates.length===0));
+  assert.ok(mismatch.every(item=>item.rule==="pinyin-hanzi-alignment-mismatch"));
+  assert.deepEqual(filenames(engine,"sān líng èr",{hanzi:"302"}),["san1","ling2","er4"]);
+  assert.deepEqual(filenames(engine,"líng",{hanzi:"〇"}),["ling2"]);
+});
+
+test("surface metadata records lexical, sandhi, neutral and half-third contours", () => {
+  const engine = loadEngine();
+  const parsed = engine.parsePinyin("nǐ hǎo, māma", { hanzi: "你好妈妈" });
+  assert.equal(parsed[0].rule, "third-third-sandhi");
+  assert.equal(parsed[3].rule, "lexical-neutral");
+  assert.equal(parsed[3].contour, "neutral");
+  assert.equal(parsed[1].pauseAfterSeconds, 0.15);
+});

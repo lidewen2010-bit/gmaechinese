@@ -9,12 +9,13 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   }[c]));
   const asTriple = item => {
-    if (Array.isArray(item)) return { h:item[0] || "", p:item[1] || "", m:item[2] || "", kind:item[3] || "" };
+    if (Array.isArray(item)) return { h:item[0] || "", p:item[1] || "", m:item[2] || "", kind:item[3] || "", tokens:null };
     return {
       h:item?.hanzi || item?.h || "",
       p:item?.pinyin || item?.p || "",
       m:item?.meaning || item?.m || "",
-      kind:item?.kind || ""
+      kind:item?.kind || "",
+      tokens:Array.isArray(item?.tokens) ? item.tokens : null
     };
   };
   const lineText = item => asTriple(item).h;
@@ -23,6 +24,14 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     const p = s.match(/^[^：:]{1,24}[：:]\s*(.*)$/);
     return (p ? p[1] : s).trim();
   };
+  // Use only the lexical headword for audio alignment. Bracketed text such as
+  // （名词） is a grammar label; （儿） is an optional erhua annotation.
+  const normalizeAudioHanzi = value => chineseOnly(String(value || "").trim())
+    .replace(/〇[（(]零[）)]/g,"〇")
+    .replace(/[（(]儿[）)]/g,"")
+    .replace(/[（(](?:名词|动词|形容词|副词|量词|代词|数词|助词|介词|连词)[）)]/g,"")
+    .replace(/[【】\[\]]/g,"")
+    .replace(/[\s，,。！？!?；;、]/g,"");
   const speak = value => {
     const text = String(value || "").trim();
     if (!text) return;
@@ -296,10 +305,13 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     // Build a pronunciation lookup only from Pinyin already stored in this lesson.
     // Unknown Pinyin is deliberately left blank instead of being guessed.
     const sectionAudioPinyin = new Map();
+    const sectionAudioTokens = new Map();
     const rememberAudioPinyin = item => {
       const x = asTriple(item);
-      const hanzi = (chineseOnly(x.h).match(/[\u3400-\u9fff]+/g) || []).join("");
+      const sourceHanzi = normalizeAudioHanzi(x.h);
+      const hanzi = (sourceHanzi.match(/[\u3400-\u4dbf\u4e00-\u9fff〇0-9]/g) || []).join("");
       if (hanzi && x.p) sectionAudioPinyin.set(hanzi, x.p);
+      if (hanzi && x.tokens?.length) sectionAudioTokens.set(hanzi, x.tokens.slice());
     };
     [sentences, dialogues, words, extensions].forEach(list=>{
       if (Array.isArray(list)) list.forEach(rememberAudioPinyin);
@@ -308,8 +320,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       if (Array.isArray(group)) group.forEach(rememberAudioPinyin);
     });
     const getAudioTarget = value => {
-      const raw = String(value || "").trim();
-      const hanzi = (raw.match(/[\u3400-\u9fff]+/g) || []).join("");
+      const normalized = normalizeAudioHanzi(value);
+      const hanzi = (normalized.match(/[\u3400-\u4dbf\u4e00-\u9fff〇0-9]/g) || []).join("");
       if (hanzi) return hanzi;
       return "";
     };
@@ -321,8 +333,10 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       const target = getAudioTarget(value);
       if (!target) return "";
       const pinyin = getAudioPinyin(target);
+      const tokens = sectionAudioTokens.get(target);
       return '<button type="button" class="sound-mini section3-audio" data-say="'+esc(target)+'"'+
         (pinyin ? ' data-pinyin="'+esc(pinyin)+'"' : '')+
+        (tokens?.length ? ' data-tokens="'+esc(JSON.stringify(tokens))+'"' : '')+
         ' aria-label="ฟังเสียง '+esc(label || target)+'">🔊 ฟังเสียง</button>';
     };
 
@@ -354,23 +368,28 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
         '<u class="substitution-highlight">'+esc(target)+'</u>'+
         esc(value.slice(index+target.length));
     };
-    const renderGuidedSubstitutionAudio = (hanzi,pinyin,label) =>
-      '<button type="button" class="sound-mini guided-substitution-audio" data-say="'+esc(hanzi)+'"'+
-        (pinyin ? ' data-pinyin="'+esc(pinyin)+'"' : '')+
+    const renderGuidedSubstitutionAudio = (hanzi,pinyin,label,tokens) => {
+      const target = getAudioTarget(hanzi);
+      const pinyinText = String(pinyin || getAudioPinyin(target) || '').trim();
+      const wordTokens = Array.isArray(tokens) && tokens.length ? tokens : sectionAudioTokens.get(target);
+      return '<button type="button" class="sound-mini guided-substitution-audio" data-say="'+esc(target || hanzi)+'"'+
+        (pinyinText ? ' data-pinyin="'+esc(pinyinText)+'"' : '')+
+        (wordTokens?.length ? ' data-tokens="'+esc(JSON.stringify(wordTokens))+'"' : '')+
         ' aria-label="ฟังเสียง '+esc(label || hanzi)+'">🔊 ฟังเสียง</button>';
+    };
     const renderGuidedSubstitution = item => {
       const base = String(item.base || "");
       const baseLine = '<div class="guided-substitution-line">'+
         '<span class="guided-substitution-label">'+esc(item.questionLabel || "")+'</span>'+
         '<span class="guided-substitution-hanzi" lang="zh">'+highlightSubstitutionTerm(base,item.underline)+'</span>'+
-        renderGuidedSubstitutionAudio(base,item.basePinyin,base)+
+        renderGuidedSubstitutionAudio(base,item.basePinyin,base,item.baseTokens || item.tokens)+
       '</div>'+
       (item.basePinyin ? '<div class="guided-substitution-pinyin">'+esc(item.basePinyin)+'</div>' : '');
       const answerLine = item.answer
         ? '<div class="guided-substitution-line">'+
             '<span class="guided-substitution-label">'+esc(item.answerLabel || "B.")+'</span>'+
             '<span class="guided-substitution-hanzi" lang="zh">'+esc(item.answer)+'</span>'+
-            renderGuidedSubstitutionAudio(item.answer,item.answerPinyin,item.answer)+
+            renderGuidedSubstitutionAudio(item.answer,item.answerPinyin,item.answer,item.answerTokens)+
           '</div>'+
           (item.answerPinyin ? '<div class="guided-substitution-pinyin">'+esc(item.answerPinyin)+'</div>' : '')
         : '';
@@ -386,7 +405,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
           '<div class="guided-substitution-result">'+
             '<span class="guided-substitution-hanzi" lang="zh">'+esc(sentence.hanzi || "")+'</span>'+
             (sentence.pinyin ? '<span class="guided-substitution-pinyin">'+esc(sentence.pinyin)+'</span>' : '')+
-            renderGuidedSubstitutionAudio(sentence.hanzi,sentence.pinyin,sentence.hanzi)+
+            renderGuidedSubstitutionAudio(sentence.hanzi,sentence.pinyin,sentence.hanzi,sentence.tokens)+
           '</div>'
         ).join("")+'</div>'+
       '</article>';
@@ -403,7 +422,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
         return '<div class="chapter4-choice-card">'+
           '<span class="chapter4-choice-hanzi" lang="zh">'+esc(hanzi)+'</span>'+
           (pinyin ? '<span class="chapter4-choice-pinyin">'+esc(pinyin)+'</span>' : '')+
-          renderGuidedSubstitutionAudio(hanzi,pinyin,hanzi)+
+          renderGuidedSubstitutionAudio(hanzi,pinyin,hanzi,typeof choice === "object" ? choice.tokens : null)+
         '</div>';
       }).join("");
       const sentenceCards = sentences.map(sentence=>
@@ -553,6 +572,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
               const hanzi = String(example.hanzi || '');
               const cleanAudio = hanzi.replace(/（[^）]*）/g,'').replace(/\([^)]*\)/g,'').trim();
               const audioPinyin = String(example.pinyin || getAudioPinyin(cleanAudio) || '').trim();
+              const audioTokens = sectionAudioTokens.get(getAudioTarget(cleanAudio));
               const reference = [example.reference,example.referenceTh].filter(Boolean).join(' · ');
               return '<article class="grammar-example-card">'+
                 '<div class="grammar-example-number">'+(Array.from('①②③④⑤⑥⑦⑧⑨⑩')[exampleIndex] || (exampleIndex+1)+'.')+'</div>'+
@@ -561,7 +581,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
                   (example.pinyin ? '<div class="grammar-example-pinyin">'+esc(example.pinyin)+'</div>' : '')+
                   (reference ? '<div class="grammar-example-reference">'+esc(reference)+'</div>' : '')+
                 '</div>'+
-                '<button type="button" class="sound-mini grammar-example-audio" data-say="'+esc(cleanAudio)+'"'+(audioPinyin ? ' data-pinyin="'+esc(audioPinyin)+'"' : '')+' aria-label="ฟังเสียง '+esc(cleanAudio)+'">🔊 ฟังเสียง</button>'+
+                '<button type="button" class="sound-mini grammar-example-audio" data-say="'+esc(cleanAudio)+'"'+(audioPinyin ? ' data-pinyin="'+esc(audioPinyin)+'"' : '')+(audioTokens?.length ? ' data-tokens="'+esc(JSON.stringify(audioTokens))+'"' : '')+' aria-label="ฟังเสียง '+esc(cleanAudio)+'">🔊 ฟังเสียง</button>'+
               '</article>';
             }).join('')+'</div>'+
           '</article>';

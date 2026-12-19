@@ -5,7 +5,7 @@
 */
 (function(){
   "use strict";
-  const AUDIO_BASE="https://raw.githubusercontent.com/hugolpz/audio-cmn/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/64k/syllabs/cmn-";
+  const AUDIO_PROXY="/api/audio-cmn/";
   let token=0;
   let currentAudio=null;
   let activeButton=null;
@@ -19,18 +19,21 @@
   function stopPlayback(){
     token++;
     if(currentAudio){
-      currentAudio.pause();
-      currentAudio.currentTime=0;
+      const audio=currentAudio;
+      try{audio.pause();audio.currentTime=0;}catch{}
+      audio._birdFinish?.(false);
       currentAudio=null;
     }
     resetButton(activeButton);
     activeButton=null;
   }
 
-  function playFile(file,playToken){
+  function playFile(file,playToken,rate=1.0){
     return new Promise(resolve=>{
       if(!/^[a-z0-9-]+$/i.test(file)){resolve(false);return;}
-      const audio=new Audio(AUDIO_BASE+file+".mp3");
+      const audio=new Audio(AUDIO_PROXY+encodeURIComponent(file));
+      const requestedRate=Number(rate);
+      audio.playbackRate=Number.isFinite(requestedRate)&&requestedRate>=0.5&&requestedRate<=1.5?requestedRate:1.0;
       currentAudio=audio;
       let finished=false;
       const finish=ok=>{
@@ -38,9 +41,11 @@
         finished=true;
         audio.onended=null;
         audio.onerror=null;
+        audio._birdFinish=null;
         if(currentAudio===audio)currentAudio=null;
         resolve(ok);
       };
+      audio._birdFinish=finish;
       audio.onended=()=>finish(true);
       audio.onerror=()=>finish(false);
       const result=audio.play();
@@ -52,64 +57,73 @@
     });
   }
 
-  async function playSequence(files,button){
+  async function resolveCompleteSequence(steps,playToken){
+    const resolved=await Promise.all(steps.map(async candidates=>{
+      for(const file of candidates){
+        if(playToken!==token)return null;
+        if(!/^[a-z0-9-]+$/i.test(file))continue;
+        try{
+          const response=await fetch(AUDIO_PROXY+encodeURIComponent(file),{
+            method:"GET",mode:"same-origin",credentials:"same-origin",cache:"force-cache"
+          });
+          const type=response.headers.get("content-type")||"";
+          if(response.ok&&(!type||/^audio\\//i.test(type)))return file;
+        }catch(error){
+          // Try an alternate spelling for this same syllable only.
+        }
+      }
+      return null;
+    }));
+    return playToken===token&&!resolved.some(file=>!file)?resolved:null;
+  }
+
+  async function playSequence(files,button,options={}){
     if(!Array.isArray(files)||!files.length)return false;
     stopPlayback();
     activeButton=button||null;
     const myToken=token;
+    const steps=files.map(step=>String(step||"").split("|").map(x=>x.trim()).filter(Boolean));
     if(button){
       button.dataset.idleText=button.textContent.trim()||"🔊 ฟังเสียง";
       button.setAttribute("aria-busy","true");
       button.textContent="กำลังเล่น…";
     }
-
-    let failed=0;
-    for(const step of files){
-      if(myToken!==token)break;
-      const candidates=String(step||"").split("|").map(x=>x.trim()).filter(Boolean);
-      let stepOk=false;
-      for(const file of candidates){
-        if(myToken!==token)break;
-        if(await playFile(file,myToken)){stepOk=true;break;}
-      }
-      if(!stepOk)failed++;
+    const resolved=await resolveCompleteSequence(steps,myToken);
+    if(myToken!==token){
+      resetButton(button);
+      return false;
     }
-
+    if(!resolved){
+      resetButton(button);
+      activeButton=null;
+      if(button)button.title="หาไฟล์เสียงไม่ครบทุกพยางค์ จึงหยุดเพื่อไม่ให้อ่านประโยคขาด";
+      const status=document.querySelector("[data-audio-status]");
+      if(status)status.textContent="หาไฟล์เสียงไม่ครบทุกพยางค์ ระบบหยุดก่อนเริ่มเล่น";
+      return false;
+    }
+    for(const file of resolved){
+      if(myToken!==token)break;
+      if(!await playFile(file,myToken,options.rate)){
+        if(button)button.title="เสียงบางพยางค์เล่นไม่ได้ ระบบหยุดเพื่อไม่ให้อ่านประโยคไม่ครบ";
+        const status=document.querySelector("[data-audio-status]");
+        if(status)status.textContent="เสียงบางพยางค์เล่นไม่ได้ ระบบหยุดเพื่อไม่ให้อ่านประโยคไม่ครบ";
+        resetButton(button);
+        activeButton=null;
+        return false;
+      }
+    }
     if(myToken===token){
       resetButton(button);
       activeButton=null;
-      if(failed){
-        if(button)button.title="มีไฟล์เสียงบางรายการเล่นไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ต";
-        const status=document.querySelector("[data-audio-status]");
-        if(status)status.textContent="มีไฟล์เสียงบางรายการเปิดไม่ได้ กรุณาตรวจสอบการเชื่อมต่อ";
-      }
     }
-    return failed===0;
+    return myToken===token;
   }
 
-  const TONE_MAP={"ā":["a",1],"á":["a",2],"ǎ":["a",3],"à":["a",4],"ē":["e",1],"é":["e",2],"ě":["e",3],"è":["e",4],"ī":["i",1],"í":["i",2],"ǐ":["i",3],"ì":["i",4],"ō":["o",1],"ó":["o",2],"ǒ":["o",3],"ò":["o",4],"ū":["u",1],"ú":["u",2],"ǔ":["u",3],"ù":["u",4],"ǖ":["v",1],"ǘ":["v",2],"ǚ":["v",3],"ǜ":["v",4],"ü":["v",0]};
-  function pinyinToSteps(pinyinText){
-    const raw=String(pinyinText||"").replace(/^[A-Za-zÀ-žĀ-ǚ\s]+[:：]\s*/,"").toLowerCase();
-    const parts=raw.replace(/[.,!?;:()"'“”‘’。！？，、：；（）\[\]]+/g," ").trim().split(/\s+/).filter(Boolean);
-    const steps=[];
-    for(const part of parts){
-      let tone=5;
-      let clean="";
-      for(const ch of part){
-        if(TONE_MAP[ch]){
-          clean+=TONE_MAP[ch][0];
-          if(TONE_MAP[ch][1])tone=TONE_MAP[ch][1];
-        }else if(/[a-z]/.test(ch)){
-          clean+=ch;
-        }
-      }
-      if(!clean)continue;
-      const std=clean.replace(/^([jqxy])v/,"$1u");
-      if(tone===5)steps.push(std+"5|"+std+"1");
-      else if(clean!==std)steps.push(std+tone+"|"+clean+tone);
-      else steps.push(std+tone);
-    }
-    return steps;
+  function pinyinToSteps(pinyinText,options={}){
+    const engine=window.BirdMandarinPronunciation;
+    if(!engine||typeof engine.toAudioSteps!=="function")return [];
+    return engine.toAudioSteps(pinyinText,{...options,applySandhi:true})
+      .map(step=>step.candidates.join("|"));
   }
 
   document.addEventListener("click",async event=>{
@@ -117,7 +131,15 @@
     if(!button)return;
 
     if(activeButton===button&&button.hasAttribute("aria-busy")){
-      stopPlayback();
+      if(button.dataset.audioPaused==="true"){
+        button.dataset.audioPaused="false";
+        currentAudio?.play?.().catch(()=>{});
+        button.textContent="กำลังเล่น…";
+      }else{
+        currentAudio?.pause?.();
+        button.dataset.audioPaused="true";
+        button.textContent="▶ เล่นต่อ";
+      }
       return;
     }
 
@@ -130,10 +152,17 @@
   window.BirdPinyinAudio={
     playSequence,
     stop:stopPlayback,
-    playPinyinFallback(pinyinText,button){
-      const steps=pinyinToSteps(pinyinText);
+    playPinyinFallback(pinyinText,button,options={}){
+      const hanzi=String(options.hanzi||button?.getAttribute?.("data-say")||"");
+      const steps=pinyinToSteps(pinyinText,{...options,hanzi});
       if(!steps.length)return Promise.resolve(false);
-      return playSequence(steps,button);
+      return playSequence(steps,button,options);
+    },
+    pause(){
+      if(currentAudio)currentAudio.pause();
+    },
+    resume(){
+      return currentAudio?currentAudio.play():Promise.resolve(false);
     }
   };
 })();

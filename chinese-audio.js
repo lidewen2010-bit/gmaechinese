@@ -12,6 +12,9 @@
   let voices=[];
   let currentAudio=null;
   let activeButton=null;
+  let speechState=null;
+  let speechPaused=false;
+  let desktopControls=null;
 
   function refreshVoices(){
     if(!("speechSynthesis" in window)) return [];
@@ -20,19 +23,28 @@
   }
   function bestVoice(){
     refreshVoices();
-    if(!voices.length) return null;
-    return voices.map(v=>{
+    if(!voices.length)return null;
+    // Never select an English or other non-Mandarin voice merely because no
+    // zh-CN voice is installed. A missing Mandarin voice must enter the
+    // explicit fallback/error path instead of speaking Chinese incorrectly.
+    const mandarinVoices=voices.filter(v=>
+      /^zh[-_]CN(?:$|[-_])/i.test(String(v.lang||""))||
+      /^cmn[-_]CN(?:$|[-_])/i.test(String(v.lang||""))||
+      /^zh[-_]Hans(?:$|[-_])/i.test(String(v.lang||""))
+    );
+    if(!mandarinVoices.length)return null;
+    return mandarinVoices.map(v=>{
       let score=0;
-      if(/^zh[-_]CN$/i.test(v.lang)) score+=100;
-      else if(/^cmn[-_]CN$/i.test(v.lang)) score+=95;
-      else if(/^zh[-_]Hans/i.test(v.lang)) score+=85;
-      if(PREFERRED.test(v.name||"")) score+=40;
-      if(/neural|natural/i.test(v.name||"")) score+=25;
-      if(/huihui|kangkang/i.test(v.name||"")) score-=8;
-      if(/microsoft/i.test(v.name||"")) score+=12;
-      if(/google/i.test(v.name||"")) score+=14;
-      if(v.localService===false) score+=4;
-      if(v.default) score+=1;
+      if(/^zh[-_]CN(?:$|[-_])/i.test(v.lang))score+=100;
+      else if(/^cmn[-_]CN(?:$|[-_])/i.test(v.lang))score+=95;
+      else if(/^zh[-_]Hans/i.test(v.lang))score+=85;
+      if(PREFERRED.test(v.name||""))score+=40;
+      if(/neural|natural/i.test(v.name||""))score+=25;
+      if(/huihui|kangkang/i.test(v.name||""))score-=8;
+      if(/microsoft/i.test(v.name||""))score+=12;
+      if(/google/i.test(v.name||""))score+=14;
+      if(v.localService===false)score+=4;
+      if(v.default)score+=1;
       return {voice:v,score};
     }).sort((a,b)=>b.score-a.score)[0].voice;
   }
@@ -69,55 +81,139 @@
     activeButton=busy?button:null;
     if(button){
       if(busy) button.setAttribute("aria-busy","true");
-      else button.removeAttribute("aria-busy");
+      else{
+        button.removeAttribute("aria-busy");
+        button.dataset.audioPaused="false";
+      }
     }
   }
   async function playRecorded(url,button){
+    stop();
     try{
-      if(currentAudio){currentAudio.pause();currentAudio.currentTime=0;}
       currentAudio=new Audio(url);
       markButton(button,true);
-      currentAudio.onended=()=>markButton(button,false);
-      currentAudio.onerror=()=>{markButton(button,false);showToast("ไฟล์เสียงนี้เปิดไม่ได้ กรุณาตรวจสอบไฟล์ MP3");};
+      currentAudio.onended=()=>{currentAudio=null;markButton(button,false);showDesktopControls(false);};
+      currentAudio.onerror=()=>{currentAudio=null;markButton(button,false);showDesktopControls(false);showToast("ไฟล์เสียงนี้เปิดไม่ได้ กรุณาตรวจสอบไฟล์ MP3");};
       await currentAudio.play();
       setStatus("กำลังเล่นเสียงบันทึก");
-    }catch(e){markButton(button,false);showToast("ไม่สามารถเล่นไฟล์เสียงได้");}
+      showDesktopControls(true);
+    }catch(e){currentAudio=null;markButton(button,false);showDesktopControls(false);showToast("ไม่สามารถเล่นไฟล์เสียงได้");}
+  }
+  function pause(){
+    speechPaused=true;
+    if("speechSynthesis" in window)window.speechSynthesis.pause();
+    if(currentAudio)currentAudio.pause();
+    window.BirdMobilePinyinAudio?.pause?.();
+    window.BirdPinyinAudio?.pause?.();
+    setStatus("พักเสียงแล้ว · กดเล่นต่อเพื่อฟังต่อ");
+  }
+  function resume(){
+    speechPaused=false;
+    const shouldRestartChunk=Boolean(speechState&&"speechSynthesis" in window&&!window.speechSynthesis.speaking);
+    if("speechSynthesis" in window)window.speechSynthesis.resume();
+    if(shouldRestartChunk&&speechState?.playNextChunk){
+      setTimeout(()=>speechState?.playNextChunk?.(),0);
+    }
+    if(currentAudio)currentAudio.play().catch(()=>{});
+    window.BirdMobilePinyinAudio?.resume?.();
+    window.BirdPinyinAudio?.resume?.();
+    setStatus("กำลังเล่นเสียงต่อ");
   }
   function stop(){
-    if(currentAudio){currentAudio.pause();currentAudio.currentTime=0;currentAudio=null;}
-    if("speechSynthesis" in window) window.speechSynthesis.cancel();
-    if(isMobileSpeechDevice()) window.BirdMobilePinyinAudio?.stop?.();
-    if(activeButton) markButton(activeButton,false);
+    speechState=null;
+    speechPaused=false;
+    if(currentAudio){currentAudio.pause();try{currentAudio.currentTime=0;}catch{}currentAudio=null;}
+    if("speechSynthesis" in window)window.speechSynthesis.cancel();
+    window.BirdMobilePinyinAudio?.stop?.();
+    window.BirdPinyinAudio?.stop?.();
+    if(activeButton)markButton(activeButton,false);
+    activeButton=null;
+    showDesktopControls(false);
+    setStatus("หยุดเสียงแล้ว");
   }
-  function startMobileRecordedFallback(button,opts,report){
+  function startRecordedFallback(button,opts,report){
     const pinyin=String(opts.pinyin||button?.getAttribute?.("data-pinyin")||button?.dataset?.pinyin||"").trim();
-    const player=window.BirdMobilePinyinAudio;
+    const hanzi=String(opts.hanzi||button?.getAttribute?.("data-say")||button?.dataset?.say||"").trim();
+    let tokens=opts.tokens||null;
+    if(!tokens&&button?.dataset?.tokens){
+      try{tokens=JSON.parse(button.dataset.tokens);}catch{tokens=null;}
+    }
+    const primary=window.BirdMobilePinyinAudio;
+    const secondary=window.BirdPinyinAudio;
+    const player=typeof primary?.playPinyinFallback==="function"?primary:secondary;
     if(!pinyin||typeof player?.playPinyinFallback!=="function")return false;
+    const parsed=window.BirdMandarinPronunciation?.parsePinyin?.(pinyin,{hanzi,tokens})||[];
+    const hasErhua=parsed.some(item=>item.erhua||item.rule==="erhua-requires-native-tts");
+    const hasNeutral=parsed.some(item=>item.surfaceTone===5||item.contour==="neutral");
     try{
       if("speechSynthesis" in window)window.speechSynthesis.cancel();
-      setStatus("กำลังใช้เสียง Mandarin บันทึก");
-      const playback=player.playPinyinFallback(pinyin,button);
+      speechState=null;
+      speechPaused=false;
+      setStatus("กำลังใช้เสียง Mandarin บันทึกตามพินอินและวรรณยุกต์");
+      showDesktopControls(true);
+      const playback=player.playPinyinFallback(pinyin,button,{hanzi,tokens,rate:opts.rate});
       Promise.resolve(playback).then(ok=>{
         if(ok){
-          setStatus("เสียง Mandarin บันทึก · ใช้เป็นเสียงสำรองของอุปกรณ์นี้");
+          setStatus("เล่นเสียง Mandarin สำเร็จ · ใช้กฎออกเสียงมาตรฐาน");
           if(typeof opts.onStart==="function"){try{opts.onStart();}catch{}}
-          report("ใช้เสียง Mandarin ที่บันทึกไว้เป็นเสียงสำรอง","info");
+          report("เล่นเสียง Mandarin จากไฟล์บันทึก","info");
+          showDesktopControls(false);
         }else{
-          const msg="เปิดเสียง Mandarin สำรองไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตและระดับเสียง";
-          setStatus(msg);
-          showToast(msg);
-          report(msg,"error");
+          const msg=hasErhua
+            ?"ประโยคนี้มีเสียง儿化 เช่น 哪儿/这儿 ซึ่งไฟล์เสียงสำรองไม่มีเสียงที่ตรง กรุณาติดตั้งเสียง Chinese (Mandarin) ในการตั้งค่าโทรศัพท์เพื่อให้อ่านได้ถูกต้อง"
+            :hasNeutral
+              ?"ประโยคนี้มีเสียงเบา 轻声 แต่คลังเสียงสำรองไม่มีไฟล์เสียงเบาที่ถูกต้อง กรุณาติดตั้งเสียง Chinese (Mandarin) ในการตั้งค่าอุปกรณ์"
+              :"เสียง Mandarin มีพยางค์ที่ไม่มีไฟล์เสียง ระบบจึงไม่อ่านประโยคขาด กรุณาตรวจสอบอินเทอร์เน็ตหรือลองอีกครั้ง";
+          setStatus(msg);showToast(msg);report(msg,"error");showDesktopControls(false);
         }
       }).catch(()=>{
-        const msg="เปิดเสียง Mandarin สำรองไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตและระดับเสียง";
-        setStatus(msg);
-        showToast(msg);
-        report(msg,"error");
+        const msg="เสียง Mandarin มีข้อผิดพลาด กรุณาตรวจสอบอินเทอร์เน็ตและลองใหม่";
+        setStatus(msg);showToast(msg);report(msg,"error");showDesktopControls(false);
       });
       return true;
-    }catch(e){
-      return false;
+    }catch(e){return false;}
+  }
+  function splitSpeechChunks(text,maxLength=90){
+    const remaining=String(text||"").trim();
+    if(!remaining)return [];
+    const result=[];
+    let rest=remaining;
+    const boundaries=/[。！？!?；;，,、]/g;
+    while(rest.length>maxLength){
+      let splitAt=-1,lastMatch;
+      boundaries.lastIndex=0;
+      while((lastMatch=boundaries.exec(rest))&&lastMatch.index<maxLength){
+        if(lastMatch.index>=Math.floor(maxLength*.45))splitAt=lastMatch.index+lastMatch[0].length;
+      }
+      if(splitAt<0){
+        const space=rest.lastIndexOf(" ",maxLength);
+        splitAt=space>Math.floor(maxLength*.5)?space+1:maxLength;
+      }
+      // Keep every character and whitespace exactly once across queued chunks.
+      result.push(rest.slice(0,splitAt));
+      rest=rest.slice(splitAt);
     }
+    if(rest)result.push(rest);
+    return result;
+  }
+  function showDesktopControls(visible){
+    if(isMobileSpeechDevice())return;
+    if(desktopControls)desktopControls.style.display=visible?"flex":"none";
+  }
+  function mountDesktopControls(){
+    if(isMobileSpeechDevice()||!document.body||desktopControls)return;
+    const panel=document.createElement("div");
+    panel.id="bird-audio-control-panel";
+    panel.setAttribute("role","group");
+    panel.setAttribute("aria-label","ตัวควบคุมเสียงภาษาจีน");
+    panel.style.cssText="position:fixed;right:18px;bottom:18px;z-index:99990;display:none;gap:8px;align-items:center;padding:9px 12px;border:1px solid #cbdccf;border-radius:14px;background:#fffdf7;box-shadow:0 5px 22px rgba(24,59,50,.16);font:600 13px system-ui,sans-serif;color:#183b32";
+    panel.innerHTML='<button type="button" data-audio-control="pause">⏸ พัก</button><button type="button" data-audio-control="resume">▶ เล่นต่อ</button><button type="button" data-audio-control="stop">■ หยุด</button>';
+    panel.addEventListener("click",event=>{
+      const action=event.target?.closest?.("[data-audio-control]")?.getAttribute("data-audio-control");
+      if(action==="pause")pause();else if(action==="resume")resume();else if(action==="stop")stop();
+    });
+    document.body.appendChild(panel);
+    desktopControls=panel;
   }
   function speak(text,button,options){
     const opts=(options&&typeof options==="object")?options:{};
@@ -136,7 +232,7 @@
     // Both platforms use the same browser-native Mandarin TTS voice and phrase-level playback.
     // Mobile's local speed selector adjusts utterance.rate without replacing the voice.
     if(!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)){
-      if(mobileDevice&&startMobileRecordedFallback(button,opts,report))return true;
+      if(startRecordedFallback(button,{...opts,hanzi:phrase},report))return true;
       const msg=mobileDevice
         ?"โทรศัพท์นี้ไม่มีระบบเสียงอ่าน Mandarin และไม่มีข้อมูลพินอินสำหรับเสียงสำรอง"
         :"เบราว์เซอร์นี้ไม่รองรับเสียงอ่านภาษาจีน";
@@ -147,27 +243,8 @@
     }
     const voice=bestVoice();
     if(!voice){
-      // Keep the original Desktop Audio-CMN fallback. A phone must not silently switch
-      // to a different speaker made from stitched syllables.
-      if(!mobileDevice){
-        const pinyinFallback=opts.pinyin||button?.getAttribute?.("data-pinyin")||"";
-        if(pinyinFallback&&window.BirdPinyinAudio?.playPinyinFallback){
-          window.BirdPinyinAudio.playPinyinFallback(pinyinFallback,button).then(ok=>{
-            if(ok){
-              setStatus("เล่นเสียงพยางค์จาก Audio-CMN (อุปกรณ์นี้ไม่มีเสียง TTS ภาษาจีน)");
-              if(typeof opts.onStart==="function"){try{opts.onStart();}catch{}}
-              report("เล่นเสียงพยางค์ภาษาจีนจาก Audio-CMN","info");
-            }else{
-              const msg="ไม่พบเสียงจีนกลางในอุปกรณ์ กรุณาติดตั้งเสียง Chinese (Mandarin / Simplified) หรือตรวจสอบอินเทอร์เน็ต";
-              setStatus("ไม่พบเสียง Mandarin (zh-CN) ในอุปกรณ์นี้");
-              showToast(msg);
-              report(msg,"error");
-            }
-          });
-          return true;
-        }
-      }
-      if(mobileDevice&&startMobileRecordedFallback(button,opts,report))return true;
+      // Desktop and Mobile use the same Pinyin parsing, tone-sandhi rules and recorded fallback.
+      if(startRecordedFallback(button,{...opts,hanzi:phrase},report))return true;
       const msg=mobileDevice
         ?"ยังไม่พบเสียง Mandarin ในโทรศัพท์ และไม่มีพินอินสำหรับเสียงสำรอง กรุณาติดตั้ง Chinese (Mandarin / Simplified) ในการตั้งค่าเสียงพูด"
         :"ไม่พบเสียงจีนกลางในอุปกรณ์ กรุณาติดตั้งเสียง Chinese (Mandarin / Simplified) หรือใช้ไฟล์เสียงเจ้าของภาษา";
@@ -177,43 +254,79 @@
       return false;
     }
     try{
-      window.speechSynthesis.cancel();
-      const utterance=new SpeechSynthesisUtterance(phrase);
-      utterance.voice=voice;
-      utterance.lang=voice.lang||"zh-CN";
-      // Desktop keeps its existing per-page rate values. Mobile uses the same TTS engine
-      // and selected voice, with its own on-device speed control (default 1.0×).
-      const requestedRate=(typeof opts.rate==="number"&&opts.rate>=0.5&&opts.rate<=1.5)?opts.rate:0.92;
-      const selectedMobileRate=mobileDevice?window.BirdMobilePinyinAudio?.getPlaybackRate?.():null;
-      utterance.rate=mobileDevice&&Number.isFinite(selectedMobileRate)?selectedMobileRate:requestedRate;
-      utterance.pitch=1.0;
-      utterance.volume=1.0;
-      utterance.onstart=()=>{markButton(button,true);setStatus("เสียงอ่าน: "+voice.name+" · "+voice.lang);if(typeof opts.onStart==="function"){try{opts.onStart();}catch{}}};
-      utterance.onend=()=>markButton(button,false);
-      utterance.onerror=()=>{
-        markButton(button,false);
-        if(mobileDevice&&startMobileRecordedFallback(button,opts,report))return;
-        const msg=mobileDevice
-          ?"เสียง Mandarin ของระบบโทรศัพท์เล่นไม่สำเร็จ และไม่สามารถใช้เสียงสำรองได้"
-          :"เสียงอ่านขัดข้อง กรุณาลองกดอีกครั้ง";
-        showToast(msg);
-        report(msg,"error");
+      stop();
+      const chunks=splitSpeechChunks(phrase);
+      speechState={text:phrase,chunks,index:0,voice,button,opts,report,rate:
+        mobileDevice&&Number.isFinite(window.BirdMobilePinyinAudio?.getPlaybackRate?.())
+          ?window.BirdMobilePinyinAudio.getPlaybackRate()
+          :(typeof opts.rate==="number"&&opts.rate>=0.5&&opts.rate<=1.5?opts.rate:0.92)};
+      const playNextChunk=()=>{
+        const state=speechState;
+        if(!state||speechPaused)return;
+        if(state.index>=state.chunks.length){
+          speechState=null;markButton(button,false);
+          setStatus("อ่านครบทุกประโยคแล้ว");
+          report("อ่านครบทุกประโยคแล้ว","success");
+          showDesktopControls(false);
+          return;
+        }
+        const chunk=state.chunks[state.index];
+        const utterance=new SpeechSynthesisUtterance(chunk);
+        utterance.voice=voice;
+        utterance.lang=voice.lang||"zh-CN";
+        utterance.rate=state.rate;
+        utterance.pitch=1.0;
+        utterance.volume=1.0;
+        utterance.onstart=()=>{
+          markButton(button,true);
+          setStatus("เสียง Mandarin · ช่วง "+(state.index+1)+"/"+state.chunks.length+" · "+voice.name);
+          if(state.index===0&&typeof opts.onStart==="function"){try{opts.onStart();}catch{}}
+          showDesktopControls(true);
+        };
+        utterance.onend=()=>{
+          if(speechState!==state)return;
+          state.index++;
+          setTimeout(playNextChunk,45);
+        };
+        utterance.onerror=()=>{
+          if(speechState!==state)return;
+          speechState=null;markButton(button,false);
+          showDesktopControls(false);
+          if(startRecordedFallback(button,{...opts,hanzi:phrase},report))return;
+          const msg="เสียงอ่านหยุดก่อนจบประโยค กรุณาลองอีกครั้ง";
+          setStatus(msg);showToast(msg);report(msg,"error");
+        };
+        window.speechSynthesis.speak(utterance);
       };
-      window.speechSynthesis.speak(utterance);
+      speechState.playNextChunk=playNextChunk;
+      playNextChunk();
       return true;
     }catch(e){
-      markButton(button,false);
+      speechState=null;markButton(button,false);
       const msg="ไม่สามารถเริ่มเสียงอ่านภาษาจีนได้";
-      showToast(msg);
-      report(msg,"error");
+      showToast(msg);report(msg,"error");
       return false;
     }
   }
   const AUDIO_KEYS={"final-a":"啊","final-o":"哦","final-e":"婀","final-i":"衣","final-u":"乌","final-umlaut-u":"迂","final-ai":"哀","final-ei":"诶","final-ao":"凹","final-ou":"欧","final-en":"恩","final-ie":"耶","final-uo":"窝","final-an":"安","final-ang":"肮","final-ing":"英","final-iou":"优"};
   function handleClick(event){
+    const control=event.target.closest?.("[data-audio-control]");
+    if(control)return;
     const button=event.target.closest("[data-audio-key],[data-say],[data-audio-src]");
-    if(!button) return;
+    if(!button)return;
     event.preventDefault();
+    if(button.hasAttribute("aria-busy")){
+      if(speechPaused||button.dataset.audioPaused==="true"){
+        resume();
+        button.dataset.audioPaused="false";
+        if(speechState)button.textContent="⏸ กำลังเล่น…";
+        return;
+      }
+      pause();
+      button.dataset.audioPaused="true";
+      button.textContent="▶ เล่นต่อ";
+      return;
+    }
     const src=button.getAttribute("data-audio-src");
     if(src){playRecorded(src,button);return;}
     const key=button.getAttribute("data-audio-key");
@@ -232,5 +345,14 @@
       setStatus(v?"เสียงอ่านที่เลือก: "+v.name+" · "+v.lang:"ไม่พบเสียง Mandarin zh-CN ในเครื่องนี้");
     },900);
   }
-  window.BirdChineseAudio={speak,playRecorded,stop,refreshVoices,bestVoice,isMobileAudioDevice:isMobileSpeechDevice};
+  window.BirdChineseAudio={
+    speak,playRecorded,pause,resume,stop,
+    refreshVoices,bestVoice,isMobileAudioDevice:isMobileSpeechDevice,
+    splitSpeechChunks
+  };
+  if(document.readyState==="loading"){
+    document.addEventListener("DOMContentLoaded",mountDesktopControls,{once:true});
+  }else{
+    mountDesktopControls();
+  }
 })();

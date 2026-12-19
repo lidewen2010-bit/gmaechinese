@@ -6,6 +6,7 @@ const vm = require("node:vm");
 
 const root = process.cwd();
 const mobileSource = fs.readFileSync(root + "/mobile-pinyin-audio.js", "utf8");
+const pronunciationSource = fs.readFileSync(root + "/mandarin-pronunciation.js", "utf8");
 const chineseAudioSource = fs.readFileSync(root + "/chinese-audio.js", "utf8");
 
 function loadPinyinAudio(userAgent) {
@@ -14,7 +15,8 @@ function loadPinyinAudio(userAgent) {
     addEventListener() {},
     matchMedia() { return { matches: false }; }
   };
-  const document = { addEventListener() {}, querySelectorAll() { return []; } };
+  const document = { readyState:"loading", addEventListener() {}, querySelectorAll() { return []; } };
+  vm.runInNewContext(pronunciationSource, { window }, { filename: "mandarin-pronunciation.js" });
   vm.runInNewContext(mobileSource, { window, document, Audio: function Audio() {} }, { filename: "mobile-pinyin-audio.js" });
   return window.BirdMobilePinyinAudio;
 }
@@ -34,18 +36,19 @@ function loadChineseAudio({ userAgent, voices, mobileRate = 1.0 }) {
     speechSynthesis,
     BirdMobilePinyinAudio: {
       isMobileAudioDevice() { return /Android|iPhone|iPad|iPod|Mobile/i.test(userAgent || ""); },
-      playPinyinFallback(pinyin, button) {
-        fallbackCalls.push({ pinyin, button });
+      playPinyinFallback(pinyin, button, options = {}) {
+        fallbackCalls.push({ pinyin, button, options });
         return Promise.resolve(true);
       },
       getPlaybackRate() { return mobileRate; }
     }
   };
   const document = {
+    readyState:"loading",
     addEventListener() {},
     querySelectorAll() { return []; },
     getElementById() { return null; },
-    createElement() { return { style: {}, setAttribute() {} }; },
+    createElement() { return { style: {}, setAttribute() {}, addEventListener() {} }; },
     body: { appendChild() {} }
   };
   function SpeechSynthesisUtterance(text) { this.text = text; }
@@ -65,8 +68,18 @@ test("connected third tones in 你好 use second tone then third tone", () => {
 
 test("third-tone chains apply sandhi to all syllables except the last", () => {
   const api = loadPinyinAudio("Android");
-  const steps = api.parsePinyinSteps("wǒ yě hěn hǎo");
-  assert.deepEqual(Array.from(steps, x => x.candidates[0]), ["wo2", "ye2", "hen2", "hao3"]);
+  const steps = api.parsePinyinSteps("wǒ yě hěn hǎo", true, { hanzi: "我也很好" });
+  assert.deepEqual(Array.from(steps, x => x.candidates[0]), ["wo2", "ye3", "hen2", "hao3"]);
+  const unresolved = api.parsePinyinSteps("wǒ yě hěn hǎo");
+  assert.deepEqual(Array.from(unresolved, x => x.candidates[0]), ["wo3", "ye3", "hen3", "hao3"]);
+});
+
+test("mobile neutral syllable fallback does not substitute a first-tone clip", () => {
+  const api = loadPinyinAudio("Android");
+  const steps = api.parsePinyinSteps("māma", true, { hanzi: "妈妈" });
+  assert.deepEqual(Array.from(steps[0].candidates), ["ma1"]);
+  assert.deepEqual(Array.from(steps[1].candidates), ["ma5"]);
+  assert.equal(steps[1].surfaceTone, 5);
 });
 
 test("不 changes to second tone before a fourth tone", () => {
@@ -91,7 +104,7 @@ test("desktop Pinyin fallback preserves the original lexical tones", () => {
 test("comma creates a pause boundary so tone sandhi does not cross punctuation", () => {
   const api = loadPinyinAudio("Android");
   const steps = api.parsePinyinSteps("nǐ hǎo, wǒ hěn hǎo");
-  assert.deepEqual(Array.from(steps, x => x.candidates[0]), ["ni2", "hao3", "wo2", "hen2", "hao3"]);
+  assert.deepEqual(Array.from(steps, x => x.candidates[0]), ["ni2", "hao3", "wo3", "hen3", "hao3"]);
   assert.equal(steps[1].pauseAfterSeconds, 0.15);
 });
 
@@ -123,7 +136,40 @@ test("mobile uses recorded Mandarin fallback when no system Mandarin voice is in
   const button = { getAttribute(name) { return name === "data-pinyin" ? "nǐ hǎo" : null; } };
   assert.equal(api.speak("你好", button), true);
   assert.equal(fallbackCalls.length, 1);
-  assert.deepEqual(fallbackCalls[0], { pinyin: "nǐ hǎo", button });
+  assert.equal(fallbackCalls[0].pinyin, "nǐ hǎo");
+  assert.equal(fallbackCalls[0].button, button);
+  assert.equal(fallbackCalls[0].options.hanzi, "你好");
+  assert.equal(fallbackCalls[0].options.tokens, null);
+  assert.equal(fallbackCalls[0].options.rate, undefined);
+  assert.deepEqual(speechCalls, []);
+});
+
+test("English-only system voices are rejected for Mandarin speech", () => {
+  const { api, fallbackCalls, speechCalls } = loadChineseAudio({
+    userAgent: "Mozilla/5.0 (Linux; Android 14) Mobile",
+    voices: [{ name: "English", lang: "en-US" }]
+  });
+  const button = { getAttribute(name) { return name === "data-pinyin" ? "nǐ hǎo" : null; } };
+  assert.equal(api.bestVoice(), null);
+  assert.equal(api.speak("你好", button), true);
+  assert.equal(fallbackCalls.length, 1);
+  assert.deepEqual(speechCalls, []);
+});
+
+test("Desktop page playback rate is passed to shared Pinyin fallback", () => {
+  const { api, fallbackCalls, speechCalls } = loadChineseAudio({
+    userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+    voices: []
+  });
+  const button = {
+    getAttribute(name) {
+      if (name === "data-pinyin") return "nǐ hǎo";
+      return null;
+    }
+  };
+  assert.equal(api.speak("你好", button, { rate: 0.86 }), true);
+  assert.equal(fallbackCalls.length, 1);
+  assert.equal(fallbackCalls[0].options.rate, 0.86);
   assert.deepEqual(speechCalls, []);
 });
 
@@ -136,6 +182,18 @@ test("mobile speed selector controls the rate of the same phrase-level TTS voice
   assert.equal(api.speak("你好"), true);
   assert.equal(fallbackCalls.length, 0);
   assert.equal(speechUtterances[0].rate, 1.3);
+});
+
+test("long native TTS phrases are split without dropping or duplicating characters", () => {
+  const { api } = loadChineseAudio({
+    userAgent: "Mozilla/5.0 (Linux; Android 14) Mobile",
+    voices: [{ name: "Mandarin", lang: "zh-CN" }]
+  });
+  const text = "今天我们学习中文。请大家认真听老师朗读，然后再跟着老师一起练习。";
+  const chunks = api.splitSpeechChunks(text, 12);
+  assert.ok(chunks.length > 1);
+  assert.equal(chunks.join(""), text);
+  assert.ok(chunks.every(chunk => chunk.length > 0 && chunk.length <= 12));
 });
 
 test("desktop keeps its original browser voice path and default rate unchanged", () => {
@@ -182,7 +240,7 @@ test("mobile splits joined Pinyin syllables inside common vocabulary words", () 
     ["ni3hao3", ["ni3", "hao3"]]
   ];
   for (const [word, expected] of cases) {
-    const actual = api.parsePinyinSteps(word, false).map(step => step.candidates[0]);
+    const actual = Array.from(api.parsePinyinSteps(word, false), step => step.candidates[0]);
     assert.deepEqual(actual, expected, word);
   }
 });
@@ -216,6 +274,7 @@ test("mobile does not play a partial phrase when one recorded syllable is missin
     this.play = () => { played.push(this.url); return Promise.resolve(); };
     this.pause = () => {};
   }
+  vm.runInNewContext(pronunciationSource, { window }, { filename: "mandarin-pronunciation.js" });
   vm.runInNewContext(mobileSource, {
     window, document, fetch, Audio: MockAudio, setTimeout
   }, { filename: "mobile-pinyin-audio.js" });
@@ -301,6 +360,7 @@ test("mobile Web Audio fetches sandhi-correct syllables and schedules them with 
       async arrayBuffer() { return new ArrayBuffer(12); }
     };
   };
+  vm.runInNewContext(pronunciationSource, { window }, { filename: "mandarin-pronunciation.js" });
   vm.runInNewContext(mobileSource, { window, document, fetch, Audio: function Audio() {}, setTimeout }, {
     filename: "mobile-pinyin-audio.js"
   });
@@ -351,9 +411,11 @@ test("same-origin Audio-CMN route serves only allowlisted MP3 syllables", async 
 test("mobile player asset cache version is refreshed on all student pages", () => {
   for (const file of ["dashboard.html", "lesson.html", "vocabulary.html"]) {
     const html = fs.readFileSync(root + "/" + file, "utf8");
-    assert.match(html, /mobile-pinyin-audio\.js\?v=20261219-mobile-pinyin-segmentation-2/);
-    assert.match(html, /chinese-audio\.js\?v=20261219-mobile-mandarin-fallback-1/);
+    assert.match(html, /mandarin-pronunciation\.js\?v=20261219-standard-mandarin-engine-1/);
+    assert.match(html, /mobile-pinyin-audio\.js\?v=20261219-standard-mandarin-engine-1/);
+    assert.match(html, /chinese-audio\.js\?v=20261219-standard-mandarin-engine-1/);
   }
   const lessonHtml = fs.readFileSync(root + "/lesson.html", "utf8");
-  assert.match(lessonHtml, /lesson-viewer\.js\?v=20261219-audio-pinyin-data-1/);
+  assert.match(lessonHtml, /lesson-viewer\.js\?v=20261219-standard-mandarin-engine-1/);
+  assert.match(lessonHtml, /pinyin-audio-sequences\.js\?v=20261219-standard-mandarin-engine-1/);
 });
