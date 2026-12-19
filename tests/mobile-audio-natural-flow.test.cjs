@@ -237,5 +237,6 @@ test("mobile player asset cache version is refreshed on all student pages", () =
   for (const file of ["dashboard.html", "lesson.html", "vocabulary.html"]) {
     const html = fs.readFileSync(root + "/" + file, "utf8");
     assert.match(html, /pinyin-audio-sequences\.js\?v=20261219-mobile-natural-flow-2/);
+    assert.match(html, /chinese-audio\.js\?v=20261219-mobile-natural-flow-2/);
   }
 });
