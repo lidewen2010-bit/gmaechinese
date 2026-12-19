@@ -30,9 +30,17 @@
   let activityName="",category=null,score=null,maxScore=null,percent=null,status=null,occurredAt=null,details={};
   if(type==="assessment"||type==="lesson_completion")return null;
   if(type==="game"){
-   category=String(row.game_type||row.category||"game");activityName="เกม · "+category;
+   category=String(row.game_type||row.category||row.details?.game_type||"game");activityName="เกม · "+category;
    status="completed";occurredAt=row.completed_at||row.occurred_at||new Date().toISOString();
-   details={source:"practice-only"};
+   const rawScore=row.score??row.details?.game_score??row.details?.score;
+   const rawMax=row.max_score??row.details?.game_max_score??row.details?.max_score;
+   const numericScore=Number(rawScore),numericMax=Number(rawMax);
+   details={source:"practice-only",game_type:category};
+   if(Number.isFinite(numericScore)&&Number.isFinite(numericMax)&&numericMax>0&&numericScore>=0&&numericScore<=numericMax){
+    score=numericScore;maxScore=numericMax;
+    percent=Math.round((numericScore/numericMax)*10000)/100;
+    details.game_score=score;details.game_max_score=maxScore;details.game_percent=percent;
+   }
   }else if(type==="speaking"){
    category="speaking";activityName="ฝึกพูดภาษาจีน";status="practice_only";
    occurredAt=row.created_at||row.occurred_at||new Date().toISOString();
@@ -200,7 +208,17 @@
    common.category=row.category||details.category;common.category_name=row.activity_name||details.category_name;
    if(!verified){common.score=undefined;common.max_score=undefined;common.percent=undefined;}
    common.answer_results=details.answer_results||[];
-  }else if(row.activity_type==="game"){common.game_type=row.category||details.game_type;}
+  }else if(row.activity_type==="game"){
+   common.game_type=row.category||details.game_type;
+   common.practice_only=true;
+   const gameScore=details.game_score??details.score;
+   const gameMax=details.game_max_score??details.max_score;
+   const numericScore=Number(gameScore),numericMax=Number(gameMax);
+   if(Number.isFinite(numericScore)&&Number.isFinite(numericMax)&&numericMax>0&&numericScore>=0&&numericScore<=numericMax){
+    common.score=numericScore;common.max_score=numericMax;
+    common.percent=Number.isFinite(Number(details.game_percent))?Number(details.game_percent):Math.round((numericScore/numericMax)*10000)/100;
+   }
+  }
   else if(row.activity_type==="speaking"){common.score=undefined;common.max_score=undefined;common.percent=undefined;common.practice_only=true;}
   else if(row.activity_type==="listening"){common.phrase=details.phrase||row.activity_name;common.phrase_key=details.phrase_key||"";common.pinyin=details.pinyin||"";common.translation=details.translation||"";common.played_at=row.occurred_at;}
   else if(row.activity_type==="vocabulary_review"){common.word=details.word||row.activity_name;common.status=row.status;}
