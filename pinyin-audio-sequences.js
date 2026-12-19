@@ -130,7 +130,18 @@
     const button=event.target.closest("[data-audio-seq]");
     if(!button)return;
 
-    if(activeButton===button&&button.hasAttribute("aria-busy")){
+    const mobilePlayer=window.BirdMobilePinyinAudio;
+    const useMobileWebAudio=typeof mobilePlayer?.isMobileAudioDevice==="function"&&
+      mobilePlayer.isMobileAudioDevice()&&
+      typeof mobilePlayer.playAudioSequence==="function";
+
+    if(useMobileWebAudio&&button.hasAttribute("aria-busy")){
+      if(button.dataset.audioPaused==="true")mobilePlayer.resume();
+      else mobilePlayer.pause();
+      return;
+    }
+
+    if(!useMobileWebAudio&&activeButton===button&&button.hasAttribute("aria-busy")){
       if(button.dataset.audioPaused==="true"){
         button.dataset.audioPaused="false";
         currentAudio?.play?.().catch(()=>{});
@@ -146,6 +157,15 @@
     const files=(button.dataset.audioSeq||"")
       .split(",").map(x=>x.trim()).filter(Boolean);
     if(!files.length)return;
+
+    // Mobile uses the shared Web Audio scheduler, which resumes AudioContext
+    // synchronously in this click turn before fetching the syllable files.
+    if(useMobileWebAudio){
+      await mobilePlayer.playAudioSequence(files,button);
+      return;
+    }
+
+    // Preserve the legacy HTMLAudioElement path on Desktop.
     await playSequence(files,button);
   });
 
