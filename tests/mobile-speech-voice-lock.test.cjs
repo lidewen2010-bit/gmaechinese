@@ -199,8 +199,8 @@ test("mobile Web Audio fetches sandhi-correct syllables and schedules them with 
   assert.equal(ok, true);
   assert.deepEqual(requested, ["/api/audio-cmn/ni2", "/api/audio-cmn/hao3"]);
   assert.equal(starts.length, 2);
-  assert.equal(starts[0].rate, 1.07);
-  const expectedGap = (0.2 / 1.07) + 0.025;
+  assert.equal(starts[0].rate, 1.0);
+  const expectedGap = (0.2 / 1.0) + 0.025;
   assert.ok(Math.abs((starts[1].time - starts[0].time) - expectedGap) < 0.00001);
 });
 
