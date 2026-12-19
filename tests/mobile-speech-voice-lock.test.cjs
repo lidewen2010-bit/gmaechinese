@@ -448,7 +448,11 @@ test("same-origin Audio-CMN route serves only allowlisted MP3 syllables", async 
 test("mobile player asset cache version is refreshed on all student pages", () => {
   for (const file of ["dashboard.html", "lesson.html", "vocabulary.html"]) {
     const html = fs.readFileSync(root + "/" + file, "utf8");
-    assert.match(html, /mandarin-pronunciation\.js\?v=20261219-neutral-tone-word-audio-1/);
+    if (file === "lesson.html") {
+      assert.match(html, /mandarin-pronunciation\.js\?v=20261219-phonetic-exercise-audio-1/);
+    } else {
+      assert.match(html, /mandarin-pronunciation\.js\?v=20261219-neutral-tone-word-audio-1/);
+    }
     assert.match(html, /mobile-pinyin-audio\.js\?v=20261219-mobile-phonetic-web-audio-1/);
     assert.match(html, /chinese-audio\.js\?v=20261219-standard-mandarin-engine-1/);
   }
