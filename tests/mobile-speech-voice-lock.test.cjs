@@ -685,3 +685,24 @@ test("listening assessment uses published listening tests and submits selected i
   assert.ok(studentActivitySource.includes('client.rpc("submit_lesson_assessment",{p_lesson_id:String(lessonId),p_category:String(category),p_answers:selectedIndexes})'));
   assert.match(dashboardHtml, /speaking\.js\?v=20261219-server-verified-listening-assessment-1/);
 });
+
+test("test-center listening audio supplies Pinyin to the direct mobile recording player", () => {
+  const testCenterSource = fs.readFileSync(root + "/tests.js", "utf8");
+  const dashboardHtml = fs.readFileSync(root + "/dashboard.html", "utf8");
+  assert.match(testCenterSource, /function pinyinForAssessmentQuestion\(question\)/);
+  assert.match(testCenterSource, /moduleData\(lessonId,"game"\)/);
+  assert.match(testCenterSource, /mobilePlayer\.playPinyinFallback\(pinyin,button,\{hanzi,rate:1\.0\}\)/);
+  assert.match(testCenterSource, /playAssessmentAudio\(question,event\.currentTarget\)/);
+  assert.doesNotMatch(testCenterSource, /BirdChineseAudio\.speak\(text\)/);
+  assert.match(dashboardHtml, /tests\.js\?v=20261219-listening-pinyin-verified-1/);
+});
+
+test("test-center history ignores unverified legacy rows and uses the 50 percent pass threshold", () => {
+  const testCenterSource = fs.readFileSync(root + "/tests.js", "utf8");
+  assert.match(testCenterSource, /function isVerifiedAssessment\(row\)/);
+  assert.match(testCenterSource, /row\?\.server_verified===true/);
+  assert.match(testCenterSource, /Number\.isFinite\(percent\)/);
+  assert.match(testCenterSource, /Number\(row\.percent\)>=50/);
+  assert.match(testCenterSource, /ผ่านเกณฑ์ 50%/);
+  assert.match(testCenterSource, /ยังไม่ถึงเกณฑ์ 50%/);
+});

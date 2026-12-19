@@ -30,8 +30,15 @@
       return Array.isArray(rows)?rows.filter(x=>x&&typeof x==="object"):[];
     }catch{return [];}
   }
+  function isVerifiedAssessment(row){
+    const score=Number(row?.score),maxScore=Number(row?.max_score);
+    const percent=row?.percent===null||row?.percent===undefined||row?.percent===""?NaN:Number(row.percent);
+    return row?.server_verified===true&&Number.isFinite(score)&&Number.isFinite(maxScore)&&maxScore>0&&
+      Number.isFinite(percent)&&["passed","needs_practice"].includes(row?.status);
+  }
   function chapterHistory(){
-    return readHistory().filter(x=>x.lesson_id===lessonId);
+    // Ignore pre-server legacy attempts: their empty scores must never appear as undefined/undefined.
+    return readHistory().filter(x=>x.lesson_id===lessonId&&isVerifiedAssessment(x));
   }
   function categoryHistory(id){
     return chapterHistory().filter(x=>x.category===id);
@@ -64,7 +71,7 @@
     return '<section class="test-history-panel"><div class="test-history-heading"><h2>ประวัติการทำแบบทดสอบ ('+s.attempts+' ครั้ง)</h2><span>'+s.completed+'/'+CATEGORIES.length+' หมวดที่มีผลล่าสุด</span></div>'+
       '<div class="test-progress-overview"><div><small>คะแนนเฉลี่ยจากผลล่าสุด '+CATEGORIES.length+' หมวด</small><b>'+s.avg+'%</b></div><div class="test-progress-track"><span style="width:'+s.avg+'%"></span></div></div>'+
       (rows?'<div class="test-history-list">'+rows+'</div>':'<p class="test-empty-history">ยังไม่มีประวัติการสอบ</p>')+
-      '<p class="test-save-note">เก็บประวัติแยกตามบัญชีผู้เรียนในเบราว์เซอร์นี้</p></section>';
+      '<p class="test-save-note">แสดงเฉพาะผลสอบที่ฐานข้อมูลกลางตรวจสอบและยืนยันแล้ว</p></section>';
   }
   function categoryCards(){
     return '<div class="test-category-grid">'+CATEGORIES.map(cat=>{
@@ -82,6 +89,56 @@
       reading:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22.5z"/><path d="M4 5.5v17M8 7h8M8 11h8M8 15h5"/>'
     };
     return '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[name]||paths.book)+'</svg>';
+  }
+
+  function normalizeAudioHanzi(value){
+    return String(value||"").normalize("NFC").replace(/[\s\u3000，。！？、；：,.!?;:'"“”‘’（）()【】\[\]…·—-]/g,"");
+  }
+  function pinyinForAssessmentQuestion(question){
+    const direct=String(question?.pinyin||question?.p||"").trim();
+    if(direct)return direct;
+    const target=normalizeAudioHanzi(question?.audio||question?.hanzi||question?.h||"");
+    if(!target)return "";
+    const game=window.BirdCourseStore?.moduleData(lessonId,"game");
+    const speaking=window.BirdCourseStore?.moduleData(lessonId,"speaking");
+    const candidates=[
+      ...(Array.isArray(speaking?.phrases)?speaking.phrases:[]),
+      ...(Array.isArray(game?.sentences)?game.sentences:[]),
+      ...(Array.isArray(game?.vocab)?game.vocab:[])
+    ];
+    const match=candidates.find(item=>normalizeAudioHanzi(item?.h||item?.hanzi||item?.audio||"")===target);
+    return String(match?.p||match?.pinyin||"").trim();
+  }
+  function playAssessmentAudio(question,button){
+    const hanzi=String(question?.audio||question?.hanzi||question?.h||"").trim();
+    const pinyin=pinyinForAssessmentQuestion(question);
+    if(!hanzi){toast("ไม่พบข้อความภาษาจีนของเสียงตัวอย่าง");return false;}
+    const mobilePlayer=window.BirdMobilePinyinAudio;
+    const userAgent=String(window.navigator?.userAgent||"");
+    const isMobile=/Android|iPhone|iPad|iPod|Mobile/i.test(userAgent)||
+      Boolean(mobilePlayer?.isMobileAudioDevice?.());
+    if(isMobile){
+      if(!pinyin){toast("ไม่พบพินอินของประโยคนี้ จึงไม่สามารถเปิดเสียงสำรองได้");return false;}
+      if(typeof mobilePlayer?.playPinyinFallback!=="function"){
+        toast("เครื่องเล่นเสียง Mandarin สำหรับมือถือยังโหลดไม่สำเร็จ กรุณารีเฟรชหน้าเว็บ");
+        return false;
+      }
+      try{
+        const playback=mobilePlayer.playPinyinFallback(pinyin,button,{hanzi,rate:1.0});
+        Promise.resolve(playback).then(ok=>{
+          if(!ok)toast("ไฟล์เสียง Mandarin โหลดไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่");
+        }).catch(()=>toast("เปิดไฟล์เสียง Mandarin ไม่สำเร็จ กรุณาลองอีกครั้ง"));
+        return true;
+      }catch(error){
+        toast("เริ่มเล่นเสียง Mandarin ไม่สำเร็จ กรุณาลองอีกครั้ง");
+        return false;
+      }
+    }
+    if(window.BirdChineseAudio?.speak){
+      return window.BirdChineseAudio.speak(hanzi,button,{hanzi,pinyin,rate:1.0,onStatus:message=>toast(message)});
+    }
+    toast("ยังไม่พบระบบเสียงภาษาจีน");
+    return false;
   }
 
   function renderCatalog(){
@@ -114,10 +171,9 @@
     root.querySelector("[data-test-back]").addEventListener("click",()=>renderCatalog());
     root.querySelectorAll("[data-answer]").forEach(button=>button.addEventListener("click",()=>chooseAnswer(Number(button.dataset.answer))));
     root.querySelector("[data-test-next]").addEventListener("click",nextQuestion);
-    root.querySelector("[data-test-audio]")?.addEventListener("click",()=>{
-      const text=root.querySelector("[data-test-audio]").dataset.testAudio;
-      if(window.BirdChineseAudio?.speak)window.BirdChineseAudio.speak(text);
-      else toast("ยังไม่พบระบบเสียงภาษาจีน");
+    root.querySelector("[data-test-audio]")?.addEventListener("click",event=>{
+      const question=bank()[questionIndex];
+      if(question)playAssessmentAudio(question,event.currentTarget);
     });
   }
 
@@ -177,7 +233,7 @@
   }
   function renderResult(row){
     view="result";
-    const passed=row.passed===true||row.status==="passed"||Number(row.percent)>=80;
+    const passed=row.passed===true||row.status==="passed"||Number(row.percent)>=50;
     const answerResults=Array.isArray(row.answer_results)?row.answer_results:(Array.isArray(row.details?.answer_results)?row.details.answer_results:[]);
     const detail=bank().map((q,i)=>{
       const result=answerResults[i]||{};
@@ -187,7 +243,7 @@
     }).join("");
     root.innerHTML='<section class="test-result-panel"><div class="test-result-icon">'+(passed?"🏆":"📘")+'</div><h1>'+(passed?"ยินดีด้วย!":"ทำแบบทดสอบเสร็จแล้ว")+'</h1><p>'+esc(row.category_name)+' · บทที่ '+(String(lessonNumber()))+' '+esc(row.lesson_title)+'</p>'+
       '<div class="test-score-circle"><strong>'+row.percent+'%</strong><span>'+row.score+' / '+row.max_score+' คะแนน</span></div>'+
-      '<div class="test-result-status '+(passed?"passed":"needs-practice")+'">'+(passed?"ผ่านเกณฑ์ 80%":"ยังไม่ถึงเกณฑ์ 80% สามารถสอบซ้ำได้")+'</div>'+
+      '<div class="test-result-status '+(passed?"passed":"needs-practice")+'">'+(passed?"ผ่านเกณฑ์ 50%":"ยังไม่ถึงเกณฑ์ 50% สามารถสอบซ้ำได้")+'</div>'+
       '<div class="test-result-review"><h2>สรุปคำตอบ</h2>'+detail+'</div>'+
       '<div class="test-result-actions"><button type="button" class="test-secondary-button" data-retry>สอบหมวดนี้อีกครั้ง</button><button type="button" class="test-primary-button" data-to-catalog>กลับหน้ารวมแบบทดสอบ</button></div>'+
       '<p class="test-save-note">ระบบตรวจคำตอบและบันทึกคะแนนจากฐานข้อมูลกลาง คะแนนนี้ใช้ปลดล็อกบทถัดไปตามเกณฑ์ที่กำหนด</p></section>';
