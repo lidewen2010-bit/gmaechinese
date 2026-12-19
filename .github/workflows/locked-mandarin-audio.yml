@@ -12,4 +12,5 @@ jobs:
           node-version: 22
       - run: node --check chinese-audio.js
       - run: node --input-type=module --check < functions/api/tts.js
+      - run: node --test tests/tts-content-type.test.mjs
       - run: node --input-type=module --check < lesson-viewer.js
