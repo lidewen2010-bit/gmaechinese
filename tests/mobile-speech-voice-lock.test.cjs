@@ -597,3 +597,17 @@ test("phonetic card clicks route through mobile Web Audio and preserve pause/res
   await clickHandler({ target: { closest() { return button; } } });
   assert.equal(mobileCalls[mobileCalls.length - 1].action, "resume");
 });
+
+test("lesson phonetic practice cards use Pinyin-derived recorded audio rather than TTS-only Hanzi", () => {
+  const lessonViewerSource = fs.readFileSync(root + "/lesson-viewer.js", "utf8");
+  assert.match(lessonViewerSource, /toAudioSequenceAttribute\(item\.pinyin,\{hanzi:practiceHanzi/);
+  assert.match(lessonViewerSource, /data-audio-seq=/);
+  assert.match(lessonViewerSource, /data-say=.*data-pinyin=/);
+  assert.match(lessonViewerSource, /audioSeq\s*\?/);
+});
+
+test("lesson page refreshes pronunciation and viewer assets for Pinyin-driven practice audio", () => {
+  const html = fs.readFileSync(root + "/lesson.html", "utf8");
+  assert.match(html, /mandarin-pronunciation\.js\?v=20261219-phonetic-exercise-audio-1/);
+  assert.match(html, /lesson-viewer\.js\?v=20261219-phonetic-exercise-audio-1/);
+});
