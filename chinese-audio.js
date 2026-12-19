@@ -140,7 +140,7 @@
       speechState=null;
       speechPaused=false;
       setStatus("กำลังใช้เสียง Mandarin บันทึกตามพินอินและวรรณยุกต์");
-      const playback=player.playPinyinFallback(pinyin,button,{hanzi,tokens});
+      const playback=player.playPinyinFallback(pinyin,button,{hanzi,tokens,rate:opts.rate});
       Promise.resolve(playback).then(ok=>{
         if(ok){
           setStatus("เล่นเสียง Mandarin สำเร็จ · ใช้กฎออกเสียงมาตรฐาน");
