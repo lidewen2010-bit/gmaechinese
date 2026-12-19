@@ -1,0 +1,53 @@
+name: Standard Mandarin Pronunciation QA
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "mandarin-pronunciation.js"
+      - "chinese-audio.js"
+      - "mobile-pinyin-audio.js"
+      - "pinyin-audio-sequences.js"
+      - "lesson-viewer.js"
+      - "tests/mandarin-pronunciation.test.cjs"
+      - "tests/mobile-speech-voice-lock.test.cjs"
+      - ".github/workflows/mandarin-pronunciation.yml"
+  push:
+    branches: [main]
+    paths:
+      - "mandarin-pronunciation.js"
+      - "chinese-audio.js"
+      - "mobile-pinyin-audio.js"
+      - "pinyin-audio-sequences.js"
+      - "lesson-viewer.js"
+      - "tests/mandarin-pronunciation.test.cjs"
+      - "tests/mobile-speech-voice-lock.test.cjs"
+      - ".github/workflows/mandarin-pronunciation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  pronunciation-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Check JavaScript syntax
+        run: |
+          node --check mandarin-pronunciation.js
+          node --check chinese-audio.js
+          node --check mobile-pinyin-audio.js
+          node --check pinyin-audio-sequences.js
+          node --check lesson-viewer.js
+          node --check tests/mandarin-pronunciation.test.cjs
+          node --check tests/mobile-speech-voice-lock.test.cjs
+
+      - name: Test Standard Mandarin rules and Desktop/Mobile audio
+        run: node --test tests/mandarin-pronunciation.test.cjs tests/mobile-speech-voice-lock.test.cjs
