@@ -27,7 +27,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     const text = String(value || "").trim();
     if (!text) return;
     if (window.BirdChineseAudio?.speak) {
-      window.BirdChineseAudio.speak(text, null, { rate: 0.86 });
+      window.BirdChineseAudio.speak(text, null);
     }
   };
   const dash = value => String(value || "").replace(/\s+/g, " ").trim();
