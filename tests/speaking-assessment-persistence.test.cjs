@@ -28,6 +28,13 @@ test("re-entering the speaking menu rebuilds its score card from persisted speak
   assert.match(speaking, /function skillScoreCardsHtml\(\)[\s\S]*?speaking\.average/);
 });
 
+test("per-phrase recognition scores are stored in practice-only details and legacy rows can be reconstructed", () => {
+  assert.match(activity, /details\.speaking_practice_score=practiceScore/);
+  assert.match(migration, /p_details \? 'speaking_practice_score'/);
+  assert.match(speaking, /const stored=row\.speaking_practice_score\?\?row\.details\?\.speaking_practice_score\?\?row\.score/);
+  assert.match(speaking, /calculateScore\(target,recognized\)/);
+});
+
 test("the client validates and namespaces the practice-only aggregate before sending it", () => {
   assert.match(activity, /if\(row\.speaking_assessment===true\)/);
   assert.match(activity, /details\.speaking_test_score=speakingScore/);
