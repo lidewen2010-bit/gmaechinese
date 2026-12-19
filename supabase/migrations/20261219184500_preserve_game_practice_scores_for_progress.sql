@@ -1,5 +1,5 @@
--- Persist practice-game scores so the learning-game overview can calculate progress.
--- Game scores remain practice-only; official lesson assessments and unlock checks are unchanged.
+-- Preserve per-game practice scores so the overall learning-game progress can be calculated.
+-- Game scores remain practice-only and are never treated as verified assessments or lesson completion.
 
 CREATE OR REPLACE FUNCTION private.record_practice_activity(p_user_id uuid, p_activity_type text, p_lesson_id text, p_activity_key text, p_activity_name text, p_category text, p_status text, p_details jsonb)
  RETURNS jsonb
@@ -67,100 +67,12 @@ BEGIN
       RAISE EXCEPTION 'ประเภทเกมไม่ถูกต้อง';
     END IF;
     v_status:='completed';
-    v_game_score:=NULL;v_game_max_score:=NULL;v_game_percent:=NULL;
-    IF coalesce(p_details->>'game_score','')<>'' OR coalesce(p_details->>'game_max_score','')<>'' THEN
-      IF coalesce(p_details->>'game_score','') !~ '^(0|[1-9][0-9]*)(\.[0-9]+)?
-  ELSIF p_activity_type='speaking' THEN
-    IF p_status IS DISTINCT FROM 'practice_only' THEN RAISE EXCEPTION 'สถานะฝึกพูดไม่ถูกต้อง'; END IF;
-    v_status:='practice_only';v_category:='speaking';v_name:='ฝึกพูดภาษาจีน';
-    v_details:=jsonb_build_object(
-      'practice_only',true,
-      'phrase',left(coalesce(p_details->>'phrase',''),240),
-      'pinyin',left(coalesce(p_details->>'pinyin',''),240),
-      'translation',left(coalesce(p_details->>'translation',''),240),
-      'recognized_text',left(coalesce(p_details->>'recognized_text',''),500),
-      'method',left(coalesce(p_details->>'method','browser-speech-recognition'),80)
-    );
-  ELSIF p_activity_type='listening' THEN
-    IF p_status IS DISTINCT FROM 'listened' THEN RAISE EXCEPTION 'สถานะการฟังไม่ถูกต้อง'; END IF;
-    v_status:='listened';v_category:='example_audio';
-    v_details:=jsonb_build_object(
-      'phrase',left(coalesce(p_details->>'phrase',''),240),
-      'phrase_key',left(coalesce(p_details->>'phrase_key',''),160),
-      'pinyin',left(coalesce(p_details->>'pinyin',''),240),
-      'translation',left(coalesce(p_details->>'translation',''),240),
-      'source','lesson-audio'
-    );
-  ELSE
-    IF p_status NOT IN ('known','review') THEN RAISE EXCEPTION 'สถานะคำศัพท์ไม่ถูกต้อง'; END IF;
-    v_status:=p_status;v_category:='vocabulary';
-    v_name:=left(coalesce(nullif(p_details->>'word',''),v_name),160);
-    v_details:=jsonb_build_object('word',v_name,'source','vocabulary-practice');
-  END IF;
-
-  INSERT INTO public.student_activity_records(
-    user_id,lesson_id,activity_type,activity_key,activity_name,category,
-    score,max_score,percent,status,details,occurred_at
-  ) VALUES (
-    p_user_id,p_lesson_id,p_activity_type,v_key,v_name,v_category,
-    NULL,NULL,NULL,v_status,v_details,now()
-  )
-  ON CONFLICT(user_id,lesson_id,activity_type,activity_key)
-  DO UPDATE SET activity_name=EXCLUDED.activity_name,
-    category=EXCLUDED.category,score=NULL,max_score=NULL,percent=NULL,
-    status=EXCLUDED.status,details=EXCLUDED.details,occurred_at=now(),updated_at=now()
-  RETURNING * INTO v_row;
-
-  RETURN jsonb_build_object('success',true,'activity',to_jsonb(v_row));
-END;
-$function$
-
-         OR coalesce(p_details->>'game_max_score','') !~ '^(0|[1-9][0-9]*)(\.[0-9]+)?
-  ELSIF p_activity_type='speaking' THEN
-    IF p_status IS DISTINCT FROM 'practice_only' THEN RAISE EXCEPTION 'สถานะฝึกพูดไม่ถูกต้อง'; END IF;
-    v_status:='practice_only';v_category:='speaking';v_name:='ฝึกพูดภาษาจีน';
-    v_details:=jsonb_build_object(
-      'practice_only',true,
-      'phrase',left(coalesce(p_details->>'phrase',''),240),
-      'pinyin',left(coalesce(p_details->>'pinyin',''),240),
-      'translation',left(coalesce(p_details->>'translation',''),240),
-      'recognized_text',left(coalesce(p_details->>'recognized_text',''),500),
-      'method',left(coalesce(p_details->>'method','browser-speech-recognition'),80)
-    );
-  ELSIF p_activity_type='listening' THEN
-    IF p_status IS DISTINCT FROM 'listened' THEN RAISE EXCEPTION 'สถานะการฟังไม่ถูกต้อง'; END IF;
-    v_status:='listened';v_category:='example_audio';
-    v_details:=jsonb_build_object(
-      'phrase',left(coalesce(p_details->>'phrase',''),240),
-      'phrase_key',left(coalesce(p_details->>'phrase_key',''),160),
-      'pinyin',left(coalesce(p_details->>'pinyin',''),240),
-      'translation',left(coalesce(p_details->>'translation',''),240),
-      'source','lesson-audio'
-    );
-  ELSE
-    IF p_status NOT IN ('known','review') THEN RAISE EXCEPTION 'สถานะคำศัพท์ไม่ถูกต้อง'; END IF;
-    v_status:=p_status;v_category:='vocabulary';
-    v_name:=left(coalesce(nullif(p_details->>'word',''),v_name),160);
-    v_details:=jsonb_build_object('word',v_name,'source','vocabulary-practice');
-  END IF;
-
-  INSERT INTO public.student_activity_records(
-    user_id,lesson_id,activity_type,activity_key,activity_name,category,
-    score,max_score,percent,status,details,occurred_at
-  ) VALUES (
-    p_user_id,p_lesson_id,p_activity_type,v_key,v_name,v_category,
-    NULL,NULL,NULL,v_status,v_details,now()
-  )
-  ON CONFLICT(user_id,lesson_id,activity_type,activity_key)
-  DO UPDATE SET activity_name=EXCLUDED.activity_name,
-    category=EXCLUDED.category,score=NULL,max_score=NULL,percent=NULL,
-    status=EXCLUDED.status,details=EXCLUDED.details,occurred_at=now(),updated_at=now()
-  RETURNING * INTO v_row;
-
-  RETURN jsonb_build_object('success',true,'activity',to_jsonb(v_row));
-END;
-$function$
- THEN
+    v_game_score:=NULL;
+    v_game_max_score:=NULL;
+    v_game_percent:=NULL;
+    IF p_details ? 'game_score' OR p_details ? 'game_max_score' THEN
+      IF jsonb_typeof(p_details->'game_score') IS DISTINCT FROM 'number'
+         OR jsonb_typeof(p_details->'game_max_score') IS DISTINCT FROM 'number' THEN
         RAISE EXCEPTION 'คะแนนเกมไม่ถูกต้อง';
       END IF;
       v_game_score:=(p_details->>'game_score')::numeric;
