@@ -45,6 +45,12 @@
    category="speaking";activityName=row.speaking_assessment===true?"ผลแบบทดสอบการพูด (Practice Only)":"ฝึกพูดภาษาจีน";status="practice_only";
    occurredAt=row.created_at||row.occurred_at||new Date().toISOString();
    details={phrase:row.phrase||"",pinyin:row.pinyin||"",translation:row.translation||"",recognized_text:row.recognized_text||"",method:row.method||"browser-speech-recognition",score_note:"คะแนนความตรงกันของข้อความเป็นการฝึกส่วนตัว ไม่ใช่คะแนนประเมินผลการเรียน"};
+   const rawPracticeScore=row.score??row.speaking_practice_score??row.details?.speaking_practice_score;
+   if(rawPracticeScore!==null&&rawPracticeScore!==undefined&&rawPracticeScore!==""&&Number.isFinite(Number(rawPracticeScore))){
+    const practiceScore=Number(rawPracticeScore);
+    if(practiceScore<0||practiceScore>100)throw new Error("คะแนนฝึกพูดอยู่นอกช่วงที่อนุญาต");
+    details.speaking_practice_score=practiceScore;
+   }
    if(row.speaking_assessment===true){
     const speakingScore=Number(row.speaking_test_score??row.details?.speaking_test_score);
     const speakingMax=Number(row.speaking_test_max_score??row.details?.speaking_test_max_score);
