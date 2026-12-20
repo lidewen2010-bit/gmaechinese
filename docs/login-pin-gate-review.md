@@ -1,26 +1,35 @@
 # Login PIN gate — implementation notes
 
-This feature is intentionally isolated from `membership_codes` and `membership_subscriptions`.
+This feature is isolated from `membership_codes` and subscription entitlements.
 
-## Safety status
-- This branch contains a draft migration and Edge Function only.
-- Do not apply the migration to production or deploy the function until reviewed and tested on a Supabase development branch.
-- Do not disable email confirmation as part of this change.
-- Existing member login and Dashboard routing are not changed by this commit.
+## Current status
+- The feature is on the separate branch `feature/login-pin-gate-20261220` and draft PR #48.
+- The SQL migration was repaired and now uses an HMAC pepper retrieved from Supabase Vault before bcrypt hashing.
+- No migration has been applied; no Edge Function has been deployed; no Pages files have been changed.
+- The production Supabase project currently has no Edge Functions and no login-PIN migration.
+- Do not merge, deploy, or apply the migration until it has passed on a separate Supabase development project/branch.
+- Do not disable email confirmation.
 - The locked “ฝึกฟังและพูด” feature is not modified.
 
-## Data flow
-1. Admin verifies a student's identity outside the system.
-2. Admin assigns an available PIN to the student's Auth user ID and confirms their display name.
-3. The PIN is stored as a bcrypt hash; no plaintext PIN is stored in the database.
-4. The authenticated student submits the PIN through the Edge Function.
-5. The database RPC checks the assigned hash and applies a five-attempt/15-minute limit.
-6. The PIN remains bound to the same account; it cannot be reassigned.
+## Required setup before migration
+1. Create a Vault secret named `bird_login_pin_pepper` with a cryptographically random value of at least 32 bytes.
+2. Confirm the migration runner can read `vault.decrypted_secrets` as the function owner.
+3. Apply the migration only to a disposable development database first.
+4. Test admin authorization, unique PIN assignment, duplicate rejection, one-time redemption, subsequent enrollment status, and the five-attempt/15-minute limit.
+5. Confirm no plaintext PIN is written to logs, browser storage, source control, or database rows.
 
-## Important review items before activation
-- Four-digit PINs have a small search space. The current design relies on strict server-side access control and attempt limits. Add a server-side secret pepper or a stronger second factor before using this for high-value accounts.
-- The admin assignment function currently assumes the administrator already knows which individual is being verified. Do not bulk-assign PINs by roster order or guessed names.
-- The workbook PIN inventory must be imported only as hashes, through a trusted one-time server-side import. Never commit plaintext PINs to Git.
-- Existing members who already have an Auth session must be routed through the PIN gate after integration; new signup must also be gated before Dashboard access.
-- Subsequent behavior must be explicitly tested: the first successful claim permanently binds the PIN; later logins should verify account-bound enrollment status, not consume another one-time PIN.
-- Email confirmation settings are separate and remain unchanged.
+## Data flow
+1. Admin verifies the student's identity independently.
+2. Admin assigns a PIN to the verified Auth user ID and confirms the student's display name.
+3. The database derives an HMAC digest using the Vault pepper, then bcrypt-hashes that digest. The raw PIN and pepper are never stored in the inventory table.
+4. The authenticated user submits the PIN to the verification RPC through the Edge Function.
+5. The PIN is bound to one account and redeemed once. Later sessions check account-bound enrollment status; they do not redeem the PIN again.
+
+## Rollout blockers
+- The current Supabase project is the production project; no separate development branch/project has been confirmed. Never test by applying this migration to production.
+- The Edge Function exists only in GitHub and has not been deployed.
+- `member.html` and `dashboard.html` have not been integrated. Therefore the gate is NOT active and direct Dashboard access is not yet protected by PIN.
+- The workbook PIN inventory has not been imported. Import only after each identity is verified by the administrator; never bulk-assign by row order.
+- Keep email confirmation unchanged. New users must confirm email first if the existing Auth configuration requires it.
+- Test every login/signup and direct-URL bypass scenario before production release.
+- The membership code/subscription system and the locked speaking feature must remain untouched.
