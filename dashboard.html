@@ -2684,6 +2684,15 @@ async function loadData(){
  // curriculum content or mounting any learning activity module.
  const quickProfile=await supabase.from("profiles").select("id,display_name,avatar_key,email,role,created_at").eq("id",user.id).maybeSingle();
  profile=quickProfile.data||{id:user.id,display_name:user.user_metadata?.display_name||"",avatar_key:"panda",role:"student",created_at:user.created_at};
+ // Enforce first-time login PIN enrollment server-side before loading any student dashboard data.
+ if(profile.role!=="admin"&&profile.role!=="teacher"){
+  const pinStatus=await supabase.rpc("login_pin_is_enrolled");
+  if(pinStatus.error||pinStatus.data!==true){
+   root.innerHTML='<div class="loading">บัญชีนี้ยังไม่ได้ยืนยัน PIN 4 หลัก กรุณาเข้าสู่ระบบและกรอก PIN ก่อนเข้าใช้งาน <a href="member.html">กลับไปหน้ายืนยันสมาชิก</a></div>';
+   window.setTimeout(()=>window.location.replace("member.html"),900);
+   return;
+  }
+ }
  const accessResult=await supabase.rpc("membership_access_status");
  membershipAccess=accessResult.data||{has_access:false,status:"verify_error"};
  if(accessResult.error){membershipAccess={has_access:false,status:"verify_error"};}
