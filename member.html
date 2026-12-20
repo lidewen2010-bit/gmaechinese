@@ -222,7 +222,7 @@ if(ready){
  document.getElementById('pinVerifyForm').addEventListener('submit',async e=>{
  e.preventDefault();
  const input=document.getElementById('member-pin'),button=document.getElementById('verifyPinButton'),pin=input.value;
- if(!/^\\d{4}$/.test(pin)){input.setCustomValidity('กรุณากรอก PIN 4 หลัก');input.reportValidity();return;}
+ if(!/^[0-9]{4}$/.test(pin)){input.setCustomValidity('กรุณากรอก PIN 4 หลัก');input.reportValidity();return;}
  input.setCustomValidity('');button.disabled=true;button.textContent='กำลังตรวจสอบ…';
  try{
   const {data,error}=await supabase.functions.invoke('login-pin',{body:{pin}});
