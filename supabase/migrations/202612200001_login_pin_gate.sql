@@ -179,9 +179,56 @@ begin
   if v_user is null then
     raise exception 'authentication_required' using errcode='28000';
   end if;
-  if p_pin is null or p_pin !~ '^[0-9]{4}$' then
+  if p_pin is null or p_pin !~ '^[0-9]{4}
+  from public.login_pin_attempts
+  where user_id=v_user and attempted_at > now()-interval '15 minutes';
+  if v_recent >= 5 then
+    raise exception 'too_many_attempts' using errcode='42501';
+  end if;
+
+  select * into v_row
+  from public.login_pin_inventory
+  where assigned_user_id=v_user and status='assigned'
+  for update;
+
+  if not found then
+    insert into public.login_pin_attempts(user_id,succeeded) values(v_user,false);
+    return false;
+  end if;
+
+  v_digest := public.login_pin_digest(p_pin);
+  if extensions.crypt(v_digest, v_row.pin_hash) <> v_row.pin_hash then
+    insert into public.login_pin_attempts(user_id,succeeded) values(v_user,false);
+    return false;
+  end if;
+
+  update public.login_pin_inventory
+  set status='redeemed', redeemed_at=now()
+  where id=v_row.id and status='assigned';
+  if not found then return false; end if;
+  insert into public.login_pin_attempts(user_id,succeeded) values(v_user,true);
+  return true;
+end;
+$$;
+
+revoke all on function public.login_pin_digest(text) from public, anon, authenticated;
+revoke all on function public.login_pin_admin_list_unverified() from public, anon;
+revoke all on function public.login_pin_admin_assign(uuid,text,text) from public, anon;
+revoke all on function public.login_pin_admin_add_inventory(text) from public, anon;
+revoke all on function public.login_pin_is_enrolled() from public, anon;
+revoke all on function public.login_pin_verify(text) from public, anon;
+grant execute on function public.login_pin_admin_list_unverified() to authenticated;
+grant execute on function public.login_pin_admin_assign(uuid,text,text) to authenticated;
+grant execute on function public.login_pin_admin_add_inventory(text) to authenticated;
+grant execute on function public.login_pin_is_enrolled() to authenticated;
+grant execute on function public.login_pin_verify(text) to authenticated;
+ then
     raise exception 'invalid_pin';
   end if;
+
+  -- Serialize attempts for this account so concurrent requests cannot bypass
+  -- the five-attempt window by reading the same count before either inserts.
+  perform pg_advisory_xact_lock(hashtextextended(v_user::text, 0));
 
   select count(*) into v_recent
   from public.login_pin_attempts
