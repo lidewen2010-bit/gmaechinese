@@ -90,6 +90,70 @@ begin
 end;
 $$;
 
+create or replace function public.login_pin_admin_add_inventory(p_pin text)
+returns void
+language plpgsql security definer set search_path = public, auth, extensions
+as $
+begin
+  if not public.is_gmae_admin() then raise exception 'admin_required' using errcode='42501'; end if;
+  if p_pin !~ '^[0-9]{4}
+returns boolean
+language plpgsql security definer set search_path = public, auth, extensions
+as $$
+declare v_user uuid := auth.uid(); v_row public.login_pin_inventory%rowtype; v_recent integer;
+begin
+  if v_user is null then raise exception 'authentication_required' using errcode='28000'; end if;
+  if p_pin !~ '^[0-9]{4}$' then raise exception 'invalid_pin'; end if;
+
+  select count(*) into v_recent from public.login_pin_attempts
+    where user_id=v_user and attempted_at > now()-interval '15 minutes';
+  if v_recent >= 5 then raise exception 'too_many_attempts' using errcode='42501'; end if;
+
+  select * into v_row from public.login_pin_inventory
+    where assigned_user_id=v_user and status = 'assigned'
+    for update;
+  if not found then
+    insert into public.login_pin_attempts(user_id,succeeded) values(v_user,false);
+    return false;
+  end if;
+
+  if crypt(p_pin,v_row.pin_hash) <> v_row.pin_hash then
+    insert into public.login_pin_attempts(user_id,succeeded) values(v_user,false);
+    return false;
+  end if;
+
+  update public.login_pin_inventory set status='redeemed', redeemed_at=now()
+    where id=v_row.id;
+  insert into public.login_pin_attempts(user_id,succeeded) values(v_user,true);
+  return true;
+end;
+$$;
+
+revoke all on function public.login_pin_admin_list_unverified() from public, anon;
+revoke all on function public.login_pin_admin_assign(uuid,text,text) from public, anon;
+revoke all on function public.login_pin_verify(text) from public, anon;
+revoke all on function public.login_pin_admin_add_inventory(text) from public, anon;
+revoke all on function public.login_pin_is_enrolled() from public, anon;
+grant execute on function public.login_pin_admin_list_unverified() to authenticated;
+grant execute on function public.login_pin_admin_assign(uuid,text,text) to authenticated;
+grant execute on function public.login_pin_verify(text) to authenticated;
+grant execute on function public.login_pin_admin_add_inventory(text) to authenticated;
+grant execute on function public.login_pin_is_enrolled() to authenticated;
+ then raise exception 'pin_must_be_four_digits'; end if;
+  if exists (select 1 from public.login_pin_inventory where pin_hash=crypt(p_pin,pin_hash)) then
+    raise exception 'duplicate_pin';
+  end if;
+  insert into public.login_pin_inventory(pin_hash,status) values(crypt(p_pin,gen_salt('bf',12)),'available');
+end;
+$;
+
+create or replace function public.login_pin_is_enrolled()
+returns boolean
+language sql security definer set search_path = public, auth
+as $
+  select exists(select 1 from public.login_pin_inventory where assigned_user_id=auth.uid() and status='redeemed');
+$;
+
 create or replace function public.login_pin_verify(p_pin text)
 returns boolean
 language plpgsql security definer set search_path = public, auth, extensions
@@ -104,7 +168,7 @@ begin
   if v_recent >= 5 then raise exception 'too_many_attempts' using errcode='42501'; end if;
 
   select * into v_row from public.login_pin_inventory
-    where assigned_user_id=v_user and status in ('assigned','redeemed')
+    where assigned_user_id=v_user and status = 'assigned'
     for update;
   if not found then
     insert into public.login_pin_attempts(user_id,succeeded) values(v_user,false);
@@ -116,7 +180,7 @@ begin
     return false;
   end if;
 
-  update public.login_pin_inventory set status='redeemed', redeemed_at=coalesce(redeemed_at,now())
+  update public.login_pin_inventory set status='redeemed', redeemed_at=now()
     where id=v_row.id;
   insert into public.login_pin_attempts(user_id,succeeded) values(v_user,true);
   return true;
