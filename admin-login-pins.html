@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ตรวจสอบตัวบุคคลและจัด PIN | BIRD CHINESE AI</title>
+<style>
+:root{font-family:system-ui,"Segoe UI",Tahoma,sans-serif;color:#203b32;background:#f6f5ed}*{box-sizing:border-box}body{margin:0;padding:24px}.wrap{max-width:920px;margin:auto}.card{background:#fffefa;border:1px solid #e4e9df;border-radius:18px;padding:20px;margin:14px 0;box-shadow:0 6px 22px #244a3510}h1{font-size:25px;margin:4px 0}h2{font-size:17px;margin:0 0 12px}.muted{color:#6c7c73;font-size:13px}.notice{padding:12px;border-radius:12px;background:#f4f6ef;margin:12px 0;font-size:13px}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}label{display:block;font-size:12px;font-weight:750;margin:10px 0 5px}input{width:100%;padding:11px;border:1px solid #dce5dc;border-radius:10px;font:inherit}button{border:0;border-radius:10px;padding:11px 15px;background:#28745d;color:white;font-weight:800;cursor:pointer;margin-top:12px}button:disabled{opacity:.5}.student{border:1px solid #e5ebe5;border-radius:13px;padding:14px;margin:10px 0}.student strong{display:block}.student small{color:#6c7c73}.status{font-size:13px;margin-top:10px;white-space:pre-wrap}.hidden{display:none!important}@media(max-width:640px){body{padding:12px}.row{grid-template-columns:1fr}}
+</style></head><body><main class="wrap">
+<p class="muted">BIRD CHINESE CLASS AI THAILAND · ADMIN TOOLS</p><h1>ตรวจสอบตัวบุคคลและจัด PIN</h1>
+<p class="muted">เครื่องมือสำหรับผู้ดูแลเท่านั้น การจัด PIN จะทำได้หลังตรวจสอบตัวบุคคลแล้ว</p>
+<div id="status" class="notice">กำลังตรวจสอบสิทธิ์ผู้ดูแล…</div>
+<section id="app" class="hidden">
+<div class="card"><h2>เพิ่ม PIN เข้าคลัง</h2><p class="muted">กรอก PIN 4 หลักทีละรายการ ระบบจะเก็บเฉพาะค่าแฮช ไม่เก็บ PIN ต้นฉบับ</p>
+<form id="add-pin"><label for="inventory-pin">PIN ใหม่</label><input id="inventory-pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required><button>เพิ่ม PIN เข้าคลัง</button></form><div id="inventory-result" class="status"></div></div>
+<div class="card"><h2>บัญชีผู้เรียนที่รอตรวจสอบ</h2><p class="muted">โปรดตรวจสอบตัวจริงกับผู้เรียนก่อนกรอกชื่อและจัด PIN</p><div id="students">กำลังโหลดรายชื่อ…</div></div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script>
+<script>
+(()=>{const cfg=window.GMAE_SUPABASE_CONFIG;const status=document.getElementById('status');const app=document.getElementById('app');if(!cfg?.url||!cfg?.anonKey){status.textContent='ไม่พบการตั้งค่า Supabase';return}
+const db=window.supabase.createClient(cfg.url,cfg.anonKey);
+const say=(el,msg)=>{el.textContent=msg};
+async function init(){const {data:{session}}=await db.auth.getSession();if(!session){say(status,'กรุณาเข้าสู่ระบบบัญชีผู้ดูแลก่อน แล้วเปิดหน้านี้อีกครั้ง');return}
+const {data:rows,error}=await db.rpc('login_pin_admin_list_unverified');if(error){say(status,'ไม่สามารถเปิดเครื่องมือได้: '+error.message);return}
+say(status,'ยืนยันสิทธิ์ผู้ดูแลแล้ว');app.classList.remove('hidden');render(rows||[])}
+function render(rows){const host=document.getElementById('students');host.replaceChildren();if(!rows.length){host.textContent='ไม่มีบัญชีผู้เรียนที่รอตรวจสอบ';return}
+rows.forEach(row=>{const card=document.createElement('article');card.className='student';const title=document.createElement('strong');title.textContent=row.display_name||'ยังไม่มีชื่อแสดง';const email=document.createElement('small');email.textContent=row.email||'ไม่พบอีเมล';const form=document.createElement('form');form.className='row';const nameWrap=document.createElement('div'),pinWrap=document.createElement('div');const nameLabel=document.createElement('label');nameLabel.textContent='ชื่อ–นามสกุลที่ยืนยันแล้ว';const name=document.createElement('input');name.required=true;name.maxLength=80;name.value=row.display_name||'';const pinLabel=document.createElement('label');pinLabel.textContent='PIN 4 หลักที่จัดให้';const pin=document.createElement('input');pin.required=true;pin.inputMode='numeric';pin.pattern='[0-9]{4}';pin.maxLength=4;pin.autocomplete='off';nameWrap.append(nameLabel,name);pinWrap.append(pinLabel,pin);const submit=document.createElement('button');submit.textContent='ยืนยันตัวบุคคลและผูก PIN';submit.style.gridColumn='1/-1';form.append(nameWrap,pinWrap,submit);const result=document.createElement('div');result.className='status';form.addEventListener('submit',async e=>{e.preventDefault();submit.disabled=true;const {error}=await db.rpc('login_pin_admin_assign',{p_user_id:row.user_id,p_verified_display_name:name.value.trim(),p_pin:pin.value});pin.value='';submit.disabled=false;if(error){say(result,'ดำเนินการไม่สำเร็จ: '+error.message);return}say(result,'ยืนยันและผูก PIN สำเร็จ');card.remove()});card.append(title,email,form,result);host.append(card)})}
+document.getElementById('add-pin').addEventListener('submit',async e=>{e.preventDefault();const input=document.getElementById('inventory-pin'),out=document.getElementById('inventory-result'),button=e.submitter;button.disabled=true;const pin=input.value;input.value='';const {error}=await db.rpc('login_pin_admin_add_inventory',{p_pin:pin});button.disabled=false;say(out,error?'เพิ่มไม่สำเร็จ: '+error.message:'เพิ่ม PIN เข้าคลังแล้ว');});
+init();
+})();
+</script></body></html>
