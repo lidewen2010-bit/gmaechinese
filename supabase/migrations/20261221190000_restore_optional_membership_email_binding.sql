@@ -149,7 +149,7 @@ BEGIN
   END IF;
 
   UPDATE public.membership_codes
-  SET assigned_email = v_email, redeem_by = p_redeem_by
+  SET assigned_email = v_email, redeem_by = coalesce(p_redeem_by, redeem_by)
   WHERE id = p_code_id AND status = 'unused'
   RETURNING * INTO v_code;
 
