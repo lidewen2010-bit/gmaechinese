@@ -40,7 +40,7 @@ BEGIN
     RETURN jsonb_build_object('success', false, 'message', 'กรอกรหัสผิดหลายครั้ง กรุณารอ 15 นาทีแล้วลองใหม่');
   END IF;
 
-  SELECT lower(email) INTO v_email FROM auth.users WHERE id = v_user;
+  SELECT lower(trim(email)) INTO v_email FROM auth.users WHERE id = v_user;
 
   IF p_code IS NULL OR btrim(p_code) !~ '^[0-9]{4}$' THEN
     INSERT INTO public.membership_redemption_attempts(user_id, success) VALUES (v_user, false);
@@ -53,7 +53,7 @@ BEGIN
   IF NOT FOUND
      OR v_code.status <> 'unused'
      OR (v_code.redeem_by IS NOT NULL AND v_code.redeem_by <= now())
-     OR (v_code.assigned_email IS NOT NULL AND lower(v_code.assigned_email) <> coalesce(v_email, '')) THEN
+     OR (v_code.assigned_email IS NOT NULL AND lower(trim(v_code.assigned_email)) <> coalesce(v_email, '')) THEN
     INSERT INTO public.membership_redemption_attempts(user_id, success) VALUES (v_user, false);
     RETURN jsonb_build_object('success', false, 'message', 'รหัสไม่ถูกต้องหรือไม่สามารถใช้งานได้');
   END IF;
