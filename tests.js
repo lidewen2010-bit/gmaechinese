@@ -147,10 +147,14 @@
     root.innerHTML='<div class="page-head"><h1>แบบทดสอบท้ายบท — บทที่ '+(String(lessonNumber()))+': <span lang="zh">'+esc(chapter().title)+'</span></h1><p>เลือกบทเรียนและประเภทแบบทดสอบ สามารถสอบซ้ำได้ และระบบจะบันทึกผลทุกครั้ง</p></div>'+
       '<section class="test-catalog-panel"><div class="test-catalog-header">'+chapterSelector()+
       '<div class="test-chapter-summary"><span>📘 '+esc(chapter().title)+'</span><span>สอบแล้ว '+s.attempts+' ครั้ง</span></div></div>'+
-      categoryCards()+'</section>'+progressPanel()+
+      categoryCards()+'<section class="test-category-card tone-rose speaking-assessment-entry"><div class="test-category-icon">🎙️</div><div class="test-category-copy"><h3>แบบทดสอบการพูด</h3><p>Speaking Assessment · พูดตามประโยคและรับคะแนน</p></div><button type="button" class="test-start-button" data-start-speaking-assessment>เริ่มสอบ</button></section>'+'</section>'+progressPanel()+
       '<div class="test-toast" data-test-toast role="status" aria-live="polite"></div>';
     root.querySelector("#testChapterSelect").addEventListener("change",e=>{lessonId=e.target.value;renderCatalog();});
     root.querySelectorAll("[data-start-test]").forEach(button=>button.addEventListener("click",()=>startTest(button.dataset.startTest)));
+    root.querySelector("[data-start-speaking-assessment]")?.addEventListener("click",()=>{
+      if(window.BirdSpeaking?.mountAssessment)window.BirdSpeaking.mountAssessment(root,availableLessons,userId,renderCatalog);
+      else toast("ระบบแบบทดสอบการพูดยังไม่พร้อม กรุณาโหลดหน้าใหม่");
+    });
   }
 
   function renderQuestion(){
