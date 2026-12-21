@@ -48,7 +48,8 @@ test("Admin can clear email binding only for unused codes", () => {
   assert.match(adminFunction, /nullif\(lower\(btrim\(coalesce\(p_assigned_email, ''\)\)\), ''\)/i);
   assert.match(adminFunction, /WHERE id = p_code_id AND status = 'unused'/i);
   assert.match(adminFunction, /redeem_by = coalesce\(p_redeem_by, redeem_by\)/i);
-  assert.match(adminFunction, /v_email !~\* '[^']*\\\\\.[^']*\
+  assert.match(adminFunction, /v_email !~\* '[^']*' THEN/i);
+  assert.doesNotMatch(adminFunction, /\{2,\}\s*\n\s*THEN/i);
   assert.match(membershipUi, /data-clear-binding/);
   assert.match(membershipUi, /p_assigned_email:null/);
 });
