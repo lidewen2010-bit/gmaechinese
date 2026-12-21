@@ -1287,7 +1287,6 @@ button:not(.primary):not(.danger){border-color:#d2e2dc}
   <button class="nav-item" data-view="replay"><span class="nav-icon">▷</span><span data-th="ดูย้อนหลัง" data-en="Replay">ดูย้อนหลัง<small>Replay</small></span></button>
   <button class="nav-item" data-view="review"><span class="nav-icon">◌</span><span data-th="ทบทวนคำศัพท์" data-en="Review">ทบทวนคำศัพท์<small>Review</small></span></button>
   <button class="nav-item" data-view="games"><span class="nav-icon">♧</span><span data-th="เกมการเรียนรู้" data-en="Games">เกมการเรียนรู้<small>Games</small></span></button>
-  <button class="nav-item" data-view="speaking"><span class="nav-icon">♬</span><span data-th="ฝึกฟังและพูด" data-en="Speaking">ฝึกฟังและพูด<small>Speaking</small></span></button>
   <button class="nav-item" data-view="tests"><span class="nav-icon">▣</span><span data-th="แบบทดสอบ" data-en="Tests">แบบทดสอบ<small>Tests</small></span></button>
   <button class="nav-item" data-view="progress"><span class="nav-icon">▥</span><span data-th="รายงานผลการเรียน" data-en="Learning Report">รายงานผลการเรียน<small>Learning Report</small></span></button>
   <button class="nav-item" data-view="zoom" id="zoomAttendanceNav" hidden><span class="nav-icon">◷</span><span data-th="จัดการเวลาเรียน" data-en="Attendance">จัดการเวลาเรียน<small>Zoom Attendance</small></span></button>
@@ -2112,7 +2111,7 @@ function renderHome(){
   {view:'home',icon:'⌂',label:'หน้าหลัก'},
   {view:'lessons',icon:'▤',label:'บทเรียน'},
   {view:'review',icon:'词',label:'คำศัพท์'},
-  {view:'speaking',icon:'♬',label:'ฝึกฟัง–พูด'},
+  
   {view:'tests',icon:'▣',label:'แบบทดสอบ'},
   {view:'games',icon:'♧',label:'เกมการเรียนรู้'},
   {view:'replay',icon:'▷',label:'วิดีโอย้อนหลัง'},
@@ -2577,7 +2576,7 @@ const renderers={home:renderHome,lessons:renderLessons,courseAdmin:()=>'<div cla
 function renderHomeFallback(error){
  const staff=["teacher","admin"].includes(profile?.role);
  const displayName=escapeHTML(profile?.display_name||user?.user_metadata?.display_name||user?.email?.split("@")[0]||"ผู้เรียน");
- const nav=[{view:"home",icon:"⌂",label:"หน้าหลัก"},{view:"lessons",icon:"▤",label:"บทเรียน"},{view:"review",icon:"词",label:"คำศัพท์"},{view:"speaking",icon:"♬",label:"ฝึกฟัง–พูด"},{view:"tests",icon:"▣",label:"แบบทดสอบ"},{view:"games",icon:"♧",label:"เกมการเรียนรู้"},{view:"replay",icon:"▷",label:"วิดีโอย้อนหลัง"},{view:"progress",icon:"▥",label:"รายงานผล"},{view:"profile",icon:"♙",label:"โปรไฟล์"}];
+ const nav=[{view:"home",icon:"⌂",label:"หน้าหลัก"},{view:"lessons",icon:"▤",label:"บทเรียน"},{view:"review",icon:"词",label:"คำศัพท์"},{view:"tests",icon:"▣",label:"แบบทดสอบ"},{view:"games",icon:"♧",label:"เกมการเรียนรู้"},{view:"replay",icon:"▷",label:"วิดีโอย้อนหลัง"},{view:"progress",icon:"▥",label:"รายงานผล"},{view:"profile",icon:"♙",label:"โปรไฟล์"}];
  if(staff)nav.splice(2,0,{view:"courseAdmin",icon:"✎",label:"จัดการบทเรียน"});
  if(staff)nav.push({view:"zoom",icon:"◷",label:"เวลาเรียน Zoom"});
  if(profile?.role==="admin")nav.push({view:"membershipAdmin",icon:"♙",label:"จัดการสมาชิก"});
