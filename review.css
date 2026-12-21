@@ -69,3 +69,19 @@
  #reviewRoot .flashcard-navigation button{padding:8px 11px}
 }
 @media(prefers-reduced-motion:reduce){#reviewRoot button.flashcard,#reviewRoot .flashcard-actions button{transition:none}}
+
+
+/* Accurate, mutually-exclusive vocabulary memory statistics */
+#reviewRoot .review-progress-stacked{display:flex!important;overflow:hidden!important;gap:0!important;background:#e9efeb!important}
+#reviewRoot .review-progress-stacked>span{display:block!important;height:100%!important;min-width:0!important;border-radius:0!important;transition:width .25s ease}
+#reviewRoot .review-progress-stacked .segment-known{background:#169b7b!important}
+#reviewRoot .review-progress-stacked .segment-review{background:#e0a34b!important}
+#reviewRoot .review-progress-stacked .segment-unassessed{background:#cbd5d0!important}
+#reviewRoot .review-status-stats>div{min-width:0}
+#reviewRoot .review-status-stats .status-known{background:#f0faf5;border-color:#d6eee1}
+#reviewRoot .review-status-stats .status-known b{color:#138568}
+#reviewRoot .review-status-stats .status-review{background:#fff9ed;border-color:#f1e5c8}
+#reviewRoot .review-status-stats .status-review b{color:#a66b1c}
+#reviewRoot .review-status-stats .status-unassessed{background:#f5f7f6;border-color:#e3e9e5}
+#reviewRoot .review-status-stats .status-unassessed b{color:#63746b}
+#reviewRoot .review-progress-meta{gap:12px;flex-wrap:wrap}
