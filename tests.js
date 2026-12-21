@@ -78,7 +78,11 @@
       const count=chapter().tests[cat.id].length, history=categoryHistory(cat.id);
       const latest=history.slice().sort((a,b)=>new Date(b.completed_at)-new Date(a.completed_at))[0];
       return '<article class="test-category-card tone-'+cat.color+'"><div class="test-category-icon">'+catIcon(cat.icon)+'</div><div class="test-category-copy"><h3>'+cat.name+'</h3><p>'+ (CATEGORIES.indexOf(cat)+1)+'. '+cat.en+' · '+count+' ข้อ</p>'+(latest?'<small>ผลล่าสุด '+latest.score+'/'+latest.max_score+' ('+latest.percent+'%)</small>':'')+'</div><button type="button" class="test-start-button" data-start-test="'+cat.id+'">เริ่มสอบ</button></article>';
-    }).join("")+'</div>';
+    }).join("")+
+      '<article class="test-category-card tone-rose speaking-assessment-entry"><div class="test-category-icon">'+
+      '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4m-4 0h8"/></svg>'+
+      '</div><div class="test-category-copy"><h3>แบบทดสอบการพูด</h3><p>Speaking Assessment · พูดตามประโยคและรับคะแนน</p></div><button type="button" class="test-start-button" data-start-speaking-assessment>เริ่มสอบ</button></article>'+
+      '</div>';
   }
   function catIcon(name){
     const paths={
@@ -147,7 +151,7 @@
     root.innerHTML='<div class="page-head"><h1>แบบทดสอบท้ายบท — บทที่ '+(String(lessonNumber()))+': <span lang="zh">'+esc(chapter().title)+'</span></h1><p>เลือกบทเรียนและประเภทแบบทดสอบ สามารถสอบซ้ำได้ และระบบจะบันทึกผลทุกครั้ง</p></div>'+
       '<section class="test-catalog-panel"><div class="test-catalog-header">'+chapterSelector()+
       '<div class="test-chapter-summary"><span>📘 '+esc(chapter().title)+'</span><span>สอบแล้ว '+s.attempts+' ครั้ง</span></div></div>'+
-      categoryCards()+'<section class="test-category-card tone-rose speaking-assessment-entry"><div class="test-category-icon">🎙️</div><div class="test-category-copy"><h3>แบบทดสอบการพูด</h3><p>Speaking Assessment · พูดตามประโยคและรับคะแนน</p></div><button type="button" class="test-start-button" data-start-speaking-assessment>เริ่มสอบ</button></section>'+'</section>'+progressPanel()+
+      categoryCards()+'</section>'+progressPanel()+
       '<div class="test-toast" data-test-toast role="status" aria-live="polite"></div>';
     root.querySelector("#testChapterSelect").addEventListener("change",e=>{lessonId=e.target.value;renderCatalog();});
     root.querySelectorAll("[data-start-test]").forEach(button=>button.addEventListener("click",()=>startTest(button.dataset.startTest)));
