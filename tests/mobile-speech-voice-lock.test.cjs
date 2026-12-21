@@ -651,7 +651,9 @@ test("mobile listening assessment uses recorded Pinyin audio without requiring M
   assert.match(testCenterSource, /function playAssessmentAudio\(question,button\)/);
   assert.match(testCenterSource, /if\(isMobile\)\{/);
   assert.match(testCenterSource, /mobilePlayer\.playPinyinFallback\(pinyin,button,\{hanzi,rate:1\.0\}\)/);
-  assert.doesNotMatch(testCenterSource, /BirdChineseAudio\.speak\(hanzi/);
+  const mobileBranch = testCenterSource.slice(testCenterSource.indexOf("if(isMobile){"), testCenterSource.indexOf("if(window.BirdChineseAudio?.speak"));
+  assert.ok(mobileBranch.includes("mobilePlayer.playPinyinFallback"));
+  assert.doesNotMatch(mobileBranch, /BirdChineseAudio\.speak/);
 });
 
 test("Android listening playback is detected independently and does not fall back to TTS", () => {
@@ -663,7 +665,9 @@ test("Android listening playback is detected independently and does not fall bac
   assert.match(testCenterSource, /if\(isMobile\)\{/);
   assert.match(testCenterSource, /เครื่องเล่นเสียง Mandarin สำหรับมือถือยังโหลดไม่สำเร็จ/);
   assert.match(testCenterSource, /mobilePlayer\.playPinyinFallback/);
-  assert.doesNotMatch(testCenterSource, /BirdChineseAudio\.speak\(hanzi/);
+  const mobileBranch = testCenterSource.slice(testCenterSource.indexOf("if(isMobile){"), testCenterSource.indexOf("if(window.BirdChineseAudio?.speak"));
+  assert.ok(mobileBranch.includes("mobilePlayer.playPinyinFallback"));
+  assert.doesNotMatch(mobileBranch, /BirdChineseAudio\.speak/);
   assert.match(dashboardHtml, /tests\.js\?v=20261221-test-center-polish-2/);
   assert.match(headersSource, /\/speaking\.js\*[\s\S]*?Cache-Control: no-store/);
   assert.match(headersSource, /\/mobile-pinyin-audio\.js\*[\s\S]*?Cache-Control: no-store/);
