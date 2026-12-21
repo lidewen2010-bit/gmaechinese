@@ -53,8 +53,3 @@ test("Admin can clear email binding only for unused codes", () => {
   assert.match(membershipUi, /data-clear-binding/);
   assert.match(membershipUi, /p_assigned_email:null/);
 });
- THEN/i);
-  assert.doesNotMatch(adminFunction, /\{2,\}\s*\n\s*THEN/i);
-  assert.match(membershipUi, /data-clear-binding/);
-  assert.match(membershipUi, /p_assigned_email:null/);
-});
