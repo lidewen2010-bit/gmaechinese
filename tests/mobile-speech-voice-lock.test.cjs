@@ -734,7 +734,7 @@ test("Android speaking assessment uses SpeechRecognition as the only microphone 
   assert.match(androidHelper, /recognition\.onerror=/);
   assert.match(androidHelper, /recognition\.onend=/);
   assert.ok(speakingSource.includes("ไม่บันทึกไฟล์เสียงดิบ"));
-  assert.match(dashboardHtml, /speaking\.js\?v=20261219-learning-report-score-sync-1/);
+  assert.match(dashboardHtml, /speaking\.js\?v=20261221-speaking-test-moved-to-tests-1/);
 });
 
 test("Desktop speaking assessment keeps its existing MediaRecorder and SpeechRecognition flow", () => {
