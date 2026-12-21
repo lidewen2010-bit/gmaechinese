@@ -36,3 +36,18 @@ test("admin UI supports assigning an email to unused codes", () => {
   assert.match(membershipUi, /membership_admin_assign_code/);
   assert.match(membershipUi, /ผูก\/บันทึกอีเมล/);
 });
+
+test("membership history stores restriction status, not the assigned email address", () => {
+  assert.match(functionSql, /'email_restricted',\s*v_code\.assigned_email IS NOT NULL/i);
+  assert.doesNotMatch(functionSql, /'assigned_email',\s*v_code\.assigned_email/i);
+});
+
+test("Admin can clear email binding only for unused codes", () => {
+  const adminFunction = migration.match(/CREATE OR REPLACE FUNCTION private\.membership_admin_assign_code[\s\S]*?\$function\$;/i)?.[0] || "";
+  assert.ok(adminFunction, "admin assignment function migration must exist");
+  assert.match(adminFunction, /nullif\(lower\(btrim\(coalesce\(p_assigned_email, ''\)\)\), ''\)/i);
+  assert.match(adminFunction, /WHERE id = p_code_id AND status = 'unused'/i);
+  assert.match(adminFunction, /redeem_by = coalesce\(p_redeem_by, redeem_by\)/i);
+  assert.match(membershipUi, /data-clear-binding/);
+  assert.match(membershipUi, /p_assigned_email:null/);
+});
