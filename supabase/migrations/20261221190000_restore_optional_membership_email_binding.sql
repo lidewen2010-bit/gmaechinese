@@ -139,8 +139,8 @@ BEGIN
     RAISE EXCEPTION 'เฉพาะ Admin เท่านั้นที่ผูกอีเมลรหัสสมาชิกได้';
   END IF;
 
-  IF v_email IS NOT NULL AND v_email !~* '^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}
- THEN
+  IF v_email IS NOT NULL
+     AND v_email !~* '^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$' THEN
     RAISE EXCEPTION 'รูปแบบอีเมลไม่ถูกต้อง';
   END IF;
 
