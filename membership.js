@@ -65,7 +65,7 @@
   let codeRows=[],memberRows=[],profileMap=new Map(),events=[];
   const load=async()=>{
    const [codes,members,profiles,eventRows]=await Promise.all([
-    supabase.from("membership_codes").select("id,code,duration_months,status,created_at,redeem_by,redeemed_by,redeemed_at,created_by").order("created_at",{ascending:false}).limit(500),
+    supabase.from("membership_codes").select("id,code,duration_months,status,assigned_email,created_at,redeem_by,redeemed_by,redeemed_at,created_by").order("created_at",{ascending:false}).limit(500),
     supabase.from("membership_subscriptions").select("id,user_id,status,starts_at,expires_at,plan_months,source_code_id,is_legacy,updated_at").order("updated_at",{ascending:false}).limit(500),
     supabase.from("profiles").select("id,display_name,email,role,created_at").order("created_at",{ascending:true}),
     supabase.from("membership_events").select("id,user_id,event_type,duration_months,previous_expires_at,new_expires_at,created_at").order("created_at",{ascending:false}).limit(30)
@@ -87,8 +87,8 @@
    const active=memberRows.filter(x=>statusFor(x).className==="active").length,expired=memberRows.filter(x=>statusFor(x).className==="expired").length;
    const generated=codeRows.map(x=>{
     const redeemed=profileMap.get(x.redeemed_by);
-    const binding=x.status==="unused"?"ใช้ได้ทุกอีเมล":"ไม่จำกัดอีเมล";
-    return '<tr><td><code class="membership-code">'+esc(x.code)+'</code></td><td>'+monthsLabel(x.duration_months)+'</td><td><span class="membership-state '+esc(x.status)+'">'+({unused:"พร้อมใช้",redeemed:"ใช้แล้ว",revoked:"ยกเลิก"}[x.status]||x.status)+'</span></td><td>'+binding+'</td><td>'+esc(redeemed?.display_name||redeemed?.email||"—")+'</td><td>'+esc(date(x.created_at))+'</td><td>'+(x.status==="unused"?'<button type="button" class="membership-mini danger" data-revoke-code="'+esc(x.id)+'">ยกเลิก</button>':"—")+'</td></tr>';
+    const binding=x.assigned_email?"เฉพาะ "+esc(x.assigned_email):"ใช้ได้ทุกอีเมล";
+    return '<tr><td><code class="membership-code">'+esc(x.code)+'</code></td><td>'+monthsLabel(x.duration_months)+'</td><td><span class="membership-state '+esc(x.status)+'">'+({unused:"พร้อมใช้",redeemed:"ใช้แล้ว",revoked:"ยกเลิก"}[x.status]||x.status)+'</span></td><td>'+binding+'</td><td>'+esc(redeemed?.display_name||redeemed?.email||"—")+'</td><td>'+esc(date(x.created_at))+'</td><td>'+(x.status==="unused"?'<div class="membership-row-actions"><input type="email" aria-label="อีเมลที่กำหนด" placeholder="อีเมลที่อนุญาต" value="'+esc(x.assigned_email||"")+'" data-bind-email="'+esc(x.id)+'"><button type="button" class="membership-mini" data-bind-code="'+esc(x.id)+'">ผูก/บันทึกอีเมล</button>'+(x.assigned_email?'<button type="button" class="membership-mini" data-clear-binding="'+esc(x.id)+'">ล้างการผูก</button>':'')+'<button type="button" class="membership-mini danger" data-revoke-code="'+esc(x.id)+'">ยกเลิก</button></div>':"—")+'</td></tr>';
    }).join("");
    const members=memberRows.map(m=>{
     const p=profileMap.get(m.user_id)||{},status=statusFor(m);
@@ -107,7 +107,7 @@
     '<section class="membership-admin-card"><div class="membership-card-title"><div><h2>สร้างรหัสสมาชิกใหม่</h2><p>ระบบสุ่มรหัส 4 หลักและป้องกันรหัสซ้ำตลอดไป</p></div><span class="membership-capacity">รหัสทั้งหมดมี 10,000 รูปแบบ</span></div>'+
      '<form id="membershipGenerateForm" class="membership-generate-form"><label>จำนวนรหัส<select id="membershipCount"><option value="1">1 รหัส</option><option value="5">5 รหัส</option><option value="10" selected>10 รหัส</option><option value="20">20 รหัส</option><option value="50">50 รหัส</option><option value="100">100 รหัส</option></select></label>'+
       '<label>อายุสมาชิก<select id="membershipDuration"><option value="3">3 เดือน</option><option value="6">6 เดือน</option><option value="12">1 ปี</option></select></label>'+
-      '<div class="membership-capacity">รหัสใช้ได้กับทุกบัญชี ไม่จำกัดอีเมล</div>'+
+      '<div class="membership-capacity">รหัสใหม่ยังใช้ได้ทุกอีเมล สามารถกำหนดอีเมลเฉพาะรายรหัสได้ภายหลัง</div>'+
       '<button type="submit" id="membershipGenerateButton">＋ สร้างรหัส</button></form>'+
       '<div id="membershipGenerated" class="membership-generated" hidden></div><div id="membershipAdminMessage" class="membership-message" role="status" aria-live="polite"></div>'+
     '</section>'+
@@ -115,7 +115,7 @@
      (members?'<div class="membership-table-wrap"><table><thead><tr><th>ผู้ใช้</th><th>สถานะ</th><th>เริ่มสมาชิก</th><th>หมดอายุ</th><th>ประเภท</th><th>จัดการ</th></tr></thead><tbody>'+members+'</tbody></table></div>':'<p class="membership-empty">ยังไม่มีสมาชิกในระบบ</p>')+
     '</section>'+
     '<section class="membership-admin-card"><div class="membership-card-title"><div><h2>รหัสสมาชิกทั้งหมด</h2><p>รหัสที่ใช้แล้วจะไม่สามารถนำกลับมาใช้ซ้ำได้</p></div><span class="membership-capacity">'+codeRows.length+' / 10,000 รหัส</span></div>'+
-     (generated?'<div class="membership-table-wrap"><table><thead><tr><th>รหัส</th><th>อายุ</th><th>สถานะ</th><th>สิทธิ์การใช้รหัส</th><th>ผู้ใช้รหัส</th><th>วันที่สร้าง</th><th>จัดการ</th></tr></thead><tbody>'+generated+'</tbody></table></div>':'<p class="membership-empty">ยังไม่มีรหัสสมาชิก</p>')+
+     (generated?'<div class="membership-table-wrap"><table><thead><tr><th>รหัส</th><th>อายุ</th><th>สถานะ</th><th>อีเมลที่อนุญาต</th><th>ผู้ใช้รหัส</th><th>วันที่สร้าง</th><th>จัดการ</th></tr></thead><tbody>'+generated+'</tbody></table></div>':'<p class="membership-empty">ยังไม่มีรหัสสมาชิก</p>')+
     '</section>'+
     '<section class="membership-admin-card"><div class="membership-card-title"><div><h2>ประวัติสมาชิก</h2><p>การเปิดใช้ ต่ออายุ และระงับสิทธิ์ล่าสุด</p></div></div>'+
      (history?'<div class="membership-table-wrap"><table><thead><tr><th>สมาชิก</th><th>รายการ</th><th>ระยะเวลา</th><th>วันหมดอายุใหม่</th><th>วันที่ทำรายการ</th></tr></thead><tbody>'+history+'</tbody></table></div>':'<p class="membership-empty">ยังไม่มีประวัติ</p>')+
@@ -145,6 +145,18 @@
     }catch(error){const liveMessage=root.querySelector("#membershipAdminMessage");if(liveMessage){liveMessage.textContent=error?.message||"สร้างรหัสไม่สำเร็จ";liveMessage.className="membership-message error";}}
     finally{const current=root.querySelector("#membershipGenerateButton");if(current){current.disabled=false;current.textContent="＋ สร้างรหัส";}}
    });
+   root.querySelectorAll("[data-bind-code]").forEach(button=>button.addEventListener("click",async()=>{ const id=button.dataset.bindCode,input=root.querySelector('[data-bind-email="'+CSS.escape(id)+'"]'),email=input?.value.trim(); if(!email||!email.includes("@")||!email.includes(".")){showError(new Error("กรุณากรอกอีเมลให้ถูกต้อง"));input?.focus();return;} button.disabled=true; try{const {data,error}=await supabase.rpc("membership_admin_assign_code",{p_actor_id:user.id,p_code_id:id,p_assigned_email:email,p_redeem_by:null});if(error)throw error;if(!data?.success)throw new Error(data?.message||"ผูกอีเมลไม่สำเร็จ");await load();const m=root.querySelector("#membershipAdminMessage");if(m){m.textContent="ผูกอีเมล "+email+" เรียบร้อยแล้ว";m.className="membership-message success";}}catch(error){showError(error);button.disabled=false;} })); root.querySelectorAll("[data-clear-binding]").forEach(button=>button.addEventListener("click",async()=>{
+    const id=button.dataset.clearBinding;
+    button.disabled=true;
+    try{
+     const {data,error}=await supabase.rpc("membership_admin_assign_code",{p_actor_id:user.id,p_code_id:id,p_assigned_email:null,p_redeem_by:null});
+     if(error)throw error;
+     if(!data?.success)throw new Error(data?.message||"ล้างการผูกอีเมลไม่สำเร็จ");
+     await load();
+     const m=root.querySelector("#membershipAdminMessage");
+     if(m){m.textContent="ยกเลิกการผูกอีเมลแล้ว รหัสนี้กลับมาใช้ได้ทุกอีเมล";m.className="membership-message success";}
+    }catch(error){showError(error);button.disabled=false;}
+   }));
    root.querySelectorAll("[data-revoke-code]").forEach(button=>button.addEventListener("click",async()=>{
     button.disabled=true;
     try{const {data,error}=await supabase.rpc("membership_admin_revoke_code",{p_code_id:button.dataset.revokeCode});if(error)throw error;if(!data?.success)throw new Error(data?.message||"ยกเลิกรหัสไม่สำเร็จ");await load();}
