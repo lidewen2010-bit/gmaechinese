@@ -104,7 +104,7 @@ BEGIN
     v_code.duration_months,
     CASE WHEN v_old_expiry > now() THEN v_old_expiry ELSE NULL END,
     v_new_expiry,
-    jsonb_build_object('source', 'one_time_code', 'assigned_email', v_code.assigned_email)
+    jsonb_build_object('source', 'one_time_code', 'email_restricted', v_code.assigned_email IS NOT NULL)
   );
 
   INSERT INTO public.membership_redemption_attempts(user_id, success) VALUES (v_user, true);
@@ -116,5 +116,56 @@ BEGIN
   );
 END;
 $function$;
+
+
+-- Allow Admin to clear an email binding on unused codes by passing NULL or blank.
+-- Preserve the existing authorization checks and never modify redeemed/revoked codes.
+CREATE OR REPLACE FUNCTION private.membership_admin_assign_code(
+  p_actor_id uuid,
+  p_code_id uuid,
+  p_assigned_email text,
+  p_redeem_by timestamp with time zone DEFAULT NULL::timestamp with time zone
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'pg_catalog', 'public', 'private', 'auth'
+AS $function$
+DECLARE
+  v_email text := nullif(lower(btrim(coalesce(p_assigned_email, ''))), '');
+  v_code public.membership_codes%rowtype;
+BEGIN
+  IF auth.uid() IS NULL OR p_actor_id IS DISTINCT FROM auth.uid() OR NOT public.is_gmae_admin() THEN
+    RAISE EXCEPTION 'เฉพาะ Admin เท่านั้นที่ผูกอีเมลรหัสสมาชิกได้';
+  END IF;
+
+  IF v_email IS NOT NULL AND v_email !~* '^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}
+ THEN
+    RAISE EXCEPTION 'รูปแบบอีเมลไม่ถูกต้อง';
+  END IF;
+
+  IF p_redeem_by IS NOT NULL AND p_redeem_by <= now() THEN
+    RAISE EXCEPTION 'วันหมดอายุรหัสต้องอยู่ในอนาคต';
+  END IF;
+
+  UPDATE public.membership_codes
+  SET assigned_email = v_email, redeem_by = p_redeem_by
+  WHERE id = p_code_id AND status = 'unused'
+  RETURNING * INTO v_code;
+
+  IF NOT FOUND THEN
+    RETURN jsonb_build_object('success', false, 'message', 'ไม่พบรหัสที่พร้อมใช้งาน หรือรหัสถูกใช้/ยกเลิกแล้ว');
+  END IF;
+
+  RETURN jsonb_build_object(
+    'success', true,
+    'message', CASE WHEN v_email IS NULL THEN 'ยกเลิกการผูกอีเมลเรียบร้อย' ELSE 'ผูกอีเมลกับรหัสเรียบร้อย' END,
+    'code_id', v_code.id,
+    'assigned_email', v_code.assigned_email,
+    'redeem_by', v_code.redeem_by
+  );
+END;
+$function$;
+
 
 COMMIT;
