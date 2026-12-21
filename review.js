@@ -24,7 +24,7 @@ const DECKS={
   ]
  }
 };
-let root=null,userId="",lessonId="lesson-01",filter="all",randomOrder=false,order=[],remoteStatuses=null,availableLessons=[];
+let root=null,userId="",lessonId="lesson-01",filter="all",randomOrder=false,order=[],remoteStatuses=null,availableLessons=[],cardIndex=0,answerRevealed=false;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function deck(){const source=window.BirdCourseStore?.moduleData(lessonId,"review");if(source&&Array.isArray(source.words))return source;return DECKS[lessonId]||{label:"บทเรียน",words:[]};}
 const storageKey=()=>"bird-vocabulary-review-v1-"+userId;
@@ -52,7 +52,7 @@ async function saveStatus(word,state){
 function showMessage(s){const n=root?.querySelector("[data-review-message]");if(n)n.textContent=s}
 function countState(state){const current=statuses();return deck().words.filter(word=>current[word.h]===state).length}
 function randomize(){
- order=shuffle(deck().words.map((_,i)=>i));randomOrder=true;filter="all";render();
+ order=shuffle(deck().words.map((_,i)=>i));randomOrder=true;filter="all";cardIndex=0;answerRevealed=false;render();
 }
 function shuffle(a){const x=[...a];for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]];}return x}
 function visibleWords(){
@@ -83,25 +83,34 @@ function cardHtml(word,index){
 function render(){
  if(!root)return;
  const words=visibleWords(),total=deck().words.length,known=countState("known"),review=countState("review");
+ cardIndex=Math.max(0,Math.min(cardIndex,Math.max(0,words.length-1)));
+ const current=words[cardIndex]||null;
  const assessed=known+review,remaining=Math.max(0,total-assessed);
  const knownPercent=total>0&&assessed>0?Math.min(100,Math.round(known/total*100)):null;
  const coveragePercent=total>0?Math.min(100,Math.round(assessed/total*100)):0;
  if(!availableLessons.length){root.innerHTML='<div class="review-empty">ยังไม่มีบทเรียนที่เผยแพร่สำหรับทบทวนคำศัพท์</div>';return;}
- root.innerHTML='<section class="review-head-panel"><div><h1>คลังทบทวนคำศัพท์ — '+esc(deck().label)+'</h1><p>บันทึกคำที่จำได้และคัดกรองคำที่ยังจำไม่ได้กลับมาทบทวนซ้ำ</p></div>'+
+ root.innerHTML='<section class="review-head-panel"><div><h1>แฟลชการ์ดคำศัพท์ — '+esc(deck().label)+'</h1><p>ฝึกนึกคำศัพท์ก่อนเปิดดูคำตอบ แล้วเลือกว่าจำได้หรือยังต้องทบทวน</p></div>'+
  '<div class="review-head-controls"><label for="reviewLessonSelect">เลือกบทเรียน</label><select id="reviewLessonSelect">'+availableLessons.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===lessonId?"selected":"")+'>'+esc('บทที่ '+(x.number||'')+' · '+(x.title||''))+'</option>').join("")+'</select></div></section>'+
  '<section class="review-filter-panel">'+tabs()+'</section>'+
  '<div class="review-summary"><span>คำศัพท์ที่แสดง <b>'+words.length+'</b> / '+total+' คำ</span><span>จำได้แล้ว <b class="known-count">'+known+'</b> · ต้องทบทวน <b class="review-count">'+review+'</b></span></div>'+
  '<section class="review-progress-panel"><div class="review-progress-main"><div class="review-progress-head"><span>ความก้าวหน้าการจำคำศัพท์</span><strong>'+(knownPercent===null?"ยังไม่เริ่ม":knownPercent+"%")+'</strong></div><div class="review-progress-track" role="progressbar" aria-label="เปอร์เซ็นต์คำศัพท์ที่จำได้" aria-valuemin="0" aria-valuemax="100" '+(knownPercent===null?'aria-valuetext="ยังไม่มีการประเมิน"':'aria-valuenow="'+knownPercent+'"')+'><span style="width:'+(knownPercent===null?0:knownPercent)+'%"></span></div><div class="review-progress-meta"><span>จำได้แล้ว <b>'+known+' / '+total+'</b> คำ</span><span>ประเมินแล้ว <b>'+assessed+' / '+total+'</b> คำ</span></div></div><div class="review-progress-stats"><div><small>ต้องทบทวน</small><b>'+review+' คำ</b></div><div><small>ยังไม่ประเมิน</small><b>'+remaining+' คำ</b></div><div><small>ความครอบคลุม</small><b>'+coveragePercent+'%</b></div></div></section>'+
- '<section class="review-word-grid">'+(words.length?words.map(cardHtml).join(""):'<div class="review-empty">ยังไม่มีคำศัพท์ในหมวดนี้<br><small>เลือก “ทั้งหมด” หรือบันทึกสถานะคำศัพท์ก่อน</small></div>')+'</section>'+
+ '<section class="review-flashcard-area">'+(current?'<div class="flashcard-counter">บัตรที่ '+(cardIndex+1)+' / '+words.length+'</div><button type="button" class="flashcard '+(answerRevealed?'is-revealed':'')+'" data-flashcard-flip aria-label="เปิดดูคำตอบ"><span class="flashcard-label">'+(answerRevealed?'คำตอบ':'ลองนึกคำอ่านและความหมาย')+'</span><strong class="flashcard-hanzi" lang="zh">'+esc(current.h)+'</strong>'+(answerRevealed?'<span class="flashcard-pinyin">'+esc(current.p)+'</span><span class="flashcard-meaning">'+esc(current.m)+'</span>':'<span class="flashcard-hint">แตะบัตรเพื่อเปิดดูคำตอบ</span>')+'</button><div class="flashcard-actions">'+(answerRevealed?'<button type="button" class="flashcard-again" data-flash-action="review">↻ ยังจำไม่ได้</button><button type="button" class="flashcard-known" data-flash-action="known">✓ จำได้แล้ว</button>':'<button type="button" class="flashcard-reveal" data-flashcard-flip>เปิดดูคำตอบ</button>')+'</div><div class="flashcard-navigation"><button type="button" data-flash-nav="prev" '+(cardIndex===0?'disabled':'')+'>← ก่อนหน้า</button><button type="button" data-flash-nav="next" '+(cardIndex>=words.length-1?'disabled':'')+'>ถัดไป →</button></div>':'<div class="review-empty">ไม่มีคำศัพท์ในหมวดนี้<br><small>ลองเลือก “ทั้งหมด” หรือ “ต้องทบทวน”</small></div>')+'</section>'+
  '<div class="review-message" data-review-message aria-live="polite">'+(randomOrder?"สุ่มลำดับคำศัพท์แล้ว":"สถานะจะถูกบันทึกอัตโนมัติเมื่อกด “จำได้” หรือ “ยังจำไม่ได้”")+'</div>'+
  '<div class="review-footnote">บันทึกสถานะทบทวนในฐานข้อมูลกลางตามบัญชีผู้เรียนและบทเรียน</div>';
  root.querySelector("#reviewLessonSelect").addEventListener("change",e=>{
   lessonId=e.target.value;filter="all";order=[];randomOrder=false;render();
  });
  root.querySelectorAll("[data-review-filter]").forEach(b=>b.addEventListener("click",()=>{
-  filter=b.dataset.reviewFilter;render();
+  filter=b.dataset.reviewFilter;cardIndex=0;answerRevealed=false;render();
  }));
  root.querySelector("[data-review-random]").addEventListener("click",randomize);
+ root.querySelectorAll("[data-flashcard-flip]").forEach(b=>b.addEventListener("click",()=>{answerRevealed=!answerRevealed;render();}));
+ root.querySelectorAll("[data-flash-nav]").forEach(b=>b.addEventListener("click",()=>{cardIndex=Math.max(0,Math.min(words.length-1,cardIndex+(b.dataset.flashNav==="next"?1:-1)));answerRevealed=false;render();}));
+ root.querySelectorAll("[data-flash-action]").forEach(b=>b.addEventListener("click",async()=>{
+  const state=b.dataset.flashAction,word=current?.h;if(!word)return;
+  const result=await saveStatus(word,state);
+  if(result){const oldIndex=cardIndex;const nextWords=visibleWords();cardIndex=state==="review"?Math.min(oldIndex+1,Math.max(0,nextWords.length-1)):Math.min(oldIndex,Math.max(0,nextWords.length-1));answerRevealed=false;render();showMessage(result==="synced"?"บันทึกผลแล้ว · "+(state==="known"?"จำได้แล้ว":"ส่งกลับไปทบทวนซ้ำ"):result==="pending"?"บันทึกสำรองแล้ว · รอซิงค์ฐานข้อมูล":"บันทึกในอุปกรณ์แล้ว");}
+ }));
  root.querySelectorAll("[data-review-action]").forEach(b=>b.addEventListener("click",async()=>{
   const result=await saveStatus(b.dataset.word,b.dataset.reviewAction);
   if(result){
@@ -115,7 +124,7 @@ async function mount(target,_lessons,uid){
  if(window.BirdCourseDefaultLessonId&&availableLessons.some(x=>x.id===window.BirdCourseDefaultLessonId))lessonId=window.BirdCourseDefaultLessonId;
  window.BirdCourseDefaultLessonId="";
  if(!availableLessons.some(x=>x.id===lessonId))lessonId=availableLessons[0]?.id||"";
- filter="all";order=[];randomOrder=false;
+ filter="all";order=[];randomOrder=false;cardIndex=0;answerRevealed=false;
  try{
   if(window.BirdActivityStore?.isConfigured()){
    const rows=await window.BirdActivityStore.list("vocabulary_review");
