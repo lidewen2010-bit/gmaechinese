@@ -22,6 +22,7 @@ const LESSONS={
  }
 };
 let root=null,userId="",lessonId="lesson-01",phraseIndex=0,remoteHistory=null,availableLessons=[];
+let assessmentOnly=false,onAssessmentBack=null;
 let stream=null,recorder=null,chunks=[],recognition=null;
 let remoteListeningHistory=null,remoteListeningGames=[],remoteListeningTests=[],historyLoadToken=0;
 let listeningQuiz=null;
@@ -793,13 +794,14 @@ function skillScoreCardsHtml(){
 }
 function render(){
  if(!root)return;
+ if(assessmentOnly){renderAssessmentOnly();return;}
  const current=phrase();
  const selectedText=recognizedText?'<div class="speech-transcript"><small>ระบบรู้จำเสียงที่คุณพูด</small><strong>'+esc(recognizedText)+'</strong></div>':'';
  const scoreHtml=lastScore!==null?'<div class="speech-score"><span>คะแนนความตรงกันของข้อความ</span><strong>'+lastScore+' / 100</strong><small>คำนวณจากจำนวนตัวอักษรที่รู้จำได้เทียบกับประโยคเป้าหมาย</small></div>':'';
  root.innerHTML=
- '<section class="speaking-head"><div><span class="speaking-kicker">🎧 LISTENING · 🎙️ SPEAKING</span><h1>แบบทดสอบการฟังและการพูด</h1><p>เลือกบทเรียน แล้วทำแบบทดสอบการฟังและการพูดแยกคะแนนกัน</p></div>'+
+ '<section class="speaking-head"><div><span class="speaking-kicker">🎧 LISTENING · 🎙️ SPEAKING</span><h1>ฝึกฟังและพูดภาษาจีน</h1><p>ฟังเสียงตัวอย่าง ฝึกออกเสียง และติดตามประวัติการฝึกของคุณ</p></div>'+
  '<div class="speaking-lesson-select"><label for="speakingLesson">เลือกบทเรียน</label><select id="speakingLesson" '+(starting||isRecording||processing||speakingTest.active?'disabled':'')+'>'+availableLessons.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===lessonId?'selected':'')+'>'+esc('บทที่ '+(x.number||'')+' · '+(x.title||''))+'</option>').join("")+'</select></div></section>'+
- '<div class="speaking-assessment-intro"><h2>แบบทดสอบแยกตามทักษะ</h2><p>คะแนนการฟังและคะแนนการพูดแสดงเป็นเปอร์เซ็นต์แยกกัน</p></div>'+skillScoreCardsHtml()+renderListeningQuiz()+renderSpeakingTestPanel()+'<section class="speaking-phrase-panel"><div class="speaking-phrase-label">เลือกประโยคที่ต้องการฝึก</div><div class="speaking-phrase-tabs">'+lesson().phrases.map((x,i)=>'<button type="button" class="speaking-phrase-tab '+(i===phraseIndex?'active':'')+'" data-phrase-index="'+i+'" '+(starting||isRecording||processing||speakingTest.active?'disabled':'')+'">'+esc(x.h)+'</button>').join("")+'</div></section>'+
+ '<div class="speaking-assessment-intro"><h2>ฝึกทักษะการฟัง</h2><p>ฟังเสียงภาษาจีนและเลือกคำตอบที่ถูกต้อง</p></div>'+skillScoreCardsHtml()+renderListeningQuiz()+'<section class="speaking-phrase-panel"><div class="speaking-phrase-label">เลือกประโยคที่ต้องการฝึก</div><div class="speaking-phrase-tabs">'+lesson().phrases.map((x,i)=>'<button type="button" class="speaking-phrase-tab '+(i===phraseIndex?'active':'')+'" data-phrase-index="'+i+'" '+(starting||isRecording||processing||speakingTest.active?'disabled':'')+'">'+esc(x.h)+'</button>').join("")+'</div></section>'+
  '<section class="speaking-practice-card"><div class="speaking-target-label">'+(speakingTest.active?'แบบทดสอบการพูด · ข้อ '+(phraseIndex+1)+' / '+lesson().phrases.length:esc(current.n)+' · ฝึกพูดรายประโยค')+'</div><div class="speaking-target-hanzi" lang="zh">'+esc(current.h)+'</div><div class="speaking-target-pinyin">'+esc(current.p)+'</div><div class="speaking-target-meaning">'+esc(current.m)+'</div>'+
  '<div class="speaking-action-row"><button class="speaking-example-button" type="button" data-speaking-action="example">🔊 ฟังเสียงตัวอย่าง</button>'+
  (starting?'<button class="speaking-record-button" type="button" disabled>กำลังเปิดไมโครโฟน…</button>':isRecording?'<button class="speaking-stop-button" type="button" data-speaking-action="stop">'+(isAndroidSpeechRecognition()?'■ หยุดฟังและประเมิน':'■ หยุดบันทึก')+'</button>':'<button class="speaking-record-button" type="button" data-speaking-action="record" '+(processing||(speakingTest.active&&speakingTest.awaitingNext)?'disabled':'')+'>'+(processing?'กำลังประเมินเสียง…':(isAndroidSpeechRecognition()?'🎙️ เริ่มฟังและประเมินเสียง':'🎙️ อนุญาตไมค์ / บันทึกเสียง'))+'</button>')+'</div>'+
@@ -810,7 +812,7 @@ function render(){
  scoreHtml+
  '<div class="speaking-privacy-note">'+(isAndroidSpeechRecognition()?"บน Android ใช้ระบบรู้จำเสียงของเบราว์เซอร์รับเสียงโดยตรงเพื่อประเมินคะแนน เว็บไซต์บันทึกเฉพาะข้อความที่รู้จำได้และคะแนน ไม่บันทึกไฟล์เสียงดิบ การประมวลผลอาจใช้บริการออนไลน์ของเบราว์เซอร์":"ไฟล์เสียงอยู่ในอุปกรณ์ของคุณและไม่ได้อัปโหลดขึ้นเซิร์ฟเวอร์ ส่วนข้อความที่ระบบรู้จำได้และคะแนนจะบันทึกในฐานข้อมูลกลาง")+'</div></section>'+
  '<section class="speaking-score-explainer"><b>ระบบประเมินการพูดอัตโนมัติ</b><p>คะแนนเป็นค่าประมาณจาก AI Speech Recognition ของเบราว์เซอร์ โดยเปรียบเทียบข้อความที่ระบบฟังได้กับประโยคเป้าหมาย ไม่ได้วิเคราะห์ความถูกต้องของวรรณยุกต์ น้ำเสียง หรือหน่วยเสียงอย่างละเอียด หากต้องการประเมินสำเนียงจีนเชิงลึก ต้องเชื่อมต่อบริการ Pronunciation Assessment โดยเฉพาะ</p></section>'+
- '<section class="speaking-history-panel"><div class="speaking-history-head"><h2>ประวัติการฝึกพูด — '+esc(lesson().label)+'</h2><span>'+recentHistory().length+' รายการล่าสุด</span></div>'+speakingHistoryHtml()+'</section>'+speakingTestHistoryHtml()+listeningHistoryHtml();
+ '<section class="speaking-history-panel"><div class="speaking-history-head"><h2>ประวัติการฝึกพูด — '+esc(lesson().label)+'</h2><span>'+recentHistory().length+' รายการล่าสุด</span></div>'+speakingHistoryHtml()+'</section>'+listeningHistoryHtml();
  root.querySelector("#speakingLesson").addEventListener("change",e=>selectLesson(e.target.value));
  root.querySelectorAll("[data-listening-quiz-action]").forEach(button=>button.addEventListener("click",handleListeningQuizAction));
  root.querySelectorAll("[data-speaking-test-action]").forEach(button=>button.addEventListener("click",handleSpeakingTestAction));
@@ -818,6 +820,39 @@ function render(){
  root.querySelector('[data-speaking-action="example"]')?.addEventListener("click",speakTarget);
  root.querySelector('[data-speaking-action="record"]')?.addEventListener("click",startRecording);
  root.querySelector('[data-speaking-action="stop"]')?.addEventListener("click",stopRecording);
+}
+function renderAssessmentOnly(){
+ const current=phrase();
+ const selectedText=recognizedText?'<div class="speech-transcript"><small>ระบบรู้จำเสียงที่คุณพูด</small><strong>'+esc(recognizedText)+'</strong></div>':'';
+ const scoreHtml=lastScore!==null?'<div class="speech-score"><span>คะแนนความตรงกันของข้อความ</span><strong>'+lastScore+' / 100</strong><small>คำนวณจากข้อความที่ระบบรู้จำได้เทียบกับประโยคเป้าหมาย</small></div>':'';
+ root.innerHTML='<section class="speaking-head"><div><span class="speaking-kicker">🎙️ SPEAKING ASSESSMENT</span><h1>แบบทดสอบการพูด</h1><p>เลือกบทเรียนและพูดตามประโยคที่แสดง ระบบจะประเมินข้อความที่รู้จำได้และบันทึกคะแนน</p></div><div class="speaking-lesson-select"><label for="speakingLesson">เลือกบทเรียน</label><select id="speakingLesson" '+(starting||isRecording||processing||speakingTest.active?'disabled':'')+'>'+availableLessons.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===lessonId?'selected':'')+'>'+esc('บทที่ '+(x.number||'')+' · '+(x.title||''))+'</option>').join("")+'</select></div></section>'+
+ '<button type="button" class="test-secondary-button" data-speaking-back>← กลับหน้ารวมแบบทดสอบ</button>'+
+ '<div class="speaking-assessment-intro"><h2>แบบทดสอบการพูด 口语</h2><p>ทำตามประโยคในบทเรียนให้ครบ ระบบจะคำนวณคะแนนรวมและบันทึกประวัติ</p></div>'+
+ renderSpeakingTestPanel()+
+ (speakingTest.active?'<section class="speaking-phrase-panel"><div class="speaking-phrase-label">ประโยคที่กำลังทดสอบ</div><div class="speaking-phrase-tabs">'+lesson().phrases.map((x,i)=>'<span class="speaking-phrase-tab '+(i===phraseIndex?'active':'')+'">'+esc(x.h)+'</span>').join("")+'</div></section>'+
+ '<section class="speaking-practice-card"><div class="speaking-target-label">แบบทดสอบการพูด · ข้อ '+(phraseIndex+1)+' / '+lesson().phrases.length+'</div><div class="speaking-target-hanzi" lang="zh">'+esc(current.h)+'</div><div class="speaking-target-pinyin">'+esc(current.p)+'</div><div class="speaking-target-meaning">'+esc(current.m)+'</div>'+
+ '<div class="speaking-action-row"><button class="speaking-example-button" type="button" data-speaking-action="example">🔊 ฟังเสียงตัวอย่าง</button>'+
+ (starting?'<button class="speaking-record-button" type="button" disabled>กำลังเปิดไมโครโฟน…</button>':isRecording?'<button class="speaking-stop-button" type="button" data-speaking-action="stop">■ หยุดบันทึกและประเมิน</button>':'<button class="speaking-record-button" type="button" data-speaking-action="record" '+(processing||speakingTest.awaitingNext?'disabled':'')+'>'+(processing?'กำลังประเมินเสียง…':'🎙️ อนุญาตไมค์ / บันทึกเสียง')+'</button>')+'</div>'+
+ '<div class="speaking-status" data-speaking-status role="status" aria-live="polite">กดอนุญาตไมโครโฟน แล้วพูดตามประโยคภาษาจีน</div>'+
+ '<div class="speaking-live-transcript"><small>ข้อความที่ระบบกำลังฟัง</small><div data-live-transcript>'+(recognizedText?esc(recognizedText):'รอเริ่มบันทึกเสียง')+'</div></div>'+selectedText+scoreHtml+
+ '<div class="speaking-privacy-note">ไฟล์เสียงอยู่ในอุปกรณ์ของคุณ ส่วนข้อความที่ระบบรู้จำได้และคะแนนจะบันทึกในฐานข้อมูลกลาง</div></section>':'')+
+ '<section class="speaking-score-explainer"><b>หมายเหตุการประเมิน</b><p>คะแนนเป็นค่าประมาณจากระบบรู้จำเสียงของเบราว์เซอร์ โดยเปรียบเทียบข้อความที่รู้จำได้กับประโยคเป้าหมาย ไม่ใช่การวิเคราะห์วรรณยุกต์และสำเนียงเชิงลึก</p></section>'+
+ speakingTestHistoryHtml();
+ root.querySelector("#speakingLesson")?.addEventListener("change",e=>selectLesson(e.target.value));
+ root.querySelector("[data-speaking-back]")?.addEventListener("click",()=>{assessmentOnly=false;if(typeof onAssessmentBack==="function")onAssessmentBack();});
+ root.querySelectorAll("[data-speaking-test-action]").forEach(button=>button.addEventListener("click",handleSpeakingTestAction));
+ root.querySelector('[data-speaking-action="example"]')?.addEventListener("click",speakTarget);
+ root.querySelector('[data-speaking-action="record"]')?.addEventListener("click",startRecording);
+ root.querySelector('[data-speaking-action="stop"]')?.addEventListener("click",stopRecording);
+}
+async function mountAssessment(target,_lessons,uid,onBack){
+ assessmentOnly=true;onAssessmentBack=onBack||null;
+ assessmentOnly=false;onAssessmentBack=null;root=target;userId=String(uid||"");availableLessons=Array.isArray(_lessons)?_lessons:[];remoteHistory=null;remoteListeningHistory=null;
+ if(window.BirdCourseDefaultLessonId&&availableLessons.some(x=>x.id===window.BirdCourseDefaultLessonId))lessonId=window.BirdCourseDefaultLessonId;
+ if(!availableLessons.some(x=>x.id===lessonId))lessonId=availableLessons[0]?.id||"lesson-01";
+ phraseIndex=0;recognizedText="";lastScore=null;
+ await loadHistories();
+ renderAssessmentOnly();
 }
 async function mount(target,_lessons,uid){
  root=target;userId=String(uid||"");availableLessons=Array.isArray(_lessons)?_lessons:[];remoteHistory=null;remoteListeningHistory=null;
@@ -827,5 +862,5 @@ async function mount(target,_lessons,uid){
  await loadHistories();
  render();
 }
-window.BirdSpeaking={mount};
+window.BirdSpeaking={mount,mountAssessment};
 })();
