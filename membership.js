@@ -88,7 +88,7 @@
    const generated=codeRows.map(x=>{
     const redeemed=profileMap.get(x.redeemed_by);
     const binding=x.assigned_email?"เฉพาะ "+esc(x.assigned_email):"ใช้ได้ทุกอีเมล";
-    return '<tr><td><code class="membership-code">'+esc(x.code)+'</code></td><td>'+monthsLabel(x.duration_months)+'</td><td><span class="membership-state '+esc(x.status)+'">'+({unused:"พร้อมใช้",redeemed:"ใช้แล้ว",revoked:"ยกเลิก"}[x.status]||x.status)+'</span></td><td>'+binding+'</td><td>'+esc(redeemed?.display_name||redeemed?.email||"—")+'</td><td>'+esc(date(x.created_at))+'</td><td>'+(x.status==="unused"?'<div class="membership-row-actions"><input type="email" aria-label="อีเมลที่กำหนด" placeholder="อีเมลที่อนุญาต" value="'+esc(x.assigned_email||"")+'" data-bind-email="'+esc(x.id)+'"><button type="button" class="membership-mini" data-bind-code="'+esc(x.id)+'">ผูก/บันทึกอีเมล</button><button type="button" class="membership-mini danger" data-revoke-code="'+esc(x.id)+'">ยกเลิก</button></div>':"—")+'</td></tr>';
+    return '<tr><td><code class="membership-code">'+esc(x.code)+'</code></td><td>'+monthsLabel(x.duration_months)+'</td><td><span class="membership-state '+esc(x.status)+'">'+({unused:"พร้อมใช้",redeemed:"ใช้แล้ว",revoked:"ยกเลิก"}[x.status]||x.status)+'</span></td><td>'+binding+'</td><td>'+esc(redeemed?.display_name||redeemed?.email||"—")+'</td><td>'+esc(date(x.created_at))+'</td><td>'+(x.status==="unused"?'<div class="membership-row-actions"><input type="email" aria-label="อีเมลที่กำหนด" placeholder="อีเมลที่อนุญาต" value="'+esc(x.assigned_email||"")+'" data-bind-email="'+esc(x.id)+'"><button type="button" class="membership-mini" data-bind-code="'+esc(x.id)+'">ผูก/บันทึกอีเมล</button>'+(x.assigned_email?'<button type="button" class="membership-mini" data-clear-binding="'+esc(x.id)+'">ล้างการผูก</button>':'')+'<button type="button" class="membership-mini danger" data-revoke-code="'+esc(x.id)+'">ยกเลิก</button></div>':"—")+'</td></tr>';
    }).join("");
    const members=memberRows.map(m=>{
     const p=profileMap.get(m.user_id)||{},status=statusFor(m);
@@ -145,7 +145,19 @@
     }catch(error){const liveMessage=root.querySelector("#membershipAdminMessage");if(liveMessage){liveMessage.textContent=error?.message||"สร้างรหัสไม่สำเร็จ";liveMessage.className="membership-message error";}}
     finally{const current=root.querySelector("#membershipGenerateButton");if(current){current.disabled=false;current.textContent="＋ สร้างรหัส";}}
    });
-   root.querySelectorAll("[data-bind-code]").forEach(button=>button.addEventListener("click",async()=>{ const id=button.dataset.bindCode,input=root.querySelector('[data-bind-email="'+CSS.escape(id)+'"]'),email=input?.value.trim(); if(!email||!email.includes("@")||!email.includes(".")){showError(new Error("กรุณากรอกอีเมลให้ถูกต้อง"));input?.focus();return;} button.disabled=true; try{const {data,error}=await supabase.rpc("membership_admin_assign_code",{p_actor_id:user.id,p_code_id:id,p_assigned_email:email,p_redeem_by:null});if(error)throw error;if(!data?.success)throw new Error(data?.message||"ผูกอีเมลไม่สำเร็จ");await load();const m=root.querySelector("#membershipAdminMessage");if(m){m.textContent="ผูกอีเมล "+email+" เรียบร้อยแล้ว";m.className="membership-message success";}}catch(error){showError(error);button.disabled=false;} })); root.querySelectorAll("[data-revoke-code]").forEach(button=>button.addEventListener("click",async()=>{
+   root.querySelectorAll("[data-bind-code]").forEach(button=>button.addEventListener("click",async()=>{ const id=button.dataset.bindCode,input=root.querySelector('[data-bind-email="'+CSS.escape(id)+'"]'),email=input?.value.trim(); if(!email||!email.includes("@")||!email.includes(".")){showError(new Error("กรุณากรอกอีเมลให้ถูกต้อง"));input?.focus();return;} button.disabled=true; try{const {data,error}=await supabase.rpc("membership_admin_assign_code",{p_actor_id:user.id,p_code_id:id,p_assigned_email:email,p_redeem_by:null});if(error)throw error;if(!data?.success)throw new Error(data?.message||"ผูกอีเมลไม่สำเร็จ");await load();const m=root.querySelector("#membershipAdminMessage");if(m){m.textContent="ผูกอีเมล "+email+" เรียบร้อยแล้ว";m.className="membership-message success";}}catch(error){showError(error);button.disabled=false;} })); root.querySelectorAll("[data-clear-binding]").forEach(button=>button.addEventListener("click",async()=>{
+    const id=button.dataset.clearBinding;
+    button.disabled=true;
+    try{
+     const {data,error}=await supabase.rpc("membership_admin_assign_code",{p_actor_id:user.id,p_code_id:id,p_assigned_email:null,p_redeem_by:null});
+     if(error)throw error;
+     if(!data?.success)throw new Error(data?.message||"ล้างการผูกอีเมลไม่สำเร็จ");
+     await load();
+     const m=root.querySelector("#membershipAdminMessage");
+     if(m){m.textContent="ยกเลิกการผูกอีเมลแล้ว รหัสนี้กลับมาใช้ได้ทุกอีเมล";m.className="membership-message success";}
+    }catch(error){showError(error);button.disabled=false;}
+   }));
+   root.querySelectorAll("[data-revoke-code]").forEach(button=>button.addEventListener("click",async()=>{
     button.disabled=true;
     try{const {data,error}=await supabase.rpc("membership_admin_revoke_code",{p_code_id:button.dataset.revokeCode});if(error)throw error;if(!data?.success)throw new Error(data?.message||"ยกเลิกรหัสไม่สำเร็จ");await load();}
     catch(error){showError(error);button.disabled=false;}
