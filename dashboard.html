@@ -1250,6 +1250,28 @@ button:not(.primary):not(.danger){border-color:#d2e2dc}
  .test-start-button{min-width:78px;min-height:40px}
 }
 @media(prefers-reduced-motion:reduce){.test-category-card,.test-start-button{transition:none}}
+
+/* Flashcard learning mode — presentation only; existing review records are retained */
+.review-flashcard-area{max-width:760px;margin:4px auto 20px;padding:18px 20px 20px;border:1px solid #dcebe4;border-radius:22px;background:linear-gradient(145deg,#fffefa,#f7fbf8);box-shadow:0 12px 32px rgba(39,78,61,.07);text-align:center}
+.flashcard-counter{margin:0 0 12px;color:#71847a;font-size:12px;font-weight:800;letter-spacing:.02em}
+.flashcard{position:relative;width:100%;min-height:330px;padding:28px 22px;border:1px solid #d8e9df;border-radius:22px;background:radial-gradient(circle at 50% 15%,#ffffff 0,#f7fcf8 58%,#edf7f1 100%);color:#1d4038;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;box-shadow:0 8px 22px rgba(40,82,64,.08);cursor:pointer;transition:transform .2s ease,border-color .2s ease}
+.flashcard:hover{transform:translateY(-2px);border-color:#9dcdb8}
+.flashcard.is-revealed{background:linear-gradient(145deg,#fffefa,#f0faf4)}
+.flashcard-label{font-size:11px;font-weight:850;color:#789187;letter-spacing:.08em}
+.flashcard-hanzi{font-family:system-ui,"Noto Sans SC","Microsoft YaHei",sans-serif;font-size:clamp(58px,8vw,88px);font-weight:900;line-height:1.25;color:#14202a}
+.flashcard-pinyin{font-size:25px;font-weight:900;color:#168575}
+.flashcard-meaning{font-size:20px;font-weight:800;color:#344b43}
+.flashcard-hint{font-size:12px;color:#82958b;margin-top:7px}
+.flashcard-actions{display:flex;justify-content:center;gap:12px;margin:15px 0 11px}
+.flashcard-actions button{min-width:160px;min-height:48px;padding:11px 18px;border:0;border-radius:13px;font-size:13px;font-weight:850;cursor:pointer}
+.flashcard-reveal{background:#e8f5ef;color:#176b58;border:1px solid #cce7d9!important}
+.flashcard-known{background:linear-gradient(135deg,#169d79,#087d68);color:#fff;box-shadow:0 5px 13px rgba(13,132,100,.16)}
+.flashcard-again{background:#fff0f1;color:#a33c53;border:1px solid #f1d5d9!important}
+.flashcard-navigation{display:flex;justify-content:space-between;gap:12px}
+.flashcard-navigation button{padding:9px 14px;border:1px solid #dce8e1;border-radius:10px;background:#fff;color:#4c665a;font-size:11px;font-weight:800}
+.flashcard-navigation button:disabled{opacity:.35;cursor:not-allowed}
+@media(max-width:600px){.review-flashcard-area{padding:13px 11px;border-radius:17px}.flashcard{min-height:270px;padding:20px 12px}.flashcard-actions{gap:8px}.flashcard-actions button{min-width:0;flex:1;padding:10px 8px;font-size:11px}.flashcard-pinyin{font-size:22px}.flashcard-meaning{font-size:17px}}
+@media(prefers-reduced-motion:reduce){.flashcard{transition:none}}
 </style>
 <link rel="stylesheet" href="course-admin.css?v=20261218-admin-publish-toggle-1">
 </head>
@@ -1320,7 +1342,7 @@ button:not(.primary):not(.danger){border-color:#d2e2dc}
 <script src="course-lessons.js?v=20261218-secure-catalog-1"></script>
 <script src="student-activity.js?v=20261218-verified-assessments-1"></script>
 <script src="games.js?v=20261219-game-progress-score-persistence-1"></script>
-<script src="review.js?v=20261219-review-pinyin-audio-1"></script>
+<script src="review.js?v=20261221-flashcard-mode-1"></script>
 <script src="speaking.js?v=20261221-speaking-test-moved-to-tests-1"></script>
 <script src="tests.js?v=20261221-test-center-polish-2"></script>
 <script src="zoom-attendance.js?v=20261218-import-lesson-select-1"></script>
