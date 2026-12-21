@@ -168,4 +168,26 @@ END;
 $function$;
 
 
+
+-- PostgREST exposes the public schema by default. Keep the privileged implementation
+-- in private, and provide a narrow SECURITY INVOKER RPC entry point for the Admin UI.
+CREATE OR REPLACE FUNCTION public.membership_admin_assign_code(
+  p_actor_id uuid,
+  p_code_id uuid,
+  p_assigned_email text,
+  p_redeem_by timestamp with time zone DEFAULT NULL::timestamp with time zone
+)
+RETURNS jsonb
+LANGUAGE sql
+SECURITY INVOKER
+SET search_path TO 'pg_catalog', 'public', 'private', 'auth'
+AS $function$
+  SELECT private.membership_admin_assign_code(
+    p_actor_id, p_code_id, p_assigned_email, p_redeem_by
+  );
+$function$;
+
+REVOKE ALL ON FUNCTION public.membership_admin_assign_code(uuid, uuid, text, timestamp with time zone) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.membership_admin_assign_code(uuid, uuid, text, timestamp with time zone) TO authenticated;
+
 COMMIT;
