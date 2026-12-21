@@ -55,10 +55,10 @@ test("Admin can clear email binding only for unused codes", () => {
 });
 
 test("Admin UI RPC is exposed through a safe public invoker wrapper", () => {
-  const publicWrapper = migration.match(/CREATE OR REPLACE FUNCTION public\\.membership_admin_assign_code[\\s\\S]*?\\$function\\$;/i)?.[0] || "";
+  const publicWrapper = migration.match(/CREATE OR REPLACE FUNCTION public\.membership_admin_assign_code[\s\S]*?\$function\$;/i)?.[0] || "";
   assert.ok(publicWrapper, "public Admin RPC wrapper must exist for the default Supabase client schema");
   assert.match(publicWrapper, /SECURITY INVOKER/i);
-  assert.match(publicWrapper, /private\\.membership_admin_assign_code/i);
-  assert.match(migration, /REVOKE ALL ON FUNCTION public\\.membership_admin_assign_code[\\s\\S]*?FROM PUBLIC, anon/i);
-  assert.match(migration, /GRANT EXECUTE ON FUNCTION public\\.membership_admin_assign_code[\\s\\S]*?TO authenticated/i);
+  assert.match(publicWrapper, /private\.membership_admin_assign_code/i);
+  assert.match(migration, /REVOKE ALL ON FUNCTION public\.membership_admin_assign_code[\s\S]*?FROM PUBLIC, anon/i);
+  assert.match(migration, /GRANT EXECUTE ON FUNCTION public\.membership_admin_assign_code[\s\S]*?TO authenticated/i);
 });
