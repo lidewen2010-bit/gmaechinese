@@ -1222,6 +1222,34 @@ button:not(.primary):not(.danger){border-color:#d2e2dc}
 @media(max-width:800px){.membership-generate-form{grid-template-columns:1fr 1fr}.membership-email-field{grid-column:1/-1}.membership-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.membership-generated-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:480px){.membership-gate-foot{align-items:flex-start;flex-direction:column}.membership-generate-form{grid-template-columns:1fr}.membership-email-field{grid-column:auto}.membership-generated-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.membership-admin-card{padding:12px}}
 
+
+/* Test centre refinement — balanced assessment cards and responsive layout */
+.test-catalog-panel{padding:22px;background:linear-gradient(145deg,#fffefa 0%,#ffffff 58%,#f7fbf8 100%);border-color:#e5eadc;box-shadow:0 12px 34px rgba(42,77,63,.07)}
+.test-catalog-header{padding:2px 2px 15px;border-bottom:1px solid #edf1e9;margin-bottom:18px}
+.test-chapter-select select{min-height:46px;border-color:#dce7dc;background:#fffefa;box-shadow:0 2px 8px rgba(40,75,60,.04)}
+.test-chapter-summary{align-items:center;gap:8px}
+.test-chapter-summary span{padding:8px 11px;border-radius:999px;background:#f2f7f2}
+.test-category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.test-category-card{min-height:112px;padding:17px 18px;border-radius:18px;box-shadow:0 3px 12px rgba(39,70,57,.035);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.test-category-card:hover{transform:translateY(-2px);box-shadow:0 9px 22px rgba(39,70,57,.09);border-color:#c9dfd1}
+.test-category-icon{width:56px;height:56px;flex-basis:56px;border-radius:17px;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.test-category-copy h3{font-size:15px;line-height:1.45;font-weight:850;color:#25483e}
+.test-category-copy p{font-size:11px;line-height:1.55;color:#78877f}
+.test-start-button{min-width:94px;min-height:44px;border-radius:12px;background:linear-gradient(135deg,#169d8d,#087d72);box-shadow:0 4px 10px rgba(17,137,121,.15);transition:transform .18s ease,box-shadow .18s ease}
+.test-start-button:hover{transform:translateY(-1px);box-shadow:0 6px 14px rgba(17,137,121,.22)}
+.test-category-card.tone-green{background:#f5fbf6;border-color:#dcebdd}
+.test-category-card.tone-rose{background:linear-gradient(120deg,#fff9fa,#fffdfd);border-color:#f0e1e5}
+.test-category-card.speaking-assessment-entry .test-category-icon{background:linear-gradient(145deg,#238e70,#176b59)}
+.test-history-panel{margin-top:19px;padding:19px;border:1px solid #e6ece5;border-radius:18px;background:#fff}
+@media(max-width:720px){
+ .test-catalog-panel{padding:14px}
+ .test-catalog-header{padding-bottom:13px;margin-bottom:13px}
+ .test-category-grid{grid-template-columns:1fr;gap:10px}
+ .test-category-card{min-height:88px;padding:12px 13px}
+ .test-category-icon{width:46px;height:46px;flex-basis:46px}
+ .test-start-button{min-width:78px;min-height:40px}
+}
+@media(prefers-reduced-motion:reduce){.test-category-card,.test-start-button{transition:none}}
 </style>
 <link rel="stylesheet" href="course-admin.css?v=20261218-admin-publish-toggle-1">
 </head>
@@ -1295,7 +1323,7 @@ button:not(.primary):not(.danger){border-color:#d2e2dc}
 <script src="games.js?v=20261219-game-progress-score-persistence-1"></script>
 <script src="review.js?v=20261219-review-pinyin-audio-1"></script>
 <script src="speaking.js?v=20261221-speaking-test-moved-to-tests-1"></script>
-<script src="tests.js?v=20261221-speaking-test-moved-to-tests-1"></script>
+<script src="tests.js?v=20261221-test-center-polish-2"></script>
 <script src="zoom-attendance.js?v=20261218-import-lesson-select-1"></script>
 <script src="course-admin.js?v=20261218-admin-only-publish-no-fill-3"></script>
 <script src="membership.js?v=20261218-membership-email-binding-3"></script>
