@@ -12,8 +12,8 @@ const functionSql = migration.match(/CREATE OR REPLACE FUNCTION public\.membersh
 test("redemption permits unbound codes but restricts bound codes to the assigned email", () => {
   assert.ok(functionSql, "membership_redeem_code migration must exist");
   assert.match(functionSql, /v_code\.assigned_email IS NOT NULL/i);
-  assert.match(functionSql, /lower\(v_code\.assigned_email\) <> coalesce\(v_email, ''\)/i);
-  assert.match(functionSql, /SELECT lower\(email\) INTO v_email FROM auth\.users/i);
+  assert.match(functionSql, /lower\(trim\(v_code\.assigned_email\)\) <> coalesce\(v_email, ''\)/i);
+  assert.match(functionSql, /SELECT lower\(trim\(email\)\) INTO v_email FROM auth\.users/i);
 });
 
 test("codes remain four digits, unused-only, expiring, and locked", () => {
