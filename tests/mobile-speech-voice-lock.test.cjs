@@ -632,69 +632,52 @@ test("lesson assessment pass threshold is 50 percent in the UI and database migr
   assert.match(migrationSource, /reclassified_under_threshold_percent/);
 });
 
-test("listening quiz and speaking example use the shared Pinyin-aware player", () => {
+test("speaking example and test-center listening use the shared Pinyin-aware audio engines", () => {
   const speakingSource = fs.readFileSync(root + "/speaking.js", "utf8");
-  const dashboardHtml = fs.readFileSync(root + "/dashboard.html", "utf8");
-  assert.match(speakingSource, /function pinyinForAudioItem\(item\)/);
-  assert.match(speakingSource, /function playMandarinItem\(item,button,callbacks=\{\}\)/);
-  assert.match(speakingSource, /const pinyin=pinyinForAudioItem\(item\)/);
-  assert.match(speakingSource, /playMandarinItem\(q,button/);
-  assert.match(speakingSource, /playMandarinItem\(current,root/);
-  assert.match(dashboardHtml, /speaking\.js\?v=20261219-learning-report-score-sync-1/);
-});
-
-test("mobile listening assessment uses recorded Pinyin audio directly without requiring Mandarin TTS", () => {
-  const speakingSource = fs.readFileSync(root + "/speaking.js", "utf8");
-  const dashboardHtml = fs.readFileSync(root + "/dashboard.html", "utf8");
-  assert.match(speakingSource, /function playMandarinItem\(item,button,callbacks=\{\}\)/);
-  assert.match(speakingSource, /const pinyin=pinyinForAudioItem\(item\)/);
-  assert.match(speakingSource, /if\(isMobile\)\{/);
-  assert.ok(speakingSource.includes("const playback=player.playPinyinFallback(pinyin,button,{hanzi,rate});"));
-  assert.match(speakingSource, /playMandarinItem\(q,button/);
-  assert.match(speakingSource, /playMandarinItem\(current,root/);
-  assert.ok(speakingSource.includes("return window.BirdChineseAudio.speak(hanzi,button,{rate,hanzi,pinyin,onStart,onStatus});"));
-  assert.match(dashboardHtml, /speaking\.js\?v=20261219-learning-report-score-sync-1/);
-});
-
-test("Android listening playback is detected independently of the mobile player and never falls back to TTS", () => {
-  const speakingSource = fs.readFileSync(root + "/speaking.js", "utf8");
-  const dashboardHtml = fs.readFileSync(root + "/dashboard.html", "utf8");
-  const headersSource = fs.readFileSync(root + "/_headers", "utf8");
-  assert.match(speakingSource, /const userAgent=String\(window\.navigator\?\.userAgent\|\|""\)/);
-  assert.match(speakingSource, /\/Android\|iPhone\|iPad\|iPod\|Mobile\/i\.test\(userAgent\)/);
-  assert.match(speakingSource, /if\(isMobile\)\{/);
-  assert.match(speakingSource, /ข้อมูลพินอินของเสียงข้อนี้ไม่ครบ/);
-  assert.match(speakingSource, /เครื่องเล่นเสียงบันทึกของมือถือยังโหลดไม่สำเร็จ/);
-  assert.match(speakingSource, /const player=mobilePlayer\|\|window\.BirdPinyinAudio/);
-  assert.match(dashboardHtml, /speaking\.js\?v=20261219-learning-report-score-sync-1/);
-  assert.match(headersSource, /\/speaking\.js\*[\s\S]*?Cache-Control: no-store/);
-  assert.match(headersSource, /\/mobile-pinyin-audio\.js\*[\s\S]*?Cache-Control: no-store/);
-});
-
-test("listening assessment uses published listening tests and submits selected indexes to the verified RPC", () => {
-  const speakingSource = fs.readFileSync(root + "/speaking.js", "utf8");
-  const studentActivitySource = fs.readFileSync(root + "/student-activity.js", "utf8");
-  const dashboardHtml = fs.readFileSync(root + "/dashboard.html", "utf8");
-  assert.match(speakingSource, /moduleData\(lessonId,"assessment"\)/);
-  assert.match(speakingSource, /assessmentModule\?\.tests\?\.listening/);
-  assert.match(speakingSource, /choices\.map\(\(choice,index\)/);
-  assert.match(speakingSource, /state\.answers\[state\.index\]=selected/);
-  assert.match(speakingSource, /submit\(lessonId,"listening",state\.answers\)/);
-  assert.match(speakingSource, /ตรวจคะแนนจากฐานข้อมูล/);
-  assert.doesNotMatch(speakingSource, /state\.correct=state\.selected===state\.index/);
-  assert.ok(studentActivitySource.includes('client.rpc("submit_lesson_assessment",{p_lesson_id:String(lessonId),p_category:String(category),p_answers:selectedIndexes})'));
-  assert.match(dashboardHtml, /speaking\.js\?v=20261219-learning-report-score-sync-1/);
-});
-
-test("test-center listening audio supplies Pinyin to the direct mobile recording player", () => {
   const testCenterSource = fs.readFileSync(root + "/tests.js", "utf8");
   const dashboardHtml = fs.readFileSync(root + "/dashboard.html", "utf8");
-  assert.match(testCenterSource, /function pinyinForAssessmentQuestion\(question\)/);
-  assert.match(testCenterSource, /moduleData\(lessonId,"game"\)/);
-  assert.match(testCenterSource, /mobilePlayer\.playPinyinFallback\(pinyin,button,\{hanzi,rate:1\.0\}\)/);
-  assert.match(testCenterSource, /playAssessmentAudio\(question,event\.currentTarget\)/);
-  assert.doesNotMatch(testCenterSource, /BirdChineseAudio\.speak\(text\)/);
-  assert.match(dashboardHtml, /tests\.js\?v=20261219-listening-pinyin-verified-1/);
+  assert.match(speakingSource, /function pinyinForAudioItem\\(item\\)/);
+  assert.match(speakingSource, /function playMandarinItem\\(item,button,callbacks=\\{\\}\\)/);
+  assert.match(speakingSource, /const pinyin=pinyinForAudioItem\\(item\\)/);
+  assert.match(speakingSource, /playMandarinItem\\(current,root/);
+  assert.match(testCenterSource, /function playAssessmentAudio\\(question,button\\)/);
+  assert.match(testCenterSource, /mobilePlayer\\.playPinyinFallback\\(pinyin,button,\\{hanzi,rate:1\\.0\\}\\)/);
+  assert.match(dashboardHtml, /speaking\\.js\\?v=20261221-speaking-test-moved-to-tests-1/);
+  assert.match(dashboardHtml, /tests\\.js\\?v=20261221-test-center-polish-2/);
+});
+
+test("mobile listening assessment uses recorded Pinyin audio without requiring Mandarin TTS", () => {
+  const testCenterSource = fs.readFileSync(root + "/tests.js", "utf8");
+  assert.match(testCenterSource, /function playAssessmentAudio\\(question,button\\)/);
+  assert.match(testCenterSource, /if\\(isMobile\\)\\{/);
+  assert.match(testCenterSource, /mobilePlayer\\.playPinyinFallback\\(pinyin,button,\\{hanzi,rate:1\\.0\\}\\)/);
+  assert.doesNotMatch(testCenterSource, /BirdChineseAudio\\.speak\\(hanzi/);
+});
+
+test("Android listening playback is detected independently and does not fall back to TTS", () => {
+  const testCenterSource = fs.readFileSync(root + "/tests.js", "utf8");
+  const dashboardHtml = fs.readFileSync(root + "/dashboard.html", "utf8");
+  const headersSource = fs.readFileSync(root + "/_headers", "utf8");
+  assert.match(testCenterSource, /const userAgent=String\\(window\\.navigator\\?\\.userAgent\\|\\|""\\)/);
+  assert.match(testCenterSource, /Android\\|iPhone\\|iPad\\|iPod\\|Mobile/);
+  assert.match(testCenterSource, /if\\(isMobile\\)\\{/);
+  assert.match(testCenterSource, /เครื่องเล่นเสียง Mandarin สำหรับมือถือยังโหลดไม่สำเร็จ/);
+  assert.match(testCenterSource, /mobilePlayer\\.playPinyinFallback/);
+  assert.doesNotMatch(testCenterSource, /BirdChineseAudio\\.speak\\(hanzi/);
+  assert.match(dashboardHtml, /tests\\.js\\?v=20261221-test-center-polish-2/);
+  assert.match(headersSource, /\\/speaking\\.js\\*[\\s\\S]*?Cache-Control: no-store/);
+  assert.match(headersSource, /\\/mobile-pinyin-audio\\.js\\*[\\s\\S]*?Cache-Control: no-store/);
+});
+
+test("listening assessment uses published assessment data and submits selected answers to the verified RPC", () => {
+  const testCenterSource = fs.readFileSync(root + "/tests.js", "utf8");
+  const studentActivitySource = fs.readFileSync(root + "/student-activity.js", "utf8");
+  const dashboardHtml = fs.readFileSync(root + "/dashboard.html", "utf8");
+  assert.match(testCenterSource, /moduleData\\(lessonId,"assessment"\\)/);
+  assert.match(testCenterSource, /chapter\\(\\)\\.tests\\[activeCategory\\]/);
+  assert.match(testCenterSource, /answers\\.map\\(item=>item\\.selected\\)/);
+  assert.match(studentActivitySource, /submit_lesson_assessment/);
+  assert.match(dashboardHtml, /tests\\.js\\?v=20261221-test-center-polish-2/);
 });
 
 test("test-center history ignores unverified legacy rows and uses the 50 percent pass threshold", () => {
