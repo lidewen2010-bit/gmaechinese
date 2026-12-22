@@ -603,6 +603,15 @@ function renderListeningQuiz(){
   (state.submitError?'<p class="speaking-status error">'+esc(state.submitError)+'</p>':'')+
   '</section>';
 }
+function renderSpeakingNextButton(){
+ if(!speakingTest.active||!speakingTest.awaitingNext)return "";
+ const isLast=phraseIndex>=lesson().phrases.length-1;
+ const completed=speakingTest.scores.length;
+ return '<div class="speaking-next-wrap" role="group" aria-label="ไปประโยคถัดไป">'+
+  '<button class="speaking-test-button speaking-next-button" type="button" data-speaking-test-action="next">'+
+  (isLast?'สรุปและบันทึกคะแนนพูด':'ประโยคถัดไป →')+
+  '</button><p class="speaking-test-feedback">บันทึกคะแนนข้อ '+completed+' แล้ว · '+(isLast?'ครบทุกประโยคแล้ว':'กดเพื่อทำข้อต่อไป')+'</p></div>';
+}
 function renderSpeakingTestPanel(){
  if(speakingTest.done){
   const rows=speakingTest.scores||[];
@@ -614,7 +623,7 @@ function renderSpeakingTestPanel(){
   const total=lesson().phrases.length;
   return '<section class="speaking-test-panel"><div class="speaking-test-panel-head"><div><span>SPEAKING ASSESSMENT</span><h2>🎙️ แบบทดสอบการพูด</h2><p>พูดตามประโยคที่แสดง แล้วกดหยุดเพื่อรับคะแนนแต่ละข้อ</p></div><strong class="speaking-test-progress">ข้อ '+(phraseIndex+1)+' / '+total+'</strong></div>'+
    '<div class="speaking-test-progress-track"><span style="width:'+Math.round(speakingTest.scores.length/Math.max(1,total)*100)+'%"></span></div>'+
-   (speakingTest.awaitingNext?'<p class="speaking-test-feedback">บันทึกคะแนนข้อนี้แล้ว: '+lastScore+'%</p><button class="speaking-test-button" type="button" data-speaking-test-action="next">'+(phraseIndex===total-1?'สรุปและบันทึกคะแนนพูด':'ข้อต่อไป →')+'</button>':'<p>กดบันทึกเสียงด้านล่างแล้วพูดตามประโยค</p>')+
+   (speakingTest.awaitingNext?'<p class="speaking-test-feedback">ประเมินข้อ '+(phraseIndex+1)+' สำเร็จแล้ว · '+lastScore+'% · ปุ่มไปประโยคถัดไปอยู่ใต้คะแนนด้านล่าง</p>':'<p>กดบันทึกเสียงด้านล่างแล้วพูดตามประโยค</p>')+
    '</section>';
  }
  return '<section class="speaking-test-panel"><div class="speaking-test-panel-head"><div><span>SPEAKING ASSESSMENT</span><h2>🎙️ แบบทดสอบการพูด</h2><p>พูดตามทุกประโยค ระบบจะให้คะแนน Recognition และคำนวณคะแนนรวมแยกจากการฟัง</p></div></div><button class="speaking-test-button" type="button" data-speaking-test-action="start">เริ่มแบบทดสอบการพูด</button></section>';
@@ -809,7 +818,7 @@ function render(){
  '<div class="speaking-live-transcript"><small>ข้อความที่ระบบกำลังฟัง</small><div data-live-transcript>'+(recognizedText?esc(recognizedText):'รอเริ่มบันทึกเสียง')+'</div></div>'+
  selectedText+
  (audioUrl?'<div class="own-audio-panel"><b>🎧 เสียงที่คุณบันทึก</b><audio controls preload="metadata" src="'+audioUrl+'"></audio><a class="speaking-download" href="'+audioUrl+'" download="bird-speaking-'+lessonId+'-'+(phraseIndex+1)+(audioBlob?.type.includes("mp4")?".mp4":".webm")+'">ดาวน์โหลดไฟล์เสียงของฉัน</a></div>':'')+
- scoreHtml+
+ scoreHtml+renderSpeakingNextButton()+
  '<div class="speaking-privacy-note">'+(isAndroidSpeechRecognition()?"บน Android ใช้ระบบรู้จำเสียงของเบราว์เซอร์รับเสียงโดยตรงเพื่อประเมินคะแนน เว็บไซต์บันทึกเฉพาะข้อความที่รู้จำได้และคะแนน ไม่บันทึกไฟล์เสียงดิบ การประมวลผลอาจใช้บริการออนไลน์ของเบราว์เซอร์":"ไฟล์เสียงอยู่ในอุปกรณ์ของคุณและไม่ได้อัปโหลดขึ้นเซิร์ฟเวอร์ ส่วนข้อความที่ระบบรู้จำได้และคะแนนจะบันทึกในฐานข้อมูลกลาง")+'</div></section>'+
  '<section class="speaking-score-explainer"><b>ระบบประเมินการพูดอัตโนมัติ</b><p>คะแนนเป็นค่าประมาณจาก AI Speech Recognition ของเบราว์เซอร์ โดยเปรียบเทียบข้อความที่ระบบฟังได้กับประโยคเป้าหมาย ไม่ได้วิเคราะห์ความถูกต้องของวรรณยุกต์ น้ำเสียง หรือหน่วยเสียงอย่างละเอียด หากต้องการประเมินสำเนียงจีนเชิงลึก ต้องเชื่อมต่อบริการ Pronunciation Assessment โดยเฉพาะ</p></section>'+
  '<section class="speaking-history-panel"><div class="speaking-history-head"><h2>ประวัติการฝึกพูด — '+esc(lesson().label)+'</h2><span>'+recentHistory().length+' รายการล่าสุด</span></div>'+speakingHistoryHtml()+'</section>'+listeningHistoryHtml();
@@ -834,7 +843,7 @@ function renderAssessmentOnly(){
  '<div class="speaking-action-row"><button class="speaking-example-button" type="button" data-speaking-action="example">🔊 ฟังเสียงตัวอย่าง</button>'+
  (starting?'<button class="speaking-record-button" type="button" disabled>กำลังเปิดไมโครโฟน…</button>':isRecording?'<button class="speaking-stop-button" type="button" data-speaking-action="stop">■ หยุดบันทึกและประเมิน</button>':'<button class="speaking-record-button" type="button" data-speaking-action="record" '+(processing||speakingTest.awaitingNext?'disabled':'')+'>'+(processing?'กำลังประเมินเสียง…':'🎙️ อนุญาตไมค์ / บันทึกเสียง')+'</button>')+'</div>'+
  '<div class="speaking-status" data-speaking-status role="status" aria-live="polite">กดอนุญาตไมโครโฟน แล้วพูดตามประโยคภาษาจีน</div>'+
- '<div class="speaking-live-transcript"><small>ข้อความที่ระบบกำลังฟัง</small><div data-live-transcript>'+(recognizedText?esc(recognizedText):'รอเริ่มบันทึกเสียง')+'</div></div>'+selectedText+scoreHtml+
+ '<div class="speaking-live-transcript"><small>ข้อความที่ระบบกำลังฟัง</small><div data-live-transcript>'+(recognizedText?esc(recognizedText):'รอเริ่มบันทึกเสียง')+'</div></div>'+selectedText+scoreHtml+renderSpeakingNextButton()+
  '<div class="speaking-privacy-note">ไฟล์เสียงอยู่ในอุปกรณ์ของคุณ ส่วนข้อความที่ระบบรู้จำได้และคะแนนจะบันทึกในฐานข้อมูลกลาง</div></section>':'')+
  '<section class="speaking-score-explainer"><b>หมายเหตุการประเมิน</b><p>คะแนนเป็นค่าประมาณจากระบบรู้จำเสียงของเบราว์เซอร์ โดยเปรียบเทียบข้อความที่รู้จำได้กับประโยคเป้าหมาย ไม่ใช่การวิเคราะห์วรรณยุกต์และสำเนียงเชิงลึก</p></section>'+
  speakingTestHistoryHtml();
