@@ -26,7 +26,7 @@ let assessmentOnly=false,onAssessmentBack=null;
 let stream=null,recorder=null,chunks=[],recognition=null;
 let remoteListeningHistory=null,remoteListeningGames=[],remoteListeningTests=[],historyLoadToken=0;
 let listeningQuiz=null;
-let speakingTest={active:false,done:false,awaitingNext:false,lessonId:"",scores:[],resultScore:null,saved:false};
+let speakingTest={active:false,done:false,awaitingNext:false,lessonId:"",scores:[],resultScore:null,saved:false,saving:false,saveError:"",summaryId:""};
 let isRecording=false,starting=false,processing=false,finalizing=false,recognitionDone=true,recorderDone=true,recognitionError="";
 let recognizedText="",audioUrl="",audioBlob=null,lastScore=null;
 let currentAttemptId=0;
@@ -134,33 +134,72 @@ function calculateScore(target,spoken){
  return Math.max(0,Math.round((1-distance/Math.max(a.length,b.length))*100));
 }
 async function saveScore(){
- if(!recognizedText.trim()){lastScore=null;render();sayStatus(recognitionError||"ยังไม่พบข้อความเสียงที่รู้จำได้ จึงยังคำนวณคะแนนไม่ได้","warning");return;}
- const score=calculateScore(phrase().h,recognizedText);
+ if(!recognizedText.trim()){
+  lastScore=null;render();
+  sayStatus(recognitionError||"ยังไม่พบข้อความเสียงที่รู้จำได้ จึงยังคำนวณคะแนนไม่ได้","warning");
+  return;
+ }
+ const scoredIndex=phraseIndex;
+ const scoredPhrase=phrase();
+ const recognized=recognizedText;
+ const score=calculateScore(scoredPhrase.h,recognized);
+ if(score===null){
+  lastScore=null;render();sayStatus("ระบบยังคำนวณคะแนนไม่ได้ กรุณาพูดใหม่อีกครั้ง","warning");return;
+ }
  lastScore=score;
+ let testEntry=null;
  if(speakingTest.active&&speakingTest.lessonId===lessonId&&!speakingTest.awaitingNext){
-  speakingTest.scores.push({phrase:phrase().h,score});
+  testEntry={phrase:scoredPhrase.h,score,saved:false,activityId:"",saveError:""};
+  speakingTest.scores.push(testEntry);
   speakingTest.awaitingNext=true;
  }
  const row={
-  id:(window.crypto?.randomUUID?.()||Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,9)),
-  lesson_id:lessonId,phrase:phrase().h,pinyin:phrase().p,translation:phrase().m,
-  recognized_text:recognizedText,score,created_at:new Date().toISOString(),
-  method:"browser-speech-recognition",note:"ค่าประมาณจากความตรงกันของข้อความที่ระบบรู้จำได้ ไม่ใช่การวิเคราะห์โทนเสียงหรือหน่วยเสียง"
+  id:newSpeakingRecordId(),lesson_id:lessonId,phrase:scoredPhrase.h,
+  pinyin:scoredPhrase.p,translation:scoredPhrase.m,recognized_text:recognized,
+  score,created_at:new Date().toISOString(),method:"browser-speech-recognition",
+  note:"ค่าประมาณจากความตรงกันของข้อความที่ระบบรู้จำได้ ไม่ใช่การวิเคราะห์โทนเสียงหรือหน่วยเสียง"
  };
- const localRows=Array.isArray(remoteHistory)?remoteHistory.slice():history();localRows.unshift(row);
- try{localStorage.setItem(historyKey(),JSON.stringify(localRows.slice(0,100)));}catch(e){sayStatus("บันทึกสำรองในอุปกรณ์ไม่สำเร็จ","warning");}
+ if(testEntry)testEntry.activityId=row.id;
+ const localRows=Array.isArray(remoteHistory)?remoteHistory.slice():history();
+ localRows.unshift(row);
+ try{localStorage.setItem(historyKey(),JSON.stringify(localRows.slice(0,100)));}
+ catch{sayStatus("คำนวณคะแนนแล้ว แต่บันทึกสำรองในอุปกรณ์ไม่สำเร็จ","warning");}
  remoteHistory=localRows;
+ render();
+ sayStatus("ประเมินข้อ "+(scoredIndex+1)+" สำเร็จ · "+score+"/100 · กำลังบันทึกคะแนน…","info");
+
+ let persisted=false,saveError="";
  const store=window.BirdActivityStore;
  if(store?.isConfigured()){
+  let timer;
   try{
-   const result=await store.save("speaking",row);
-   if(result.ok){try{remoteHistory=await store.list("speaking");}catch{sayStatus("บันทึกคะแนนแล้ว แต่โหลดประวัติกลับมาไม่สำเร็จ","warning");}}
-   else sayStatus("คำนวณคะแนนแล้ว · เก็บสำรองในเครื่องและรอซิงค์ฐานข้อมูล","warning");
-  }catch(error){sayStatus("คำนวณคะแนนแล้ว · "+(error.message||"รอซิงค์ฐานข้อมูล"),"warning");}
- }
+   const result=await Promise.race([
+    store.save("speaking",row),
+    new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("บันทึกคะแนนใช้เวลานานเกินไป")),15000);})
+   ]);
+   if(result?.ok){
+    persisted=true;
+    try{
+     let listTimer;
+     remoteHistory=await Promise.race([
+      store.list("speaking",lessonId),
+      new Promise((_,reject)=>{listTimer=setTimeout(()=>reject(new Error("โหลดประวัติคะแนนกลับมาช้า")),8000);})
+     ]);
+     clearTimeout(listTimer);
+    }catch{}
+   }else saveError=result?.error?.message||"ฐานข้อมูลปฏิเสธการบันทึกคะแนน";
+  }catch(error){saveError=error?.message||"บันทึกคะแนนไม่สำเร็จ";}
+  finally{clearTimeout(timer);}
+ }else saveError="ยังไม่ได้เชื่อมต่อฐานข้อมูลกลาง";
+ if(testEntry){testEntry.saved=persisted;testEntry.saveError=saveError;}
  dispatchActivityUpdate(null,"speaking",row);
- render();
- sayStatus("ประเมินเสร็จแล้ว · คะแนนความตรงกันของข้อความ "+score+"/100","success");
+ if(phraseIndex===scoredIndex&&recognizedText===recognized){
+  render();
+  sayStatus(persisted
+   ?"ประเมินข้อ "+(scoredIndex+1)+" แล้ว · บันทึกคะแนนลงฐานข้อมูลสำเร็จ · "+score+"/100"
+   :"ประเมินข้อ "+(scoredIndex+1)+" แล้ว · "+score+"/100 · บันทึกออนไลน์ไม่สำเร็จ: "+saveError+" (คะแนนสำรองอยู่ในอุปกรณ์และจะรวมในผลสอบ)",
+   persisted?"success":"warning");
+ }
 }
 function stopStream(){
  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
@@ -173,8 +212,12 @@ function stopRecognition(){
 function finalizeWhenReady(){
  if(!recorderDone||!recognitionDone||finalizing)return;
  finalizing=true;processing=false;
- if(recognizedText.trim())saveScore();
- else{
+ if(recognizedText.trim()){
+  saveScore().catch(error=>{
+   render();
+   sayStatus("คำนวณคะแนนหรือบันทึกคะแนนไม่สำเร็จ: "+(error?.message||"กรุณาลองอีกครั้ง"),"error");
+  });
+ }else{
   render();
   sayStatus(recognitionError||"บันทึกเสียงแล้ว แต่ระบบยังถอดข้อความไม่ได้ จึงไม่มีคะแนนอัตโนมัติ","warning");
  }
@@ -343,7 +386,7 @@ function stopRecording(){
  if(recognitionDone&&recorderDone)finalizeWhenReady();
 }
 function selectLesson(id){
- if(isRecording||starting||processing||speakingTest.active)return;
+ if(isRecording||starting||processing||speakingTest.active||(speakingTest.done&&!speakingTest.saved))return;
  lessonId=availableLessons.some(x=>x.id===id)?id:"lesson-01";phraseIndex=0;recognizedText="";lastScore=null;listeningQuiz=null;speakingTest={active:false,done:false,awaitingNext:false,lessonId:"",scores:[],resultScore:null,saved:false};
  if(audioUrl){URL.revokeObjectURL(audioUrl);audioUrl="";audioBlob=null;}
  loadHistories();
@@ -523,10 +566,13 @@ function shuffleItems(items){
  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
  return a;
 }
-async function saveAssessmentResult(category,score,maxScore,details){
+function newSpeakingRecordId(){
+ return window.crypto?.randomUUID?.()||Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,9);
+}
+async function saveAssessmentResult(category,score,maxScore,details,stableId){
  const percent=maxScore>0?Math.max(0,Math.min(100,Math.round(score/maxScore*100))):0;
  const completedAt=new Date().toISOString();
- const id=(window.crypto?.randomUUID?.()||Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,9));
+ const id=String(stableId||newSpeakingRecordId());
  const label="แบบทดสอบการพูด";
  const totalQuestions=Math.max(0,Number(details?.total_questions)||lesson().phrases.length);
  const completedQuestions=Math.max(0,Math.min(totalQuestions,Number(details?.completed_questions)||speakingTest.scores.length));
@@ -535,33 +581,43 @@ async function saveAssessmentResult(category,score,maxScore,details){
   score,max_score:maxScore,percent,completed_at:completedAt,created_at:completedAt,
   details:{...(details||{}),category:"speaking",category_name:label,test_kind:"speaking",practice_only:true}
  };
- // Keep the previous local history format as a fallback for older clients and offline sessions.
- const localTests=localLegacySpeakingTests();
- localTests.unshift(localRow);
  try{
   const all=JSON.parse(localStorage.getItem("bird-assessment-history-v1-"+userId)||"[]");
-  const other=Array.isArray(all)?all.filter(x=>x?.category!=="speaking"):[];
-  localStorage.setItem("bird-assessment-history-v1-"+userId,JSON.stringify([...localTests,...other].slice(0,200)));
+  const rows=Array.isArray(all)?all:[];
+  const withoutThisSummary=rows.filter(x=>!(x?.category==="speaking"&&String(x?.id||"")===id));
+  localStorage.setItem("bird-assessment-history-v1-"+userId,JSON.stringify([localRow,...withoutThisSummary].slice(0,200)));
  }catch{}
  const practiceRow={
   id,lesson_id:lessonId,speaking_assessment:true,
   speaking_test_score:score,speaking_test_max_score:maxScore,
   speaking_test_total_questions:totalQuestions,
   speaking_test_completed_questions:completedQuestions,
-  method:"browser-speech-recognition",
-  created_at:completedAt
+  method:"browser-speech-recognition",created_at:completedAt
  };
- let saved=null,errorMessage="";
- if(window.BirdActivityStore?.isConfigured()){
+ let saved=false,errorMessage="";
+ const store=window.BirdActivityStore;
+ if(store?.isConfigured()){
+  let timer;
   try{
-   const result=await window.BirdActivityStore.save("speaking",practiceRow);
-   if(result.ok){
-    saved=result.data||null;
-    remoteHistory=await window.BirdActivityStore.list("speaking",lessonId);
-   }else errorMessage=result.error?.message||"บันทึกผลพูดลงฐานข้อมูลไม่สำเร็จ";
+   const result=await Promise.race([
+    store.save("speaking",practiceRow),
+    new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("บันทึกใช้เวลานานเกินไป กรุณากดลองบันทึกอีกครั้ง")),15000);})
+   ]);
+   if(result?.ok){
+    saved=true;
+    try{
+     let listTimer;
+     remoteHistory=await Promise.race([
+      store.list("speaking",lessonId),
+      new Promise((_,reject)=>{listTimer=setTimeout(()=>reject(new Error("โหลดประวัติกลับมาช้า")),8000);})
+     ]);
+     clearTimeout(listTimer);
+    }catch{}
+   }else errorMessage=result?.error?.message||"บันทึกผลพูดลงฐานข้อมูลไม่สำเร็จ";
   }catch(error){errorMessage=error?.message||"บันทึกผลพูดลงฐานข้อมูลไม่สำเร็จ";}
+  finally{clearTimeout(timer);}
  }else errorMessage="ยังไม่ได้เชื่อมต่อฐานข้อมูลกลาง";
- const record=saved||{
+ const record={
   id,activity_key:id,user_id:userId,lesson_id:lessonId,
   activity_type:"speaking",activity_name:label,category:"speaking",status:"practice_only",
   speaking_assessment:true,speaking_test_score:score,speaking_test_max_score:maxScore,
@@ -572,12 +628,10 @@ async function saveAssessmentResult(category,score,maxScore,details){
    speaking_test_total_questions:totalQuestions,speaking_test_completed_questions:completedQuestions},
   occurred_at:completedAt,completed_at:completedAt,created_at:completedAt
  };
- if(!saved){
-  const existing=Array.isArray(remoteHistory)?remoteHistory.slice():history().slice();
-  remoteHistory=[record,...existing.filter(x=>String(x.id||x.activity_key||"")!==id)];
- }
+ if(!Array.isArray(remoteHistory))remoteHistory=[];
+ if(!remoteHistory.some(x=>String(x.id||x.activity_key||"")===id))remoteHistory=[record,...remoteHistory];
  window.dispatchEvent(new CustomEvent("bird-activity-updated",{detail:{record}}));
- return {record,percent,saved:!!saved,error:errorMessage};
+ return {record,percent,saved,error:errorMessage};
 }
 function renderListeningQuiz(){
  const {state,questions}=quizForLesson();
@@ -615,9 +669,18 @@ function renderSpeakingNextButton(){
 function renderSpeakingTestPanel(){
  if(speakingTest.done){
   const rows=speakingTest.scores||[];
-  return '<section class="speaking-test-panel"><div class="speaking-test-panel-head"><div><span>SPEAKING ASSESSMENT</span><h2>ผลแบบทดสอบการพูด</h2></div><strong class="speaking-test-result">'+speakingTest.resultScore+'%</strong></div><p>คะแนนเฉลี่ยจาก '+rows.length+' / '+lesson().phrases.length+' ประโยค</p>'+
-   '<div class="speaking-test-score-list">'+rows.map((x,i)=>'<div><span>'+(i+1)+'. '+esc(x.phrase)+'</span><strong>'+x.score+'%</strong></div>').join("")+'</div>'+
-   '<button class="speaking-test-button" type="button" data-speaking-test-action="restart">ทำแบบทดสอบพูดอีกครั้ง</button></section>';
+  const status=speakingTest.saving
+   ?'<p class="speaking-test-feedback">กำลังบันทึกผลคะแนนลงฐานข้อมูล…</p>'
+   :speakingTest.saved
+    ?'<p class="speaking-test-feedback" role="status">บันทึกผลแบบทดสอบครบแล้วในฐานข้อมูลเรียบร้อย</p>'
+    :'<p class="speaking-test-feedback" role="alert">คำนวณคะแนนได้แล้ว แต่ยังบันทึกลงฐานข้อมูลไม่สำเร็จ: '+esc(speakingTest.saveError||"ไม่ทราบสาเหตุ")+'</p>';
+  const action=speakingTest.saving
+   ?'<button class="speaking-test-button" type="button" disabled>กำลังบันทึกผล…</button>'
+   :speakingTest.saved
+    ?'<button class="speaking-test-button" type="button" data-speaking-test-action="restart">ทำแบบทดสอบพูดอีกครั้ง</button>'
+    :'<button class="speaking-test-button" type="button" data-speaking-test-action="retry-save">ลองบันทึกคะแนนอีกครั้ง</button>';
+  return '<section class="speaking-test-panel"><div class="speaking-test-panel-head"><div><span>SPEAKING ASSESSMENT · RESULT</span><h2>ผลแบบทดสอบการพูด</h2></div><strong class="speaking-test-result">'+speakingTest.resultScore+'%</strong></div><p>คะแนนเฉลี่ยจาก '+rows.length+' / '+lesson().phrases.length+' ประโยค</p>'+
+   '<div class="speaking-test-score-list">'+rows.map((x,i)=>'<div><span>'+(i+1)+'. '+esc(x.phrase)+'</span><strong>'+x.score+'%</strong></div>').join("")+'</div>'+status+action+'</section>';
  }
  if(speakingTest.active){
   const total=lesson().phrases.length;
@@ -692,6 +755,7 @@ async function handleListeningQuizAction(event){
 async function handleSpeakingTestAction(event){
  const action=event.currentTarget.dataset.speakingTestAction;
  if(action==="start"||action==="restart"){startSpeakingTest();return;}
+ if(action==="retry-save"){await persistSpeakingTestSummary();return;}
  if(action==="next"){
   if(!speakingTest.active||!speakingTest.awaitingNext)return;
   if(phraseIndex>=lesson().phrases.length-1){await finishSpeakingTest();return;}
@@ -701,25 +765,56 @@ async function handleSpeakingTestAction(event){
  }
 }
 function startSpeakingTest(){
- if(isRecording||starting||processing)return;
- speakingTest={active:true,done:false,awaitingNext:false,lessonId,scores:[],resultScore:null,saved:false};
+ if(isRecording||starting||processing||(speakingTest.done&&!speakingTest.saved))return;
+ speakingTest={active:true,done:false,awaitingNext:false,lessonId,scores:[],resultScore:null,saved:false,saving:false,saveError:"",summaryId:newSpeakingRecordId()};
  phraseIndex=0;recognizedText="";lastScore=null;
  if(audioUrl){URL.revokeObjectURL(audioUrl);audioUrl="";audioBlob=null;}
  render();sayStatus("เริ่มแบบทดสอบการพูด · บันทึกเสียงและพูดตามประโยคที่แสดง","info");
 }
+async function persistSpeakingTestSummary(){
+ if(!speakingTest.done||speakingTest.saving||speakingTest.saved)return;
+ const totalQuestions=lesson().phrases.length;
+ if(speakingTest.scores.length!==totalQuestions){
+  speakingTest.saveError="ทำแบบทดสอบครบ "+speakingTest.scores.length+" / "+totalQuestions+" ข้อ กรุณาทำข้อที่เหลือก่อนสรุป";
+  render();sayStatus(speakingTest.saveError,"warning");return;
+ }
+ speakingTest.saving=true;
+ speakingTest.saveError="";
+ render();
+ sayStatus("ทำแบบทดสอบครบ "+totalQuestions+" ข้อแล้ว · คะแนนรวม "+speakingTest.resultScore+"/100 · กำลังบันทึกผล…","info");
+ const result=await saveAssessmentResult("speaking",speakingTest.resultScore,100,{
+  total_questions:totalQuestions,
+  completed_questions:speakingTest.scores.length,
+  question_scores:speakingTest.scores.map(x=>({phrase:x.phrase,score:x.score})),
+  method:"browser-speech-recognition"
+ },speakingTest.summaryId);
+ speakingTest.saving=false;
+ speakingTest.saved=!!result.saved;
+ speakingTest.saveError=result.error||"";
+ render();
+ if(speakingTest.saved){
+  sayStatus("สอบพูดครบ "+totalQuestions+" ข้อแล้ว · คะแนนรวม "+speakingTest.resultScore+"/100 · บันทึกผลสำเร็จ","success");
+ }else{
+  sayStatus("สอบครบแล้ว คะแนน "+speakingTest.resultScore+"/100 แต่บันทึกฐานข้อมูลไม่สำเร็จ: "+speakingTest.saveError+" · กด “ลองบันทึกคะแนนอีกครั้ง”","warning");
+ }
+}
 async function finishSpeakingTest(){
- if(!speakingTest.active||speakingTest.saved)return;
- if(!speakingTest.scores.length){sayStatus("ยังไม่มีคะแนนการพูด กรุณาทำข้อทดสอบก่อน","warning");return;}
+ if(!speakingTest.active||speakingTest.saving||speakingTest.saved)return;
+ const totalQuestions=lesson().phrases.length;
+ if(speakingTest.scores.length!==totalQuestions){
+  sayStatus("ยังทำแบบทดสอบไม่ครบ "+speakingTest.scores.length+" / "+totalQuestions+" ข้อ","warning");return;
+ }
  const total=speakingTest.scores.reduce((sum,x)=>sum+Number(x.score),0);
  const average=Math.round(total/speakingTest.scores.length);
- speakingTest.active=false;speakingTest.done=true;speakingTest.saved=true;speakingTest.resultScore=average;
- const result=await saveAssessmentResult("speaking",average,100,{
-  total_questions:lesson().phrases.length,completed_questions:speakingTest.scores.length,
-  question_scores:speakingTest.scores.map(x=>({phrase:x.phrase,score:x.score})),method:"browser-speech-recognition"
- });
+ speakingTest.active=false;
+ speakingTest.done=true;
+ speakingTest.saving=false;
+ speakingTest.saved=false;
+ speakingTest.resultScore=average;
+ speakingTest.saveError="";
+ if(!speakingTest.summaryId)speakingTest.summaryId=newSpeakingRecordId();
  render();
- if(result.saved)sayStatus("บันทึกผลแบบทดสอบการพูดลงฐานข้อมูลแล้ว · คะแนน "+average+"%","success");
- else sayStatus("คำนวณคะแนนได้ "+average+"% แต่ยังบันทึกลงฐานข้อมูลไม่สำเร็จ · "+(result.error||"เก็บสำรองในอุปกรณ์แล้ว"),"warning");
+ await persistSpeakingTestSummary();
 }
 function speakingHistoryHtml(){
  const rows=recentHistory();
@@ -809,8 +904,8 @@ function render(){
  const scoreHtml=lastScore!==null?'<div class="speech-score"><span>คะแนนความตรงกันของข้อความ</span><strong>'+lastScore+' / 100</strong><small>คำนวณจากจำนวนตัวอักษรที่รู้จำได้เทียบกับประโยคเป้าหมาย</small></div>':'';
  root.innerHTML=
  '<section class="speaking-head"><div><span class="speaking-kicker">🎧 LISTENING · 🎙️ SPEAKING</span><h1>ฝึกฟังและพูดภาษาจีน</h1><p>ฟังเสียงตัวอย่าง ฝึกออกเสียง และติดตามประวัติการฝึกของคุณ</p></div>'+
- '<div class="speaking-lesson-select"><label for="speakingLesson">เลือกบทเรียน</label><select id="speakingLesson" '+(starting||isRecording||processing||speakingTest.active?'disabled':'')+'>'+availableLessons.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===lessonId?'selected':'')+'>'+esc('บทที่ '+(x.number||'')+' · '+(x.title||''))+'</option>').join("")+'</select></div></section>'+
- '<div class="speaking-assessment-intro"><h2>ฝึกทักษะการฟัง</h2><p>ฟังเสียงภาษาจีนและเลือกคำตอบที่ถูกต้อง</p></div>'+skillScoreCardsHtml()+renderListeningQuiz()+'<section class="speaking-phrase-panel"><div class="speaking-phrase-label">เลือกประโยคที่ต้องการฝึก</div><div class="speaking-phrase-tabs">'+lesson().phrases.map((x,i)=>'<button type="button" class="speaking-phrase-tab '+(i===phraseIndex?'active':'')+'" data-phrase-index="'+i+'" '+(starting||isRecording||processing||speakingTest.active?'disabled':'')+'">'+esc(x.h)+'</button>').join("")+'</div></section>'+
+ '<div class="speaking-lesson-select"><label for="speakingLesson">เลือกบทเรียน</label><select id="speakingLesson" '+(starting||isRecording||processing||speakingTest.active||(speakingTest.done&&!speakingTest.saved)?'disabled':'')+'>'+availableLessons.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===lessonId?'selected':'')+'>'+esc('บทที่ '+(x.number||'')+' · '+(x.title||''))+'</option>').join("")+'</select></div></section>'+
+ '<div class="speaking-assessment-intro"><h2>ฝึกทักษะการฟัง</h2><p>ฟังเสียงภาษาจีนและเลือกคำตอบที่ถูกต้อง</p></div>'+skillScoreCardsHtml()+renderListeningQuiz()+'<section class="speaking-phrase-panel"><div class="speaking-phrase-label">เลือกประโยคที่ต้องการฝึก</div><div class="speaking-phrase-tabs">'+lesson().phrases.map((x,i)=>'<button type="button" class="speaking-phrase-tab '+(i===phraseIndex?'active':'')+'" data-phrase-index="'+i+'" '+(starting||isRecording||processing||speakingTest.active||(speakingTest.done&&!speakingTest.saved)?'disabled':'')+'">'+esc(x.h)+'</button>').join("")+'</div></section>'+
  '<section class="speaking-practice-card"><div class="speaking-target-label">'+(speakingTest.active?'แบบทดสอบการพูด · ข้อ '+(phraseIndex+1)+' / '+lesson().phrases.length:esc(current.n)+' · ฝึกพูดรายประโยค')+'</div><div class="speaking-target-hanzi" lang="zh">'+esc(current.h)+'</div><div class="speaking-target-pinyin">'+esc(current.p)+'</div><div class="speaking-target-meaning">'+esc(current.m)+'</div>'+
  '<div class="speaking-action-row"><button class="speaking-example-button" type="button" data-speaking-action="example">🔊 ฟังเสียงตัวอย่าง</button>'+
  (starting?'<button class="speaking-record-button" type="button" disabled>กำลังเปิดไมโครโฟน…</button>':isRecording?'<button class="speaking-stop-button" type="button" data-speaking-action="stop">'+(isAndroidSpeechRecognition()?'■ หยุดฟังและประเมิน':'■ หยุดบันทึก')+'</button>':'<button class="speaking-record-button" type="button" data-speaking-action="record" '+(processing||(speakingTest.active&&speakingTest.awaitingNext)?'disabled':'')+'>'+(processing?'กำลังประเมินเสียง…':(isAndroidSpeechRecognition()?'🎙️ เริ่มฟังและประเมินเสียง':'🎙️ อนุญาตไมค์ / บันทึกเสียง'))+'</button>')+'</div>'+
@@ -820,6 +915,7 @@ function render(){
  (audioUrl?'<div class="own-audio-panel"><b>🎧 เสียงที่คุณบันทึก</b><audio controls preload="metadata" src="'+audioUrl+'"></audio><a class="speaking-download" href="'+audioUrl+'" download="bird-speaking-'+lessonId+'-'+(phraseIndex+1)+(audioBlob?.type.includes("mp4")?".mp4":".webm")+'">ดาวน์โหลดไฟล์เสียงของฉัน</a></div>':'')+
  scoreHtml+renderSpeakingNextButton()+
  '<div class="speaking-privacy-note">'+(isAndroidSpeechRecognition()?"บน Android ใช้ระบบรู้จำเสียงของเบราว์เซอร์รับเสียงโดยตรงเพื่อประเมินคะแนน เว็บไซต์บันทึกเฉพาะข้อความที่รู้จำได้และคะแนน ไม่บันทึกไฟล์เสียงดิบ การประมวลผลอาจใช้บริการออนไลน์ของเบราว์เซอร์":"ไฟล์เสียงอยู่ในอุปกรณ์ของคุณและไม่ได้อัปโหลดขึ้นเซิร์ฟเวอร์ ส่วนข้อความที่ระบบรู้จำได้และคะแนนจะบันทึกในฐานข้อมูลกลาง")+'</div></section>'+
+ (speakingTest.done?renderSpeakingTestPanel():'')+
  '<section class="speaking-score-explainer"><b>ระบบประเมินการพูดอัตโนมัติ</b><p>คะแนนเป็นค่าประมาณจาก AI Speech Recognition ของเบราว์เซอร์ โดยเปรียบเทียบข้อความที่ระบบฟังได้กับประโยคเป้าหมาย ไม่ได้วิเคราะห์ความถูกต้องของวรรณยุกต์ น้ำเสียง หรือหน่วยเสียงอย่างละเอียด หากต้องการประเมินสำเนียงจีนเชิงลึก ต้องเชื่อมต่อบริการ Pronunciation Assessment โดยเฉพาะ</p></section>'+
  '<section class="speaking-history-panel"><div class="speaking-history-head"><h2>ประวัติการฝึกพูด — '+esc(lesson().label)+'</h2><span>'+recentHistory().length+' รายการล่าสุด</span></div>'+speakingHistoryHtml()+'</section>'+listeningHistoryHtml();
  root.querySelector("#speakingLesson").addEventListener("change",e=>selectLesson(e.target.value));
@@ -834,7 +930,7 @@ function renderAssessmentOnly(){
  const current=phrase();
  const selectedText=recognizedText?'<div class="speech-transcript"><small>ระบบรู้จำเสียงที่คุณพูด</small><strong>'+esc(recognizedText)+'</strong></div>':'';
  const scoreHtml=lastScore!==null?'<div class="speech-score"><span>คะแนนความตรงกันของข้อความ</span><strong>'+lastScore+' / 100</strong><small>คำนวณจากข้อความที่ระบบรู้จำได้เทียบกับประโยคเป้าหมาย</small></div>':'';
- root.innerHTML='<section class="speaking-head"><div><span class="speaking-kicker">🎙️ SPEAKING ASSESSMENT</span><h1>แบบทดสอบการพูด</h1><p>เลือกบทเรียนและพูดตามประโยคที่แสดง ระบบจะประเมินข้อความที่รู้จำได้และบันทึกคะแนน</p></div><div class="speaking-lesson-select"><label for="speakingLesson">เลือกบทเรียน</label><select id="speakingLesson" '+(starting||isRecording||processing||speakingTest.active?'disabled':'')+'>'+availableLessons.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===lessonId?'selected':'')+'>'+esc('บทที่ '+(x.number||'')+' · '+(x.title||''))+'</option>').join("")+'</select></div></section>'+
+ root.innerHTML='<section class="speaking-head"><div><span class="speaking-kicker">🎙️ SPEAKING ASSESSMENT</span><h1>แบบทดสอบการพูด</h1><p>เลือกบทเรียนและพูดตามประโยคที่แสดง ระบบจะประเมินข้อความที่รู้จำได้และบันทึกคะแนน</p></div><div class="speaking-lesson-select"><label for="speakingLesson">เลือกบทเรียน</label><select id="speakingLesson" '+(starting||isRecording||processing||speakingTest.active||(speakingTest.done&&!speakingTest.saved)?'disabled':'')+'>'+availableLessons.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===lessonId?'selected':'')+'>'+esc('บทที่ '+(x.number||'')+' · '+(x.title||''))+'</option>').join("")+'</select></div></section>'+
  '<button type="button" class="test-secondary-button" data-speaking-back>← กลับหน้ารวมแบบทดสอบ</button>'+
  '<div class="speaking-assessment-intro"><h2>แบบทดสอบการพูด 口语</h2><p>ทำตามประโยคในบทเรียนให้ครบ ระบบจะคำนวณคะแนนรวมและบันทึกประวัติ</p></div>'+
  renderSpeakingTestPanel()+
