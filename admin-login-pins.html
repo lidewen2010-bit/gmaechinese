@@ -126,8 +126,9 @@ generateButton.addEventListener('click',async()=>{
   try{
     const {data:pin,error}=await db.rpc('login_pin_admin_generate_inventory');
     if(error)throw error;
-    if(typeof pin!=='string'||!/^\\d{4}$/.test(pin)){
-      throw new Error('ระบบไม่ได้ส่ง PIN ที่ถูกต้องกลับมา กรุณารีเฟรชและตรวจสอบคลัง');
+    const pinValue=typeof pin==='string'?pin.trim():'';
+    if(!/^[0-9]{4}$/.test(pinValue)){
+      throw new Error('ระบบเพิ่ม PIN ไม่สำเร็จหรือไม่ได้รับเลข 4 หลัก กรุณาตรวจสอบคลังก่อนกดสุ่มซ้ำ');
     }
     const title=document.createElement('strong');
     title.textContent='สร้าง Login PIN และเพิ่มเข้าคลังสำเร็จ';
@@ -136,7 +137,7 @@ generateButton.addEventListener('click',async()=>{
     code.style.fontWeight='900';
     code.style.letterSpacing='8px';
     code.style.margin='8px 0';
-    code.textContent=pin;
+    code.textContent=pinValue;
     const note=document.createElement('div');
     note.className='muted';
     note.textContent='คัดลอกเลขนี้แล้วนำไปกรอกในช่อง PIN ของนักเรียนที่ถูกต้อง ระบบเก็บเฉพาะค่าแฮช จึงไม่สามารถเรียกดูเลขเดิมหลังปิดหรือรีเฟรชหน้านี้ได้';
@@ -145,7 +146,7 @@ generateButton.addEventListener('click',async()=>{
     copy.textContent='คัดลอก Login PIN';
     copy.addEventListener('click',async()=>{
       try{
-        await navigator.clipboard.writeText(pin);
+        await navigator.clipboard.writeText(pinValue);
         copy.textContent='คัดลอกแล้ว';
       }catch(_){
         code.focus?.();
