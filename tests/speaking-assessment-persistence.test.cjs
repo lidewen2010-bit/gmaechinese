@@ -54,7 +54,7 @@ test("database validation stores only practice metadata, never trusted assessmen
 });
 
 test("only the speaking script cache reference changes to load the persistence repair", () => {
-  assert.match(dashboard, /speaking\.js\?v=20261222-speaking-next-button-in-card-1/);
+  assert.match(dashboard, /speaking\.js\?v=20261222-speaking-test-persistence-result-2/);
   assert.match(dashboard, /class="nav-item" data-view="speaking"/);
   assert.doesNotMatch(dashboard, /if\(view==="speaking"\)\{\s*view="home"/);
 });
@@ -82,7 +82,7 @@ test("legacy local speaking test summaries are safely synced to the student's pr
   assert.match(speaking, /await store\.save\("speaking",practiceRow\)/);
   assert.match(speaking, /activity_type:"speaking"[\s\S]*?status:"practice_only"[\s\S]*?speaking_assessment:true/);
   assert.match(speaking, /bird-activity-updated/);
-  assert.match(dashboard, /speaking\.js\?v=20261222-speaking-next-button-in-card-1/);
+  assert.match(dashboard, /speaking\.js\?v=20261222-speaking-test-persistence-result-2/);
 });
 
 test("speaking menu and learning report preserve practice-only separation from verified assessment scores", () => {
