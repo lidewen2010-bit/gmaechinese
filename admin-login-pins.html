@@ -7,7 +7,12 @@
 <p class="muted">เครื่องมือสำหรับผู้ดูแลเท่านั้น การจัด PIN จะทำได้หลังตรวจสอบตัวบุคคลแล้ว</p>
 <div id="status" class="notice">กำลังตรวจสอบสิทธิ์ผู้ดูแล…</div>
 <section id="app" class="hidden">
-<div class="card"><h2>เพิ่ม Login PIN เข้าคลัง</h2><p class="muted">Login PIN ใช้ยืนยันตัวตนเข้าเรียน ไม่ใช่รหัสสมาชิกสำหรับเปิดสิทธิ์ กรอก 4 หลักแล้วตรวจสอบก่อนเพิ่ม ระบบเก็บเฉพาะค่าแฮช</p>
+<div class="card"><h2>เพิ่ม Login PIN เข้าคลัง</h2><p class="muted">Login PIN ใช้ยืนยันตัวตนเข้าเรียน ไม่ใช่รหัสสมาชิกสำหรับเปิดสิทธิ์ ระบบจะเก็บ PIN เป็นค่าแฮชเท่านั้น</p>
+<div class="notice">แนะนำ: กดสุ่ม PIN ระบบจะตรวจสอบเลขซ้ำและเพิ่มเข้าคลังให้อัตโนมัติ จากนั้นคัดลอกไปผูกกับบัญชีนักเรียน</div>
+<div class="row"><button type="button" id="generate-pin-btn">สุ่ม Login PIN 4 หลักและเพิ่มอัตโนมัติ</button><div class="muted" style="align-self:center">ระบบตรวจสอบกับคลัง PIN และรหัสสมาชิกก่อนบันทึก</div></div>
+<div id="generated-pin-result" class="notice" hidden></div>
+<hr style="border:0;border-top:1px solid #e4e9df;margin:18px 0">
+<p class="muted">หรือกรอก PIN ที่กำหนดเอง แล้วตรวจสอบก่อนเพิ่ม</p>
 <form id="add-pin"><label for="inventory-pin">Login PIN ใหม่</label><input id="inventory-pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required><div class="row"><button type="button" id="check-inventory">ตรวจสอบสถานะ PIN</button><button id="inventory-add-btn" disabled>เพิ่ม PIN เข้าคลัง</button></div></form><div id="inventory-result" class="status">กรุณากรอก PIN แล้วกดตรวจสอบสถานะก่อนเพิ่ม</div></div>
 <div class="card"><h2>บัญชีผู้เรียนที่รอตรวจสอบ</h2><p class="muted">โปรดตรวจสอบตัวจริงก่อนจัด PIN อีเมลที่แสดงเป็นบัญชีที่ระบบจะผูก PIN ให้ หน้านี้ไม่เปลี่ยนอีเมลของบัญชี</p><div id="students">กำลังโหลดรายชื่อ…</div></div>
 </section>
@@ -111,6 +116,50 @@ function render(rows){
     card.append(title,email,form,result);host.append(card);
   });
 }
+const generateButton=document.getElementById('generate-pin-btn');
+const generatedPinResult=document.getElementById('generated-pin-result');
+generateButton.addEventListener('click',async()=>{
+  generateButton.disabled=true;
+  generatedPinResult.hidden=false;
+  generatedPinResult.replaceChildren();
+  generatedPinResult.textContent='กำลังสุ่ม ตรวจสอบ และเพิ่ม Login PIN เข้าคลัง…';
+  try{
+    const {data:pin,error}=await db.rpc('login_pin_admin_generate_inventory');
+    if(error)throw error;
+    if(typeof pin!=='string'||!/^\\d{4}$/.test(pin)){
+      throw new Error('ระบบไม่ได้ส่ง PIN ที่ถูกต้องกลับมา กรุณารีเฟรชและตรวจสอบคลัง');
+    }
+    const title=document.createElement('strong');
+    title.textContent='สร้าง Login PIN และเพิ่มเข้าคลังสำเร็จ';
+    const code=document.createElement('div');
+    code.style.fontSize='30px';
+    code.style.fontWeight='900';
+    code.style.letterSpacing='8px';
+    code.style.margin='8px 0';
+    code.textContent=pin;
+    const note=document.createElement('div');
+    note.className='muted';
+    note.textContent='คัดลอกเลขนี้แล้วนำไปกรอกในช่อง PIN ของนักเรียนที่ถูกต้อง ระบบเก็บเฉพาะค่าแฮช จึงไม่สามารถเรียกดูเลขเดิมหลังปิดหรือรีเฟรชหน้านี้ได้';
+    const copy=document.createElement('button');
+    copy.type='button';
+    copy.textContent='คัดลอก Login PIN';
+    copy.addEventListener('click',async()=>{
+      try{
+        await navigator.clipboard.writeText(pin);
+        copy.textContent='คัดลอกแล้ว';
+      }catch(_){
+        code.focus?.();
+        note.textContent='คัดลอกอัตโนมัติไม่ได้ กรุณาจดเลข PIN นี้ก่อนออกจากหน้า';
+      }
+    });
+    generatedPinResult.append(title,code,copy,note);
+  }catch(error){
+    generatedPinResult.textContent='สุ่ม PIN ไม่สำเร็จ: '+(error?.message||'กรุณาลองใหม่');
+  }finally{
+    generateButton.disabled=false;
+  }
+});
+
 const inventoryInput=document.getElementById('inventory-pin');
 const inventoryCheck=document.getElementById('check-inventory');
 const inventoryAdd=document.getElementById('inventory-add-btn');
