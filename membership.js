@@ -19,14 +19,14 @@
    ?"สิทธิ์การเรียนหมดอายุเมื่อ "+expires+" กรุณากรอกรหัสใหม่เพื่อเปิดใช้งานหรือต่ออายุ"
    :state==="revoked"?"สิทธิ์สมาชิกนี้ถูกระงับ กรุณาติดต่อ Admin หรือกรอกรหัสสมาชิกใหม่"
    :state==="verify_error"?"ขณะนี้ระบบตรวจสอบสมาชิกไม่พร้อม กรุณารีเฟรชหน้าอีกครั้ง หากยังพบปัญหาโปรดติดต่อ Admin"
-   :"บัญชีของคุณเข้าสู่ระบบแล้ว กรุณากรอกรหัสสมาชิก 4 หลักจาก Admin รหัสนี้ใช้ได้เฉพาะอีเมลที่ Admin ผูกไว้เท่านั้น";
+   :"บัญชีของคุณเข้าสู่ระบบแล้ว กรุณากรอกรหัสสมาชิกสำหรับเปิดสิทธิ์ 4 หลักจาก Admin (ไม่ใช่ Login PIN) รหัสนี้ใช้ได้เฉพาะอีเมลที่ Admin ผูกไว้เท่านั้น";
   root.innerHTML=
    '<section class="membership-gate-wrap"><div class="membership-gate-card">'+
     '<div class="membership-gate-emblem" style="font-size:0;width:clamp(76px,14vw,104px);height:clamp(76px,14vw,104px);margin:0 auto 12px;display:grid;place-items:center"><img src="bird-chinese-ai-logo-hd.webp?v=logo-20261218-hd" alt="BIRD CHINESE AI" style="width:100%;height:100%;object-fit:contain;display:block"></div><span class="membership-eyebrow">BIRD CHINESE AI · MEMBERSHIP</span>'+
     '<h1>'+title+'</h1><p class="membership-gate-copy">'+detail+'</p>'+
     '<div class="membership-gate-form-wrap"><form id="membershipRedeemForm">'+
-     '<label for="membershipCodeInput">รหัสสมาชิก 4 หลัก</label>'+
-     '<input id="membershipCodeInput" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="4" pattern="[0-9]{4}" placeholder="กรอกรหัส 4 หลัก" required>'+
+     '<label for="membershipCodeInput">รหัสเปิดสิทธิ์สมาชิก 4 หลัก (ไม่ใช่ Login PIN)</label>'+
+     '<input id="membershipCodeInput" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="4" pattern="[0-9]{4}" placeholder="กรอกรหัสสมาชิก 4 หลัก" required>'+
      '<button type="submit" id="membershipRedeemButton">ยืนยันและเปิดใช้งานสมาชิก</button>'+
     '</form><div id="membershipRedeemMessage" class="membership-message" role="status" aria-live="polite"></div></div>'+
     '<div class="membership-gate-foot"><span>บัญชี: '+esc(user?.email||"")+'</span><button type="button" id="membershipSignOut">ออกจากระบบ</button></div>'+
@@ -60,7 +60,7 @@
  }
  async function mountAdmin(root,supabase,user,profile){
   if(profile?.role!=="admin"){root.innerHTML='<section class="membership-admin-denied">หน้านี้สำหรับ Admin เท่านั้น</section>';return;}
-  root.innerHTML='<div class="membership-admin"><div class="membership-admin-head"><div><span class="membership-eyebrow">ADMIN · MEMBERSHIP CONTROL</span><h1>ระบบจัดการสมาชิก</h1><p>สร้างรหัส 4 หลักแบบใช้ครั้งเดียว ตรวจสอบสมาชิก และจัดการวันหมดอายุ</p></div><a href="admin-login-pins.html" class="membership-refresh" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;margin-right:8px" aria-label="ตรวจสอบตัวบุคคลและจัด PIN">🔐 ตรวจสอบตัวบุคคลและจัด PIN</a><button type="button" class="membership-refresh" id="membershipRefresh">↻ รีเฟรช</button></div>'+
+  root.innerHTML='<div class="membership-admin"><div class="membership-admin-head"><div><span class="membership-eyebrow">ADMIN · MEMBERSHIP CONTROL</span><h1>ระบบจัดการสมาชิก</h1><p>สร้างและจัดการรหัสเปิดสิทธิ์สมาชิก (แยกจาก Login PIN สำหรับเข้าสู่ระบบ)</p></div><a href="admin-login-pins.html" class="membership-refresh" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;margin-right:8px" aria-label="ตรวจสอบตัวบุคคลและจัด PIN">🔐 จัดการ Login PIN</a><button type="button" class="membership-refresh" id="membershipRefresh">↻ รีเฟรช</button></div>'+
    '<div class="membership-admin-loading">กำลังโหลดข้อมูลสมาชิก…</div></div>';
   let codeRows=[],memberRows=[],profileMap=new Map(),events=[];
   const load=async()=>{
@@ -110,19 +110,19 @@
     const label={legacy_grant:"ให้สิทธิ์สมาชิกเดิม",activated:"เปิดใช้งาน",renewed:"ต่ออายุด้วยรหัส",admin_extended:"Admin ต่ออายุ",revoked:"ระงับสมาชิก"}[e.event_type]||e.event_type;
     return '<tr><td>'+esc(p.display_name||p.email||e.user_id)+'</td><td>'+esc(label)+'</td><td>'+esc(e.duration_months?monthsLabel(e.duration_months):"—")+'</td><td>'+esc(date(e.new_expires_at))+'</td><td>'+esc(date(e.created_at))+'</td></tr>';
    }).join("");
-   root.innerHTML='<div class="membership-admin"><div class="membership-admin-head"><div><span class="membership-eyebrow">ADMIN · MEMBERSHIP CONTROL</span><h1>ระบบจัดการสมาชิก</h1><p>สร้างรหัส 4 หลักแบบใช้ครั้งเดียว ตรวจสอบสมาชิก และจัดการวันหมดอายุ</p></div><a href="admin-login-pins.html" class="membership-refresh" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;margin-right:8px" aria-label="ตรวจสอบตัวบุคคลและจัด PIN">🔐 ตรวจสอบตัวบุคคลและจัด PIN</a><button type="button" class="membership-refresh" id="membershipRefresh">↻ รีเฟรช</button></div>'+
+   root.innerHTML='<div class="membership-admin"><div class="membership-admin-head"><div><span class="membership-eyebrow">ADMIN · MEMBERSHIP CONTROL</span><h1>ระบบจัดการสมาชิก</h1><p>สร้างและจัดการรหัสเปิดสิทธิ์สมาชิก (แยกจาก Login PIN สำหรับเข้าสู่ระบบ)</p></div><a href="admin-login-pins.html" class="membership-refresh" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;margin-right:8px" aria-label="ตรวจสอบตัวบุคคลและจัด PIN">🔐 จัดการ Login PIN</a><button type="button" class="membership-refresh" id="membershipRefresh">↻ รีเฟรช</button></div>'+
     '<div class="membership-stats"><article><small>รหัสพร้อมใช้</small><strong>'+unused+'</strong></article><article><small>รอผูกอีเมล</small><strong>'+unassigned+'</strong></article><article><small>รหัสใช้แล้ว</small><strong>'+used+'</strong></article><article><small>สมาชิกใช้งานอยู่</small><strong>'+active+'</strong></article><article><small>สมาชิกหมดอายุ</small><strong>'+expired+'</strong></article></div>'+
-    '<section class="membership-admin-card"><div class="membership-card-title"><div><h2>สร้างรหัสสมาชิกใหม่</h2><p>ระบบสุ่มรหัส 4 หลักและป้องกันรหัสซ้ำตลอดไป</p></div><span class="membership-capacity">รหัสทั้งหมดมี 10,000 รูปแบบ</span></div>'+
+    '<section class="membership-admin-card"><div class="membership-card-title"><div><h2>สร้างรหัสสมาชิกใหม่</h2><p>สุ่มรหัสเปิดสิทธิ์สมาชิก และป้องกันไม่ให้เลขซ้ำกับ Login PIN</p></div><span class="membership-capacity">รหัสทั้งหมดมี 10,000 รูปแบบ</span></div>'+
      '<form id="membershipGenerateForm" class="membership-generate-form"><label>จำนวนรหัส<select id="membershipCount"><option value="1">1 รหัส</option><option value="5">5 รหัส</option><option value="10" selected>10 รหัส</option><option value="20">20 รหัส</option><option value="50">50 รหัส</option><option value="100">100 รหัส</option></select></label>'+
       '<label>อายุสมาชิก<select id="membershipDuration"><option value="3">3 เดือน</option><option value="6">6 เดือน</option><option value="12">1 ปี</option></select></label>'+
-      '<div class="membership-capacity">รหัสที่สร้างใหม่ต้องผูกอีเมลผู้รับในตารางด้านล่างก่อนจึงจะเปิดใช้งานได้</div>'+
+      '<div class="membership-capacity">รหัสนี้ใช้เปิดสิทธิ์สมาชิกเท่านั้น ไม่ใช่ Login PIN และต้องผูกอีเมลผู้รับในตารางด้านล่างก่อนใช้งาน</div>'+
       '<button type="submit" id="membershipGenerateButton">＋ สร้างรหัส</button></form>'+
       '<div id="membershipGenerated" class="membership-generated" hidden></div><div id="membershipAdminMessage" class="membership-message" role="status" aria-live="polite"></div>'+
     '</section>'+
     '<section class="membership-admin-card"><div class="membership-card-title"><div><h2>รายชื่อสมาชิก</h2><p>ประวัติการเปิดใช้และวันหมดอายุ</p></div><span class="membership-capacity">'+memberRows.length+' บัญชี</span></div>'+
      (members?'<div class="membership-table-wrap"><table><thead><tr><th>ผู้ใช้</th><th>สถานะ</th><th>เริ่มสมาชิก</th><th>หมดอายุ</th><th>ประเภท</th><th>จัดการ</th></tr></thead><tbody>'+members+'</tbody></table></div>':'<p class="membership-empty">ยังไม่มีสมาชิกในระบบ</p>')+
     '</section>'+
-    '<section class="membership-admin-card"><div class="membership-card-title"><div><h2>รหัสสมาชิกทั้งหมด</h2><p>รหัสที่ใช้แล้วจะไม่สามารถนำกลับมาใช้ซ้ำได้</p></div><span class="membership-capacity">'+codeRows.length+' / 10,000 รหัส</span></div>'+
+    '<section class="membership-admin-card"><div class="membership-card-title"><div><h2>รหัสสมาชิกทั้งหมด</h2><p>รหัสสมาชิกจะไม่ซ้ำกับ Login PIN และรหัสที่ใช้แล้วจะไม่สามารถนำกลับมาใช้ซ้ำได้</p></div><span class="membership-capacity">'+codeRows.length+' / 10,000 รหัส</span></div>'+
      (generated?'<div class="membership-table-wrap"><table><thead><tr><th>รหัส</th><th>อายุ</th><th>สถานะ</th><th>สิทธิ์การใช้รหัส</th><th>ผู้ใช้รหัส</th><th>วันที่สร้าง</th><th>จัดการ</th></tr></thead><tbody>'+generated+'</tbody></table></div>':'<p class="membership-empty">ยังไม่มีรหัสสมาชิก</p>')+
     '</section>'+
     '<section class="membership-admin-card"><div class="membership-card-title"><div><h2>ประวัติสมาชิก</h2><p>การเปิดใช้ ต่ออายุ และระงับสิทธิ์ล่าสุด</p></div></div>'+
@@ -173,7 +173,7 @@
      const generatedMessage=root.querySelector("#membershipAdminMessage");
      const generatedBox=root.querySelector("#membershipGenerated");
      generatedBox.hidden=false;
-     generatedBox.innerHTML='<div class="membership-generated-head"><strong>สร้างรหัสสมาชิกใหม่สำเร็จ · '+rows.length+' รหัส</strong></div><p>รหัสชุดนี้ยังไม่สามารถเปิดใช้งานได้จนกว่าจะผูกอีเมลผู้รับในตารางรหัสสมาชิกด้านล่าง หลังผูกแล้วจึงใช้ปุ่ม “คัดลอกรหัส” ของแต่ละรายการเพื่อส่งให้ผู้เรียน</p><div class="membership-generated-grid">'+rows.map(x=>'<div class="membership-generated-code"><code>'+esc(x.code)+'</code><span>'+monthsLabel(x.duration_months)+' · รอผูกอีเมล</span></div>').join("")+'</div>';
+     generatedBox.innerHTML='<div class="membership-generated-head"><strong>สร้างรหัสสมาชิกใหม่สำเร็จ · '+rows.length+' รหัส</strong></div><p>รหัสชุดนี้เป็นรหัสเปิดสิทธิ์สมาชิก ไม่ใช่ Login PIN และยังใช้ไม่ได้จนกว่าจะผูกอีเมลผู้รับในตารางด้านล่าง หลังผูกแล้วจึงใช้ปุ่ม “คัดลอกรหัส” เพื่อส่งให้ผู้เรียน</p><div class="membership-generated-grid">'+rows.map(x=>'<div class="membership-generated-code"><code>'+esc(x.code)+'</code><span>'+monthsLabel(x.duration_months)+' · รอผูกอีเมล</span></div>').join("")+'</div>';
      generatedMessage.textContent="สร้างรหัสเรียบร้อยแล้ว";generatedMessage.className="membership-message success";
     }catch(error){const liveMessage=root.querySelector("#membershipAdminMessage");if(liveMessage){liveMessage.textContent=error?.message||"สร้างรหัสไม่สำเร็จ";liveMessage.className="membership-message error";}}
     finally{const current=root.querySelector("#membershipGenerateButton");if(current){current.disabled=false;current.textContent="＋ สร้างรหัส";}}
