@@ -19,7 +19,7 @@
    ?"สิทธิ์การเรียนหมดอายุเมื่อ "+expires+" กรุณากรอกรหัสใหม่เพื่อเปิดใช้งานหรือต่ออายุ"
    :state==="revoked"?"สิทธิ์สมาชิกนี้ถูกระงับ กรุณาติดต่อ Admin หรือกรอกรหัสสมาชิกใหม่"
    :state==="verify_error"?"ขณะนี้ระบบตรวจสอบสมาชิกไม่พร้อม กรุณารีเฟรชหน้าอีกครั้ง หากยังพบปัญหาโปรดติดต่อ Admin"
-   :"บัญชีของคุณเข้าสู่ระบบแล้ว กรุณากรอกรหัสสมาชิก 4 หลักจาก Admin เพื่อเข้าเรียน โดยใช้ได้กับทุกอีเมลที่สมัครสมาชิก";
+   :"บัญชีของคุณเข้าสู่ระบบแล้ว กรุณากรอกรหัสสมาชิก 4 หลักจาก Admin รหัสนี้ใช้ได้เฉพาะอีเมลที่ Admin ผูกไว้เท่านั้น";
   root.innerHTML=
    '<section class="membership-gate-wrap"><div class="membership-gate-card">'+
     '<div class="membership-gate-emblem" style="font-size:0;width:clamp(76px,14vw,104px);height:clamp(76px,14vw,104px);margin:0 auto 12px;display:grid;place-items:center"><img src="bird-chinese-ai-logo-hd.webp?v=logo-20261218-hd" alt="BIRD CHINESE AI" style="width:100%;height:100%;object-fit:contain;display:block"></div><span class="membership-eyebrow">BIRD CHINESE AI · MEMBERSHIP</span>'+
@@ -65,7 +65,7 @@
   let codeRows=[],memberRows=[],profileMap=new Map(),events=[];
   const load=async()=>{
    const [codes,members,profiles,eventRows]=await Promise.all([
-    supabase.from("membership_codes").select("id,code,duration_months,status,created_at,redeem_by,redeemed_by,redeemed_at,created_by").order("created_at",{ascending:false}).limit(500),
+    supabase.from("membership_codes").select("id,code,duration_months,status,assigned_email,created_at,redeem_by,redeemed_by,redeemed_at,created_by").order("created_at",{ascending:false}).limit(500),
     supabase.from("membership_subscriptions").select("id,user_id,status,starts_at,expires_at,plan_months,source_code_id,is_legacy,updated_at").order("updated_at",{ascending:false}).limit(500),
     supabase.from("profiles").select("id,display_name,email,role,created_at").order("created_at",{ascending:true}),
     supabase.from("membership_events").select("id,user_id,event_type,duration_months,previous_expires_at,new_expires_at,created_at").order("created_at",{ascending:false}).limit(30)
@@ -83,12 +83,19 @@
    return {label:"ใช้งานอยู่",className:"active"};
   };
   const draw=()=>{
-   const unused=codeRows.filter(x=>x.status==="unused").length,used=codeRows.filter(x=>x.status==="redeemed").length,revoked=codeRows.filter(x=>x.status==="revoked").length;
+   const unused=codeRows.filter(x=>x.status==="unused").length,unassigned=codeRows.filter(x=>x.status==="unused"&&!String(x.assigned_email||"").trim()).length,used=codeRows.filter(x=>x.status==="redeemed").length,revoked=codeRows.filter(x=>x.status==="revoked").length;
    const active=memberRows.filter(x=>statusFor(x).className==="active").length,expired=memberRows.filter(x=>statusFor(x).className==="expired").length;
    const generated=codeRows.map(x=>{
     const redeemed=profileMap.get(x.redeemed_by);
-    const binding=x.status==="unused"?"ใช้ได้ทุกอีเมล":"ไม่จำกัดอีเมล";
-    return '<tr><td><code class="membership-code">'+esc(x.code)+'</code></td><td>'+monthsLabel(x.duration_months)+'</td><td><span class="membership-state '+esc(x.status)+'">'+({unused:"พร้อมใช้",redeemed:"ใช้แล้ว",revoked:"ยกเลิก"}[x.status]||x.status)+'</span></td><td>'+binding+'</td><td>'+esc(redeemed?.display_name||redeemed?.email||"—")+'</td><td>'+esc(date(x.created_at))+'</td><td>'+(x.status==="unused"?'<button type="button" class="membership-mini danger" data-revoke-code="'+esc(x.id)+'">ยกเลิก</button>':"—")+'</td></tr>';
+    const email=String(x.assigned_email||"").trim();
+    const binding=email
+     ?'<span class="membership-state active">ผูกแล้ว</span><small style="display:block;margin-top:4px;overflow-wrap:anywhere">'+esc(email)+'</small>'
+     :(x.status==="unused"?'<span class="membership-state expired">รอผูกอีเมล</span>':"—");
+    const bindForm=x.status==="unused"
+     ?'<form data-bind-code="'+esc(x.id)+'" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:230px;margin-bottom:6px"><input type="email" required maxlength="254" autocomplete="email" aria-label="อีเมลผู้รับรหัส '+esc(x.code)+'" placeholder="อีเมลผู้รับรหัส" value="'+esc(email)+'" style="width:210px;max-width:100%;padding:8px 10px;border:1px solid #b8c8bf;border-radius:9px;background:#fff;font:inherit"><button type="submit" class="membership-mini">'+(email?"บันทึกอีเมล":"ผูกอีเมล")+'</button></form>'
+     :"";
+    const revoke=x.status==="unused"?'<button type="button" class="membership-mini danger" data-revoke-code="'+esc(x.id)+'">ยกเลิก</button>':"—";
+    return '<tr><td><code class="membership-code">'+esc(x.code)+'</code></td><td>'+monthsLabel(x.duration_months)+'</td><td><span class="membership-state '+esc(x.status)+'">'+({unused:"พร้อมใช้",redeemed:"ใช้แล้ว",revoked:"ยกเลิก"}[x.status]||x.status)+'</span></td><td>'+binding+'</td><td>'+esc(redeemed?.display_name||redeemed?.email||"—")+'</td><td>'+esc(date(x.created_at))+'</td><td>'+bindForm+revoke+'</td></tr>';
    }).join("");
    const members=memberRows.map(m=>{
     const p=profileMap.get(m.user_id)||{},status=statusFor(m);
@@ -103,7 +110,7 @@
     return '<tr><td>'+esc(p.display_name||p.email||e.user_id)+'</td><td>'+esc(label)+'</td><td>'+esc(e.duration_months?monthsLabel(e.duration_months):"—")+'</td><td>'+esc(date(e.new_expires_at))+'</td><td>'+esc(date(e.created_at))+'</td></tr>';
    }).join("");
    root.innerHTML='<div class="membership-admin"><div class="membership-admin-head"><div><span class="membership-eyebrow">ADMIN · MEMBERSHIP CONTROL</span><h1>ระบบจัดการสมาชิก</h1><p>สร้างรหัส 4 หลักแบบใช้ครั้งเดียว ตรวจสอบสมาชิก และจัดการวันหมดอายุ</p></div><a href="admin-login-pins.html" class="membership-refresh" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;margin-right:8px" aria-label="ตรวจสอบตัวบุคคลและจัด PIN">🔐 ตรวจสอบตัวบุคคลและจัด PIN</a><button type="button" class="membership-refresh" id="membershipRefresh">↻ รีเฟรช</button></div>'+
-    '<div class="membership-stats"><article><small>รหัสพร้อมใช้</small><strong>'+unused+'</strong></article><article><small>รหัสใช้แล้ว</small><strong>'+used+'</strong></article><article><small>สมาชิกใช้งานอยู่</small><strong>'+active+'</strong></article><article><small>สมาชิกหมดอายุ</small><strong>'+expired+'</strong></article></div>'+
+    '<div class="membership-stats"><article><small>รหัสพร้อมใช้</small><strong>'+unused+'</strong></article><article><small>รอผูกอีเมล</small><strong>'+unassigned+'</strong></article><article><small>รหัสใช้แล้ว</small><strong>'+used+'</strong></article><article><small>สมาชิกใช้งานอยู่</small><strong>'+active+'</strong></article><article><small>สมาชิกหมดอายุ</small><strong>'+expired+'</strong></article></div>'+
     '<section class="membership-admin-card"><div class="membership-card-title"><div><h2>สร้างรหัสสมาชิกใหม่</h2><p>ระบบสุ่มรหัส 4 หลักและป้องกันรหัสซ้ำตลอดไป</p></div><span class="membership-capacity">รหัสทั้งหมดมี 10,000 รูปแบบ</span></div>'+
      '<form id="membershipGenerateForm" class="membership-generate-form"><label>จำนวนรหัส<select id="membershipCount"><option value="1">1 รหัส</option><option value="5">5 รหัส</option><option value="10" selected>10 รหัส</option><option value="20">20 รหัส</option><option value="50">50 รหัส</option><option value="100">100 รหัส</option></select></label>'+
       '<label>อายุสมาชิก<select id="membershipDuration"><option value="3">3 เดือน</option><option value="6">6 เดือน</option><option value="12">1 ปี</option></select></label>'+
@@ -121,6 +128,28 @@
      (history?'<div class="membership-table-wrap"><table><thead><tr><th>สมาชิก</th><th>รายการ</th><th>ระยะเวลา</th><th>วันหมดอายุใหม่</th><th>วันที่ทำรายการ</th></tr></thead><tbody>'+history+'</tbody></table></div>':'<p class="membership-empty">ยังไม่มีประวัติ</p>')+
     '</section></div>';
    root.querySelector("#membershipRefresh")?.addEventListener("click",()=>load().catch(showError));
+   root.querySelectorAll("form[data-bind-code]").forEach(form=>form.addEventListener("submit",async event=>{
+    event.preventDefault();
+    const input=form.querySelector('input[type="email"]');
+    const button=form.querySelector('button[type="submit"]');
+    const email=String(input?.value||"").trim().toLowerCase();
+    if(!email||!input.checkValidity()){input?.reportValidity();return;}
+    button.disabled=true;button.textContent="กำลังบันทึก…";
+    try{
+     const {data,error}=await supabase.rpc("membership_admin_assign_code",{
+      p_code_id:form.dataset.bindCode,
+      p_assigned_email:email
+     });
+     if(error)throw error;
+     if(!data?.success)throw new Error(data?.message||"ผูกอีเมลไม่สำเร็จ");
+     await load();
+     const liveMessage=root.querySelector("#membershipAdminMessage");
+     if(liveMessage){liveMessage.textContent="ผูกอีเมล "+email+" กับรหัสสมาชิกเรียบร้อย";liveMessage.className="membership-message success";}
+    }catch(error){
+     showError(error);
+     button.disabled=false;button.textContent="ลองอีกครั้ง";
+    }
+   }));
    root.querySelector("#membershipGenerateForm")?.addEventListener("submit",async event=>{
     event.preventDefault();
     const button=root.querySelector("#membershipGenerateButton"),message=root.querySelector("#membershipAdminMessage");
@@ -138,7 +167,7 @@
      const generatedMessage=root.querySelector("#membershipAdminMessage");
      const generatedBox=root.querySelector("#membershipGenerated");
      generatedBox.hidden=false;
-     generatedBox.innerHTML='<div class="membership-generated-head"><strong>รหัสที่สร้างใหม่ · '+rows.length+' รหัส</strong><button type="button" class="membership-mini" id="membershipCopyAll">คัดลอกรหัสทั้งหมด</button></div><div class="membership-generated-grid">'+rows.map(x=>'<div class="membership-generated-code"><code>'+esc(x.code)+'</code><span>'+monthsLabel(x.duration_months)+'</span><button type="button" data-copy-code="'+esc(x.code)+'">คัดลอก</button></div>').join("")+'</div><p>บันทึกรหัสเหล่านี้และส่งให้ผู้เรียน รหัสแต่ละชุดใช้ได้เพียงครั้งเดียว</p>';
+     generatedBox.innerHTML='<div class="membership-generated-head"><strong>รหัสที่สร้างใหม่ · '+rows.length+' รหัส</strong><button type="button" class="membership-mini" id="membershipCopyAll">คัดลอกรหัสทั้งหมด</button></div><div class="membership-generated-grid">'+rows.map(x=>'<div class="membership-generated-code"><code>'+esc(x.code)+'</code><span>'+monthsLabel(x.duration_months)+'</span><button type="button" data-copy-code="'+esc(x.code)+'">คัดลอก</button></div>').join("")+'</div><p>ก่อนส่งรหัสให้ผู้เรียน ต้องผูกอีเมลผู้รับในตารางรหัสสมาชิกก่อน รหัสจะเปิดใช้ได้เฉพาะบัญชีอีเมลที่ผูกไว้ และใช้ได้เพียงครั้งเดียว</p>';
      generatedBox.querySelector("#membershipCopyAll")?.addEventListener("click",async()=>{const ok=await copyText(rows.map(x=>x.code).join("\n"));generatedMessage.textContent=ok?"คัดลอกรหัสทั้งหมดแล้ว":"คัดลอกไม่ได้ กรุณาเลือกคัดลอกจากรายการ";});
      generatedBox.querySelectorAll("[data-copy-code]").forEach(b=>b.addEventListener("click",async()=>{const ok=await copyText(b.dataset.copyCode);generatedMessage.textContent=ok?"คัดลอกรหัส "+b.dataset.copyCode+" แล้ว":"คัดลอกไม่ได้";}));
      generatedMessage.textContent="สร้างรหัสเรียบร้อยแล้ว";generatedMessage.className="membership-message success";
