@@ -2738,7 +2738,7 @@ async function loadData(){
  if(profile.role!=="admin"&&profile.role!=="teacher"){
   const pinStatus=await supabase.rpc("login_pin_is_enrolled");
   if(pinStatus.error||pinStatus.data!==true){
-   root.innerHTML='<div class="loading">บัญชีนี้ยังไม่ได้ยืนยัน PIN 4 หลัก กรุณาเข้าสู่ระบบและกรอก PIN ก่อนเข้าใช้งาน <a href="member.html">กลับไปหน้ายืนยันสมาชิก</a></div>';
+   root.innerHTML='<div class="loading">บัญชีนี้ยังไม่ได้ยืนยัน Login PIN 6 หลัก กรุณาเข้าสู่ระบบและกรอก PIN ก่อนเข้าใช้งาน <a href="member.html">กลับไปหน้ายืนยันสมาชิก</a></div>';
    window.setTimeout(()=>window.location.replace("member.html"),900);
    return;
   }
