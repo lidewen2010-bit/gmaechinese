@@ -37,7 +37,7 @@
 <section class="card"><h2>เข้าสู่ระบบ</h2><div class="small">สำหรับสมาชิกที่มีบัญชีแล้ว</div><form id="login"><label class="field" for="li-email">อีเมล</label><input id="li-email" type="email" required autocomplete="email"><label class="field" for="li-pass">รหัสผ่าน</label><input id="li-pass" type="password" required autocomplete="current-password"><button class="btn" type="submit">เข้าสู่ระบบ</button></form><div class="form-link-row"><button type="button" class="text-link-button" id="forgotPasswordButton">ลืมรหัสผ่าน?</button></div></section><section class="card"><h2>สมัครสมาชิก</h2><div class="small">สร้างบัญชีผู้เรียนใหม่</div><form id="signup"><label class="field" for="name">ชื่อที่ใช้แสดง (ชื่อที่ลงทะเบียน)</label><input id="name" required maxlength="80" autocomplete="name"><label class="field" for="su-email">อีเมล</label><input id="su-email" type="email" required autocomplete="email"><label class="field" for="su-pass">รหัสผ่าน (อย่างน้อย 8 ตัวอักษร)</label><input id="su-pass" type="password" minlength="8" required autocomplete="new-password"><label class="field" for="su-pass-confirm">ยืนยันรหัสผ่าน</label><input id="su-pass-confirm" type="password" minlength="8" required autocomplete="new-password"><label class="toggle-row" for="show-passwords"><input id="show-passwords" type="checkbox"> <span>แสดงรหัสผ่านก่อนสมัคร</span></label><button class="btn" type="submit">สมัครสมาชิก</button></form></section>
 
 </div>
-<section id="pinGate" class="card hidden" style="max-width:560px;margin:18px auto"><h2>ยืนยันรหัสสมาชิก 4 หลัก</h2><p class="small">กรอกรหัส PIN ที่ได้รับจากผู้ดูแล เพื่อผูกบัญชีกับสิทธิ์เข้าเรียน (ใช้เพียงครั้งแรก)</p><form id="pinVerifyForm"><label class="field" for="member-pin">รหัส PIN 4 หลัก</label><input id="member-pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="one-time-code" required><button class="btn" id="verifyPinButton" type="submit">ยืนยันและเข้าสู่ห้องเรียน</button></form><div id="pinMessage" class="status" role="status" aria-live="polite">หากยังไม่ได้รับ PIN โปรดติดต่อผู้ดูแลระบบ</div><button type="button" class="btn ghost" id="pinSignOutButton">ออกจากระบบ</button></section>
+<section id="pinGate" class="card hidden" style="max-width:560px;margin:18px auto"><h2>ยืนยัน Login PIN 6 หลัก</h2><p class="small">กรอกรหัส PIN ที่ได้รับจากผู้ดูแล เพื่อผูกบัญชีกับสิทธิ์เข้าเรียน (ใช้เพียงครั้งแรก)</p><form id="pinVerifyForm"><label class="field" for="member-pin">Login PIN 6 หลัก</label><input id="member-pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required><button class="btn" id="verifyPinButton" type="submit">ยืนยันและเข้าสู่ห้องเรียน</button></form><div id="pinMessage" class="status" role="status" aria-live="polite">หากยังไม่ได้รับ PIN โปรดติดต่อผู้ดูแลระบบ</div><button type="button" class="btn ghost" id="pinSignOutButton">ออกจากระบบ</button></section>
 <section id="signed" class="card hidden"><h2>กำลังเปิดหน้าห้องเรียน…</h2><p class="small">เข้าสู่ระบบเรียบร้อยแล้ว กำลังพาไปยังหน้าหลักสมาชิก</p></section>
 <section id="passwordRecoveryPanel" class="card password-recovery-panel hidden">
  <h2>ตั้งรหัสผ่านใหม่</h2>
@@ -60,7 +60,7 @@
   <div class="signup-success-icon" aria-hidden="true">✓</div>
   <div class="signup-success-eyebrow">BIRD CHINESE CLASS AI</div>
   <h2 id="signupSuccessTitle">สมัครสมาชิกสำเร็จ</h2>
-  <p id="signupSuccessDescription">บัญชีของคุณพร้อมใช้งานแล้ว กรุณากรอกรหัส PIN 4 หลักที่ผู้ดูแลจัดให้</p>
+  <p id="signupSuccessDescription">บัญชีของคุณพร้อมใช้งานแล้ว กรุณากรอกLogin PIN 6 หลักที่ผู้ดูแลจัดให้</p>
   <button type="button" class="btn signup-success-action" id="signupSuccessAcknowledge">รับทราบ</button>
  </div>
 </dialog>
@@ -105,7 +105,7 @@ function showRecoveryFeedback(text,error=false){
 function showSignupSuccess(){
  message.className='status hidden';
  if(signupSuccessDialog?.showModal)signupSuccessDialog.showModal();
- else say('สมัครสมาชิกสำเร็จ กรุณากรอกรหัส PIN 4 หลัก');
+ else say('สมัครสมาชิกสำเร็จ กรุณากรอกLogin PIN 6 หลัก');
 }
 document.getElementById('signupSuccessClose')?.addEventListener('click',closeSignupSuccess);
 document.getElementById('signupSuccessAcknowledge')?.addEventListener('click',closeSignupSuccess);
@@ -222,7 +222,7 @@ if(ready){
  document.getElementById('pinVerifyForm').addEventListener('submit',async e=>{
  e.preventDefault();
  const input=document.getElementById('member-pin'),button=document.getElementById('verifyPinButton'),pin=input.value;
- if(!/^[0-9]{4}$/.test(pin)){input.setCustomValidity('กรุณากรอก PIN 4 หลัก');input.reportValidity();return;}
+ if(!/^[0-9]{6}$/.test(pin)){input.setCustomValidity('กรุณากรอก PIN 6 หลัก');input.reportValidity();return;}
  input.setCustomValidity('');button.disabled=true;button.textContent='กำลังตรวจสอบ…';
  try{
   const {data,error}=await supabase.functions.invoke('login-pin',{body:{pin}});
@@ -253,7 +253,7 @@ document.getElementById('pinSignOutButton').addEventListener('click',async()=>{
   const {data,error}=await supabase.auth.signUp({email,password,options:{data:{display_name:name},emailRedirectTo:location.origin+location.pathname}});
   b.disabled=false;
   if(error){say(error.message,true);return;}
-  if(data.session?.user){say('สมัครสมาชิกสำเร็จ กรุณากรอกรหัส PIN 4 หลัก');await routeAuthenticatedUser();}
+  if(data.session?.user){say('สมัครสมาชิกสำเร็จ กรุณากรอกLogin PIN 6 หลัก');await routeAuthenticatedUser();}
   else{say('บัญชีถูกสร้างแล้ว แต่ยังไม่มีเซสชันเข้าสู่ระบบ กรุณาตรวจการตั้งค่า Supabase Auth ให้ปิดการยืนยันอีเมลก่อนใช้งานระบบ PIN',true);}
  });
  document.getElementById('login').addEventListener('submit',async e=>{
