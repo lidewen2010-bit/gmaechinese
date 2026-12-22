@@ -89,6 +89,18 @@ const passwordRecoveryDialog=document.getElementById('passwordRecoveryDialog'),p
 const recoveryEmailInput=document.getElementById('recovery-email'),recoveryRequestFeedback=document.getElementById('recoveryRequestFeedback'),passwordUpdateMessage=document.getElementById('passwordUpdateMessage');
 let supabase=null, redirecting=false, routingUser=false;
 function say(t,warn=false){message.textContent=t;message.className='status'+(warn?' warn':'');}
+function isValidEmailAddress(value){
+ const email=String(value||'').trim();
+ return email.length<=254 && /^[A-Z0-9.!#$%&'*+/=?^_`{|}~-]+@(?:[A-Z0-9](?:[A-Z0-9-]{0,61}[A-Z0-9])?\.)+[A-Z]{2,63}$/i.test(email);
+}
+function requireValidEmail(input,label='อีเมล'){
+ const email=input.value.trim();
+ if(!isValidEmailAddress(email)){
+  say(`กรุณากรอก${label}ให้ถูกต้อง เช่น name@gmail.com หรือ name@hotmail.com (ต้องมีโดเมนครบถ้วน)`,true);
+  input.focus();return false;
+ }
+ return true;
+}
 function closeSignupSuccess(){if(signupSuccessDialog?.open)signupSuccessDialog.close();}
 function showPasswordRecovery(){
  passwordRecoveryActive=true;redirecting=false;
@@ -115,7 +127,7 @@ document.getElementById('cancelPasswordRecovery')?.addEventListener('click',clos
 passwordRecoveryDialog?.addEventListener('click',event=>{if(event.target===passwordRecoveryDialog)closePasswordRecoveryDialog();});
 document.getElementById('forgotPasswordButton')?.addEventListener('click',()=>{
  const loginEmail=document.getElementById('li-email');
- if(!loginEmail.value.trim()||!loginEmail.checkValidity()){
+ if(!isValidEmailAddress(loginEmail.value)){
   say('กรุณากรอกอีเมลที่ใช้สมัครสมาชิกก่อนขอกู้คืนรหัสผ่าน',true);
   loginEmail.focus();return;
  }
@@ -127,7 +139,7 @@ document.getElementById('forgotPasswordButton')?.addEventListener('click',()=>{
 document.getElementById('passwordRecoveryRequestForm')?.addEventListener('submit',async event=>{
  event.preventDefault();
  const email=recoveryEmailInput.value.trim();
- if(!email||!recoveryEmailInput.checkValidity()){recoveryEmailInput.reportValidity();return;}
+ if(!requireValidEmail(recoveryEmailInput,'อีเมล'))return;
  const button=document.getElementById('sendRecoveryEmailButton');
  button.disabled=true;button.textContent='กำลังส่งลิงก์…';
  recoveryRequestFeedback.classList.add('hidden');
@@ -247,6 +259,7 @@ document.getElementById('pinSignOutButton').addEventListener('click',async()=>{
  document.getElementById('signup').addEventListener('submit',async e=>{
   e.preventDefault();
   const name=document.getElementById('name').value.trim(),email=document.getElementById('su-email').value.trim(),password=signupPassword.value,confirmPassword=signupPasswordConfirm.value;
+  if(!requireValidEmail(document.getElementById('su-email'),'อีเมล'))return;
   if(password.length<8){say('รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร',true);signupPassword.focus();return;}
   if(password!==confirmPassword){say('รหัสผ่านทั้งสองช่องไม่ตรงกัน กรุณาตรวจสอบอีกครั้ง',true);signupPasswordConfirm.focus();return;}
   const b=e.submitter||document.querySelector('#signup button[type="submit"]');b.disabled=true;say('กำลังสร้างบัญชี…');
@@ -257,7 +270,10 @@ document.getElementById('pinSignOutButton').addEventListener('click',async()=>{
   else{say('บัญชีถูกสร้างแล้ว แต่ยังไม่มีเซสชันเข้าสู่ระบบ กรุณาตรวจการตั้งค่า Supabase Auth ให้ปิดการยืนยันอีเมลก่อนใช้งานระบบ PIN',true);}
  });
  document.getElementById('login').addEventListener('submit',async e=>{
-  e.preventDefault();const b=e.submitter;b.disabled=true;say('กำลังเข้าสู่ระบบ…');
+  e.preventDefault();
+  const loginEmailInput=document.getElementById('li-email');
+  if(!requireValidEmail(loginEmailInput,'อีเมล'))return;
+  const b=e.submitter;b.disabled=true;say('กำลังเข้าสู่ระบบ…');
   const {data,error}=await supabase.auth.signInWithPassword({email:document.getElementById('li-email').value.trim(),password:document.getElementById('li-pass').value});
   b.disabled=false;
   if(error){say(error.message,true);return;}
