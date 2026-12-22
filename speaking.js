@@ -478,11 +478,14 @@ function speakingStats(){
  const rows=speakingPracticeRows();
  const unique=new Set(rows.map(uniquePhraseKey).filter(Boolean));
  const tests=speakingTestRows();
+ const latestTest=tests[0]||null;
  const scoreRows=tests.length?tests:rows;
- const average=scoreRows.length?Math.round(scoreRows.reduce((sum,x)=>sum+Number(x.percent??x.score),0)/scoreRows.length):null;
+ const average=latestTest
+  ?Math.max(0,Math.min(100,Math.round(Number(latestTest.percent??latestTest.score))))
+  :scoreRows.length?Math.round(scoreRows.reduce((sum,x)=>sum+Number(x.percent??x.score),0)/scoreRows.length):null;
  const total=lesson().phrases.length;
  const coverage=total?Math.min(100,Math.round(unique.size/total*100)):0;
- return {rows,tests,attempts:scoreRows.length,practiceAttempts:rows.length,unique:unique.size,total,average,coverage};
+ return {rows,tests,latestTest,attempts:scoreRows.length,practiceAttempts:rows.length,unique:unique.size,total,average,coverage};
 }
 function listeningQuizRows(){
  const games=remoteListeningGames.filter(x=>x.lesson_id===lessonId&&x.game_type==="listening");
@@ -887,7 +890,7 @@ function skillScoreCardsHtml(){
   ?"คะแนนเฉลี่ยแบบทดสอบการฟัง "+listening.quizzes.length+" ครั้ง"
   :"ยังไม่มีผลแบบทดสอบการฟัง";
  const speakingNote=speaking.tests.length
-  ?"คะแนนเฉลี่ยแบบทดสอบการพูด "+speaking.tests.length+" ครั้ง"
+  ?"คะแนนแบบทดสอบการพูดครั้งล่าสุด · มีประวัติ "+speaking.tests.length+" ครั้ง"
   :speaking.practiceAttempts
    ?"คะแนน Recognition จากการฝึกพูด "+speaking.practiceAttempts+" ครั้ง"
    :"ยังไม่มีผลแบบทดสอบการพูด";
