@@ -9,7 +9,7 @@
 <section id="app" class="hidden">
 <div class="card"><h2>เพิ่ม Login PIN เข้าคลัง</h2><p class="muted">Login PIN ใช้ยืนยันตัวตนเข้าเรียน ไม่ใช่รหัสสมาชิกสำหรับเปิดสิทธิ์ ระบบจะเก็บ PIN เป็นค่าแฮชเท่านั้น</p>
 <div class="notice">แนะนำ: กดสุ่ม PIN ระบบจะตรวจสอบเลขซ้ำและเพิ่มเข้าคลังให้อัตโนมัติ จากนั้นคัดลอกไปผูกกับบัญชีนักเรียน</div>
-<div class="row"><button type="button" id="generate-pin-btn">สุ่ม Login PIN 6 หลักและเพิ่มอัตโนมัติ</button><div class="muted" style="align-self:center">ระบบตรวจสอบกับคลัง PIN และรหัสสมาชิกก่อนบันทึก</div></div>
+<div class="row"><button type="button" id="generate-pin-btn">สุ่ม Login PIN 6 หลักและเพิ่มอัตโนมัติ</button><div class="muted" style="align-self:center">ระบบตรวจสอบความซ้ำภายในคลัง Login PIN 6 หลัก ส่วนรหัสสมาชิก 4 หลักเป็นคนละระบบ</div></div>
 <div id="generated-pin-result" class="notice" hidden></div>
 <hr style="border:0;border-top:1px solid #e4e9df;margin:18px 0">
 <p class="muted">หรือกรอก PIN ที่กำหนดเอง แล้วตรวจสอบก่อนเพิ่ม</p>
