@@ -14,15 +14,129 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script>
 <script>
-(()=>{const cfg=window.GMAE_SUPABASE_CONFIG;const status=document.getElementById('status');const app=document.getElementById('app');if(!cfg?.url||!cfg?.anonKey){status.textContent='ไม่พบการตั้งค่า Supabase';return}
+(()=>{
+const cfg=window.GMAE_SUPABASE_CONFIG;
+const status=document.getElementById('status');
+const app=document.getElementById('app');
+if(!cfg?.url||!cfg?.anonKey){status.textContent='ไม่พบการตั้งค่า Supabase';return}
 const db=window.supabase.createClient(cfg.url,cfg.anonKey);
 const say=(el,msg)=>{el.textContent=msg};
-async function init(){const {data:{session}}=await db.auth.getSession();if(!session){say(status,'กรุณาเข้าสู่ระบบบัญชีผู้ดูแลก่อน แล้วเปิดหน้านี้อีกครั้ง');return}
-const {data:rows,error}=await db.rpc('login_pin_admin_list_unverified');if(error){say(status,'ไม่สามารถเปิดเครื่องมือได้: '+error.message);return}
-say(status,'ยืนยันสิทธิ์ผู้ดูแลแล้ว');app.classList.remove('hidden');render(rows||[])}
-function render(rows){const host=document.getElementById('students');host.replaceChildren();if(!rows.length){host.textContent='ไม่มีบัญชีผู้เรียนที่รอตรวจสอบ';return}
-rows.forEach(row=>{const card=document.createElement('article');card.className='student';const title=document.createElement('strong');title.textContent=row.display_name||'ยังไม่มีชื่อแสดง';const email=document.createElement('small');email.textContent=row.email||'ไม่พบอีเมล';const form=document.createElement('form');form.className='row';const nameWrap=document.createElement('div'),pinWrap=document.createElement('div');const nameLabel=document.createElement('label');nameLabel.textContent='ชื่อ–นามสกุลที่ยืนยันแล้ว';const name=document.createElement('input');name.required=true;name.maxLength=80;name.value=row.display_name||'';const pinLabel=document.createElement('label');pinLabel.textContent='PIN 4 หลักที่จัดให้';const pin=document.createElement('input');pin.required=true;pin.inputMode='numeric';pin.pattern='[0-9]{4}';pin.maxLength=4;pin.autocomplete='off';nameWrap.append(nameLabel,name);pinWrap.append(pinLabel,pin);const submit=document.createElement('button');submit.textContent='ยืนยันตัวบุคคลและผูก PIN';submit.style.gridColumn='1/-1';form.append(nameWrap,pinWrap,submit);const result=document.createElement('div');result.className='status';form.addEventListener('submit',async e=>{e.preventDefault();submit.disabled=true;const {error}=await db.rpc('login_pin_admin_assign',{p_user_id:row.user_id,p_verified_display_name:name.value.trim(),p_pin:pin.value});pin.value='';submit.disabled=false;if(error){say(result,'ดำเนินการไม่สำเร็จ: '+error.message);return}say(result,'ยืนยันและผูก PIN สำเร็จ');card.remove()});card.append(title,email,form,result);host.append(card)})}
-document.getElementById('add-pin').addEventListener('submit',async e=>{e.preventDefault();const input=document.getElementById('inventory-pin'),out=document.getElementById('inventory-result'),button=e.submitter;button.disabled=true;const pin=input.value;input.value='';const {error}=await db.rpc('login_pin_admin_add_inventory',{p_pin:pin});button.disabled=false;say(out,error?'เพิ่มไม่สำเร็จ: '+error.message:'เพิ่ม PIN เข้าคลังแล้ว');});
+let loadToken=0;
+
+async function loadStudents(){
+  const token=++loadToken;
+  const host=document.getElementById('students');
+  host.textContent='กำลังตรวจสอบรายชื่อกับฐานข้อมูล…';
+  const {data:rows,error}=await db.rpc('login_pin_admin_list_unverified');
+  if(token!==loadToken)return [];
+  if(error){
+    host.textContent='โหลดรายชื่อไม่สำเร็จ: '+error.message;
+    return null;
+  }
+  render(rows||[]);
+  return rows||[];
+}
+
+async function init(){
+  const {data:{session}}=await db.auth.getSession();
+  if(!session){say(status,'กรุณาเข้าสู่ระบบบัญชีผู้ดูแลก่อน แล้วเปิดหน้านี้อีกครั้ง');return}
+  const {data:rows,error}=await db.rpc('login_pin_admin_list_unverified');
+  if(error){say(status,'ไม่สามารถเปิดเครื่องมือได้: '+error.message);return}
+  say(status,'ยืนยันสิทธิ์ผู้ดูแลแล้ว');
+  app.classList.remove('hidden');
+  render(rows||[]);
+}
+
+function render(rows){
+  const host=document.getElementById('students');
+  host.replaceChildren();
+  if(!rows.length){host.textContent='ไม่มีบัญชีผู้เรียนที่รอตรวจสอบ';return}
+  rows.forEach(row=>{
+    const card=document.createElement('article');
+    card.className='student';
+    const title=document.createElement('strong');
+    title.textContent=row.display_name||'ยังไม่มีชื่อแสดง';
+    const email=document.createElement('small');
+    email.textContent=row.email||'ไม่พบอีเมล';
+    const form=document.createElement('form');
+    form.className='row';
+    const nameWrap=document.createElement('div'),pinWrap=document.createElement('div');
+    const nameLabel=document.createElement('label');
+    nameLabel.textContent='ชื่อ–นามสกุลที่ยืนยันแล้ว';
+    const name=document.createElement('input');
+    name.required=true;name.maxLength=80;name.value=row.display_name||'';
+    const pinLabel=document.createElement('label');
+    pinLabel.textContent='PIN 4 หลักที่จัดให้';
+    const pin=document.createElement('input');
+    pin.required=true;pin.inputMode='numeric';pin.pattern='[0-9]{4}';pin.maxLength=4;pin.autocomplete='off';
+    nameWrap.append(nameLabel,name);pinWrap.append(pinLabel,pin);
+    const submit=document.createElement('button');
+    submit.textContent='ยืนยันตัวบุคคลและผูก PIN';
+    submit.style.gridColumn='1/-1';
+    form.append(nameWrap,pinWrap,submit);
+    const result=document.createElement('div');
+    result.className='status';
+
+    form.addEventListener('submit',async e=>{
+      e.preventDefault();
+      result.textContent='';
+      submit.disabled=true;
+      const pinValue=pin.value;
+      const {error}=await db.rpc('login_pin_admin_assign',{
+        p_user_id:row.user_id,
+        p_verified_display_name:name.value.trim(),
+        p_pin:pinValue
+      });
+      submit.disabled=false;
+
+      if(!error){
+        pin.value='';
+        say(result,'ยืนยันและผูก PIN สำเร็จ กำลังอัปเดตรายชื่อ…');
+        await loadStudents();
+        return;
+      }
+
+      if(error.message?.includes('account_already_has_pin')){
+        pin.value='';
+        say(result,'บัญชีนี้มี PIN ผูกอยู่แล้ว ระบบกำลังตรวจสอบและอัปเดตรายชื่อ');
+        const latest=await loadStudents();
+        if(Array.isArray(latest)&&!latest.some(item=>item.user_id===row.user_id)){
+          say(document.getElementById('status'),'ตรวจพบว่าบัญชีนี้มี PIN แล้ว และนำออกจากรายการรอตรวจสอบเรียบร้อย');
+        }
+        return;
+      }
+
+      if(error.message?.includes('pin_not_available_or_invalid')){
+        say(result,'PIN นี้ไม่มีในคลังหรือถูกจัดให้บัญชีอื่นแล้ว กรุณาตรวจสอบ PIN ที่เตรียมไว้');
+        return;
+      }
+
+      say(result,'ดำเนินการไม่สำเร็จ: '+error.message);
+    });
+
+    card.append(title,email,form,result);
+    host.append(card);
+  });
+}
+
+document.getElementById('add-pin').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const input=document.getElementById('inventory-pin');
+  const out=document.getElementById('inventory-result');
+  const button=e.submitter;
+  const pin=input.value.trim();
+  button.disabled=true;
+  out.textContent='กำลังเพิ่ม PIN เข้าคลัง…';
+  const {error}=await db.rpc('login_pin_admin_add_inventory',{p_pin:pin});
+  button.disabled=false;
+  input.value='';
+  if(error?.message?.includes('duplicate_pin')){
+    say(out,'PIN นี้มีอยู่ในคลังแล้วหรือถูกจัดให้บัญชีแล้ว ไม่ต้องเพิ่มซ้ำ กรุณาใช้ PIN 4 หลักอื่น');
+    return;
+  }
+  say(out,error?'เพิ่มไม่สำเร็จ: '+error.message:'เพิ่ม PIN เข้าคลังแล้ว');
+});
+
 init();
 })();
 </script></body></html>
