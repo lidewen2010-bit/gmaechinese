@@ -81,11 +81,11 @@ function render(rows){
     nameWrap.append(nameLabel,name);pinWrap.append(pinLabel,pin,checkButton);form.append(nameWrap,pinWrap,submit);
     let verifiedPin='';
     pin.addEventListener('input',()=>{
-      verifiedPin='';submit.disabled=true;checkButton.disabled=!/^\d{4}$/.test(pin.value);
+      verifiedPin='';submit.disabled=true;checkButton.disabled=!/^\d{6}$/.test(pin.value);
       say(result,'PIN เปลี่ยนแล้ว กรุณาตรวจสอบสถานะใหม่ก่อนผูก');
     });
     checkButton.addEventListener('click',async()=>{
-      if(!/^\d{4}$/.test(pin.value)){say(result,'กรุณากรอก PIN ให้ครบ 6 หลัก');return}
+      if(!/^\d{6}$/.test(pin.value)){say(result,'กรุณากรอก PIN ให้ครบ 6 หลัก');return}
       const value=pin.value;verifiedPin='';submit.disabled=true;checkButton.disabled=true;
       say(result,'กำลังตรวจสอบ PIN ในคลัง…');
       try{
@@ -94,7 +94,7 @@ function render(rows){
         if(state==='available')verifiedPin=value;
         submit.disabled=state!=='available';
       }catch(error){say(result,'ตรวจสอบไม่สำเร็จ: '+error.message)}
-      finally{checkButton.disabled=!/^\d{4}$/.test(pin.value)}
+      finally{checkButton.disabled=!/^\d{6}$/.test(pin.value)}
     });
     form.addEventListener('submit',async e=>{
       e.preventDefault();
@@ -111,7 +111,7 @@ function render(rows){
         }
         pin.value='';verifiedPin='';say(result,'ผูก PIN สำเร็จ กำลังอัปเดตรายชื่อ…');await loadStudents();
       }catch(error){say(result,'ดำเนินการไม่สำเร็จ: '+error.message)}
-      finally{submit.disabled=true;checkButton.disabled=!/^\d{4}$/.test(pin.value)}
+      finally{submit.disabled=true;checkButton.disabled=!/^\d{6}$/.test(pin.value)}
     });
     card.append(title,email,form,result);host.append(card);
   });
@@ -169,10 +169,10 @@ let checkedInventoryPin='';
 inventoryInput.addEventListener('input',()=>{
   checkedInventoryPin='';inventoryAdd.disabled=true;
   say(inventoryResult,'PIN เปลี่ยนแล้ว กรุณาตรวจสอบสถานะก่อนเพิ่ม');
-  inventoryCheck.disabled=!/^\d{4}$/.test(inventoryInput.value);
+  inventoryCheck.disabled=!/^\d{6}$/.test(inventoryInput.value);
 });
 inventoryCheck.addEventListener('click',async()=>{
-  if(!/^\d{4}$/.test(inventoryInput.value)){say(inventoryResult,'กรุณากรอก PIN ให้ครบ 6 หลัก');return}
+  if(!/^\d{6}$/.test(inventoryInput.value)){say(inventoryResult,'กรุณากรอก PIN ให้ครบ 6 หลัก');return}
   const pin=inventoryInput.value;checkedInventoryPin='';inventoryAdd.disabled=true;inventoryCheck.disabled=true;
   say(inventoryResult,'กำลังตรวจสอบ PIN ในคลัง…');
   try{
@@ -180,7 +180,7 @@ inventoryCheck.addEventListener('click',async()=>{
     say(inventoryResult,explainPinState(state,'add'));
     if(state==='not_in_inventory')checkedInventoryPin=pin;
   }catch(error){say(inventoryResult,'ตรวจสอบไม่สำเร็จ: '+error.message)}
-  finally{inventoryCheck.disabled=!/^\d{4}$/.test(inventoryInput.value);inventoryAdd.disabled=checkedInventoryPin!==inventoryInput.value}
+  finally{inventoryCheck.disabled=!/^\d{6}$/.test(inventoryInput.value);inventoryAdd.disabled=checkedInventoryPin!==inventoryInput.value}
 });
 document.getElementById('add-pin').addEventListener('submit',async e=>{
   e.preventDefault();
@@ -194,13 +194,13 @@ document.getElementById('add-pin').addEventListener('submit',async e=>{
     if(error){
       checkedInventoryPin='';
       if(error.message?.includes('duplicate_pin'))say(inventoryResult,'Login PIN นี้ถูกเพิ่มหรือจัดสรรแล้ว ไม่สามารถเพิ่มซ้ำได้');
-      else if(error.message?.includes('pin_separate_membership_code_namespace'))say(inventoryResult,'เลขนี้ถูกใช้เป็นรหัสสมาชิกแล้ว กรุณาเลือก Login PIN 6 หลักชุดอื่น');
+      else if(error.message?.includes('separate_code_systems'))say(inventoryResult,'เลขนี้ถูกใช้เป็นรหัสสมาชิกแล้ว กรุณาเลือก Login PIN 6 หลักชุดอื่น');
       else say(inventoryResult,'เพิ่มไม่สำเร็จ: '+error.message);
       return;
     }
     checkedInventoryPin='';say(inventoryResult,'เพิ่ม PIN เข้าคลังสำเร็จ ตอนนี้ PIN พร้อมให้ผูกกับบัญชีผู้เรียนหนึ่งบัญชี');inventoryInput.value='';
   }catch(error){say(inventoryResult,'ดำเนินการไม่สำเร็จ: '+error.message)}
-  finally{inventoryCheck.disabled=!/^\d{4}$/.test(inventoryInput.value);inventoryAdd.disabled=true}
+  finally{inventoryCheck.disabled=!/^\d{6}$/.test(inventoryInput.value);inventoryAdd.disabled=true}
 });
 init();
 })();
