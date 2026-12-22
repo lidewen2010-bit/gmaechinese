@@ -60,7 +60,7 @@
   <div class="signup-success-icon" aria-hidden="true">✓</div>
   <div class="signup-success-eyebrow">BIRD CHINESE CLASS AI</div>
   <h2 id="signupSuccessTitle">สมัครสมาชิกสำเร็จ</h2>
-  <p id="signupSuccessDescription">บัญชีของคุณพร้อมใช้งานแล้ว กรุณากรอกLogin PIN 6 หลักที่ผู้ดูแลจัดให้</p>
+  <p id="signupSuccessDescription">บัญชีของคุณพร้อมใช้งานแล้ว กรุณากรอก Login PIN 6 หลักที่ผู้ดูแลจัดให้</p>
   <button type="button" class="btn signup-success-action" id="signupSuccessAcknowledge">รับทราบ</button>
  </div>
 </dialog>
@@ -105,7 +105,7 @@ function showRecoveryFeedback(text,error=false){
 function showSignupSuccess(){
  message.className='status hidden';
  if(signupSuccessDialog?.showModal)signupSuccessDialog.showModal();
- else say('สมัครสมาชิกสำเร็จ กรุณากรอกLogin PIN 6 หลัก');
+ else say('สมัครสมาชิกสำเร็จ กรุณากรอก Login PIN 6 หลัก');
 }
 document.getElementById('signupSuccessClose')?.addEventListener('click',closeSignupSuccess);
 document.getElementById('signupSuccessAcknowledge')?.addEventListener('click',closeSignupSuccess);
@@ -253,7 +253,7 @@ document.getElementById('pinSignOutButton').addEventListener('click',async()=>{
   const {data,error}=await supabase.auth.signUp({email,password,options:{data:{display_name:name},emailRedirectTo:location.origin+location.pathname}});
   b.disabled=false;
   if(error){say(error.message,true);return;}
-  if(data.session?.user){say('สมัครสมาชิกสำเร็จ กรุณากรอกLogin PIN 6 หลัก');await routeAuthenticatedUser();}
+  if(data.session?.user){say('สมัครสมาชิกสำเร็จ กรุณากรอก Login PIN 6 หลัก');await routeAuthenticatedUser();}
   else{say('บัญชีถูกสร้างแล้ว แต่ยังไม่มีเซสชันเข้าสู่ระบบ กรุณาตรวจการตั้งค่า Supabase Auth ให้ปิดการยืนยันอีเมลก่อนใช้งานระบบ PIN',true);}
  });
  document.getElementById('login').addEventListener('submit',async e=>{
