@@ -7,9 +7,9 @@
 <p class="muted">เครื่องมือสำหรับผู้ดูแลเท่านั้น การจัด PIN จะทำได้หลังตรวจสอบตัวบุคคลแล้ว</p>
 <div id="status" class="notice">กำลังตรวจสอบสิทธิ์ผู้ดูแล…</div>
 <section id="app" class="hidden">
-<div class="card"><h2>เพิ่ม PIN เข้าคลัง</h2><p class="muted">กรอก PIN 4 หลักทีละรายการ ระบบจะเก็บเฉพาะค่าแฮช ไม่เก็บ PIN ต้นฉบับ</p>
-<form id="add-pin"><label for="inventory-pin">PIN ใหม่</label><input id="inventory-pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required><button>เพิ่ม PIN เข้าคลัง</button></form><div id="inventory-result" class="status"></div></div>
-<div class="card"><h2>บัญชีผู้เรียนที่รอตรวจสอบ</h2><p class="muted">โปรดตรวจสอบตัวจริงกับผู้เรียนก่อนกรอกชื่อและจัด PIN</p><div id="students">กำลังโหลดรายชื่อ…</div></div>
+<div class="card"><h2>เพิ่ม PIN เข้าคลัง</h2><p class="muted">กรอก PIN 4 หลัก แล้วตรวจสอบก่อนเพิ่ม ระบบจะเก็บเฉพาะค่าแฮช ไม่เก็บ PIN ต้นฉบับ</p>
+<form id="add-pin"><label for="inventory-pin">PIN ใหม่</label><input id="inventory-pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required><div class="row"><button type="button" id="check-inventory">ตรวจสอบสถานะ PIN</button><button id="inventory-add-btn" disabled>เพิ่ม PIN เข้าคลัง</button></div></form><div id="inventory-result" class="status">กรุณากรอก PIN แล้วกดตรวจสอบสถานะก่อนเพิ่ม</div></div>
+<div class="card"><h2>บัญชีผู้เรียนที่รอตรวจสอบ</h2><p class="muted">โปรดตรวจสอบตัวจริงก่อนจัด PIN อีเมลที่แสดงเป็นบัญชีที่ระบบจะผูก PIN ให้ หน้านี้ไม่เปลี่ยนอีเมลของบัญชี</p><div id="students">กำลังโหลดรายชื่อ…</div></div>
 </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script>
@@ -22,6 +22,15 @@ if(!cfg?.url||!cfg?.anonKey){status.textContent='ไม่พบการตั�
 const db=window.supabase.createClient(cfg.url,cfg.anonKey);
 const say=(el,msg)=>{el.textContent=msg};
 let loadToken=0;
+
+async function checkPin(pin,userId=null){
+  const {data,error}=await db.rpc('login_pin_admin_check',{
+    p_pin:pin,
+    p_user_id:userId
+  });
+  if(error)throw error;
+  return data;
+}
 
 async function loadStudents(){
   const token=++loadToken;
@@ -42,9 +51,23 @@ async function init(){
   if(!session){say(status,'กรุณาเข้าสู่ระบบบัญชีผู้ดูแลก่อน แล้วเปิดหน้านี้อีกครั้ง');return}
   const {data:rows,error}=await db.rpc('login_pin_admin_list_unverified');
   if(error){say(status,'ไม่สามารถเปิดเครื่องมือได้: '+error.message);return}
-  say(status,'ยืนยันสิทธิ์ผู้ดูแลแล้ว');
+  say(status,'ยืนยันสิทธิ์ผู้ดูแลแล้ว · ระบบตรวจสอบ PIN ก่อนบันทึกทุกครั้ง');
   app.classList.remove('hidden');
   render(rows||[]);
+}
+
+function explainPinState(state, purpose){
+  if(state==='available')return purpose==='add'
+    ? 'PIN นี้อยู่ในคลังและยังว่าง ไม่ต้องเพิ่มซ้ำ สามารถนำไปผูกกับบัญชีผู้เรียนได้'
+    : 'PIN นี้ยังว่างในคลัง สามารถผูกกับบัญชีผู้เรียนนี้ได้';
+  if(state==='not_in_inventory')return purpose==='add'
+    ? 'PIN นี้ยังไม่มีในคลัง สามารถเพิ่มได้'
+    : 'ยังไม่พบ PIN นี้ในคลัง กรุณาเพิ่ม PIN ในส่วนด้านบนก่อน';
+  if(state==='already_assigned_to_this_account')return 'บัญชีนี้มี PIN นี้ผูกอยู่แล้ว ไม่ต้องผูกซ้ำ';
+  if(state==='assigned_to_another_account')return 'PIN นี้ถูกผูกกับบัญชีอื่นแล้ว ไม่สามารถนำมาใช้ซ้ำได้';
+  if(state==='redeemed')return 'PIN นี้ถูกใช้งานแล้ว ไม่สามารถนำกลับมาใช้ซ้ำได้';
+  if(state==='disabled')return 'PIN นี้ถูกปิดใช้งาน ไม่สามารถใช้ได้';
+  return 'PIN นี้ไม่พร้อมใช้งาน กรุณาใช้ PIN ใหม่';
 }
 
 function render(rows){
@@ -57,7 +80,7 @@ function render(rows){
     const title=document.createElement('strong');
     title.textContent=row.display_name||'ยังไม่มีชื่อแสดง';
     const email=document.createElement('small');
-    email.textContent=row.email||'ไม่พบอีเมล';
+    email.textContent='อีเมลบัญชี: '+(row.email||'ไม่พบอีเมล');
     const form=document.createElement('form');
     form.className='row';
     const nameWrap=document.createElement('div'),pinWrap=document.createElement('div');
@@ -66,52 +89,98 @@ function render(rows){
     const name=document.createElement('input');
     name.required=true;name.maxLength=80;name.value=row.display_name||'';
     const pinLabel=document.createElement('label');
-    pinLabel.textContent='PIN 4 หลักที่จัดให้';
+    pinLabel.textContent='PIN 4 หลักที่จะผูกกับบัญชีนี้';
     const pin=document.createElement('input');
     pin.required=true;pin.inputMode='numeric';pin.pattern='[0-9]{4}';pin.maxLength=4;pin.autocomplete='off';
-    nameWrap.append(nameLabel,name);pinWrap.append(pinLabel,pin);
+    const checkButton=document.createElement('button');
+    checkButton.type='button';
+    checkButton.textContent='ตรวจสอบ PIN ก่อนผูก';
+    checkButton.disabled=true;
+    checkButton.style.marginTop='8px';
     const submit=document.createElement('button');
     submit.textContent='ยืนยันตัวบุคคลและผูก PIN';
     submit.style.gridColumn='1/-1';
-    form.append(nameWrap,pinWrap,submit);
+    submit.disabled=true;
     const result=document.createElement('div');
     result.className='status';
+    result.textContent='กรอก PIN 4 หลัก แล้วกดตรวจสอบสถานะก่อนยืนยัน';
+    nameWrap.append(nameLabel,name);
+    pinWrap.append(pinLabel,pin,checkButton);
+    form.append(nameWrap,pinWrap,submit);
+
+    let verifiedPin='';
+    pin.addEventListener('input',()=>{
+      verifiedPin='';
+      submit.disabled=true;
+      checkButton.disabled=!/^\d{4}$/.test(pin.value);
+      say(result,'PIN เปลี่ยนแล้ว กรุณาตรวจสอบสถานะใหม่ก่อนผูก');
+    });
+
+    checkButton.addEventListener('click',async()=>{
+      if(!/^\d{4}$/.test(pin.value)){say(result,'กรุณากรอก PIN ให้ครบ 4 หลัก');return}
+      const value=pin.value;
+      verifiedPin='';
+      submit.disabled=true;
+      checkButton.disabled=true;
+      say(result,'กำลังตรวจสอบ PIN ในคลัง…');
+      try{
+        const state=await checkPin(value,row.user_id);
+        say(result,explainPinState(state,'assign'));
+        if(state==='available')verifiedPin=value;
+        submit.disabled=state!=='available';
+      }catch(error){
+        say(result,'ตรวจสอบไม่สำเร็จ: '+error.message);
+      }finally{
+        checkButton.disabled=!/^\d{4}$/.test(pin.value);
+      }
+    });
 
     form.addEventListener('submit',async e=>{
       e.preventDefault();
-      result.textContent='';
+      if(!verifiedPin||verifiedPin!==pin.value){
+        submit.disabled=true;
+        say(result,'กรุณาตรวจสอบสถานะ PIN อีกครั้งก่อนยืนยัน');
+        return;
+      }
       submit.disabled=true;
-      const pinValue=pin.value;
-      const {error}=await db.rpc('login_pin_admin_assign',{
-        p_user_id:row.user_id,
-        p_verified_display_name:name.value.trim(),
-        p_pin:pinValue
-      });
-      submit.disabled=false;
-
-      if(!error){
-        pin.value='';
-        say(result,'ยืนยันและผูก PIN สำเร็จ กำลังอัปเดตรายชื่อ…');
-        await loadStudents();
-        return;
-      }
-
-      if(error.message?.includes('account_already_has_pin')){
-        pin.value='';
-        say(result,'บัญชีนี้มี PIN ผูกอยู่แล้ว ระบบกำลังตรวจสอบและอัปเดตรายชื่อ');
-        const latest=await loadStudents();
-        if(Array.isArray(latest)&&!latest.some(item=>item.user_id===row.user_id)){
-          say(document.getElementById('status'),'ตรวจพบว่าบัญชีนี้มี PIN แล้ว และนำออกจากรายการรอตรวจสอบเรียบร้อย');
+      checkButton.disabled=true;
+      say(result,'กำลังตรวจสอบ PIN ซ้ำและบันทึกการผูกบัญชี…');
+      try{
+        const state=await checkPin(pin.value,row.user_id);
+        if(state!=='available'){
+          verifiedPin='';
+          say(result,explainPinState(state,'assign'));
+          await loadStudents();
+          return;
         }
-        return;
+        const {error}=await db.rpc('login_pin_admin_assign',{
+          p_user_id:row.user_id,
+          p_verified_display_name:name.value.trim(),
+          p_pin:pin.value
+        });
+        if(error){
+          if(error.message?.includes('account_already_has_pin')){
+            say(result,'บัญชีนี้มี PIN แล้ว ระบบกำลังอัปเดตรายการ');
+            await loadStudents();
+            return;
+          }
+          if(error.message?.includes('pin_not_available_or_invalid')){
+            say(result,'PIN นี้ไม่ว่างแล้วหรือถูกจัดให้บัญชีอื่น กรุณาตรวจสอบใหม่');
+            return;
+          }
+          say(result,'ดำเนินการไม่สำเร็จ: '+error.message);
+          return;
+        }
+        pin.value='';
+        verifiedPin='';
+        say(result,'ผูก PIN สำเร็จ กำลังอัปเดตรายชื่อ…');
+        await loadStudents();
+      }catch(error){
+        say(result,'ดำเนินการไม่สำเร็จ: '+error.message);
+      }finally{
+        submit.disabled=true;
+        checkButton.disabled=!/^\d{4}$/.test(pin.value);
       }
-
-      if(error.message?.includes('pin_not_available_or_invalid')){
-        say(result,'PIN นี้ไม่มีในคลังหรือถูกจัดให้บัญชีอื่นแล้ว กรุณาตรวจสอบ PIN ที่เตรียมไว้');
-        return;
-      }
-
-      say(result,'ดำเนินการไม่สำเร็จ: '+error.message);
     });
 
     card.append(title,email,form,result);
@@ -119,18 +188,77 @@ function render(rows){
   });
 }
 
+const inventoryInput=document.getElementById('inventory-pin');
+const inventoryCheck=document.getElementById('check-inventory');
+const inventoryAdd=document.getElementById('inventory-add-btn');
+const inventoryResult=document.getElementById('inventory-result');
+let checkedInventoryPin='';
+inventoryInput.addEventListener('input',()=>{
+  checkedInventoryPin='';
+  inventoryAdd.disabled=true;
+  say(inventoryResult,'PIN เปลี่ยนแล้ว กรุณาตรวจสอบสถานะก่อนเพิ่ม');
+  inventoryCheck.disabled=!/^\d{4}$/.test(inventoryInput.value);
+});
+inventoryCheck.addEventListener('click',async()=>{
+  if(!/^\d{4}$/.test(inventoryInput.value)){say(inventoryResult,'กรุณากรอก PIN ให้ครบ 4 หลัก');return}
+  const pin=inventoryInput.value;
+  checkedInventoryPin='';
+  inventoryAdd.disabled=true;
+  inventoryCheck.disabled=true;
+  say(inventoryResult,'กำลังตรวจสอบ PIN ในคลัง…');
+  try{
+    const state=await checkPin(pin,null);
+    say(inventoryResult,explainPinState(state,'add'));
+    if(state==='not_in_inventory')checkedInventoryPin=pin;
+  }catch(error){
+    say(inventoryResult,'ตรวจสอบไม่สำเร็จ: '+error.message);
+  }finally{
+    inventoryCheck.disabled=!/^\d{4}$/.test(inventoryInput.value);
+    inventoryAdd.disabled=checkedInventoryPin!==inventoryInput.value;
+  }
+});
 document.getElementById('add-pin').addEventListener('submit',async e=>{
   e.preventDefault();
-  const input=document.getElementById('inventory-pin');
-  const out=document.getElementById('inventory-result');
-  const button=e.submitter;
-  const pin=input.value.trim();
-  button.disabled=true;
-  out.textContent='กำลังเพิ่ม PIN เข้าคลัง…';
-  const {error}=await db.rpc('login_pin_admin_add_inventory',{p_pin:pin});
-  button.disabled=false;
-  input.value='';
-  if(error?.message?.includes('duplicate_pin')){
+  const pin=inventoryInput.value;
+  if(!checkedInventoryPin||checkedInventoryPin!==pin){
+    inventoryAdd.disabled=true;
+    say(inventoryResult,'กรุณาตรวจสอบสถานะ PIN ก่อนเพิ่ม');
+    return;
+  }
+  inventoryAdd.disabled=true;
+  inventoryCheck.disabled=true;
+  say(inventoryResult,'กำลังตรวจสอบซ้ำและเพิ่ม PIN เข้าคลัง…');
+  try{
+    const state=await checkPin(pin,null);
+    if(state!=='not_in_inventory'){
+      checkedInventoryPin='';
+      say(inventoryResult,explainPinState(state,'add'));
+      return;
+    }
+    const {error}=await db.rpc('login_pin_admin_add_inventory',{p_pin:pin});
+    if(error){
+      checkedInventoryPin='';
+      if(error.message?.includes('duplicate_pin')){
+        say(inventoryResult,'PIN นี้ถูกเพิ่มหรือถูกจัดสรรไปแล้ว ระบบไม่เพิ่มซ้ำ กรุณาใช้ PIN ใหม่');
+      }else{
+        say(inventoryResult,'เพิ่มไม่สำเร็จ: '+error.message);
+      }
+      return;
+    }
+    checkedInventoryPin='';
+    say(inventoryResult,'เพิ่ม PIN เข้าคลังสำเร็จ ตอนนี้ PIN พร้อมให้ผูกกับบัญชีผู้เรียนหนึ่งบัญชี');
+    inventoryInput.value='';
+  }catch(error){
+    say(inventoryResult,'ดำเนินการไม่สำเร็จ: '+error.message);
+  }finally{
+    inventoryCheck.disabled=!/^\d{4}$/.test(inventoryInput.value);
+    inventoryAdd.disabled=true;
+  }
+});
+
+init();
+})();
+</script>)){
     say(out,'PIN นี้มีอยู่ในคลังแล้วหรือถูกจัดให้บัญชีแล้ว ไม่ต้องเพิ่มซ้ำ กรุณาใช้ PIN 4 หลักอื่น');
     return;
   }
