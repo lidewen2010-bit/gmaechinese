@@ -7,7 +7,7 @@
 <p class="muted">เครื่องมือสำหรับผู้ดูแลเท่านั้น การจัด PIN จะทำได้หลังตรวจสอบตัวบุคคลแล้ว</p>
 <div id="status" class="notice">กำลังตรวจสอบสิทธิ์ผู้ดูแล…</div>
 <section id="app" class="hidden">
-<div class="card"><h2>เพิ่ม Login PIN เข้าคลัง</h2><p class="muted">Login PIN ใช้ยืนยันตัวตนเข้าเรียน ไม่ใช่รหัสสมาชิกสำหรับเปิดสิทธิ์ ระบบจะเก็บ PIN เป็นค่าแฮชเท่านั้น</p>
+<div class="card"><h2>เพิ่ม Login PIN เข้าคลัง</h2><p class="muted">Login PIN 6 หลักใช้ยืนยันการผูกบัญชีครั้งแรกเท่านั้น ไม่ใช่รหัสสมาชิก 4 หลัก ระบบจะเก็บ PIN เป็นค่าแฮชเท่านั้น</p>
 <div class="notice">แนะนำ: กดสุ่ม PIN ระบบจะตรวจสอบเลขซ้ำและเพิ่มเข้าคลังให้อัตโนมัติ จากนั้นคัดลอกไปผูกกับบัญชีนักเรียน</div>
 <div class="row"><button type="button" id="generate-pin-btn">สุ่ม Login PIN 6 หลักและเพิ่มอัตโนมัติ</button><div class="muted" style="align-self:center">ระบบตรวจสอบความซ้ำภายในคลัง Login PIN 6 หลัก ส่วนรหัสสมาชิก 4 หลักเป็นคนละระบบ</div></div>
 <div id="generated-pin-result" class="notice" hidden></div>
@@ -105,7 +105,7 @@ function render(rows){
         if(state!=='available'){verifiedPin='';say(result,explainPinState(state,'assign'));await loadStudents();return}
         const {error}=await db.rpc('login_pin_admin_assign',{p_user_id:row.user_id,p_verified_display_name:name.value.trim(),p_pin:pin.value});
         if(error){
-          if(error.message?.includes('account_already_has_pin')){say(result,'บัญชีนี้มี PIN แล้ว ระบบกำลังอัปเดตรายการ');await loadStudents();return}
+          if(error.message?.includes('account_already_enrolled')){say(result,'บัญชีนี้ยืนยัน PIN แล้ว ไม่ต้องผูกซ้ำ');await loadStudents();return}
           if(error.message?.includes('pin_not_available_or_invalid')){say(result,'PIN นี้ไม่ว่างแล้วหรือถูกจัดให้บัญชีอื่น กรุณาตรวจสอบใหม่');return}
           say(result,'ดำเนินการไม่สำเร็จ: '+error.message);return;
         }
