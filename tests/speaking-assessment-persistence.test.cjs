@@ -54,7 +54,7 @@ test("database validation stores only practice metadata, never trusted assessmen
 });
 
 test("only the speaking script cache reference changes to load the persistence repair", () => {
-  assert.match(dashboard, /speaking\.js\?v=20261219-learning-report-score-sync-1/);
+  assert.match(dashboard, /speaking\.js\?v=20261222-speaking-next-button-in-card-1/);
   assert.match(dashboard, /class="nav-item" data-view="speaking"/);
   assert.doesNotMatch(dashboard, /if\(view==="speaking"\)\{\s*view="home"/);
 });
@@ -82,7 +82,7 @@ test("legacy local speaking test summaries are safely synced to the student's pr
   assert.match(speaking, /await store\.save\("speaking",practiceRow\)/);
   assert.match(speaking, /activity_type:"speaking"[\s\S]*?status:"practice_only"[\s\S]*?speaking_assessment:true/);
   assert.match(speaking, /bird-activity-updated/);
-  assert.match(dashboard, /speaking\.js\?v=20261219-learning-report-score-sync-1/);
+  assert.match(dashboard, /speaking\.js\?v=20261222-speaking-next-button-in-card-1/);
 });
 
 test("speaking menu and learning report preserve practice-only separation from verified assessment scores", () => {
@@ -90,4 +90,13 @@ test("speaking menu and learning report preserve practice-only separation from v
   assert.match(dashboard, /details\?\.speaking_assessment===true/);
   assert.match(migration, /NULL,NULL,NULL,v_status,v_details,now\(\)/);
   assert.doesNotMatch(migration, /'server_verified'\s*,\s*true/);
+});
+
+test("speaking test next-step action is visible directly below the score on mobile practice cards", () => {
+  assert.match(speaking, /function renderSpeakingNextButton\(\)[\s\S]*?data-speaking-test-action="next"/);
+  assert.match(speaking, /scoreHtml\+renderSpeakingNextButton\(\)/);
+  assert.match(speaking, /scoreHtml\+renderSpeakingNextButton\(\)/);
+  assert.match(speaking, /function handleSpeakingTestAction\(event\)[\s\S]*?if\(action==="next"\)[\s\S]*?phraseIndex\+\+;/);
+  assert.match(speaking, /สรุปและบันทึกคะแนนพูด/);
+  assert.match(speaking, /ประโยคถัดไป →/);
 });
