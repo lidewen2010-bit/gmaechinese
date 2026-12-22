@@ -100,3 +100,25 @@ test("speaking test next-step action is visible directly below the score on mobi
   assert.match(speaking, /สรุปและบันทึกคะแนนพูด/);
   assert.match(speaking, /ประโยคถัดไป →/);
 });
+
+test("speaking test immediately displays each score and keeps navigation available while saving", () => {
+  assert.match(speaking, /render\(\);\s*sayStatus\("ประเมินข้อ "/);
+  assert.match(speaking, /scoreHtml\+renderSpeakingNextButton\(\)/);
+  assert.match(speaking, /async function saveScore\(\)[\s\S]*?store\.save\("speaking",row\)/);
+  assert.match(speaking, /ประเมินข้อ .*กำลังบันทึกคะแนน/);
+});
+
+test("speaking test completion renders a final score panel in the regular practice view and test-only view", () => {
+  assert.match(speaking, /\(speakingTest\.done\?renderSpeakingTestPanel\(\):''\)/);
+  assert.match(speaking, /function renderAssessmentOnly\(\)[\s\S]*?renderSpeakingTestPanel\(\)/);
+  assert.match(speaking, /ผลแบบทดสอบการพูด/);
+  assert.match(speaking, /คะแนนเฉลี่ยจาก /);
+});
+
+test("speaking test summary requires all questions and supports safe retry with a stable id", () => {
+  assert.match(speaking, /speakingTest\.scores\.length!==totalQuestions/);
+  assert.match(speaking, /summaryId:newSpeakingRecordId\(\)/);
+  assert.match(speaking, /data-speaking-test-action="retry-save"/);
+  assert.match(speaking, /saveAssessmentResult\("speaking",speakingTest\.resultScore,100,[\s\S]*?speakingTest\.summaryId/);
+  assert.match(speaking, /withoutThisSummary/);
+});
