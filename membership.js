@@ -94,8 +94,9 @@
     const bindForm=x.status==="unused"
      ?'<form data-bind-code="'+esc(x.id)+'" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:230px;margin-bottom:6px"><input type="email" required maxlength="254" autocomplete="email" aria-label="อีเมลผู้รับรหัส '+esc(x.code)+'" placeholder="อีเมลผู้รับรหัส" value="'+esc(email)+'" style="width:210px;max-width:100%;padding:8px 10px;border:1px solid #b8c8bf;border-radius:9px;background:#fff;font:inherit"><button type="submit" class="membership-mini">'+(email?"บันทึกอีเมล":"ผูกอีเมล")+'</button></form>'
      :"";
+    const copyButton=x.status==="unused"&&email?'<button type="button" class="membership-mini" data-copy-code="'+esc(x.code)+'">คัดลอกรหัส</button>':"";
     const revoke=x.status==="unused"?'<button type="button" class="membership-mini danger" data-revoke-code="'+esc(x.id)+'">ยกเลิก</button>':"—";
-    return '<tr><td><code class="membership-code">'+esc(x.code)+'</code></td><td>'+monthsLabel(x.duration_months)+'</td><td><span class="membership-state '+esc(x.status)+'">'+({unused:"พร้อมใช้",redeemed:"ใช้แล้ว",revoked:"ยกเลิก"}[x.status]||x.status)+'</span></td><td>'+binding+'</td><td>'+esc(redeemed?.display_name||redeemed?.email||"—")+'</td><td>'+esc(date(x.created_at))+'</td><td>'+bindForm+revoke+'</td></tr>';
+    return '<tr><td><code class="membership-code">'+esc(x.code)+'</code></td><td>'+monthsLabel(x.duration_months)+'</td><td><span class="membership-state '+esc(x.status)+'">'+({unused:"พร้อมใช้",redeemed:"ใช้แล้ว",revoked:"ยกเลิก"}[x.status]||x.status)+'</span></td><td>'+binding+'</td><td>'+esc(redeemed?.display_name||redeemed?.email||"—")+'</td><td>'+esc(date(x.created_at))+'</td><td>'+bindForm+copyButton+revoke+'</td></tr>';
    }).join("");
    const members=memberRows.map(m=>{
     const p=profileMap.get(m.user_id)||{},status=statusFor(m);
@@ -114,7 +115,7 @@
     '<section class="membership-admin-card"><div class="membership-card-title"><div><h2>สร้างรหัสสมาชิกใหม่</h2><p>ระบบสุ่มรหัส 4 หลักและป้องกันรหัสซ้ำตลอดไป</p></div><span class="membership-capacity">รหัสทั้งหมดมี 10,000 รูปแบบ</span></div>'+
      '<form id="membershipGenerateForm" class="membership-generate-form"><label>จำนวนรหัส<select id="membershipCount"><option value="1">1 รหัส</option><option value="5">5 รหัส</option><option value="10" selected>10 รหัส</option><option value="20">20 รหัส</option><option value="50">50 รหัส</option><option value="100">100 รหัส</option></select></label>'+
       '<label>อายุสมาชิก<select id="membershipDuration"><option value="3">3 เดือน</option><option value="6">6 เดือน</option><option value="12">1 ปี</option></select></label>'+
-      '<div class="membership-capacity">รหัสใช้ได้กับทุกบัญชี ไม่จำกัดอีเมล</div>'+
+      '<div class="membership-capacity">รหัสที่สร้างใหม่ต้องผูกอีเมลผู้รับในตารางด้านล่างก่อนจึงจะเปิดใช้งานได้</div>'+
       '<button type="submit" id="membershipGenerateButton">＋ สร้างรหัส</button></form>'+
       '<div id="membershipGenerated" class="membership-generated" hidden></div><div id="membershipAdminMessage" class="membership-message" role="status" aria-live="polite"></div>'+
     '</section>'+
@@ -128,6 +129,11 @@
      (history?'<div class="membership-table-wrap"><table><thead><tr><th>สมาชิก</th><th>รายการ</th><th>ระยะเวลา</th><th>วันหมดอายุใหม่</th><th>วันที่ทำรายการ</th></tr></thead><tbody>'+history+'</tbody></table></div>':'<p class="membership-empty">ยังไม่มีประวัติ</p>')+
     '</section></div>';
    root.querySelector("#membershipRefresh")?.addEventListener("click",()=>load().catch(showError));
+   root.querySelectorAll("[data-copy-code]").forEach(button=>button.addEventListener("click",async()=>{
+    const ok=await copyText(button.dataset.copyCode);
+    const message=root.querySelector("#membershipAdminMessage");
+    if(message){message.textContent=ok?"คัดลอกรหัส "+button.dataset.copyCode+" แล้ว":"คัดลอกรหัสไม่สำเร็จ";message.className=ok?"membership-message success":"membership-message error";}
+   }));
    root.querySelectorAll("form[data-bind-code]").forEach(form=>form.addEventListener("submit",async event=>{
     event.preventDefault();
     const input=form.querySelector('input[type="email"]');
@@ -167,9 +173,7 @@
      const generatedMessage=root.querySelector("#membershipAdminMessage");
      const generatedBox=root.querySelector("#membershipGenerated");
      generatedBox.hidden=false;
-     generatedBox.innerHTML='<div class="membership-generated-head"><strong>รหัสที่สร้างใหม่ · '+rows.length+' รหัส</strong><button type="button" class="membership-mini" id="membershipCopyAll">คัดลอกรหัสทั้งหมด</button></div><div class="membership-generated-grid">'+rows.map(x=>'<div class="membership-generated-code"><code>'+esc(x.code)+'</code><span>'+monthsLabel(x.duration_months)+'</span><button type="button" data-copy-code="'+esc(x.code)+'">คัดลอก</button></div>').join("")+'</div><p>ก่อนส่งรหัสให้ผู้เรียน ต้องผูกอีเมลผู้รับในตารางรหัสสมาชิกก่อน รหัสจะเปิดใช้ได้เฉพาะบัญชีอีเมลที่ผูกไว้ และใช้ได้เพียงครั้งเดียว</p>';
-     generatedBox.querySelector("#membershipCopyAll")?.addEventListener("click",async()=>{const ok=await copyText(rows.map(x=>x.code).join("\n"));generatedMessage.textContent=ok?"คัดลอกรหัสทั้งหมดแล้ว":"คัดลอกไม่ได้ กรุณาเลือกคัดลอกจากรายการ";});
-     generatedBox.querySelectorAll("[data-copy-code]").forEach(b=>b.addEventListener("click",async()=>{const ok=await copyText(b.dataset.copyCode);generatedMessage.textContent=ok?"คัดลอกรหัส "+b.dataset.copyCode+" แล้ว":"คัดลอกไม่ได้";}));
+     generatedBox.innerHTML='<div class="membership-generated-head"><strong>สร้างรหัสสมาชิกใหม่สำเร็จ · '+rows.length+' รหัส</strong></div><p>รหัสชุดนี้ยังไม่สามารถเปิดใช้งานได้จนกว่าจะผูกอีเมลผู้รับในตารางรหัสสมาชิกด้านล่าง หลังผูกแล้วจึงใช้ปุ่ม “คัดลอกรหัส” ของแต่ละรายการเพื่อส่งให้ผู้เรียน</p><div class="membership-generated-grid">'+rows.map(x=>'<div class="membership-generated-code"><code>'+esc(x.code)+'</code><span>'+monthsLabel(x.duration_months)+' · รอผูกอีเมล</span></div>').join("")+'</div>';
      generatedMessage.textContent="สร้างรหัสเรียบร้อยแล้ว";generatedMessage.className="membership-message success";
     }catch(error){const liveMessage=root.querySelector("#membershipAdminMessage");if(liveMessage){liveMessage.textContent=error?.message||"สร้างรหัสไม่สำเร็จ";liveMessage.className="membership-message error";}}
     finally{const current=root.querySelector("#membershipGenerateButton");if(current){current.disabled=false;current.textContent="＋ สร้างรหัส";}}
