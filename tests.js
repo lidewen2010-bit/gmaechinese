@@ -133,10 +133,10 @@
   function equalWeightSixSkillAverage(categoryRows=[],speakingRows=[]){
     const values=(categoryRows||[]).map(row=>Number(row?.percent))
       .filter(value=>Number.isFinite(value)&&value>=0&&value<=100);
-    const speakingValues=(speakingRows||[]).map(row=>Number(row?.percent))
-      .filter(value=>Number.isFinite(value)&&value>=0&&value<=100);
-    if(speakingValues.length){
-      values.push(speakingValues.reduce((sum,value)=>sum+value,0)/speakingValues.length);
+    const latestSpeaking=speakingRows?.[0]||null;
+    const speakingValue=Number(latestSpeaking?.percent);
+    if(Number.isFinite(speakingValue)&&speakingValue>=0&&speakingValue<=100){
+      values.push(speakingValue);
     }
     const average=values.length?values.reduce((sum,value)=>sum+value,0)/values.length:null;
     return {
@@ -149,15 +149,14 @@
     const all=chapterHistory().filter(row=>CATEGORIES.some(category=>category.id===row.category));
     const speakingRows=speakingAssessmentHistory();
     const latestSpeakingTest=speakingRows[0]||null;
-    const speakingAverage=speakingRows.length?{
-      score:speakingRows.reduce((sum,row)=>sum+Number(row.score),0)/speakingRows.length,
-      max_score:speakingRows.reduce((sum,row)=>sum+Number(row.max_score),0)/speakingRows.length,
-      percent:speakingRows.reduce((sum,row)=>sum+Number(row.percent),0)/speakingRows.length,
+    const speakingLatest=speakingRows.length?{
+      score:latestSpeakingTest.score,
+      max_score:latestSpeakingTest.max_score,
+      percent:latestSpeakingTest.percent,
       attempts:speakingRows.length,
-      completed_questions:latestSpeakingTest?.completed_questions??null,
-      total_questions:latestSpeakingTest?.total_questions??null,
-      completed_at:latestSpeakingTest?.completed_at||"",
-      latest_percent:latestSpeakingTest?.percent??null
+      completed_questions:latestSpeakingTest.completed_questions??null,
+      total_questions:latestSpeakingTest.total_questions??null,
+      completed_at:latestSpeakingTest.completed_at||""
     }:null;
     const latestByCategory=CATEGORIES.map(c=>categoryHistory(c.id).sort((a,b)=>new Date(b.completed_at)-new Date(a.completed_at))[0]).filter(Boolean);
     const sixSkill=equalWeightSixSkillAverage(latestByCategory,speakingRows);
@@ -168,7 +167,7 @@
       completed:latestByCategory.length,
       avg,avgLabel,
       skillCompleted:sixSkill.completed,skillTotal:sixSkill.total,
-      latestByCategory,speakingAttempts:speakingRows.length,latestSpeakingTest,speakingAverage
+      latestByCategory,speakingAttempts:speakingRows.length,latestSpeakingTest,speakingLatest
     };
   }
   function chapterSelector(){
@@ -180,21 +179,19 @@
       const cat=CATEGORIES.find(c=>c.id===x.category);
       return '<div class="test-history-row"><div><b>'+esc(cat?.name||x.category)+'</b><small>'+esc(x.score)+' / '+esc(x.max_score)+' คะแนน · '+escapeDate(x.completed_at)+'</small></div><strong>'+esc(x.percent)+'%</strong></div>';
     }).join("");
-    const speaking=s.speakingAverage;
-    const latestSpeaking=s.latestSpeakingTest;
+    const speaking=s.speakingLatest;
     const speakingRow=speaking?
       '<div class="test-history-row"><div><b>แบบทดสอบการพูด 口语</b><small>'+
-      esc(speaking.score.toFixed(2))+' / '+esc(speaking.max_score.toFixed(2))+' คะแนน'+
-      ' · ค่าเฉลี่ย '+esc(speaking.attempts)+' ครั้ง'+
+      esc(speaking.score)+' / '+esc(speaking.max_score)+' คะแนน'+
+      ' · คะแนนสอบครั้งล่าสุด · มีประวัติ '+esc(speaking.attempts)+' ครั้ง'+
       (speaking.completed_questions!==null&&speaking.total_questions!==null?' · ประเมิน '+esc(speaking.completed_questions)+' / '+esc(speaking.total_questions)+' ประโยค':'')+
-      (latestSpeaking?' · ผลล่าสุด '+Math.round(latestSpeaking.percent)+'%':"")+
-      ' · '+escapeDate(speaking.completed_at)+' · Practice Only</small></div><strong>'+speaking.percent.toFixed(2)+'%</strong></div>':"";
+      ' · '+escapeDate(speaking.completed_at)+' · Practice Only</small></div><strong>'+Math.round(speaking.percent)+'%</strong></div>':"";
     const rows=categoryRows+speakingRow;
     const speakingNote=s.speakingAttempts?' · ผลสอบพูด '+s.speakingAttempts+' ครั้ง':"";
     return '<section class="test-history-panel"><div class="test-history-heading"><h2>ประวัติการทำแบบทดสอบ ('+s.attempts+' ครั้ง)</h2><span>'+s.skillCompleted+'/'+s.skillTotal+' ทักษะที่มีผลล่าสุด'+speakingNote+'</span></div>'+
-      '<div class="test-progress-overview"><div><small>คะแนนรวมเฉลี่ย 6 ทักษะ · น้ำหนักเท่ากันหมวดละ 1/6 (5 หมวดใช้ผลล่าสุด · การพูดใช้ค่าเฉลี่ยทุกครั้ง)</small><b>'+s.avgLabel+'</b></div><div class="test-progress-track"><span style="width:'+s.avg+'%"></span></div></div>'+
+      '<div class="test-progress-overview"><div><small>คะแนนรวม 6 ทักษะ · น้ำหนักเท่ากันหมวดละ 1/6 · ใช้ผลสอบล่าสุดของแต่ละทักษะ</small><b>'+s.avgLabel+'</b></div><div class="test-progress-track"><span style="width:'+s.avg+'%"></span></div></div>'+
       (rows?'<div class="test-history-list">'+rows+'</div>':'<p class="test-empty-history">ยังไม่มีประวัติการสอบ</p>')+
-      '<p class="test-save-note">คะแนน 5 หมวดสอบหลักและคะแนนสอบพูดรวมเป็นคะแนนเฉลี่ย 6 ทักษะ โดยให้น้ำหนักแต่ละหมวดเท่ากัน · หมวดที่ยังไม่มีผลจะไม่นับเป็น 0</p></section>';
+      '<p class="test-save-note">คะแนนรวมใช้ผลสอบล่าสุดของ 5 หมวดหลักและผลสอบพูดครั้งล่าสุด โดยให้น้ำหนักแต่ละทักษะเท่ากัน · หมวดที่ยังไม่มีผลจะไม่นับเป็น 0</p></section>';
   }
   function categoryCards(){
     return '<div class="test-category-grid">'+CATEGORIES.map(cat=>{

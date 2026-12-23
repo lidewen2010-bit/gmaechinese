@@ -1444,9 +1444,9 @@ function equalWeightSixSkillSummary(testRows=[],speakingRows=[]){
   const value=averageNumber(latest.map(activityPercent).filter(score=>score!==null));
   return {key:category,label:SIX_SKILL_LABELS[category],percent:value,count:latest.length};
  });
- // Match the Speaking Assessment card: average every completed speaking-test attempt.
- // Do not collapse to the latest attempt, because the card explicitly reports the mean across attempts.
- const validSpeaking=(speakingRows||[]).map(activityPercent).filter(score=>score!==null&&Number.isFinite(Number(score)));
+ // Use only the latest completed speaking test for each lesson.
+ const latestSpeaking=latestActivityRows(speakingRows||[],row=>row.lesson_id);
+ const validSpeaking=latestSpeaking.map(activityPercent).filter(score=>score!==null&&Number.isFinite(Number(score)));
  const speakingValue=averageNumber(validSpeaking);
  scores.push({key:"speaking",label:SIX_SKILL_LABELS.speaking,percent:speakingValue,count:validSpeaking.length});
  const available=scores.map(item=>item.percent).filter(value=>value!==null&&value!==undefined&&Number.isFinite(Number(value)));
@@ -1622,7 +1622,8 @@ function calculateLearnerDashboardMetrics(learnerId,publishedLessons,publishedNo
  const speakingPracticePercent=speakingPracticeAccuracy===null?null:Math.max(0,Math.min(100,Math.round(speakingPracticeAccuracy)));
  const verifiedSpeakingRows=learnerActivities.filter(row=>row.activity_type==="assessment"&&(row.category||row.details?.category)==="speaking"&&activityPercent(row)!==null);
  const speakingTestRows=[...verifiedSpeakingRows,...speakingSummaryRows].filter(row=>activityPercent(row)!==null);
- const speakingTestAccuracy=averageNumber(speakingTestRows.map(activityPercent).filter(x=>x!==null));
+ const latestSpeakingTestRows=latestActivityRows(speakingTestRows,row=>row.lesson_id);
+ const speakingTestAccuracy=averageNumber(latestSpeakingTestRows.map(activityPercent).filter(x=>x!==null));
  const speakingPercent=speakingTestAccuracy===null?null:Math.max(0,Math.min(100,Math.round(speakingTestAccuracy)));
 
  const readingRows=learnerActivities.filter(row=>row.activity_type==="assessment"&&(row.category||row.details?.category)==="reading");
@@ -1664,7 +1665,7 @@ function calculateLearnerDashboardMetrics(learnerId,publishedLessons,publishedNo
   {key:"reading",label:"การอ่าน 阅读",icon:"📖",percent:readingPercent,note:readingExpected?"คะแนนเฉลี่ยจากแบบทดสอบการอ่าน · ทำแล้ว "+readingCompleted+" / "+readingExpected+" บท":"ยังไม่มีแบบทดสอบการอ่านในบทที่เปิดเรียน",view:"tests"},
   {key:"listening",label:"แบบทดสอบการฟัง",icon:"🎧",percent:listeningPercent,note:"คะแนนแบบทดสอบฟังเฉลี่ย "+(listeningQuizAverage===null?"—":Math.round(listeningQuizAverage)+"%")+" · ความครอบคลุม "+(listeningCoverage===null?"—":listeningCoverage+"%")+" ("+listenedPhrases.size+" / "+phraseTotal+" ประโยค)",view:"speaking"},
   {key:"speaking_practice",label:"ฝึกพูดประโยค",icon:"🗣️",percent:speakingPracticePercent,note:"คะแนนฝึกพูดเฉลี่ย "+(speakingPracticePercent===null?"—":speakingPracticePercent+"%")+" · ประเมินแล้ว "+latestSpeakingRows.length+" / "+phraseTotal+" ประโยค (ใช้คะแนนล่าสุดของแต่ละประโยค)",view:"speaking"},
-  {key:"speaking",label:"แบบทดสอบการพูด",icon:"🎙️",percent:speakingPercent,note:"คะแนนเฉลี่ยแบบทดสอบพูด "+(speakingTestRows.length?"จาก "+speakingTestRows.length+" ครั้ง":"ยังไม่มีผลสอบ")+" · ความครอบคลุม "+(speakingCoverage===null?"—":speakingCoverage+"%")+" ("+spokenPhrases.size+" / "+phraseTotal+" ประโยค)",view:"speaking"},
+  {key:"speaking",label:"แบบทดสอบการพูด",icon:"🎙️",percent:speakingPercent,note:"คะแนนสอบล่าสุดของแต่ละบท "+(speakingTestRows.length?"· มีประวัติ "+speakingTestRows.length+" ครั้ง":"· ยังไม่มีผลสอบ")+" · ความครอบคลุม "+(speakingCoverage===null?"—":speakingCoverage+"%")+" ("+spokenPhrases.size+" / "+phraseTotal+" ประโยค)",view:"speaking"},
   {key:"games",label:"เกมการเรียนรู้",icon:"🎮",percent:gamePercent,note:"คะแนนรวม 5 เกม · ทำแล้ว "+gameCompleted+" / "+gameExpected+" โหมด · แต่ละเกมน้ำหนัก 20%",view:"games"},
   {key:"vocabulary",label:"ทบทวนคำศัพท์",icon:"🔤",percent:vocabularyPercent,note:"จำได้ "+vocabularyKnown+" / "+vocabularyTotal+" คำ · ต้องทบทวน "+vocabularyNeeds+" คำ",view:"review"},
   {key:"zoom",label:"เวลาเรียน Zoom",icon:"🕒",percent:zoomPercent,note:zoomSessions.length?"ผ่านเกณฑ์ "+zoomPassed+" / "+zoomSessions.length+" ครั้ง · เกณฑ์อย่างน้อย 30 นาที":"ยังไม่มีข้อมูลวันที่นำเข้า Zoom",view:"progress"}
@@ -1990,7 +1991,7 @@ function reportAccountSummary(student){
   games:games.length,gameAverage:gameSummary.percent,gamePlayed:gameSummary.played,gameExpected:gameSummary.expected,
   vocab:reviewed,vocabKnown:known,vocabTotal:vocabularyTotal,vocabAccuracy:reviewed&&vocabularyTotal?Math.min(100,Math.round(known/vocabularyTotal*100)):null,
   listening:listening.length,listeningUnique:listenedKeys.size,listeningTotal:phraseTotal,listeningCoverage:phraseTotal?Math.min(100,Math.round(listenedKeys.size/phraseTotal*100)):0,listeningAverage:listeningAccuracy,listeningPercent:listeningAccuracy===null?0:Math.round(listeningAccuracy),
-  speaking:speaking.length,speakingTests:speakingTests.length,speakingUnique:spokenKeys.size,speakingTotal:phraseTotal,speakingCoverage:phraseTotal?Math.min(100,Math.round(spokenKeys.size/phraseTotal*100)):0,speakingAverage:speakingTests.length?progressAverage(speakingTests,x=>x.percent):progressAverage(speaking,x=>x.score),speakingPercent:(speakingTests.length?progressAverage(speakingTests,x=>x.percent):progressAverage(speaking,x=>x.score))===null?0:Math.round(speakingTests.length?progressAverage(speakingTests,x=>x.percent):progressAverage(speaking,x=>x.score)),
+  speaking:speaking.length,speakingTests:speakingTests.length,speakingUnique:spokenKeys.size,speakingTotal:phraseTotal,speakingCoverage:phraseTotal?Math.min(100,Math.round(spokenKeys.size/phraseTotal*100)):0,speakingAverage:latestActivityRows(speakingTests,row=>row.lesson_id).length?progressAverage(latestActivityRows(speakingTests,row=>row.lesson_id),x=>x.percent):progressAverage(latestActivityRows(speaking,row=>String(row.lesson_id)+"|"+String(row.details?.phrase||row.activity_name||row.activity_key)),x=>x.score),speakingPercent:(latestActivityRows(speakingTests,row=>row.lesson_id).length?progressAverage(latestActivityRows(speakingTests,row=>row.lesson_id),x=>x.percent):progressAverage(latestActivityRows(speaking,row=>String(row.lesson_id)+"|"+String(row.details?.phrase||row.activity_name||row.activity_key)),x=>x.score))===null?0:Math.round(latestActivityRows(speakingTests,row=>row.lesson_id).length?progressAverage(latestActivityRows(speakingTests,row=>row.lesson_id),x=>x.percent):progressAverage(latestActivityRows(speaking,row=>String(row.lesson_id)+"|"+String(row.details?.phrase||row.activity_name||row.activity_key)),x=>x.score)),
   zoomSeconds:attendance.totalSeconds,zoomDays:attendance.attendedDays,zoomPassed:attendance.passedDays,
   homeworkTotal:homework.length,homeworkSubmitted:submitted,
   lastActivity:progressLatestRow(rows,"occurred_at")?.occurred_at||progressLatestRow(courseRows,"completed_at")?.completed_at||null
@@ -2039,8 +2040,10 @@ function reportSourceCards(chapterData,learnerId,attendance){
  const gameLessonIds=chapterData.filter(x=>!!window.BirdCourseStore?.moduleData(x.lessonId,"game")).map(x=>x.lessonId);
  const gameSummary=gamePerformanceSummary(games,gameLessonIds);
  const avgGame=gameSummary.percent;
- const avgSpeechPractice=progressAverage(speaking,x=>activityPercent(x));
- const avgSpeech=speakingTests.length?progressAverage(speakingTests,x=>activityPercent(x)):avgSpeechPractice;
+ const latestSpeakingTests=latestActivityRows(speakingTests,row=>row.lesson_id);
+ const latestSpeechPractice=latestActivityRows(speaking,row=>String(row.lesson_id)+"|"+String(row.details?.phrase||row.activity_name||row.activity_key));
+ const avgSpeechPractice=progressAverage(latestSpeechPractice,x=>activityPercent(x));
+ const avgSpeech=latestSpeakingTests.length?progressAverage(latestSpeakingTests,x=>activityPercent(x)):avgSpeechPractice;
  const listeningTests=allAssessments.filter(x=>x.category==="listening");
  const listeningGames=games.filter(x=>x&&x.game_type==="listening"&&Number(x.max_score)>0&&x.score!==null&&x.score!==undefined&&Number.isFinite(Number(x.score))).map(x=>Number(x.score)/Number(x.max_score)*100);
  const listeningAverage=progressAverage([...listeningTests.map(x=>x.percent),...listeningGames],x=>x);
@@ -2078,7 +2081,7 @@ function reportSourceCards(chapterData,learnerId,attendance){
   ["📝","แบบทดสอบ",testPercent+"%",tests.length?"ทำแบบทดสอบ "+tests.length+" ครั้ง · ค่าเฉลี่ยผลล่าสุด "+latestTestResults.length+" หมวด · "+testPercent+"%":"ยังไม่มีผลแบบทดสอบที่บันทึก"],
   ["📖","การอ่าน 阅读",readingAverage===null?"—":Math.round(Number(readingAverage))+"%",readingExpected?(latestReadingResults.length?"คะแนนเฉลี่ยจากแบบทดสอบการอ่าน · ทำแล้ว "+readingCompleted+" / "+readingExpected+" บท":"ยังไม่มีผลแบบทดสอบการอ่าน · ทำแล้ว 0 / "+readingExpected+" บท"):"ยังไม่มีแบบทดสอบการอ่านในบทที่เลือก"],
   ["🎧","แบบทดสอบการฟัง",listeningPercent+"%","คะแนนเฉลี่ยจากแบบทดสอบฟัง · ความครอบคลุม "+listeningCoverage+"% ("+listeningUnique+"/"+listeningExpected+" ประโยค) · ประวัติฟัง "+listening.length+" ครั้ง"],
-  ["🎙️","แบบทดสอบการพูด",speakingPercent+"%","คะแนนเฉลี่ย "+(speakingTests.length?"จากแบบทดสอบพูด":"Recognition จากการฝึก") +" · ความครอบคลุม "+speakingCoverage+"% ("+speakingUnique+"/"+speakingExpected+" ประโยค) · ประเมิน "+(speakingTests.length?speakingTests.length:speaking.length)+" ครั้ง"],
+  ["🎙️","แบบทดสอบการพูด",speakingPercent+"%",(speakingTests.length?"คะแนนสอบล่าสุดของแต่ละบท":"คะแนน Recognition ล่าสุดของแต่ละประโยค")+" · ความครอบคลุม "+speakingCoverage+"% ("+speakingUnique+"/"+speakingExpected+" ประโยค) · ประเมิน "+(speakingTests.length?speakingTests.length:speaking.length)+" ครั้ง"],
   ["🎮","เกมการเรียนรู้",gamePercent+"%",games.length?"คะแนนรวม 5 เกม · ทำแล้ว "+gameSummary.played+" / "+gameSummary.expected+" รูปแบบ · แต่ละเกมน้ำหนัก 20%":"ยังไม่มีผลเกมที่บันทึก"],
   ["🔤","ทบทวนคำศัพท์",vocabularyPercent+"%","จำได้ "+known+"/"+totalWords+" คำ · ต้องทบทวน "+needsReview+" · ยังไม่ประเมิน "+unassessedWords],
   ["🕒","เวลาเรียน Zoom",zoomPercent===null?"—":zoomPercent+"%",[
@@ -2363,10 +2366,10 @@ function progressLessonData(lessonId,learnerId=user?.id){
  const assessmentCategories=DASHBOARD_TEST_CATEGORIES;
  const assessmentCategoryCount=assessmentCategories.filter(category=>!!latestTests[category]).length;
  const testProgressPercent=Math.round(assessmentCategoryCount/assessmentCategories.length*100);
- const speechAverageRaw=speakingTestRows.length
-  ?progressAverage(speakingTestRows,x=>activityPercent(x))
-  :speechRows.length?progressAverage(speechRows,x=>activityPercent(x)):null;
- const speakingProgressPercent=speechAverageRaw===null?0:Math.max(0,Math.min(100,speechAverageRaw));
+ const latestSpeakingTest=latestActivityRows(speakingTestRows,row=>row.lesson_id)[0]||null;
+ const latestSpeechPractice=latestActivityRows(speechRows,row=>String(row.lesson_id)+"|"+String(row.phrase||row.activity_name||row.activity_key))[0]||null;
+ const latestSpeakingResult=latestSpeakingTest||latestSpeechPractice;
+ const speakingProgressPercent=latestSpeakingResult?Math.max(0,Math.min(100,Number(activityPercent(latestSpeakingResult))||0)):0;
  const progressParts=[vocabularyPercent,testProgressPercent,gameSummary.percent===null?0:gameSummary.percent,listeningPercent===null?0:listeningPercent,speakingProgressPercent];
  const progressPercent=Math.round(progressParts.reduce((sum,value)=>sum+value,0)/progressParts.length);
  const latestAssessmentRows=Object.values(latestTests);
@@ -2417,7 +2420,7 @@ function progressSkillRows(chapterData){
  return [
   {id:"reading",label:"การอ่าน 阅读",value:progressAverage(allTests.filter(x=>x.category==="reading"),x=>x.percent),note:allTests.filter(x=>x.category==="reading").length?"คะแนนเฉลี่ยจากแบบทดสอบการอ่านจับใจความ "+allTests.filter(x=>x.category==="reading").length+" ครั้ง":"ยังไม่มีผลแบบทดสอบการอ่าน · สามารถเริ่มสอบได้ในหน้าแบบทดสอบ",view:"tests"},
   {id:"listening",label:"คะแนนแบบทดสอบการฟัง 听力",value:listeningAccuracy,note:"คะแนนแบบทดสอบฟัง · ความครอบคลุม "+(listeningCoverage===null?"—":listeningCoverage+"%")+" · ฟังแล้ว "+listeningKeys.size+" / "+listeningExpected+" ประโยค",view:"speaking"},
-  {id:"speaking",label:"คะแนนแบบทดสอบการพูด 口语",value:allSpeakingTests.length?progressAverage(allSpeakingTests,x=>activityPercent(x)):progressAverage(allSpeech,x=>activityPercent(x)),note:allSpeakingTests.length?"คะแนนเฉลี่ยแบบทดสอบพูด "+allSpeakingTests.length+" ครั้ง · Practice Only":"คะแนนเฉลี่ย Speech Recognition "+allSpeech.length+" ครั้ง · Practice Only",view:"speaking"},
+  {id:"speaking",label:"คะแนนแบบทดสอบการพูด 口语",value:allSpeakingTests.length?progressAverage(latestActivityRows(allSpeakingTests,row=>row.lesson_id),x=>activityPercent(x)):progressAverage(latestActivityRows(allSpeech,row=>String(row.lesson_id)+"|"+String(row.phrase||row.activity_name||row.activity_key)),x=>activityPercent(x)),note:allSpeakingTests.length?"คะแนนสอบล่าสุดของแต่ละบท · มีประวัติ "+allSpeakingTests.length+" ครั้ง · Practice Only":"คะแนน Recognition ล่าสุดของแต่ละประโยค · Practice Only",view:"speaking"},
   {id:"vocabulary",label:"คำศัพท์ 词汇",value:vocabulary,note:reviewAssessed?reviewKnown+" จาก "+reviewTotal+" คำที่มีสถานะจำได้":"ยังไม่มีการประเมินสถานะคำศัพท์",view:"review"}
  ];
 }

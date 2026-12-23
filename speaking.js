@@ -480,15 +480,14 @@ function speakingStats(){
  const unique=new Set(rows.map(uniquePhraseKey).filter(Boolean));
  const tests=speakingTestRows();
  const latestTest=tests[0]||null;
- const scoreRows=tests.length?tests:rows;
- // Use the mean of all completed speaking tests to match the six-skill report and test history.
- // Keep the latest attempt separately for the supporting note on the score card.
- const average=scoreRows.length
-  ?Math.round(scoreRows.reduce((sum,x)=>sum+Number(x.percent??x.score),0)/scoreRows.length*100)/100
-  :null;
+ const latestPractice=rows.slice().sort((a,b)=>new Date(b.occurred_at||b.completed_at||b.created_at||0)-new Date(a.occurred_at||a.completed_at||a.created_at||0))[0]||null;
+ const latestScoreRow=latestTest||latestPractice;
+ const scoreValue=latestScoreRow?Number(latestScoreRow.percent??latestScoreRow.score):NaN;
+ const score=Number.isFinite(scoreValue)?Math.max(0,Math.min(100,Math.round(scoreValue*100)/100)):null;
+ const scoreAttempts=tests.length?tests.length:rows.length;
  const total=lesson().phrases.length;
  const coverage=total?Math.min(100,Math.round(unique.size/total*100)):0;
- return {rows,tests,latestTest,attempts:scoreRows.length,practiceAttempts:rows.length,unique:unique.size,total,average,coverage};
+ return {rows,tests,latestTest,latestScoreRow,attempts:scoreAttempts,practiceAttempts:rows.length,unique:unique.size,total,score,coverage};
 }
 function listeningQuizRows(){
  const games=remoteListeningGames.filter(x=>x.lesson_id===lessonId&&x.game_type==="listening");
@@ -888,21 +887,18 @@ function speakingTestHistoryHtml(){
 function skillScoreCardsHtml(){
  const listening=listeningStats(),speaking=speakingStats();
  const listeningValue=listening.quizAverage===null?"—":listening.quizAverage+"%";
- const speakingValue=speaking.average===null?"—":speaking.average.toFixed(2)+"%";
+ const speakingValue=speaking.score===null?"—":speaking.score+"%";
  const listeningNote=listening.quizzes.length
   ?"คะแนนเฉลี่ยแบบทดสอบการฟัง "+listening.quizzes.length+" ครั้ง"
   :"ยังไม่มีผลแบบทดสอบการฟัง";
- const latestSpeakingValue=speaking.latestTest
-  ?Math.round(Number(speaking.latestTest.percent??speaking.latestTest.score))+"%"
-  :"—";
  const speakingNote=speaking.tests.length
-  ?"ค่าเฉลี่ยแบบทดสอบการพูด "+speaking.tests.length+" ครั้ง · ผลล่าสุด "+latestSpeakingValue
-  :speaking.practiceAttempts
-   ?"คะแนนเฉลี่ย Recognition จากการฝึกพูด "+speaking.practiceAttempts+" ครั้ง"
+  ?"คะแนนสอบปัจจุบันล่าสุด · มีประวัติ "+speaking.tests.length+" ครั้ง"
+  :speaking.latestScoreRow
+   ?"คะแนน Recognition ล่าสุด · มีประวัติ "+speaking.practiceAttempts+" ครั้ง"
    :"ยังไม่มีผลแบบทดสอบการพูด";
  return '<section class="speaking-progress-grid speaking-assessment-scores">'+
   '<article class="speaking-progress-card speaking-listening-score"><small>🎧 คะแนนการฟัง</small><strong>'+listeningValue+'</strong><div class="speaking-history-progress"><span style="width:'+(listening.quizAverage===null?0:listening.quizAverage)+'%"></span></div><span>'+listeningNote+'</span></article>'+
-  '<article class="speaking-progress-card speaking-speaking-score"><small>🎙️ คะแนนการพูด</small><strong>'+speakingValue+'</strong><div class="speaking-history-progress"><span style="width:'+(speaking.average===null?0:speaking.average)+'%"></span></div><span>'+speakingNote+'</span></article>'+
+  '<article class="speaking-progress-card speaking-speaking-score"><small>🎙️ คะแนนการพูด</small><strong>'+speakingValue+'</strong><div class="speaking-history-progress"><span style="width:'+(speaking.score===null?0:speaking.score)+'%"></span></div><span>'+speakingNote+'</span></article>'+
  '</section>';
 }
 function bindSpeakingTestActions(){

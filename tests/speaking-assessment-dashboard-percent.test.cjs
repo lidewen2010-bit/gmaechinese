@@ -24,7 +24,7 @@ test("speaking test percentages remain separate from ordinary speaking practice"
   );
   assert.match(
     dashboard,
-    /allSpeakingTests\.length\?progressAverage\(allSpeakingTests,x=>activityPercent\(x\)\)/
+    /progressAverage\(latestActivityRows\(allSpeakingTests,row=>row\.lesson_id\),x=>activityPercent\(x\)\)/
   );
 });
 
@@ -33,9 +33,9 @@ test("home dashboard keeps its speaking test percentage topic", () => {
   assert.match(dashboard, /key:"speaking_practice",label:"ฝึกพูดประโยค"/);
 });
 
-test("six-skill score gives each of the five test categories and speaking equal weight", () => {
+test("six-skill score uses only the latest speaking test result while retaining equal skill weights", () => {
   const start = dashboard.indexOf("function equalWeightSixSkillSummary(");
-  const end = dashboard.indexOf("\nfunction formatSkillPercent", start);
+  const end = dashboard.indexOf("\\nfunction formatSkillPercent", start);
   assert.ok(start >= 0 && end > start, "six-skill scoring helper must exist");
   const helper = dashboard.slice(start, end);
   const sandbox = {
@@ -58,33 +58,28 @@ test("six-skill score gives each of the five test categories and speaking equal 
         return true;
       });
     },
-    activityPercent(row) {
-      return Number.isFinite(Number(row.percent)) ? Number(row.percent) : null;
-    }
+    activityPercent(row) { return Number.isFinite(Number(row.percent)) ? Number(row.percent) : null; }
   };
   vm.runInNewContext(helper, sandbox);
   const categories = ["vocabulary", "sentences", "listening", "conversation", "reading"];
   const testRows = categories.map(category => ({
     category, lesson_id: "lesson-01", percent: 100, occurred_at: "2026-12-23T09:00:00Z"
   }));
-  testRows.push({
-    category: "vocabulary", lesson_id: "lesson-01", percent: 40, occurred_at: "2026-12-22T09:00:00Z"
-  });
-  const speakingRows = [79,100,100,79,100].map((percent,index)=>({
-    lesson_id: "lesson-01", percent, speaking_assessment: true,
-    occurred_at: `2026-12-23T10:0${index}:00Z`
+  testRows.push({category:"vocabulary",lesson_id:"lesson-01",percent:40,occurred_at:"2026-12-22T09:00:00Z"});
+  const speakingRows = [100,79,100,79,100,100,79].map((percent,index)=>({
+    lesson_id:"lesson-01",percent,speaking_assessment:true,
+    occurred_at:`2026-12-23T10:0${7-index}:00Z`
   }));
   const result = vm.runInNewContext("equalWeightSixSkillSummary(testRows, speakingRows)", {
     ...sandbox, testRows, speakingRows
   });
   const speaking = result.scores.find(item=>item.key==="speaking");
-  assert.equal(result.completed, 6);
-  assert.equal(result.scores.length, 6);
-  assert.equal(speaking.count, 5);
-  assert.ok(Math.abs(speaking.percent - 91.6) < 1e-9);
-  assert.ok(Math.abs(result.overall - 98.6) < 1e-9);
+  assert.equal(result.completed,6);
+  assert.equal(result.scores.length,6);
+  assert.equal(speaking.count,1);
+  assert.equal(speaking.percent,100);
+  assert.equal(result.overall,100);
 });
-
 test("six-skill total averages category averages rather than weighting categories by attempt count", () => {
   const start = dashboard.indexOf("function equalWeightSixSkillSummary(");
   const end = dashboard.indexOf("\nfunction formatSkillPercent", start);
@@ -120,7 +115,10 @@ test("six-skill total averages category averages rather than weighting categorie
     {category:"reading",lesson_id:"lesson-01",percent:100},
     {category:"reading",lesson_id:"lesson-02",percent:0}
   ];
-  const speakingRows = [{lesson_id:"lesson-01",percent:79}];
+  const speakingRows = [
+    {lesson_id:"lesson-01",percent:79,occurred_at:"2026-12-23T10:00:00Z"},
+    {lesson_id:"lesson-01",percent:20,occurred_at:"2026-12-22T10:00:00Z"}
+  ];
   const result = vm.runInNewContext("equalWeightSixSkillSummary(testRows, speakingRows)", {
     ...sandbox, testRows, speakingRows
   });
@@ -137,8 +135,9 @@ test("Dashboard shows a separate six-skill overall and all six equal-weight cate
   assert.match(dashboard, /formatSkillPercent\(sixSkillClassOverall\)/);
 });
 
-test("speaking percentage in the six-skill summary uses all completed attempts, matching the speaking card", () => {
-  assert.match(dashboard, /const validSpeaking=\(speakingRows\|\|\[\]\)\.map\(activityPercent\)/);
-  assert.match(dashboard, /const speakingValue=averageNumber\(validSpeaking\)/);
+test("speaking percentage in the six-skill summary uses only the latest result per lesson", () => {
+  assert.match(dashboard, /const latestSpeaking=latestActivityRows\(speakingRows\|\|\[\],row=>row\.lesson_id\)/);
+  assert.match(dashboard, /const validSpeaking=latestSpeaking\.map\(activityPercent\)/);
   assert.match(dashboard, /count:validSpeaking\.length/);
+  assert.doesNotMatch(dashboard, /average every completed speaking-test attempt/);
 });

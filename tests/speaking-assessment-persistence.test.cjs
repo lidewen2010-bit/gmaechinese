@@ -26,7 +26,7 @@ test("re-entering the speaking menu rebuilds its score card from persisted speak
   assert.match(speaking, /function speakingTestRows\(\)[\s\S]*?history\(\)\.filter\(x=>x\.lesson_id===lessonId&&isSpeakingAssessmentRow\(x\)\)/);
   assert.match(speaking, /speaking_test_percent/);
   assert.ok(speaking.includes('store.list("speaking",lessonId'));
-  assert.match(speaking, /function skillScoreCardsHtml\(\)[\s\S]*?speaking\.average/);
+  assert.match(speaking, /function skillScoreCardsHtml\(\)[\s\S]*?speaking\.score/);
 });
 
 test("per-phrase recognition scores are stored in practice-only details and legacy rows can be reconstructed", () => {
@@ -76,7 +76,8 @@ test("learning report shows practice-only speaking scores as a separate percenta
   assert.match(dashboard, /key:"speaking_practice",label:"ฝึกพูดประโยค"/);
   assert.match(dashboard, /คะแนนฝึกพูดเฉลี่ย /);
   assert.match(dashboard, /ใช้คะแนนล่าสุดของแต่ละประโยค/);
-  assert.match(dashboard, /const speakingTestAccuracy=averageNumber\(speakingTestRows\.map\(activityPercent\)/);
+  assert.match(dashboard, /const latestSpeakingTestRows=latestActivityRows\(speakingTestRows,row=>row\.lesson_id\)/);
+  assert.match(dashboard, /const speakingTestAccuracy=averageNumber\(latestSpeakingTestRows\.map\(activityPercent\)/);
   assert.match(dashboard, /overallNote:"เฉลี่ยจาก "\+measurable\.length\+" \/ 10 หัวข้อที่มีข้อมูล"/);
   assert.match(dashboard, /"speaking_practice","speaking","games"/);
 });
@@ -135,13 +136,14 @@ test("speaking test summary requires all questions and supports safe retry with 
   assert.match(speaking, /withoutThisSummary/);
 });
 
-test("speaking progress card uses the all-attempt average and labels the latest result separately", () => {
+test("speaking progress card shows only the latest completed test result", () => {
   assert.ok(speaking.includes("const latestTest=tests[0]||null"));
-  assert.ok(speaking.includes("const average=scoreRows.length"));
-  assert.ok(speaking.includes("scoreRows.reduce((sum,x)=>sum+Number(x.percent??x.score),0)/scoreRows.length*100)/100"));
-  assert.ok(speaking.includes("ค่าเฉลี่ยแบบทดสอบการพูด "));
-  assert.ok(speaking.includes('" ครั้ง · ผลล่าสุด "+latestSpeakingValue'));
-  assert.ok(speaking.includes('speaking.average.toFixed(2)+"%"'));
+  assert.ok(speaking.includes("const latestScoreRow=latestTest||latestPractice"));
+  assert.ok(speaking.includes("const score=Number.isFinite(scoreValue)"));
+  assert.ok(speaking.includes("speaking.score===null?\"—\":speaking.score+\"%\""));
+  assert.ok(speaking.includes("คะแนนสอบปัจจุบันล่าสุด · มีประวัติ "));
+  assert.ok(!speaking.includes("ค่าเฉลี่ยแบบทดสอบการพูด"));
+  assert.ok(!speaking.includes("speaking.average.toFixed(2)"));
 
   const start=speaking.indexOf("function speakingStats(){");
   const end=speaking.indexOf("function listeningQuizRows()",start);
@@ -155,7 +157,8 @@ test("speaking progress card uses the all-attempt average and labels the latest 
   vm.runInNewContext(speaking.slice(start,end)+";this.result=speakingStats();",sandbox);
   assert.equal(sandbox.result.tests.length,7);
   assert.equal(sandbox.result.latestTest.percent,100);
-  assert.equal(sandbox.result.average,94);
+  assert.equal(sandbox.result.score,100);
+  assert.equal(sandbox.result.average,undefined);
 });
 test("speaking test summary actions use delegated click handling in both speaking views", () => {
   assert.match(speaking, /function bindSpeakingTestActions\(\)[\s\S]*?closest\?\.\("\[data-speaking-test-action\]"\)/);
