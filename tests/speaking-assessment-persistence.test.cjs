@@ -54,7 +54,7 @@ test("database validation stores only practice metadata, never trusted assessmen
 });
 
 test("only the speaking script cache reference changes to load the persistence repair", () => {
-  assert.match(dashboard, /speaking\.js\?v=20261223-speaking-summary-click-1/);
+  assert.match(dashboard, /speaking\.js\?v=20261223-speaking-mic-delegation-2/);
   assert.match(dashboard, /key:"speaking",label:"แบบทดสอบการพูด"/);
   assert.doesNotMatch(dashboard, /if\(view==="speaking"\)\{\s*view="home"/);
 });
@@ -93,7 +93,7 @@ test("legacy local speaking test summaries are safely synced to the student's pr
   assert.match(speaking, /await store\.save\("speaking",practiceRow\)/);
   assert.match(speaking, /activity_type:"speaking"[\s\S]*?status:"practice_only"[\s\S]*?speaking_assessment:true/);
   assert.match(speaking, /bird-activity-updated/);
-  assert.match(dashboard, /speaking\.js\?v=20261223-speaking-summary-click-1/);
+  assert.match(dashboard, /speaking\.js\?v=20261223-speaking-mic-delegation-2/);
 });
 
 test("speaking menu and learning report preserve practice-only separation from verified assessment scores", () => {
@@ -144,8 +144,8 @@ test("speaking progress card displays the latest completed assessment score and 
 test("speaking test summary actions use delegated click handling in both speaking views", () => {
   assert.match(speaking, /function bindSpeakingTestActions\(\)[\s\S]*?closest\?\.\("\[data-speaking-test-action\]"\)/);
   assert.equal((speaking.match(/bindSpeakingTestActions\(\);/g)||[]).length, 2);
-  assert.match(speaking, /Promise\.resolve\(handleSpeakingTestAction\(\{currentTarget:button\}\)\)\.catch/);
-  assert.match(dashboard, /speaking\.js\?v=20261223-speaking-summary-click-1/);
+  assert.match(speaking, /Promise\.resolve\(handleSpeakingTestAction\(\{currentTarget:testButton\}\)\)\.catch/);
+  assert.match(dashboard, /speaking\.js\?v=20261223-speaking-mic-delegation-2/);
 });
 
 test("microphone controls use delegated click handling in both speaking views", () => {

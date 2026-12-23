@@ -2256,6 +2256,10 @@ function progressLessonData(lessonId,learnerId=user?.id){
   activity_key:x.activity_key||undefined,
   activity_type:type,
   details:x.details&&typeof x.details==="object"?x.details:{},
+  // Preserve the summary marker when decoding speaking rows for the per-lesson report.
+  // The activity store flattens details, so without this flag a completed speaking test
+  // is incorrectly classified as an ordinary practice attempt.
+  speaking_assessment:type==="speaking"&&isSpeakingSummaryRow(x),
   game_type:type==="game"?(x.category||(x.details||{}).game_type):undefined,
   score:type==="speaking"?speakingReportScore(x):x.score===null||x.score===undefined?(type==="game"?(x.details?.game_score??x.details?.score):x.details?.score):Number(x.score),
   max_score:type==="speaking"?(isSpeakingSummaryRow(x)?Number(x.details?.speaking_test_max_score||100):100):x.max_score===null||x.max_score===undefined?(type==="game"?(x.details?.game_max_score??x.details?.max_score):x.details?.max_score):Number(x.max_score),
