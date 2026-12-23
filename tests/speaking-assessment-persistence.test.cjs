@@ -144,7 +144,7 @@ test("speaking progress card displays the latest completed assessment score and 
 test("speaking test summary actions use delegated click handling in both speaking views", () => {
   assert.match(speaking, /function bindSpeakingTestActions\(\)[\s\S]*?closest\?\.\("\[data-speaking-test-action\]"\)/);
   assert.equal((speaking.match(/bindSpeakingTestActions\(\);/g)||[]).length, 2);
-  assert.match(speaking, /Promise\.resolve\(handleSpeakingTestAction\(\{currentTarget:button\}\)\)\.catch/);
+  assert.match(speaking, /Promise\.resolve\(handleSpeakingTestAction\(\{currentTarget:testButton\}\)\)\.catch/);
   assert.match(dashboard, /speaking\.js\?v=20261223-speaking-mic-delegation-2/);
 });
 
