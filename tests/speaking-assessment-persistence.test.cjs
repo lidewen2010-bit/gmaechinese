@@ -175,3 +175,23 @@ test("microphone controls use delegated click handling in both speaking views", 
   assert.doesNotMatch(speaking, /querySelector\('\[data-speaking-action="record"\]'\)\?\.addEventListener/);
   assert.match(dashboard, /speaking\.js\?v=20261223-speaking-mic-delegation-2/);
 });
+
+test("mounting the speaking assessment keeps assessment-only mode active during microphone rerenders", () => {
+  const start=speaking.indexOf("async function mountAssessment(");
+  const end=speaking.indexOf("async function mount(target",start);
+  assert.ok(start>=0&&end>start,"assessment mount function must exist");
+  const mount=speaking.slice(start,end);
+  assert.match(mount,/assessmentOnly=true;onAssessmentBack=typeof onBack==="function"\?onBack:null;/);
+  assert.doesNotMatch(mount,/assessmentOnly=false;onAssessmentBack=null/);
+  assert.match(speaking,/function render\(\)\{\s*if\(!root\)return;\s*if\(assessmentOnly\)\{renderAssessmentOnly\(\);return;\}/);
+  assert.match(speaking,/if\(action==="record"\)Promise\.resolve\(startRecording\(\)\)/);
+});
+
+test("the assessment back callback is preserved when microphone start triggers render", () => {
+  const start=speaking.indexOf("async function mountAssessment(");
+  const end=speaking.indexOf("async function mount(target",start);
+  const mount=speaking.slice(start,end);
+  assert.ok(mount.includes('onAssessmentBack=typeof onBack==="function"?onBack:null;'));
+  assert.doesNotMatch(mount,/onAssessmentBack=null/);
+  assert.match(speaking,/root\.querySelector\("\[data-speaking-back\]"\)\?\.addEventListener\("click",\(\)=>\{assessmentOnly=false;if\(typeof onAssessmentBack==="function"\)onAssessmentBack\(\);\}\)/);
+});
