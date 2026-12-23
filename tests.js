@@ -141,7 +141,7 @@
     const rows=categoryRows+speakingRow;
     const speakingNote=s.speakingAttempts?' · ผลสอบพูด '+s.speakingAttempts+' ครั้ง':"";
     return '<section class="test-history-panel"><div class="test-history-heading"><h2>ประวัติการทำแบบทดสอบ ('+s.attempts+' ครั้ง)</h2><span>'+s.skillCompleted+'/'+s.skillTotal+' ทักษะที่มีผลล่าสุด'+speakingNote+'</span></div>'+
-      '<div class="test-progress-overview"><div><small>คะแนนรวมเฉลี่ย 6 ทักษะ · น้ำหนักเท่ากันหมวดละ 1/6 (คำนวณจากผลล่าสุดที่มี)</small><b>'+s.avgLabel+'</b></div><div class="test-progress-track"><span style="width:'+s.avg+'%"></span></div></div>'+
+      '<div class="test-progress-overview"><div><small>คะแนนรวมเฉลี่ย 6 ทักษะ · น้ำหนักเท่ากันหมวดละ 1/6 (5 หมวดใช้ผลล่าสุด · การพูดใช้ค่าเฉลี่ยทุกครั้ง)</small><b>'+s.avgLabel+'</b></div><div class="test-progress-track"><span style="width:'+s.avg+'%"></span></div></div>'+
       (rows?'<div class="test-history-list">'+rows+'</div>':'<p class="test-empty-history">ยังไม่มีประวัติการสอบ</p>')+
       '<p class="test-save-note">คะแนน 5 หมวดสอบหลักและคะแนนสอบพูดรวมเป็นคะแนนเฉลี่ย 6 ทักษะ โดยให้น้ำหนักแต่ละหมวดเท่ากัน · หมวดที่ยังไม่มีผลจะไม่นับเป็น 0</p></section>';
   }
