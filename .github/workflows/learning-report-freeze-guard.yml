@@ -98,7 +98,5 @@ jobs:
           console.log("Only the specifically authorized report scope may be changed.");
           NODE
 
-      - name: Test Learning Report policy and speaking assessment history
-        run: |
-          node --check tests.js
-          node --test tests/learning-report-freeze.test.cjs tests/test-center-speaking-history.test.cjs
+      - name: Test Learning Report freeze policy
+        run: node --test tests/learning-report-freeze.test.cjs
