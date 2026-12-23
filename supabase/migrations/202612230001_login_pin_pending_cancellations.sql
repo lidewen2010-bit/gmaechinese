@@ -21,11 +21,15 @@ begin
   select p.id, coalesce(u.email,''), p.display_name, p.role, p.created_at
   from public.profiles p
   join auth.users u on u.id=p.id
-  left join public.login_pin_inventory l on l.assigned_user_id=p.id
   left join public.login_pin_pending_cancellations c on c.user_id=p.id
   where p.role='student'
-    and l.id is null
     and c.user_id is null
+    and not exists (
+      select 1
+      from public.login_pin_inventory l
+      where l.assigned_user_id=p.id
+        and l.status in ('assigned','redeemed')
+    )
   order by p.created_at;
 end;
 $$;
