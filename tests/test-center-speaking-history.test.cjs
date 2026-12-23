@@ -25,16 +25,16 @@ test("test history shows the latest speaking percentage, score, completion and a
 });
 
 test("test history uses an equal-weight average across five test categories plus speaking", () => {
-  assert.match(source, /function equalWeightSixSkillAverage\\(categoryRows=\\[\\],speakingRow=null\\)/);
-  assert.match(source, /const sixSkill=equalWeightSixSkillAverage\\(latestByCategory,latestSpeakingTest\\)/);
-  assert.match(source, /skillCompleted:sixSkill\\.completed,skillTotal:sixSkill\\.total/);
-  assert.match(source, /คะแนนรวมเฉลี่ย 6 ทักษะ · น้ำหนักเท่ากันหมวดละ 1\\/6/);
-  assert.match(source, /หมวดที่ยังไม่มีผลจะไม่นับเป็น 0/);
+  assert.ok(source.includes("function equalWeightSixSkillAverage(categoryRows=[],speakingRow=null)"));
+  assert.ok(source.includes("const sixSkill=equalWeightSixSkillAverage(latestByCategory,latestSpeakingTest)"));
+  assert.ok(source.includes("skillCompleted:sixSkill.completed,skillTotal:sixSkill.total"));
+  assert.ok(source.includes("คะแนนรวมเฉลี่ย 6 ทักษะ · น้ำหนักเท่ากันหมวดละ 1/6"));
+  assert.ok(source.includes("หมวดที่ยังไม่มีผลจะไม่นับเป็น 0"));
 });
 
 test("six-skill history average calculates 96.50 when five categories score 100 and speaking scores 79", () => {
   const helperStart=source.indexOf("function equalWeightSixSkillAverage(");
-  const helperEnd=source.indexOf("\\n  function progressStats()",helperStart);
+  const helperEnd=source.indexOf(String.fromCharCode(10)+"  function progressStats()",helperStart);
   assert.ok(helperStart>=0&&helperEnd>helperStart,"equal-weight score helper must exist");
   const helper=source.slice(helperStart,helperEnd);
   const sandbox={CATEGORIES:[1,2,3,4,5]};
@@ -50,7 +50,7 @@ test("six-skill history average calculates 96.50 when five categories score 100 
 
 test("missing skill results are not treated as zero in the six-skill average", () => {
   const helperStart=source.indexOf("function equalWeightSixSkillAverage(");
-  const helperEnd=source.indexOf("\\n  function progressStats()",helperStart);
+  const helperEnd=source.indexOf(String.fromCharCode(10)+"  function progressStats()",helperStart);
   const helper=source.slice(helperStart,helperEnd);
   const sandbox={CATEGORIES:[1,2,3,4,5]};
   vm.runInNewContext(helper+";this.equalWeightSixSkillAverage=equalWeightSixSkillAverage;",sandbox);
