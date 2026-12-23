@@ -1450,7 +1450,10 @@ function equalWeightSixSkillSummary(testRows=[],speakingRows=[]){
  const speakingValue=averageNumber(validSpeaking);
  scores.push({key:"speaking",label:SIX_SKILL_LABELS.speaking,percent:speakingValue,count:validSpeaking.length});
  const available=scores.map(item=>item.percent).filter(value=>value!==null&&value!==undefined&&Number.isFinite(Number(value)));
- return {scores,overall:averageNumber(available),completed:available.length};
+ const scoreSum=available.reduce((sum,value)=>sum+Number(value),0);
+ // A missing skill contributes zero; the total always has six equal-weight slots.
+ const overall=Math.round((scoreSum/6)*100)/100;
+ return {scores,overall,completed:available.length,total:6};
 }
 function formatSkillPercent(value){
  return value===null||value===undefined||!Number.isFinite(Number(value))?"—":Number(value).toFixed(2).replace(/\.00$/,"")+"%";
@@ -1713,13 +1716,14 @@ function homeDashboardMetrics(){
  const classOverall=averageNumber(individual.map(x=>x.overall));
  const classAssessmentAverage=averageNumber(individual.map(x=>x.assessmentAverageScore).filter(x=>x!==null));
  const sixSkillScores=(individual[0]?.sixSkillScores||[]).map(skill=>{
-  const values=individual.map(student=>student.sixSkillScores?.find(item=>item.key===skill.key)?.percent)
-   .filter(value=>value!==null&&value!==undefined&&Number.isFinite(Number(value)));
-  return {...skill,percent:averageNumber(values),count:values.length};
+  const rawValues=individual.map(student=>student.sixSkillScores?.find(item=>item.key===skill.key)?.percent);
+  const available=rawValues.filter(value=>value!==null&&value!==undefined&&Number.isFinite(Number(value)));
+  const values=rawValues.map(value=>value===null||value===undefined||!Number.isFinite(Number(value))?0:Number(value));
+  const percent=individual.length?values.reduce((sum,value)=>sum+value,0)/individual.length:null;
+  return {...skill,percent,count:available.length};
  });
- const sixSkillAvailable=sixSkillScores.map(item=>item.percent).filter(value=>value!==null&&Number.isFinite(Number(value)));
- const sixSkillOverallScore=averageNumber(sixSkillAvailable);
- const sixSkillCompleted=sixSkillAvailable.length;
+ const sixSkillOverallScore=individual.length?Math.round((sixSkillScores.reduce((sum,item)=>sum+(Number(item.percent)||0),0)/6)*100)/100:null;
+ const sixSkillCompleted=sixSkillScores.filter(item=>item.count>0).length;
  const activeStudents=individual.filter(x=>x.activityCount>0||x.completedLessonCount>0).length;
  return {
   isClassSummary:true,studentCount:individual.length,activeStudents,
@@ -2005,11 +2009,13 @@ function renderClassOverview(){
  const homeworkTotal=summaries.reduce((n,x)=>n+x.homeworkTotal,0);
  const homeworkSubmitted=summaries.reduce((n,x)=>n+x.homeworkSubmitted,0);
  const sixSkillClassScores=(summaries[0]?.sixSkillScores||[]).map(skill=>{
-  const values=summaries.map(student=>student.sixSkillScores?.find(item=>item.key===skill.key)?.percent)
-   .filter(value=>value!==null&&value!==undefined&&Number.isFinite(Number(value)));
-  return {...skill,percent:averageNumber(values),count:values.length};
+  const rawValues=summaries.map(student=>student.sixSkillScores?.find(item=>item.key===skill.key)?.percent);
+  const available=rawValues.filter(value=>value!==null&&value!==undefined&&Number.isFinite(Number(value)));
+  const values=rawValues.map(value=>value===null||value===undefined||!Number.isFinite(Number(value))?0:Number(value));
+  const percent=summaries.length?values.reduce((sum,value)=>sum+value,0)/summaries.length:null;
+  return {...skill,percent,count:available.length};
  });
- const sixSkillClassOverall=averageNumber(sixSkillClassScores.map(item=>item.percent).filter(value=>value!==null&&Number.isFinite(Number(value))));
+ const sixSkillClassOverall=summaries.length?Math.round((sixSkillClassScores.reduce((sum,item)=>sum+(Number(item.percent)||0),0)/6)*100)/100:null;
  const unlinkedZoom=attendanceRecords.filter(x=>!x.user_id).length;
  const unlinkedHomework=homeworkItems.filter(x=>!x.user_id).length;
  const body=summaries.length?summaries.map(x=>'<tr><td><strong>'+escapeHTML(x.name)+'</strong><small class="student-id">'+escapeHTML(x.id)+'</small></td><td>'+x.studied+'/'+x.lessonTotal+' <small>('+x.activityCoveragePercent+'%)</small></td><td>'+x.confirmedLessonCount+'/'+x.lessonTotal+' <small>('+x.lessonCompletionPercent+'%)</small></td><td>'+(x.testAverage===null?"—":x.testAverage+"%")+' <small>('+x.tests+')</small></td><td>'+(x.gameAverage===null?"—":x.gameAverage+"%")+' <small>(คะแนนรวม 5 เกม · '+x.gamePlayed+'/'+x.gameExpected+' รูปแบบ)</small></td><td>'+(x.vocabAccuracy===null?"—":x.vocabAccuracy+"%")+' <small>('+x.vocabKnown+'/'+x.vocabTotal+' คำ)</small></td><td>'+x.listeningPercent+'% <small>(คะแนนแบบทดสอบฟัง · ครอบคลุม '+x.listeningCoverage+'% · ฟัง '+x.listeningUnique+'/'+x.listeningTotal+' ประโยค)</small></td><td>'+x.speakingPercent+'% <small>(คะแนน '+(x.speakingTests?"แบบทดสอบพูด":"Recognition")+' · ครอบคลุม '+x.speakingCoverage+'% · '+x.speakingUnique+'/'+x.speakingTotal+' ประโยค)</small></td><td>'+durationThai(x.zoomSeconds)+' <small>('+x.zoomDays+' วัน)</small></td><td>'+x.homeworkSubmitted+'/'+x.homeworkTotal+'</td><td><button type="button" data-progress-student="'+escapeHTML(x.id)+'">ดูรายงาน</button></td></tr>').join(""):'<tr><td colspan="11">ยังไม่มีบัญชีนักเรียนในระบบสมาชิก</td></tr>';
@@ -2181,7 +2187,7 @@ function homeSummaryCard(metrics){
  const attendance=attendanceSummary(targetAttendance);
  const average=metrics.sixSkillOverallScore===null||metrics.sixSkillOverallScore===undefined?'—':formatSkillPercent(metrics.sixSkillOverallScore);
  const skillScores=Array.isArray(metrics.sixSkillScores)?metrics.sixSkillScores:[];
- const skillBreakdown='<div class="home-six-skill-breakdown"><div class="home-six-skill-heading"><b>คะแนนรายหมวด · น้ำหนักเท่ากัน</b><small>คำนวณจาก '+Number(metrics.sixSkillCompleted||0)+' / 6 หมวดที่มีผล</small></div><div class="home-six-skill-grid">'+skillScores.map(item=>'<div class="home-six-skill-item"><small>'+item.label+'</small><strong>'+formatSkillPercent(item.percent)+'</strong></div>').join("")+'</div><p>คะแนนรวมคำนวณโดยเฉลี่ยคะแนนของแต่ละหมวดเท่ากัน หมวดละ 1/6 เมื่อมีผลครบ 6 หมวด</p></div>';
+ const skillBreakdown='<div class="home-six-skill-breakdown"><div class="home-six-skill-heading"><b>คะแนนรายหมวด · น้ำหนักเท่ากัน</b><small>คำนวณจาก '+Number(metrics.sixSkillCompleted||0)+' / 6 หมวดที่มีผล</small></div><div class="home-six-skill-grid">'+skillScores.map(item=>'<div class="home-six-skill-item"><small>'+item.label+'</small><strong>'+formatSkillPercent(item.percent)+'</strong></div>').join("")+'</div><p>คะแนนรวมใช้ผลสอบล่าสุดของแต่ละหมวด หารด้วย 6 เสมอ · หมวดที่ยังไม่มีผลสอบนับเป็น 0</p></div>';
  if(staff)return '<div class="home-summary-grid"><div class="home-summary-item"><span>👥</span><small>นักเรียนในระบบ</small><strong>'+Number(metrics.studentCount||0)+'</strong></div><div class="home-summary-item"><span>📝</span><small>แบบทดสอบที่บันทึก</small><strong>'+targetRows.length+' ครั้ง</strong></div><div class="home-summary-item"><span>🏆</span><small>คะแนนรวม 6 ทักษะ</small><strong>'+average+'</strong></div></div>'+skillBreakdown;
  return '<div class="home-summary-grid"><div class="home-summary-item"><span>🕒</span><small>เวลาเรียน Zoom</small><strong>'+durationThai(attendance.totalSeconds)+'</strong></div><div class="home-summary-item"><span>🎮</span><small>แบบทดสอบ</small><strong>'+targetRows.length+' ครั้ง</strong></div><div class="home-summary-item"><span>🏆</span><small>คะแนนรวม 6 ทักษะ</small><strong>'+average+'</strong></div></div>'+skillBreakdown;
 }
