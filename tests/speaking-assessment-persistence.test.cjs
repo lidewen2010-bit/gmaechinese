@@ -2,6 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const vm = require("node:vm");
 
 const root = path.resolve(__dirname, "..");
 const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
@@ -134,13 +135,28 @@ test("speaking test summary requires all questions and supports safe retry with 
   assert.match(speaking, /withoutThisSummary/);
 });
 
-test("speaking progress card displays the latest completed assessment score and labels it as latest", () => {
-  assert.match(speaking, /const latestTest=tests\[0\]\|\|null/);
-  assert.match(speaking, /latestTest\s*\?Math\.max\(0,Math\.min\(100,Math\.round\(Number\(latestTest\.percent\?\?latestTest\.score\)\)\)\)/);
-  assert.match(speaking, /คะแนนแบบทดสอบการพูดครั้งล่าสุด · มีประวัติ /);
-  assert.match(speaking, /function speakingTestRows\(\)[\s\S]*?\.sort\(\(a,b\)=>new Date\(b\.completed_at\|\|b\.created_at\|\|0\)-new Date\(a\.completed_at\|\|a\.created_at\|\|0\)\)/);
-});
+test("speaking progress card uses the all-attempt average and labels the latest result separately", () => {
+  assert.ok(speaking.includes("const latestTest=tests[0]||null"));
+  assert.ok(speaking.includes("const average=scoreRows.length"));
+  assert.ok(speaking.includes("scoreRows.reduce((sum,x)=>sum+Number(x.percent??x.score),0)/scoreRows.length*100)/100"));
+  assert.ok(speaking.includes("ค่าเฉลี่ยแบบทดสอบการพูด "));
+  assert.ok(speaking.includes('" ครั้ง · ผลล่าสุด "+latestSpeakingValue'));
+  assert.ok(speaking.includes('speaking.average.toFixed(2)+"%"'));
 
+  const start=speaking.indexOf("function speakingStats(){");
+  const end=speaking.indexOf("function listeningQuizRows()",start);
+  assert.ok(start>=0&&end>start,"speakingStats helper must exist");
+  const sandbox={
+    speakingPracticeRows(){return [];},
+    uniquePhraseKey(){return "";},
+    speakingTestRows(){return [100,100,79,100,100,79,100].map((percent,index)=>({percent,score:percent,completed_at:String(7-index)}));},
+    lesson(){return {phrases:[1,2,3,4]};}
+  };
+  vm.runInNewContext(speaking.slice(start,end)+";this.result=speakingStats();",sandbox);
+  assert.equal(sandbox.result.tests.length,7);
+  assert.equal(sandbox.result.latestTest.percent,100);
+  assert.equal(sandbox.result.average,94);
+});
 test("speaking test summary actions use delegated click handling in both speaking views", () => {
   assert.match(speaking, /function bindSpeakingTestActions\(\)[\s\S]*?closest\?\.\("\[data-speaking-test-action\]"\)/);
   assert.equal((speaking.match(/bindSpeakingTestActions\(\);/g)||[]).length, 2);
