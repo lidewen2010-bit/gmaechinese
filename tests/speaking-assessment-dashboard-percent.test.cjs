@@ -141,3 +141,30 @@ test("speaking percentage in the six-skill summary uses only the latest result p
   assert.match(dashboard, /count:validSpeaking\.length/);
   assert.doesNotMatch(dashboard, /average every completed speaking-test attempt/);
 });
+
+test("one assessed skill at 100 percent contributes only one sixth to the six-skill overall", () => {
+  const start=dashboard.indexOf("function equalWeightSixSkillSummary(");
+  const end=dashboard.indexOf("\\nfunction formatSkillPercent",start);
+  assert.ok(start>=0&&end>start,"six-skill helper must exist");
+  const sandbox={
+    DASHBOARD_TEST_CATEGORIES:["vocabulary","sentences","listening","conversation","reading"],
+    SIX_SKILL_LABELS:{vocabulary:"คำศัพท์",sentences:"ประโยค",listening:"การฟัง",conversation:"บทสนทนา",reading:"การอ่าน",speaking:"การพูด"},
+    averageNumber(values){const nums=values.map(Number).filter(Number.isFinite);return nums.length?nums.reduce((a,b)=>a+b,0)/nums.length:null;},
+    latestActivityRows(rows,keyOf){const sorted=[...(rows||[])].sort((a,b)=>new Date(b.occurred_at||0)-new Date(a.occurred_at||0));const seen=new Set();return sorted.filter(row=>{const key=String(keyOf(row)||"");if(!key||seen.has(key))return false;seen.add(key);return true;});},
+    activityPercent(row){return Number.isFinite(Number(row.percent))?Number(row.percent):null;}
+  };
+  vm.runInNewContext(dashboard.slice(start,end),sandbox);
+  const result=vm.runInNewContext("equalWeightSixSkillSummary([], [{lesson_id:'lesson-01',percent:100,occurred_at:'2026-12-23T10:00:00Z'}])",{...sandbox});
+  assert.equal(result.completed,1);
+  assert.equal(result.total,6);
+  assert.ok(Math.abs(result.overall-16.67)<1e-9);
+  assert.equal(result.scores.find(item=>item.key==="speaking").percent,100);
+  assert.equal(result.scores.filter(item=>item.key!=="speaking").every(item=>item.percent===null),true);
+});
+
+test("dashboard summary states that unassessed skills count as zero in the fixed six-skill total", () => {
+  assert.match(dashboard,/const overall=Math\.round\(\(scoreSum\/6\)\*100\)\/100/);
+  assert.match(dashboard,/หมวดที่ยังไม่มีผลสอบนับเป็น 0/);
+  assert.match(dashboard,/sixSkillOverallScore=individual\.length\?Math\.round\(/);
+  assert.match(dashboard,/sixSkillClassOverall=summaries\.length\?Math\.round\(/);
+});
