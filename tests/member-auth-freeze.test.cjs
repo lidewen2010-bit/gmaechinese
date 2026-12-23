@@ -7,6 +7,7 @@ const { spawnSync } = require("node:child_process");
 
 const root = path.resolve(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "member.html"), "utf8");
+const dashboardHtml = fs.readFileSync(path.join(root, "dashboard.html"), "utf8");
 const moduleScript = html.match(/<script type="module">([\s\S]*?)<\/script>/)?.[1] || "";
 
 test("sign-in is shown before signup", () => {
@@ -69,7 +70,19 @@ test("the existing signup and email-confirmation behavior remains in place", () 
   assert.match(moduleScript, /supabase\.auth\.signUp\(/);
   assert.match(moduleScript, /emailRedirectTo:location\.origin\+location\.pathname/);
   assert.match(html, /สมัครสมาชิกสำเร็จ/);
-  assert.match(html, /กรุณากรอก Login PIN 6 หลักที่ผู้ดูแลจัดให้/);
+  assert.match(html, /รหัสสมาชิก 4 หลัก/);
+});
+
+test("students no longer see or submit a six-digit Login PIN after email/password sign-in", () => {
+  assert.doesNotMatch(html, /id="pinGate"|id="pinVerifyForm"|Login PIN 6 หลัก|login_pin_is_enrolled|login-pin/);
+  assert.doesNotMatch(moduleScript, /showPinGate|pinVerifyForm|login_pin_is_enrolled|login-pin/);
+  assert.match(moduleScript, /async function routeAuthenticatedUser\(\)[\s\S]*?openDashboard\(\);/);
+});
+
+test("the Dashboard retains the four-digit membership activation gate", () => {
+  assert.match(dashboardHtml, /membership_access_status/);
+  assert.match(dashboardHtml, /showMembershipGate\(\)/);
+  assert.doesNotMatch(dashboardHtml, /login_pin_is_enrolled|Login PIN 6 หลัก/);
 });
 
 test("no native alert, confirm, or prompt dialogs are used", () => {
