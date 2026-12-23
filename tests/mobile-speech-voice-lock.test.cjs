@@ -461,7 +461,7 @@ test("mobile player asset cache version is refreshed on all student pages", () =
   assert.match(lessonHtml, /pinyin-audio-sequences\.js\?v=20261219-mobile-phonetic-web-audio-1/);
 });
 
-test("review vocabulary speaker buttons include Pinyin for recorded fallback", () => {
+test("review vocabulary speaker buttons include Pinyin for recorded fallback", async () => {
   const reviewSource = fs.readFileSync(root + "/review.js", "utf8");
   const reviewRoot = {
     innerHTML: "",
@@ -480,7 +480,7 @@ test("review vocabulary speaker buttons include Pinyin for recorded fallback", (
   vm.runInNewContext(reviewSource, { window, localStorage }, {
     filename: "review.js"
   });
-  window.BirdReview.mount(
+  await window.BirdReview.mount(
     reviewRoot,
     [{ id: "lesson-01", status: "published", number: 1, title: "你好" }],
     "test-student"
@@ -694,7 +694,7 @@ test("test-center listening audio supplies Pinyin to the direct mobile recording
   assert.match(testCenterSource, /mobilePlayer\.playPinyinFallback\(pinyin,button,\{hanzi,rate:1\.0\}\)/);
   assert.match(testCenterSource, /playAssessmentAudio\(question,event\.currentTarget\)/);
   assert.doesNotMatch(testCenterSource, /BirdChineseAudio\.speak\(text\)/);
-  assert.match(dashboardHtml, /tests\.js\?v=20261219-listening-pinyin-verified-1/);
+  assert.match(dashboardHtml, /tests\.js\?v=20261221-test-center-polish-2/);
 });
 
 test("test-center history ignores unverified legacy rows and uses the 50 percent pass threshold", () => {
