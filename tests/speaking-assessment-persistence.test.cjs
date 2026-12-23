@@ -26,7 +26,7 @@ test("re-entering the speaking menu rebuilds its score card from persisted speak
   assert.match(speaking, /function speakingTestRows\(\)[\s\S]*?history\(\)\.filter\(x=>x\.lesson_id===lessonId&&isSpeakingAssessmentRow\(x\)\)/);
   assert.match(speaking, /speaking_test_percent/);
   assert.ok(speaking.includes('store.list("speaking",lessonId'));
-  assert.match(speaking, /function skillScoreCardsHtml\(\)[\s\S]*?speaking\.average/);
+  assert.match(speaking, /function skillScoreCardsHtml\(\)[\s\S]*?speaking\.score/);
 });
 
 test("per-phrase recognition scores are stored in practice-only details and legacy rows can be reconstructed", () => {
