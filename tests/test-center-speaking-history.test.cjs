@@ -18,7 +18,7 @@ test("test history shows the latest speaking percentage, score, completion and a
   assert.match(source, /const latestSpeakingTest=speakingRows\[0\]\|\|null/);
   assert.match(source, /attempts:all\.length\+speakingRows\.length/);
   assert.match(source, /แบบทดสอบการพูด 口语/);
-  assert.match(source, //Math\\\.round\\\(speaking\\\.percent\\\)\\\+'%'//);
+  assert.ok(source.includes("Math.round(speaking.percent)+'%'"));
   assert.match(source, /ผลสอบพูด '\+s\.speakingAttempts\+' ครั้ง/);
   assert.match(source, /Practice Only/);
 });
