@@ -3,6 +3,7 @@
 **Status: FROZEN — preserve the current member page layout and authentication behavior until the owner explicitly authorizes an unlock.**
 
 **Effective date:** 2026-12-19  
+**Owner-approved narrow exception:** 2026-12-23 — the student-only six-digit Login PIN prompt and its duplicate Dashboard guard are removed. Students continue to sign in with their registered email and password. After sign-in, `dashboard.html` checks `membership_access_status`; accounts without active membership see the existing four-digit member-code activation screen in `membership.js`. This does not alter PIN records, student data, account credentials, or the member recovery flow. The rest of this freeze remains in force.  
 **Page:** `member.html`  
 **Scope:** Sign in, forgot-password recovery, password reset, and new-member registration.
 
@@ -25,7 +26,7 @@ The existing sign-in flow must remain intact:
 
 - Students sign in with the registered email address and password using Supabase Auth `signInWithPassword`.
 - Do not replace email/password authentication with membership codes, a magic link, a social provider, or another login method.
-- Keep existing session detection and the redirect to `dashboard.html` after a successful normal sign-in.
+- Keep existing session detection and the redirect to `dashboard.html` after a successful normal sign-in. Do not require the retired six-digit Login PIN step.
 - Keep existing error handling and status messages.
 
 ## Locked forgot-password and recovery behavior
@@ -51,7 +52,7 @@ Do not weaken password length or confirmation checks, change the recovery redire
 - Keep the existing minimum password length and password confirmation.
 - Keep the existing email-confirmation redirect to the current member-page URL.
 - Keep the signup-success dialog and its instruction to check email and confirm the account.
-- A new member still needs to confirm the registered email where Supabase requires confirmation.
+- A new member still needs to confirm the registered email where Supabase requires confirmation. After signing in, membership access is checked separately; when no active membership exists, the existing four-digit member code is requested on the Dashboard.
 
 ## Data and adjacent systems
 
@@ -60,7 +61,8 @@ This freeze is limited to the member page and its authentication UI/behavior. It
 - Student accounts, profiles, roles, subscriptions, membership codes, or existing student data.
 - Supabase Auth project settings, email templates, URL allow-list, redirect settings, or database schema.
 - The membership-code activation logic in `membership.js`.
-- The Dashboard, Learning Report, or the separately frozen Listening & Speaking menu.
+- Any Dashboard feature other than the specifically authorized removal of the duplicate six-digit PIN enforcement described above; the existing four-digit membership entitlement gate must remain unchanged.
+- The Learning Report or the separately frozen Listening & Speaking menu.
 
 Do not touch any of these adjacent systems as part of a member-page change.
 
