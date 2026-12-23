@@ -134,11 +134,27 @@ test("speaking test summary requires all questions and supports safe retry with 
   assert.match(speaking, /withoutThisSummary/);
 });
 
-test("speaking progress card displays the latest completed assessment score and labels it as latest", () => {
+test("speaking progress card uses the all-attempt average and labels the latest result separately", () => {
   assert.match(speaking, /const latestTest=tests\[0\]\|\|null/);
-  assert.match(speaking, /latestTest\s*\?Math\.max\(0,Math\.min\(100,Math\.round\(Number\(latestTest\.percent\?\?latestTest\.score\)\)\)\)/);
-  assert.match(speaking, /คะแนนแบบทดสอบการพูดครั้งล่าสุด · มีประวัติ /);
+  assert.match(speaking, /const average=scoreRows\.length[\s\S]*?scoreRows\.reduce\(\(sum,x\)=>sum\+Number\(x\.percent\?\?x\.score\),0\)\/scoreRows\.length\*100\)\/100/);
+  assert.match(speaking, /ค่าเฉลี่ยแบบทดสอบการพูด /);
+  assert.match(speaking, /ผลล่าสุด '\+latestSpeakingValue/);
+  assert.match(speaking, /speaking\.average\.toFixed\(2\)\+"%"/);
   assert.match(speaking, /function speakingTestRows\(\)[\s\S]*?\.sort\(\(a,b\)=>new Date\(b\.completed_at\|\|b\.created_at\|\|0\)-new Date\(a\.completed_at\|\|a\.created_at\|\|0\)\)/);
+
+  const start=speaking.indexOf("function speakingStats(){");
+  const end=speaking.indexOf("\\nfunction listeningQuizRows()",start);
+  assert.ok(start>=0&&end>start,"speakingStats helper must exist");
+  const sandbox={
+    speakingPracticeRows(){return [];},
+    uniquePhraseKey(){return "";},
+    speakingTestRows(){return [100,100,79,100,100,79,100].map((percent,index)=>({percent,score:percent,completed_at:String(7-index)}));},
+    lesson(){return {phrases:[1,2,3,4]};}
+  };
+  vm.runInNewContext(speaking.slice(start,end)+";this.result=speakingStats();",sandbox);
+  assert.equal(sandbox.result.tests.length,7);
+  assert.equal(sandbox.result.latestTest.percent,100);
+  assert.equal(sandbox.result.average,94);
 });
 
 test("speaking test summary actions use delegated click handling in both speaking views", () => {
