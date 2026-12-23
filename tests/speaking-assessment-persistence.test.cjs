@@ -135,13 +135,14 @@ test("speaking test summary requires all questions and supports safe retry with 
   assert.match(speaking, /withoutThisSummary/);
 });
 
-test("speaking progress card uses the all-attempt average and labels the latest result separately", () => {
+test("speaking progress card shows only the latest completed test result", () => {
   assert.ok(speaking.includes("const latestTest=tests[0]||null"));
-  assert.ok(speaking.includes("const average=scoreRows.length"));
-  assert.ok(speaking.includes("scoreRows.reduce((sum,x)=>sum+Number(x.percent??x.score),0)/scoreRows.length*100)/100"));
-  assert.ok(speaking.includes("ค่าเฉลี่ยแบบทดสอบการพูด "));
-  assert.ok(speaking.includes('" ครั้ง · ผลล่าสุด "+latestSpeakingValue'));
-  assert.ok(speaking.includes('speaking.average.toFixed(2)+"%"'));
+  assert.ok(speaking.includes("const latestScoreRow=latestTest||latestPractice"));
+  assert.ok(speaking.includes("const score=Number.isFinite(scoreValue)"));
+  assert.ok(speaking.includes("speaking.score===null?\"—\":speaking.score+\"%\""));
+  assert.ok(speaking.includes("คะแนนสอบปัจจุบันล่าสุด · มีประวัติ "));
+  assert.ok(!speaking.includes("ค่าเฉลี่ยแบบทดสอบการพูด"));
+  assert.ok(!speaking.includes("speaking.average.toFixed(2)"));
 
   const start=speaking.indexOf("function speakingStats(){");
   const end=speaking.indexOf("function listeningQuizRows()",start);
@@ -155,7 +156,8 @@ test("speaking progress card uses the all-attempt average and labels the latest 
   vm.runInNewContext(speaking.slice(start,end)+";this.result=speakingStats();",sandbox);
   assert.equal(sandbox.result.tests.length,7);
   assert.equal(sandbox.result.latestTest.percent,100);
-  assert.equal(sandbox.result.average,94);
+  assert.equal(sandbox.result.score,100);
+  assert.equal(sandbox.result.average,undefined);
 });
 test("speaking test summary actions use delegated click handling in both speaking views", () => {
   assert.match(speaking, /function bindSpeakingTestActions\(\)[\s\S]*?closest\?\.\("\[data-speaking-test-action\]"\)/);
