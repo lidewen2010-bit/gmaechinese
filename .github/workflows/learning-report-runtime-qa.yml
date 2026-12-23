@@ -1,0 +1,32 @@
+name: Learning Report Runtime QA
+
+on:
+  pull_request:
+    paths:
+      - "dashboard.html"
+      - "tests/learning-report-render-runtime.test.cjs"
+      - ".github/workflows/learning-report-runtime-qa.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "dashboard.html"
+      - "tests/learning-report-render-runtime.test.cjs"
+      - ".github/workflows/learning-report-runtime-qa.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  learning-report-runtime:
+    name: Test Learning Report rendering
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test Learning Report runtime
+        run: node --test tests/learning-report-render-runtime.test.cjs
