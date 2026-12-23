@@ -2,6 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const vm = require("node:vm");
 
 const dashboard = fs.readFileSync(path.join(__dirname, "..", "dashboard.html"), "utf8");
 
@@ -30,4 +31,104 @@ test("speaking test percentages remain separate from ordinary speaking practice"
 test("home dashboard keeps its speaking test percentage topic", () => {
   assert.match(dashboard, /key:"speaking",label:"แบบทดสอบการพูด"/);
   assert.match(dashboard, /key:"speaking_practice",label:"ฝึกพูดประโยค"/);
+});
+
+test("six-skill score gives each of the five test categories and speaking equal weight", () => {
+  const start = dashboard.indexOf("function equalWeightSixSkillSummary(");
+  const end = dashboard.indexOf("\nfunction formatSkillPercent", start);
+  assert.ok(start >= 0 && end > start, "six-skill scoring helper must exist");
+  const helper = dashboard.slice(start, end);
+  const sandbox = {
+    DASHBOARD_TEST_CATEGORIES: ["vocabulary", "sentences", "listening", "conversation", "reading"],
+    SIX_SKILL_LABELS: {
+      vocabulary: "คำศัพท์", sentences: "ประโยค", listening: "การฟัง",
+      conversation: "บทสนทนา", reading: "การอ่าน", speaking: "การพูด"
+    },
+    averageNumber(values) {
+      const nums = values.map(Number).filter(Number.isFinite);
+      return nums.length ? nums.reduce((sum, value) => sum + value, 0) / nums.length : null;
+    },
+    latestActivityRows(rows, keyOf) {
+      const sorted = [...rows].sort((a, b) => new Date(b.occurred_at || 0) - new Date(a.occurred_at || 0));
+      const seen = new Set();
+      return sorted.filter(row => {
+        const key = String(keyOf(row) || "");
+        if (!key || seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+    },
+    activityPercent(row) {
+      return Number.isFinite(Number(row.percent)) ? Number(row.percent) : null;
+    }
+  };
+  vm.runInNewContext(helper, sandbox);
+  const categories = ["vocabulary", "sentences", "listening", "conversation", "reading"];
+  const testRows = categories.map(category => ({
+    category, lesson_id: "lesson-01", percent: 100, occurred_at: "2026-12-23T09:00:00Z"
+  }));
+  testRows.push({
+    category: "vocabulary", lesson_id: "lesson-01", percent: 40, occurred_at: "2026-12-22T09:00:00Z"
+  });
+  const speakingRows = [{
+    lesson_id: "lesson-01", percent: 79, speaking_assessment: true, occurred_at: "2026-12-23T10:00:00Z"
+  }];
+  const result = vm.runInNewContext("equalWeightSixSkillSummary(testRows, speakingRows)", {
+    ...sandbox, testRows, speakingRows
+  });
+  assert.equal(result.completed, 6);
+  assert.equal(result.scores.length, 6);
+  assert.ok(Math.abs(result.overall - 96.5) < 1e-9);
+});
+
+test("six-skill total averages category averages rather than weighting categories by attempt count", () => {
+  const start = dashboard.indexOf("function equalWeightSixSkillSummary(");
+  const end = dashboard.indexOf("\nfunction formatSkillPercent", start);
+  const helper = dashboard.slice(start, end);
+  const sandbox = {
+    DASHBOARD_TEST_CATEGORIES: ["vocabulary", "sentences", "listening", "conversation", "reading"],
+    SIX_SKILL_LABELS: {
+      vocabulary: "คำศัพท์", sentences: "ประโยค", listening: "การฟัง",
+      conversation: "บทสนทนา", reading: "การอ่าน", speaking: "การพูด"
+    },
+    averageNumber(values) {
+      const nums = values.map(Number).filter(Number.isFinite);
+      return nums.length ? nums.reduce((sum, value) => sum + value, 0) / nums.length : null;
+    },
+    latestActivityRows(rows, keyOf) {
+      const sorted = [...rows].sort((a, b) => new Date(b.occurred_at || 0) - new Date(a.occurred_at || 0));
+      const seen = new Set();
+      return sorted.filter(row => {
+        const key = String(keyOf(row) || "");
+        if (!key || seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+    },
+    activityPercent(row) { return Number(row.percent); }
+  };
+  vm.runInNewContext(helper, sandbox);
+  const testRows = [
+    {category:"vocabulary",lesson_id:"lesson-01",percent:100},
+    {category:"sentences",lesson_id:"lesson-01",percent:100},
+    {category:"listening",lesson_id:"lesson-01",percent:100},
+    {category:"conversation",lesson_id:"lesson-01",percent:100},
+    {category:"reading",lesson_id:"lesson-01",percent:100},
+    {category:"reading",lesson_id:"lesson-02",percent:0}
+  ];
+  const speakingRows = [{lesson_id:"lesson-01",percent:79}];
+  const result = vm.runInNewContext("equalWeightSixSkillSummary(testRows, speakingRows)", {
+    ...sandbox, testRows, speakingRows
+  });
+  assert.ok(Math.abs(result.scores.find(x => x.key === "reading").percent - 50) < 1e-9);
+  assert.ok(Math.abs(result.overall - ((100+100+100+100+50+79)/6)) < 1e-9);
+});
+
+test("Dashboard shows a separate six-skill overall and all six equal-weight category percentages", () => {
+  assert.match(dashboard, /sixSkillOverallScore:sixSkillSummary\.overall/);
+  assert.match(dashboard, /คะแนนรวม 6 ทักษะ/);
+  assert.match(dashboard, /home-six-skill-grid/);
+  assert.match(dashboard, /เฉลี่ยน้ำหนักเท่ากันจาก /);
+  assert.match(dashboard, /คะแนนรวมคำนวณโดยเฉลี่ยคะแนนของแต่ละหมวดเท่ากัน หมวดละ 1\/6/);
+  assert.match(dashboard, /formatSkillPercent\(sixSkillClassOverall\)/);
 });

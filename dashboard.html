@@ -991,6 +991,15 @@ body.home-redesign footer{color:#8a8172;padding:18px}
 .home-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .home-summary-item{display:grid;justify-items:center;gap:5px;padding:10px 5px;border-radius:13px;border:1px solid #f0e8d9;background:#fff}
 .home-summary-item span{font-size:22px}.home-summary-item small{font-size:9px;color:#718078;text-align:center}.home-summary-item strong{font-size:16px;line-height:1.1;color:#1d5c3c}
+.home-six-skill-breakdown{margin-top:10px;padding:12px;border:1px solid #e0ebe3;border-radius:13px;background:#fbfdfb}
+.home-six-skill-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.home-six-skill-heading b{font-size:11px;color:#426354}.home-six-skill-heading small{font-size:9px;color:#89968f}
+.home-six-skill-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+.home-six-skill-item{min-width:0;padding:8px 5px;border:1px solid #e8eee9;border-radius:10px;background:#fff;text-align:center}
+.home-six-skill-item small{display:block;color:#718078;font-size:9px;font-weight:750}
+.home-six-skill-item strong{display:block;margin-top:3px;color:#168775;font-size:14px;line-height:1.2}
+.home-six-skill-breakdown>p{margin:8px 0 0;color:#8a968f;font-size:9px;line-height:1.5}
+@media(max-width:720px){.home-six-skill-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.home-six-skill-item strong{font-size:13px}}
 .home-notice-copy{display:flex;align-items:flex-start;gap:10px;color:#586a65;font-size:11px;line-height:1.6}
 .home-notice-copy .notice-icon{font-size:23px;line-height:1}
 .home-notice-copy strong{display:block;color:#254f3d;font-size:13px;margin-bottom:2px}
@@ -1418,6 +1427,32 @@ function latestAssessmentRows(rows){
   return String(row.lesson_id||"")+"|"+String(category);
  });
 }
+const SIX_SKILL_LABELS={
+ vocabulary:"คำศัพท์",
+ sentences:"ประโยค",
+ listening:"การฟัง",
+ conversation:"บทสนทนา",
+ reading:"การอ่าน",
+ speaking:"การพูด"
+};
+function equalWeightSixSkillSummary(testRows=[],speakingRows=[]){
+ const scores=DASHBOARD_TEST_CATEGORIES.map(category=>{
+  const latest=latestActivityRows(
+   (testRows||[]).filter(row=>(row.category||row.details?.category)===category),
+   row=>row.lesson_id
+  );
+  const value=averageNumber(latest.map(activityPercent).filter(score=>score!==null));
+  return {key:category,label:SIX_SKILL_LABELS[category],percent:value,count:latest.length};
+ });
+ const latestSpeaking=latestActivityRows(speakingRows||[],row=>row.lesson_id);
+ const speakingValue=averageNumber(latestSpeaking.map(activityPercent).filter(score=>score!==null));
+ scores.push({key:"speaking",label:SIX_SKILL_LABELS.speaking,percent:speakingValue,count:latestSpeaking.length});
+ const available=scores.map(item=>item.percent).filter(value=>value!==null&&value!==undefined&&Number.isFinite(Number(value)));
+ return {scores,overall:averageNumber(available),completed:available.length};
+}
+function formatSkillPercent(value){
+ return value===null||value===undefined||!Number.isFinite(Number(value))?"—":Number(value).toFixed(2).replace(/\.00$/,"")+"%";
+}
 function isSpeakingSummaryRow(row){
  const details=row?.details&&typeof row.details==="object"?row.details:row;
  return details?.speaking_assessment===true||row?.speaking_assessment===true;
@@ -1609,6 +1644,7 @@ function calculateLearnerDashboardMetrics(learnerId,publishedLessons,publishedNo
  const assessmentCompleted=Math.min(assessmentExpected,testKeys.size);
  const assessmentPercent=assessmentExpected?Math.round(assessmentCompleted/assessmentExpected*100):null;
  const assessmentAverageScore=averageNumber(latestTestRows.map(activityPercent).filter(x=>x!==null));
+ const sixSkillSummary=equalWeightSixSkillSummary(latestTestRows,speakingTestRows);
 
  const learnerAttendance=attendanceRecords.filter(x=>x.user_id===learnerId);
  const zoomSessions=zoomClassSessionsAvailable?zoomClassSessions:[];
@@ -1635,7 +1671,9 @@ function calculateLearnerDashboardMetrics(learnerId,publishedLessons,publishedNo
  const overallPercent=averageNumber(measurable);
  return {
   learnerId,publishedLessons:publishedLessons.length,publishedNote,recordedLessons,passedLessons,
-  averageScore:courseAverage,assessmentAverageScore,overall:overallPercent===null?0:Math.round(overallPercent),
+  averageScore:courseAverage,assessmentAverageScore,
+  sixSkillOverallScore:sixSkillSummary.overall,sixSkillCompleted:sixSkillSummary.completed,sixSkillScores:sixSkillSummary.scores,
+  overall:overallPercent===null?0:Math.round(overallPercent),
   overallSections:measurable.length,overallNote:"เฉลี่ยจาก "+measurable.length+" / 10 หัวข้อที่มีข้อมูล",
   topics,assessmentCompleted,assessmentExpected,activityCount:learnerActivities.length,
   completedLessonCount,vocabularyKnown,vocabularyTotal,gameCompleted,gameExpected,
@@ -1671,6 +1709,14 @@ function homeDashboardMetrics(){
  });
  const classOverall=averageNumber(individual.map(x=>x.overall));
  const classAssessmentAverage=averageNumber(individual.map(x=>x.assessmentAverageScore).filter(x=>x!==null));
+ const sixSkillScores=(individual[0]?.sixSkillScores||[]).map(skill=>{
+  const values=individual.map(student=>student.sixSkillScores?.find(item=>item.key===skill.key)?.percent)
+   .filter(value=>value!==null&&value!==undefined&&Number.isFinite(Number(value)));
+  return {...skill,percent:averageNumber(values),count:values.length};
+ });
+ const sixSkillAvailable=sixSkillScores.map(item=>item.percent).filter(value=>value!==null&&Number.isFinite(Number(value)));
+ const sixSkillOverallScore=averageNumber(sixSkillAvailable);
+ const sixSkillCompleted=sixSkillAvailable.length;
  const activeStudents=individual.filter(x=>x.activityCount>0||x.completedLessonCount>0).length;
  return {
   isClassSummary:true,studentCount:individual.length,activeStudents,
@@ -1681,6 +1727,7 @@ function homeDashboardMetrics(){
   completedLessonPossible:individual.length*publishedLessons.length,
   passedLessons:individual.reduce((sum,x)=>sum+x.completedLessonCount,0),
   averageScore:classAssessmentAverage,assessmentAverageScore:classAssessmentAverage,
+  sixSkillOverallScore,sixSkillCompleted,sixSkillScores,
   overall:classOverall===null?0:Math.round(classOverall),
   overallSections:topics.filter(x=>x.percent!==null).length,
   overallNote:"เฉลี่ยความก้าวหน้าของนักเรียนทั้งชั้น · "+topics.filter(x=>x.percent!==null).length+" / 10 หัวข้อ",
@@ -1930,12 +1977,14 @@ function reportAccountSummary(student){
  const confirmedLessonIds=new Set(rows.filter(x=>x.activity_type==="lesson_completion"&&x.status==="confirmed"&&reportLessons.some(lesson=>lesson.id===x.lesson_id)).map(x=>x.lesson_id));
  const lessonTotal=reportLessons.length;
  const latestTests=latestAssessmentRows(tests);
+ const sixSkillSummary=equalWeightSixSkillSummary(latestTests,speakingTests);
  const gameLessonIds=reportLessons.filter(x=>!!window.BirdCourseStore?.moduleData(x.id,"game")).map(x=>x.id);
  const gameSummary=gamePerformanceSummary(games,gameLessonIds);
  return {
   id,name:student.display_name||student.email||"ผู้เรียน",email:student.email||"",
   studied:studied.size,lessonTotal,activityCoveragePercent:lessonTotal?Math.round(studied.size/lessonTotal*100):0,confirmedLessonCount:confirmedLessonIds.size,lessonCompletionPercent:lessonTotal?Math.round(confirmedLessonIds.size/lessonTotal*100):0,courseRows:courseRows.length,
   tests:tests.length,testAverage:progressAverage(latestTests,x=>x.percent),
+  sixSkillOverallScore:sixSkillSummary.overall,sixSkillCompleted:sixSkillSummary.completed,sixSkillScores:sixSkillSummary.scores,
   games:games.length,gameAverage:gameSummary.percent,gamePlayed:gameSummary.played,gameExpected:gameSummary.expected,
   vocab:reviewed,vocabKnown:known,vocabTotal:vocabularyTotal,vocabAccuracy:reviewed&&vocabularyTotal?Math.min(100,Math.round(known/vocabularyTotal*100)):null,
   listening:listening.length,listeningUnique:listenedKeys.size,listeningTotal:phraseTotal,listeningCoverage:phraseTotal?Math.min(100,Math.round(listenedKeys.size/phraseTotal*100)):0,listeningAverage:listeningAccuracy,listeningPercent:listeningAccuracy===null?0:Math.round(listeningAccuracy),
@@ -1952,11 +2001,17 @@ function renderClassOverview(){
  const zoomTotal=summaries.reduce((n,x)=>n+x.zoomSeconds,0);
  const homeworkTotal=summaries.reduce((n,x)=>n+x.homeworkTotal,0);
  const homeworkSubmitted=summaries.reduce((n,x)=>n+x.homeworkSubmitted,0);
+ const sixSkillClassScores=(summaries[0]?.sixSkillScores||[]).map(skill=>{
+  const values=summaries.map(student=>student.sixSkillScores?.find(item=>item.key===skill.key)?.percent)
+   .filter(value=>value!==null&&value!==undefined&&Number.isFinite(Number(value)));
+  return {...skill,percent:averageNumber(values),count:values.length};
+ });
+ const sixSkillClassOverall=averageNumber(sixSkillClassScores.map(item=>item.percent).filter(value=>value!==null&&Number.isFinite(Number(value))));
  const unlinkedZoom=attendanceRecords.filter(x=>!x.user_id).length;
  const unlinkedHomework=homeworkItems.filter(x=>!x.user_id).length;
  const body=summaries.length?summaries.map(x=>'<tr><td><strong>'+escapeHTML(x.name)+'</strong><small class="student-id">'+escapeHTML(x.id)+'</small></td><td>'+x.studied+'/'+x.lessonTotal+' <small>('+x.activityCoveragePercent+'%)</small></td><td>'+x.confirmedLessonCount+'/'+x.lessonTotal+' <small>('+x.lessonCompletionPercent+'%)</small></td><td>'+(x.testAverage===null?"—":x.testAverage+"%")+' <small>('+x.tests+')</small></td><td>'+(x.gameAverage===null?"—":x.gameAverage+"%")+' <small>(คะแนนรวม 5 เกม · '+x.gamePlayed+'/'+x.gameExpected+' รูปแบบ)</small></td><td>'+(x.vocabAccuracy===null?"—":x.vocabAccuracy+"%")+' <small>('+x.vocabKnown+'/'+x.vocabTotal+' คำ)</small></td><td>'+x.listeningPercent+'% <small>(คะแนนแบบทดสอบฟัง · ครอบคลุม '+x.listeningCoverage+'% · ฟัง '+x.listeningUnique+'/'+x.listeningTotal+' ประโยค)</small></td><td>'+x.speakingPercent+'% <small>(คะแนน '+(x.speakingTests?"แบบทดสอบพูด":"Recognition")+' · ครอบคลุม '+x.speakingCoverage+'% · '+x.speakingUnique+'/'+x.speakingTotal+' ประโยค)</small></td><td>'+durationThai(x.zoomSeconds)+' <small>('+x.zoomDays+' วัน)</small></td><td>'+x.homeworkSubmitted+'/'+x.homeworkTotal+'</td><td><button type="button" data-progress-student="'+escapeHTML(x.id)+'">ดูรายงาน</button></td></tr>').join(""):'<tr><td colspan="11">ยังไม่มีบัญชีนักเรียนในระบบสมาชิก</td></tr>';
  const warning=(unlinkedZoom||unlinkedHomework)?'<div class="learning-link-warning">ยังมีรายการที่ไม่ผูกกับรหัสบัญชี: Zoom '+unlinkedZoom+' รายการ · การบ้าน '+unlinkedHomework+' รายการ รายการเหล่านี้จะไม่นำไปคิดในรายงานรายบุคคลจนกว่าจะจับคู่ด้วยอีเมลหรือครูยืนยันตัวตนในเมนูจัดการเวลาเรียน <a href="#" data-view="zoom">เปิดจัดการเวลาเรียน</a></div>':"";
- return '<section class="learning-report-panel learning-class-overview"><div class="learning-class-head"><div><h2>ภาพรวมผลการเรียนทั้งชั้น</h2><p>สรุปรวมจากบัญชีผู้เรียนจริง · เลือก “ดูรายงาน” เพื่อเปิดข้อมูลรายบุคคล</p></div><span class="learning-report-eyebrow">'+summaries.length+' บัญชีผู้เรียน</span></div><div class="learning-class-stats"><article class="learning-class-stat"><small>บัญชีนักเรียน</small><strong>'+summaries.length+'</strong></article><article class="learning-class-stat"><small>นักเรียนที่มีข้อมูลการเรียน</small><strong>'+active+'</strong></article><article class="learning-class-stat"><small>คะแนนทดสอบเฉลี่ยของชั้น</small><strong>'+(testRows.length?progressAverage(testRows,x=>x.testAverage)+"%":"—")+'</strong></article><article class="learning-class-stat"><small>เวลา Zoom รวม</small><strong>'+durationThai(zoomTotal)+'</strong></article></div><div class="learning-report-table-wrap"><table class="learning-report-table"><thead><tr><th>นักเรียน / รหัสบัญชี</th><th>ประวัติกิจกรรม</th><th>ยืนยันเรียนจบ</th><th>แบบทดสอบ</th><th>เกม</th><th>คำศัพท์</th><th>ฟัง</th><th>พูด</th><th>Zoom</th><th>การบ้าน</th><th>รายงาน</th></tr></thead><tbody>'+body+'</tbody></table></div><p class="learning-chart-note">การบ้านส่งแล้ว '+homeworkSubmitted+'/'+homeworkTotal+' รายการ · แสดงเฉพาะบัญชี role=student ที่มีใน Supabase Auth · </p>'+warning+'</section>';
+ return '<section class="learning-report-panel learning-class-overview"><div class="learning-class-head"><div><h2>ภาพรวมผลการเรียนทั้งชั้น</h2><p>สรุปรวมจากบัญชีผู้เรียนจริง · เลือก “ดูรายงาน” เพื่อเปิดข้อมูลรายบุคคล</p></div><span class="learning-report-eyebrow">'+summaries.length+' บัญชีผู้เรียน</span></div><div class="learning-class-stats"><article class="learning-class-stat"><small>บัญชีนักเรียน</small><strong>'+summaries.length+'</strong></article><article class="learning-class-stat"><small>นักเรียนที่มีข้อมูลการเรียน</small><strong>'+active+'</strong></article><article class="learning-class-stat"><small>คะแนนทดสอบเฉลี่ยของชั้น</small><strong>'+(testRows.length?progressAverage(testRows,x=>x.testAverage)+"%":"—")+'</strong></article><article class="learning-class-stat"><small>คะแนนรวม 6 ทักษะ</small><strong>'+formatSkillPercent(sixSkillClassOverall)+'</strong></article><article class="learning-class-stat"><small>เวลา Zoom รวม</small><strong>'+durationThai(zoomTotal)+'</strong></article></div><div class="learning-report-table-wrap"><table class="learning-report-table"><thead><tr><th>นักเรียน / รหัสบัญชี</th><th>ประวัติกิจกรรม</th><th>ยืนยันเรียนจบ</th><th>แบบทดสอบ</th><th>เกม</th><th>คำศัพท์</th><th>ฟัง</th><th>พูด</th><th>Zoom</th><th>การบ้าน</th><th>รายงาน</th></tr></thead><tbody>'+body+'</tbody></table></div><p class="learning-chart-note">การบ้านส่งแล้ว '+homeworkSubmitted+'/'+homeworkTotal+' รายการ · แสดงเฉพาะบัญชี role=student ที่มีใน Supabase Auth · </p>'+warning+'</section>';
 }
 function reportSourceCards(chapterData,learnerId,attendance){
  const allAssessments=chapterData.flatMap(x=>x.testRows);
@@ -1997,6 +2052,8 @@ function reportSourceCards(chapterData,learnerId,attendance){
  const speakingUnique=speakingKeys.size;
  const speakingCoverage=speakingExpected?Math.min(100,Math.round(speakingUnique/speakingExpected*100)):0;
  const speakingPercent=avgSpeech===null?0:Math.max(0,Math.min(100,Math.round(Number(avgSpeech))));
+ const sixSkillSummary=equalWeightSixSkillSummary(allAssessments,speakingTests);
+ const sixSkillBreakdown=sixSkillSummary.scores.map(item=>item.label+" "+formatSkillPercent(item.percent)).join(" · ");
  const known=vocabulary.filter(x=>x.status==="known").length;
  const reviewed=vocabulary.filter(x=>x.status==="known"||x.status==="review").length;
  const needsReview=vocabulary.filter(x=>x.status==="review").length;
@@ -2013,6 +2070,7 @@ function reportSourceCards(chapterData,learnerId,attendance){
   :null;
  const zoomPercent=zoomSummary?.percent??null;
  const cards=[
+  ["🏅","คะแนนรวม 6 ทักษะ",formatSkillPercent(sixSkillSummary.overall),"เฉลี่ยน้ำหนักเท่ากันจาก "+sixSkillSummary.completed+" / 6 หมวด · "+sixSkillBreakdown],
   ["📘","ประวัติกิจกรรม",lessonCoveragePercent+"%",studied+" / "+lessonTotal+" บทมีคะแนนหรือกิจกรรมจริง"],
   ["✅","ยืนยันเรียนจบ",lessonCompletionPercent+"%",completedLessonCount+" / "+lessonTotal+" บทยืนยันผ่านปุ่มยืนยัน"],
   ["📝","แบบทดสอบ",testPercent+"%",tests.length?"ทำแบบทดสอบ "+tests.length+" ครั้ง · ค่าเฉลี่ยผลล่าสุด "+latestTestResults.length+" หมวด · "+testPercent+"%":"ยังไม่มีผลแบบทดสอบที่บันทึก"],
@@ -2116,10 +2174,11 @@ function homeSummaryCard(metrics){
  const targetRows=activityRecords.filter(row=>(staff||row.user_id===user?.id)&&row.activity_type==="assessment");
  const targetAttendance=staff?attendanceRecords:attendanceRecords.filter(row=>row.user_id===user?.id);
  const attendance=attendanceSummary(targetAttendance);
- const averageValue=metrics.assessmentAverageScore??metrics.averageScore;
- const average=averageValue===null||averageValue===undefined?'—':Math.round(averageValue)+'%';
- if(staff)return '<div class="home-summary-grid"><div class="home-summary-item"><span>👥</span><small>นักเรียนในระบบ</small><strong>'+Number(metrics.studentCount||0)+'</strong></div><div class="home-summary-item"><span>📝</span><small>แบบทดสอบที่บันทึก</small><strong>'+targetRows.length+' ครั้ง</strong></div><div class="home-summary-item"><span>🏆</span><small>คะแนนเฉลี่ย</small><strong>'+average+'</strong></div></div>';
- return '<div class="home-summary-grid"><div class="home-summary-item"><span>🕒</span><small>เวลาเรียน Zoom</small><strong>'+durationThai(attendance.totalSeconds)+'</strong></div><div class="home-summary-item"><span>🎮</span><small>แบบทดสอบ</small><strong>'+targetRows.length+' ครั้ง</strong></div><div class="home-summary-item"><span>🏆</span><small>คะแนนเฉลี่ย</small><strong>'+average+'</strong></div></div>';
+ const average=metrics.sixSkillOverallScore===null||metrics.sixSkillOverallScore===undefined?'—':formatSkillPercent(metrics.sixSkillOverallScore);
+ const skillScores=Array.isArray(metrics.sixSkillScores)?metrics.sixSkillScores:[];
+ const skillBreakdown='<div class="home-six-skill-breakdown"><div class="home-six-skill-heading"><b>คะแนนรายหมวด · น้ำหนักเท่ากัน</b><small>คำนวณจาก '+Number(metrics.sixSkillCompleted||0)+' / 6 หมวดที่มีผล</small></div><div class="home-six-skill-grid">'+skillScores.map(item=>'<div class="home-six-skill-item"><small>'+item.label+'</small><strong>'+formatSkillPercent(item.percent)+'</strong></div>').join("")+'</div><p>คะแนนรวมคำนวณโดยเฉลี่ยคะแนนของแต่ละหมวดเท่ากัน หมวดละ 1/6 เมื่อมีผลครบ 6 หมวด</p></div>';
+ if(staff)return '<div class="home-summary-grid"><div class="home-summary-item"><span>👥</span><small>นักเรียนในระบบ</small><strong>'+Number(metrics.studentCount||0)+'</strong></div><div class="home-summary-item"><span>📝</span><small>แบบทดสอบที่บันทึก</small><strong>'+targetRows.length+' ครั้ง</strong></div><div class="home-summary-item"><span>🏆</span><small>คะแนนรวม 6 ทักษะ</small><strong>'+average+'</strong></div></div>'+skillBreakdown;
+ return '<div class="home-summary-grid"><div class="home-summary-item"><span>🕒</span><small>เวลาเรียน Zoom</small><strong>'+durationThai(attendance.totalSeconds)+'</strong></div><div class="home-summary-item"><span>🎮</span><small>แบบทดสอบ</small><strong>'+targetRows.length+' ครั้ง</strong></div><div class="home-summary-item"><span>🏆</span><small>คะแนนรวม 6 ทักษะ</small><strong>'+average+'</strong></div></div>'+skillBreakdown;
 }
 function homeSkillLinks(){
  const items=[
