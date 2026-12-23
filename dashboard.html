@@ -1444,9 +1444,11 @@ function equalWeightSixSkillSummary(testRows=[],speakingRows=[]){
   const value=averageNumber(latest.map(activityPercent).filter(score=>score!==null));
   return {key:category,label:SIX_SKILL_LABELS[category],percent:value,count:latest.length};
  });
- const latestSpeaking=latestActivityRows(speakingRows||[],row=>row.lesson_id);
- const speakingValue=averageNumber(latestSpeaking.map(activityPercent).filter(score=>score!==null));
- scores.push({key:"speaking",label:SIX_SKILL_LABELS.speaking,percent:speakingValue,count:latestSpeaking.length});
+ // Match the Speaking Assessment card: average every completed speaking-test attempt.
+ // Do not collapse to the latest attempt, because the card explicitly reports the mean across attempts.
+ const validSpeaking=(speakingRows||[]).map(activityPercent).filter(score=>score!==null&&Number.isFinite(Number(score)));
+ const speakingValue=averageNumber(validSpeaking);
+ scores.push({key:"speaking",label:SIX_SKILL_LABELS.speaking,percent:speakingValue,count:validSpeaking.length});
  const available=scores.map(item=>item.percent).filter(value=>value!==null&&value!==undefined&&Number.isFinite(Number(value)));
  return {scores,overall:averageNumber(available),completed:available.length};
 }
