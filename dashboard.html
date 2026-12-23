@@ -2387,7 +2387,7 @@ function progressLessonData(lessonId,learnerId=user?.id){
   gameRows,gameCount:gameRows.length,gamePercent:gameSummary.percent,gamePlayed:gameSummary.played,gameExpected:gameSummary.expected,gameModeScores:gameSummary.modeScores,
   listeningRows,listeningCount:listeningRows.length,listeningTotal,listeningUnique:listeningUnique.size,listeningPercent,listeningCoverage,listeningQuizRows,listeningQuizAverage,lastListening,
   speakingTestRows,speechRows,speechCount:speechRows.length,lastSpeech,
-  speechAverage:speechAverageRaw===null?null:Math.round(speechAverageRaw),
+  speechAverage:latestSpeakingResult?Math.round(Number(activityPercent(latestSpeakingResult))):null,
   speakingProgressPercent,
   lastGame,lastActivity
  };
