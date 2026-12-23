@@ -905,13 +905,28 @@ function bindSpeakingTestActions(){
  speakingActionRoots.add(root);
  root.addEventListener("click",event=>{
   const target=event.target?.nodeType===1?event.target:event.target?.parentElement;
-  const button=target?.closest?.("[data-speaking-test-action]");
+  const testButton=target?.closest?.("[data-speaking-test-action]");
+  const speakingButton=target?.closest?.("[data-speaking-action]");
+  const button=testButton||speakingButton;
   if(!button||!root.contains(button))return;
   event.preventDefault();
-  Promise.resolve(handleSpeakingTestAction({currentTarget:button})).catch(error=>{
-   render();
-   sayStatus("ดำเนินการแบบทดสอบพูดไม่สำเร็จ: "+(error?.message||"กรุณาลองอีกครั้ง"),"error");
-  });
+  if(testButton){
+   Promise.resolve(handleSpeakingTestAction({currentTarget:testButton})).catch(error=>{
+    render();
+    sayStatus("ดำเนินการแบบทดสอบพูดไม่สำเร็จ: "+(error?.message||"กรุณาลองอีกครั้ง"),"error");
+   });
+   return;
+  }
+  const action=speakingButton.dataset.speakingAction;
+  try{
+   if(action==="record")Promise.resolve(startRecording()).catch(error=>{
+    render();sayStatus("เริ่มใช้ไมโครโฟนไม่สำเร็จ: "+(error?.message||"กรุณาตรวจสอบสิทธิ์ไมโครโฟน"),"error");
+   });
+   else if(action==="stop")stopRecording();
+   else if(action==="example")speakTarget();
+  }catch(error){
+   render();sayStatus("ไม่สามารถดำเนินการได้: "+(error?.message||"กรุณาลองอีกครั้ง"),"error");
+  }
  });
 }
 function render(){
@@ -940,9 +955,9 @@ function render(){
  root.querySelectorAll("[data-listening-quiz-action]").forEach(button=>button.addEventListener("click",handleListeningQuizAction));
  bindSpeakingTestActions();
  root.querySelectorAll("[data-phrase-index]").forEach(b=>b.addEventListener("click",()=>selectPhrase(b.dataset.phraseIndex)));
- root.querySelector('[data-speaking-action="example"]')?.addEventListener("click",speakTarget);
- root.querySelector('[data-speaking-action="record"]')?.addEventListener("click",startRecording);
- root.querySelector('[data-speaking-action="stop"]')?.addEventListener("click",stopRecording);
+
+
+
 }
 function renderAssessmentOnly(){
  const current=phrase();
@@ -964,9 +979,9 @@ function renderAssessmentOnly(){
  root.querySelector("#speakingLesson")?.addEventListener("change",e=>selectLesson(e.target.value));
  root.querySelector("[data-speaking-back]")?.addEventListener("click",()=>{assessmentOnly=false;if(typeof onAssessmentBack==="function")onAssessmentBack();});
  bindSpeakingTestActions();
- root.querySelector('[data-speaking-action="example"]')?.addEventListener("click",speakTarget);
- root.querySelector('[data-speaking-action="record"]')?.addEventListener("click",startRecording);
- root.querySelector('[data-speaking-action="stop"]')?.addEventListener("click",stopRecording);
+
+
+
 }
 async function mountAssessment(target,_lessons,uid,onBack){
  assessmentOnly=true;onAssessmentBack=onBack||null;
