@@ -35,7 +35,7 @@ test("home dashboard keeps its speaking test percentage topic", () => {
 
 test("six-skill score uses only the latest speaking test result while retaining equal skill weights", () => {
   const start = dashboard.indexOf("function equalWeightSixSkillSummary(");
-  const end = dashboard.indexOf("\\nfunction formatSkillPercent", start);
+  const end = dashboard.indexOf(String.fromCharCode(10)+"function formatSkillPercent", start);
   assert.ok(start >= 0 && end > start, "six-skill scoring helper must exist");
   const helper = dashboard.slice(start, end);
   const sandbox = {
