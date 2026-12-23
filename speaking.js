@@ -30,6 +30,7 @@ let speakingTest={active:false,done:false,awaitingNext:false,lessonId:"",scores:
 let isRecording=false,starting=false,processing=false,finalizing=false,recognitionDone=true,recorderDone=true,recognitionError="";
 let recognizedText="",audioUrl="",audioBlob=null,lastScore=null;
 let currentAttemptId=0;
+const speakingActionRoots=new WeakSet();
 
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const lesson=()=>window.BirdCourseStore?.moduleData(lessonId,"speaking")||LESSONS[lessonId]||LESSONS["lesson-01"];
@@ -899,6 +900,20 @@ function skillScoreCardsHtml(){
   '<article class="speaking-progress-card speaking-speaking-score"><small>🎙️ คะแนนการพูด</small><strong>'+speakingValue+'</strong><div class="speaking-history-progress"><span style="width:'+(speaking.average===null?0:speaking.average)+'%"></span></div><span>'+speakingNote+'</span></article>'+
  '</section>';
 }
+function bindSpeakingTestActions(){
+ if(!root||speakingActionRoots.has(root))return;
+ speakingActionRoots.add(root);
+ root.addEventListener("click",event=>{
+  const target=event.target?.nodeType===1?event.target:event.target?.parentElement;
+  const button=target?.closest?.("[data-speaking-test-action]");
+  if(!button||!root.contains(button))return;
+  event.preventDefault();
+  Promise.resolve(handleSpeakingTestAction({currentTarget:button})).catch(error=>{
+   render();
+   sayStatus("ดำเนินการแบบทดสอบพูดไม่สำเร็จ: "+(error?.message||"กรุณาลองอีกครั้ง"),"error");
+  });
+ });
+}
 function render(){
  if(!root)return;
  if(assessmentOnly){renderAssessmentOnly();return;}
@@ -923,7 +938,7 @@ function render(){
  '<section class="speaking-history-panel"><div class="speaking-history-head"><h2>ประวัติการฝึกพูด — '+esc(lesson().label)+'</h2><span>'+recentHistory().length+' รายการล่าสุด</span></div>'+speakingHistoryHtml()+'</section>'+listeningHistoryHtml();
  root.querySelector("#speakingLesson").addEventListener("change",e=>selectLesson(e.target.value));
  root.querySelectorAll("[data-listening-quiz-action]").forEach(button=>button.addEventListener("click",handleListeningQuizAction));
- root.querySelectorAll("[data-speaking-test-action]").forEach(button=>button.addEventListener("click",handleSpeakingTestAction));
+ bindSpeakingTestActions();
  root.querySelectorAll("[data-phrase-index]").forEach(b=>b.addEventListener("click",()=>selectPhrase(b.dataset.phraseIndex)));
  root.querySelector('[data-speaking-action="example"]')?.addEventListener("click",speakTarget);
  root.querySelector('[data-speaking-action="record"]')?.addEventListener("click",startRecording);
@@ -948,7 +963,7 @@ function renderAssessmentOnly(){
  speakingTestHistoryHtml();
  root.querySelector("#speakingLesson")?.addEventListener("change",e=>selectLesson(e.target.value));
  root.querySelector("[data-speaking-back]")?.addEventListener("click",()=>{assessmentOnly=false;if(typeof onAssessmentBack==="function")onAssessmentBack();});
- root.querySelectorAll("[data-speaking-test-action]").forEach(button=>button.addEventListener("click",handleSpeakingTestAction));
+ bindSpeakingTestActions();
  root.querySelector('[data-speaking-action="example"]')?.addEventListener("click",speakTarget);
  root.querySelector('[data-speaking-action="record"]')?.addEventListener("click",startRecording);
  root.querySelector('[data-speaking-action="stop"]')?.addEventListener("click",stopRecording);
