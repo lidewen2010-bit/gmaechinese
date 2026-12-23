@@ -30,7 +30,7 @@ test("test history total uses equal weight across five test categories and the l
   assert.ok(source.includes("const sixSkill=equalWeightSixSkillAverage(latestByCategory,speakingRows)"));
   assert.ok(source.includes("skillCompleted:sixSkill.completed,skillTotal:sixSkill.total"));
   assert.ok(source.includes("คะแนนรวม 6 ทักษะ · น้ำหนักเท่ากันหมวดละ 1/6"));
-  assert.ok(source.includes("หมวดที่ยังไม่มีผลจะไม่นับเป็น 0"));
+  assert.ok(source.includes("หมวดที่ยังไม่มีผลสอบนับเป็น 0"));
 });
 
 test("six-skill history uses only the latest speaking test attempt", () => {
@@ -50,7 +50,7 @@ test("six-skill history uses only the latest speaking test attempt", () => {
   assert.equal(result.average,100);
 });
 
-test("missing skill results are not treated as zero in the six-skill average", () => {
+test("missing skill results count as zero in the fixed six-skill average", () => {
   const helperStart=source.indexOf("function equalWeightSixSkillAverage(");
   const helperEnd=source.indexOf(String.fromCharCode(10)+"  function progressStats()",helperStart);
   const helper=source.slice(helperStart,helperEnd);
@@ -62,7 +62,7 @@ test("missing skill results are not treated as zero in the six-skill average", (
   );
   assert.equal(result.completed,5);
   assert.equal(result.total,6);
-  assert.equal(result.average,100);
+  assert.equal(result.average,83.33);
 });
 test("returning from the speaking assessment refreshes the current user's speaking history", () => {
   assert.match(source, /mountAssessment\(root,availableLessons,userId,async\(\)=>\{[\s\S]*?BirdActivityStore\.list\("speaking"\)/);
@@ -95,4 +95,28 @@ test("the existing speaking back button reloads saved speaking history before sh
 test("the Test Center integration does not modify the locked speaking screen implementation", () => {
   assert.ok(!source.includes("function renderAssessmentOnly"));
   assert.ok(!source.includes("async function mountAssessment"));
+});
+
+test("one latest speaking result at 100 percent yields a six-skill total of 16.67 percent", () => {
+  const helperStart=source.indexOf("function equalWeightSixSkillAverage(");
+  const helperEnd=source.indexOf(String.fromCharCode(10)+"  function progressStats()",helperStart);
+  const helper=source.slice(helperStart,helperEnd);
+  const sandbox={CATEGORIES:[1,2,3,4,5]};
+  vm.runInNewContext(helper+";this.equalWeightSixSkillAverage=equalWeightSixSkillAverage;",sandbox);
+  const result=sandbox.equalWeightSixSkillAverage([], [{percent:100}]);
+  assert.equal(result.completed,1);
+  assert.equal(result.total,6);
+  assert.equal(result.average,16.67);
+});
+
+test("no assessed skills yield a zero overall score with zero of six completed", () => {
+  const helperStart=source.indexOf("function equalWeightSixSkillAverage(");
+  const helperEnd=source.indexOf(String.fromCharCode(10)+"  function progressStats()",helperStart);
+  const helper=source.slice(helperStart,helperEnd);
+  const sandbox={CATEGORIES:[1,2,3,4,5]};
+  vm.runInNewContext(helper+";this.equalWeightSixSkillAverage=equalWeightSixSkillAverage;",sandbox);
+  const result=sandbox.equalWeightSixSkillAverage([], []);
+  assert.equal(result.completed,0);
+  assert.equal(result.total,6);
+  assert.equal(result.average,0);
 });
