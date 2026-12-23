@@ -15,7 +15,7 @@ const migration = fs.readFileSync(
 );
 
 test("speech test summary is written through the speaking practice RPC, not trusted assessment submission", () => {
-  assert.match(speaking, /BirdActivityStore\.save\("speaking",\s*practiceRow\)/);
+  assert.match(speaking, /store\\.save\\("speaking",row)/);
   assert.doesNotMatch(speaking, /BirdActivityStore\.save\("assessment",\s*row\)/);
   assert.match(speaking, /speaking_assessment:\s*true/);
   assert.match(speaking, /speaking_test_score:\s*score/);
@@ -24,7 +24,7 @@ test("speech test summary is written through the speaking practice RPC, not trus
 test("re-entering the speaking menu rebuilds its score card from persisted speaking history", () => {
   assert.match(speaking, /function speakingTestRows\(\)[\s\S]*?history\(\)\.filter\(x=>x\.lesson_id===lessonId&&isSpeakingAssessmentRow\(x\)\)/);
   assert.match(speaking, /speaking_test_percent/);
-  assert.match(speaking, /remoteHistory=await window\.BirdActivityStore\.list\("speaking",lessonId\)/);
+  assert.match(speaking, /store\\.list\\("speaking",lessonId)/);
   assert.match(speaking, /function skillScoreCardsHtml\(\)[\s\S]*?speaking\.average/);
 });
 
@@ -55,7 +55,7 @@ test("database validation stores only practice metadata, never trusted assessmen
 
 test("only the speaking script cache reference changes to load the persistence repair", () => {
   assert.match(dashboard, /speaking\.js\?v=20261222-speaking-latest-score-3/);
-  assert.match(dashboard, /class="nav-item" data-view="speaking"/);
+  assert.match(dashboard, /key:"speaking",label:"แบบทดสอบการพูด"/);
   assert.doesNotMatch(dashboard, /if\(view==="speaking"\)\{\s*view="home"/);
 });
 
