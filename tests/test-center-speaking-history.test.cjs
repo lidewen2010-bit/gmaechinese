@@ -75,3 +75,23 @@ test("speaking history uses average across attempts and keeps the latest attempt
   assert.ok(source.includes("latest_percent:latestSpeakingTest?.percent??null"));
   assert.ok(source.includes("const sixSkill=equalWeightSixSkillAverage(latestByCategory,speakingRows)"));
 });
+
+test("a newly saved speaking assessment is merged into the current Test Center history immediately", () => {
+  assert.ok(source.includes('window.addEventListener("bird-activity-updated",event=>mergeSpeakingAssessmentActivity(event.detail?.record))'));
+  assert.ok(source.includes('function mergeSpeakingAssessmentActivity(row)'));
+  assert.ok(source.includes('remoteSpeakingHistory=list.sort('));
+  assert.ok(source.includes('speaking_test_percent:row.speaking_test_percent??details.speaking_test_percent'));
+});
+
+test("the existing speaking back button reloads saved speaking history before showing the Test Center list", () => {
+  assert.ok(source.includes('closest?.("[data-speaking-back]")'));
+  assert.ok(source.includes('event.stopImmediatePropagation()'));
+  assert.ok(source.includes('BirdActivityStore.list("speaking",lessonId)'));
+  assert.ok(source.includes("renderCatalog();"));
+  assert.ok(source.includes("bindSpeakingAssessmentRefresh();"));
+});
+
+test("the Test Center integration does not modify the locked speaking screen implementation", () => {
+  assert.ok(!source.includes("function renderAssessmentOnly"));
+  assert.ok(!source.includes("async function mountAssessment"));
+});
