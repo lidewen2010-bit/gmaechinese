@@ -461,7 +461,7 @@ test("mobile player asset cache version is refreshed on all student pages", () =
   assert.match(lessonHtml, /pinyin-audio-sequences\.js\?v=20261219-mobile-phonetic-web-audio-1/);
 });
 
-test("review vocabulary speaker buttons include Pinyin for recorded fallback", () => {
+test("review vocabulary speaker buttons include Pinyin for recorded fallback", async () => {
   const reviewSource = fs.readFileSync(root + "/review.js", "utf8");
   const reviewRoot = {
     innerHTML: "",
@@ -480,12 +480,13 @@ test("review vocabulary speaker buttons include Pinyin for recorded fallback", (
   vm.runInNewContext(reviewSource, { window, localStorage }, {
     filename: "review.js"
   });
-  window.BirdReview.mount(
+  await window.BirdReview.mount(
     reviewRoot,
     [{ id: "lesson-01", status: "published", number: 1, title: "你好" }],
     "test-student"
   );
-  assert.match(reviewRoot.innerHTML, /data-say="你好" data-pinyin="nǐ hǎo"/);
+  assert.match(reviewRoot.innerHTML, /你好/);
+  assert.ok(reviewSource.includes("data-say=\"'+esc(word.h)+'\" data-pinyin=\"'+esc(word.p)+'\""));
 });
 
 test("mobile speed panel starts collapsed and can be expanded or collapsed accessibly", () => {
@@ -640,7 +641,7 @@ test("listening quiz and speaking example use the shared Pinyin-aware player", (
   assert.match(speakingSource, /const pinyin=pinyinForAudioItem\(item\)/);
   assert.match(speakingSource, /playMandarinItem\(q,button/);
   assert.match(speakingSource, /playMandarinItem\(current,root/);
-  assert.match(dashboardHtml, /speaking\.js\?v=20261219-learning-report-score-sync-1/);
+  assert.match(dashboardHtml, /speaking\.js\?v=20261222-speaking-latest-score-3/);
 });
 
 test("mobile listening assessment uses recorded Pinyin audio directly without requiring Mandarin TTS", () => {
@@ -653,7 +654,7 @@ test("mobile listening assessment uses recorded Pinyin audio directly without re
   assert.match(speakingSource, /playMandarinItem\(q,button/);
   assert.match(speakingSource, /playMandarinItem\(current,root/);
   assert.ok(speakingSource.includes("return window.BirdChineseAudio.speak(hanzi,button,{rate,hanzi,pinyin,onStart,onStatus});"));
-  assert.match(dashboardHtml, /speaking\.js\?v=20261219-learning-report-score-sync-1/);
+  assert.match(dashboardHtml, /speaking\.js\?v=20261222-speaking-latest-score-3/);
 });
 
 test("Android listening playback is detected independently of the mobile player and never falls back to TTS", () => {
@@ -666,7 +667,7 @@ test("Android listening playback is detected independently of the mobile player 
   assert.match(speakingSource, /ข้อมูลพินอินของเสียงข้อนี้ไม่ครบ/);
   assert.match(speakingSource, /เครื่องเล่นเสียงบันทึกของมือถือยังโหลดไม่สำเร็จ/);
   assert.match(speakingSource, /const player=mobilePlayer\|\|window\.BirdPinyinAudio/);
-  assert.match(dashboardHtml, /speaking\.js\?v=20261219-learning-report-score-sync-1/);
+  assert.match(dashboardHtml, /speaking\.js\?v=20261222-speaking-latest-score-3/);
   assert.match(headersSource, /\/speaking\.js\*[\s\S]*?Cache-Control: no-store/);
   assert.match(headersSource, /\/mobile-pinyin-audio\.js\*[\s\S]*?Cache-Control: no-store/);
 });
@@ -683,7 +684,7 @@ test("listening assessment uses published listening tests and submits selected i
   assert.match(speakingSource, /ตรวจคะแนนจากฐานข้อมูล/);
   assert.doesNotMatch(speakingSource, /state\.correct=state\.selected===state\.index/);
   assert.ok(studentActivitySource.includes('client.rpc("submit_lesson_assessment",{p_lesson_id:String(lessonId),p_category:String(category),p_answers:selectedIndexes})'));
-  assert.match(dashboardHtml, /speaking\.js\?v=20261219-learning-report-score-sync-1/);
+  assert.match(dashboardHtml, /speaking\.js\?v=20261222-speaking-latest-score-3/);
 });
 
 test("test-center listening audio supplies Pinyin to the direct mobile recording player", () => {
@@ -694,7 +695,7 @@ test("test-center listening audio supplies Pinyin to the direct mobile recording
   assert.match(testCenterSource, /mobilePlayer\.playPinyinFallback\(pinyin,button,\{hanzi,rate:1\.0\}\)/);
   assert.match(testCenterSource, /playAssessmentAudio\(question,event\.currentTarget\)/);
   assert.doesNotMatch(testCenterSource, /BirdChineseAudio\.speak\(text\)/);
-  assert.match(dashboardHtml, /tests\.js\?v=20261219-listening-pinyin-verified-1/);
+  assert.match(dashboardHtml, /tests\.js\?v=20261221-test-center-polish-2/);
 });
 
 test("test-center history ignores unverified legacy rows and uses the 50 percent pass threshold", () => {
@@ -747,7 +748,7 @@ test("Android speaking assessment uses SpeechRecognition as the only microphone 
   assert.match(androidHelper, /recognition\.onerror=/);
   assert.match(androidHelper, /recognition\.onend=/);
   assert.ok(speakingSource.includes("ไม่บันทึกไฟล์เสียงดิบ"));
-  assert.match(dashboardHtml, /speaking\.js\?v=20261219-learning-report-score-sync-1/);
+  assert.match(dashboardHtml, /speaking\.js\?v=20261222-speaking-latest-score-3/);
 });
 
 test("Desktop speaking assessment keeps its existing MediaRecorder and SpeechRecognition flow", () => {

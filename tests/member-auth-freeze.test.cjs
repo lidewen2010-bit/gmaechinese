@@ -69,7 +69,7 @@ test("the existing signup and email-confirmation behavior remains in place", () 
   assert.match(moduleScript, /supabase\.auth\.signUp\(/);
   assert.match(moduleScript, /emailRedirectTo:location\.origin\+location\.pathname/);
   assert.match(html, /สมัครสมาชิกสำเร็จ/);
-  assert.match(html, /ยืนยันบัญชี/);
+  assert.match(html, /กรุณากรอก Login PIN 6 หลักที่ผู้ดูแลจัดให้/);
 });
 
 test("no native alert, confirm, or prompt dialogs are used", () => {

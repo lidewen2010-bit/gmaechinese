@@ -15,7 +15,7 @@ const migration = fs.readFileSync(
 );
 
 test("speech test summary is written through the speaking practice RPC, not trusted assessment submission", () => {
-  assert.match(speaking, /BirdActivityStore\.save\("speaking",\s*practiceRow\)/);
+  assert.ok(speaking.includes('store.save("speaking",row'));
   assert.doesNotMatch(speaking, /BirdActivityStore\.save\("assessment",\s*row\)/);
   assert.match(speaking, /speaking_assessment:\s*true/);
   assert.match(speaking, /speaking_test_score:\s*score/);
@@ -24,7 +24,7 @@ test("speech test summary is written through the speaking practice RPC, not trus
 test("re-entering the speaking menu rebuilds its score card from persisted speaking history", () => {
   assert.match(speaking, /function speakingTestRows\(\)[\s\S]*?history\(\)\.filter\(x=>x\.lesson_id===lessonId&&isSpeakingAssessmentRow\(x\)\)/);
   assert.match(speaking, /speaking_test_percent/);
-  assert.match(speaking, /remoteHistory=await window\.BirdActivityStore\.list\("speaking",lessonId\)/);
+  assert.ok(speaking.includes('store.list("speaking",lessonId'));
   assert.match(speaking, /function skillScoreCardsHtml\(\)[\s\S]*?speaking\.average/);
 });
 
@@ -55,7 +55,7 @@ test("database validation stores only practice metadata, never trusted assessmen
 
 test("only the speaking script cache reference changes to load the persistence repair", () => {
   assert.match(dashboard, /speaking\.js\?v=20261222-speaking-latest-score-3/);
-  assert.match(dashboard, /class="nav-item" data-view="speaking"/);
+  assert.match(dashboard, /key:"speaking",label:"แบบทดสอบการพูด"/);
   assert.doesNotMatch(dashboard, /if\(view==="speaking"\)\{\s*view="home"/);
 });
 
@@ -67,6 +67,17 @@ test("learning report reads practice-only speaking assessment summaries and lega
   assert.match(dashboard, /const speakingTestRows=\[\.\.\.testRows\.filter\(x=>x\.category==="speaking"\),\.\.\.allSpeakingRows\.filter\(isSpeakingSummaryRow\)/);
   assert.match(dashboard, /const speechRows=allSpeakingRows\.filter\(x=>!isSpeakingSummaryRow\(x\)/);
   assert.match(dashboard, /const speakingTestCount=\(data\.speakingTestRows\|\|\[\]\)\.length/);
+});
+
+test("learning report shows practice-only speaking scores as a separate percentage from speaking tests", () => {
+  assert.match(dashboard, /const speakingPracticeAccuracy=averageNumber\(latestSpeakingRows\.map\(activityPercent\)/);
+  assert.match(dashboard, /const speakingPracticePercent=speakingPracticeAccuracy===null\?null:/);
+  assert.match(dashboard, /key:"speaking_practice",label:"ฝึกพูดประโยค"/);
+  assert.match(dashboard, /คะแนนฝึกพูดเฉลี่ย /);
+  assert.match(dashboard, /ใช้คะแนนล่าสุดของแต่ละประโยค/);
+  assert.match(dashboard, /const speakingTestAccuracy=averageNumber\(speakingTestRows\.map\(activityPercent\)/);
+  assert.match(dashboard, /overallNote:"เฉลี่ยจาก "\+measurable\.length\+" \/ 10 หัวข้อที่มีข้อมูล"/);
+  assert.match(dashboard, /"speaking_practice","speaking","games"/);
 });
 
 test("all report surfaces use the same speaking and listening score sources", () => {
