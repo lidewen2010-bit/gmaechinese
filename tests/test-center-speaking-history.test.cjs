@@ -47,7 +47,7 @@ test("six-skill history uses only the latest speaking test attempt", () => {
   );
   assert.equal(result.completed,6);
   assert.equal(result.total,6);
-  assert.equal(result.average,83.33);
+  assert.equal(result.average,100);
 });
 
 test("missing skill results count as zero in the fixed six-skill average", () => {
@@ -62,7 +62,7 @@ test("missing skill results count as zero in the fixed six-skill average", () =>
   );
   assert.equal(result.completed,5);
   assert.equal(result.total,6);
-  assert.equal(result.average,100);
+  assert.equal(result.average,83.33);
 });
 test("returning from the speaking assessment refreshes the current user's speaking history", () => {
   assert.match(source, /mountAssessment\(root,availableLessons,userId,async\(\)=>\{[\s\S]*?BirdActivityStore\.list\("speaking"\)/);
