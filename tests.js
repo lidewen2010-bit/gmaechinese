@@ -16,6 +16,8 @@
 
   let root=null, userId="", availableLessons=[], lessonId="lesson-01", remoteHistory=null, remoteSpeakingHistory=null;
   let activeCategory=null, questionIndex=0, answers=[], locked=false, view="catalog";
+  const speakingBackBoundRoots=new WeakSet();
+  let speakingActivityListenerBound=false;
 
   const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const chapter=()=>window.BirdCourseStore?.moduleData(lessonId,"assessment")||{title:"",tests:{}};
@@ -70,6 +72,55 @@
   }
   function categoryHistory(id){
     return chapterHistory().filter(x=>x.category===id);
+  }
+  function mergeSpeakingAssessmentActivity(row){
+    if(!row||row.activity_type!=="speaking"||String(row.user_id||"")!==userId)return;
+    const details=row.details&&typeof row.details==="object"?row.details:{};
+    if(row.speaking_assessment!==true&&details.speaking_assessment!==true)return;
+    const key=String(row.activity_key||row.id||"");
+    if(!key)return;
+    const list=Array.isArray(remoteSpeakingHistory)?remoteSpeakingHistory.slice():[];
+    const index=list.findIndex(item=>String(item.activity_key||item.id||"")===key);
+    const normalized={
+      ...row,
+      speaking_assessment:true,
+      speaking_test_score:row.speaking_test_score??details.speaking_test_score,
+      speaking_test_max_score:row.speaking_test_max_score??details.speaking_test_max_score,
+      speaking_test_percent:row.speaking_test_percent??details.speaking_test_percent,
+      speaking_test_completed_questions:row.speaking_test_completed_questions??details.speaking_test_completed_questions,
+      speaking_test_total_questions:row.speaking_test_total_questions??details.speaking_test_total_questions
+    };
+    if(index>=0)list[index]=normalized;
+    else list.unshift(normalized);
+    remoteSpeakingHistory=list.sort((a,b)=>new Date(b.occurred_at||b.completed_at||0)-new Date(a.occurred_at||a.completed_at||0));
+  }
+  function bindSpeakingAssessmentRefresh(){
+    if(!speakingActivityListenerBound&&typeof window!=="undefined"){
+      window.addEventListener("bird-activity-updated",event=>mergeSpeakingAssessmentActivity(event.detail?.record));
+      speakingActivityListenerBound=true;
+    }
+    if(!root||speakingBackBoundRoots.has(root))return;
+    const host=root;
+    speakingBackBoundRoots.add(host);
+    // Reconnect the existing "Back to test list" action to the Test Center controller.
+    // This keeps the speaking screen and its controls untouched while ensuring saved results refresh.
+    host.addEventListener("click",event=>{
+      const target=event.target?.nodeType===1?event.target:event.target?.parentElement;
+      const button=target?.closest?.("[data-speaking-back]");
+      if(!button||!host.contains(button))return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      (async()=>{
+        try{
+          if(window.BirdActivityStore?.isConfigured()){
+            remoteSpeakingHistory=await window.BirdActivityStore.list("speaking",lessonId);
+          }
+        }catch(error){
+          toast("โหลดประวัติผลสอบพูดล่าสุดไม่สำเร็จ: "+(error.message||String(error)));
+        }
+        renderCatalog();
+      })();
+    },true);
   }
   function escapeDate(value){
     const date=new Date(value);
@@ -338,6 +389,7 @@
 
   async function mount(target,lessons,user){
     root=target;userId=String(user?.id||user||"");remoteHistory=null;remoteSpeakingHistory=null;
+    bindSpeakingAssessmentRefresh();
     availableLessons=Array.isArray(lessons)?lessons:[];
     if(window.BirdCourseDefaultLessonId&&availableLessons.some(x=>x.id===window.BirdCourseDefaultLessonId))lessonId=window.BirdCourseDefaultLessonId;
     window.BirdCourseDefaultLessonId="";
