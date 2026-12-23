@@ -481,9 +481,11 @@ function speakingStats(){
  const tests=speakingTestRows();
  const latestTest=tests[0]||null;
  const scoreRows=tests.length?tests:rows;
- const average=latestTest
-  ?Math.max(0,Math.min(100,Math.round(Number(latestTest.percent??latestTest.score))))
-  :scoreRows.length?Math.round(scoreRows.reduce((sum,x)=>sum+Number(x.percent??x.score),0)/scoreRows.length):null;
+ // Use the mean of all completed speaking tests to match the six-skill report and test history.
+ // Keep the latest attempt separately for the supporting note on the score card.
+ const average=scoreRows.length
+  ?Math.round(scoreRows.reduce((sum,x)=>sum+Number(x.percent??x.score),0)/scoreRows.length*100)/100
+  :null;
  const total=lesson().phrases.length;
  const coverage=total?Math.min(100,Math.round(unique.size/total*100)):0;
  return {rows,tests,latestTest,attempts:scoreRows.length,practiceAttempts:rows.length,unique:unique.size,total,average,coverage};
@@ -886,14 +888,17 @@ function speakingTestHistoryHtml(){
 function skillScoreCardsHtml(){
  const listening=listeningStats(),speaking=speakingStats();
  const listeningValue=listening.quizAverage===null?"—":listening.quizAverage+"%";
- const speakingValue=speaking.average===null?"—":speaking.average+"%";
+ const speakingValue=speaking.average===null?"—":speaking.average.toFixed(2)+"%";
  const listeningNote=listening.quizzes.length
   ?"คะแนนเฉลี่ยแบบทดสอบการฟัง "+listening.quizzes.length+" ครั้ง"
   :"ยังไม่มีผลแบบทดสอบการฟัง";
+ const latestSpeakingValue=speaking.latestTest
+  ?Math.round(Number(speaking.latestTest.percent??speaking.latestTest.score))+"%"
+  :"—";
  const speakingNote=speaking.tests.length
-  ?"คะแนนแบบทดสอบการพูดครั้งล่าสุด · มีประวัติ "+speaking.tests.length+" ครั้ง"
+  ?"ค่าเฉลี่ยแบบทดสอบการพูด "+speaking.tests.length+" ครั้ง · ผลล่าสุด "+latestSpeakingValue
   :speaking.practiceAttempts
-   ?"คะแนน Recognition จากการฝึกพูด "+speaking.practiceAttempts+" ครั้ง"
+   ?"คะแนนเฉลี่ย Recognition จากการฝึกพูด "+speaking.practiceAttempts+" ครั้ง"
    :"ยังไม่มีผลแบบทดสอบการพูด";
  return '<section class="speaking-progress-grid speaking-assessment-scores">'+
   '<article class="speaking-progress-card speaking-listening-score"><small>🎧 คะแนนการฟัง</small><strong>'+listeningValue+'</strong><div class="speaking-history-progress"><span style="width:'+(listening.quizAverage===null?0:listening.quizAverage)+'%"></span></div><span>'+listeningNote+'</span></article>'+
