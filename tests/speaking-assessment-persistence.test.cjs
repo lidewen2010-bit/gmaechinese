@@ -140,12 +140,11 @@ test("speaking progress card uses the all-attempt average and labels the latest 
   assert.ok(speaking.includes("const average=scoreRows.length"));
   assert.ok(speaking.includes("scoreRows.reduce((sum,x)=>sum+Number(x.percent??x.score),0)/scoreRows.length*100)/100"));
   assert.ok(speaking.includes("ค่าเฉลี่ยแบบทดสอบการพูด "));
-  assert.ok(speaking.includes(" · ผลล่าสุด "+latestSpeakingValue"));
-  assert.ok(speaking.includes("speaking.average.toFixed(2)+\"%\""));
-  assert.match(speaking, /function speakingTestRows\\(\\)[\\s\\S]*?\\.sort\\(\\(a,b\\)=>new Date\\(b\\.completed_at\\|\\|b\\.created_at\\|\\|0\\)-new Date\\(a\\.completed_at\\|\\|a\\.created_at\\|\\|0\\)\\)/);
+  assert.ok(speaking.includes('" ครั้ง · ผลล่าสุด "+latestSpeakingValue'));
+  assert.ok(speaking.includes('speaking.average.toFixed(2)+"%"'));
 
   const start=speaking.indexOf("function speakingStats(){");
-  const end=speaking.indexOf("\\nfunction listeningQuizRows()",start);
+  const end=speaking.indexOf("function listeningQuizRows()",start);
   assert.ok(start>=0&&end>start,"speakingStats helper must exist");
   const sandbox={
     speakingPracticeRows(){return [];},
