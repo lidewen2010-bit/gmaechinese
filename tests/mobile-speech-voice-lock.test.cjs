@@ -486,7 +486,7 @@ test("review vocabulary speaker buttons include Pinyin for recorded fallback", a
     "test-student"
   );
   assert.match(reviewRoot.innerHTML, /你好/);
-  assert.match(reviewSource, /data-say="\'+esc\(word\.h\)\+'".*data-pinyin="\'+esc\(word\.p\)\+'"/);
+  assert.ok(reviewSource.includes('data-say="'+esc(word.h)+'" data-pinyin="'+esc(word.p)+'"'));
 });
 
 test("mobile speed panel starts collapsed and can be expanded or collapsed accessibly", () => {
