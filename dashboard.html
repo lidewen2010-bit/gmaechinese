@@ -1622,7 +1622,8 @@ function calculateLearnerDashboardMetrics(learnerId,publishedLessons,publishedNo
  const speakingPracticePercent=speakingPracticeAccuracy===null?null:Math.max(0,Math.min(100,Math.round(speakingPracticeAccuracy)));
  const verifiedSpeakingRows=learnerActivities.filter(row=>row.activity_type==="assessment"&&(row.category||row.details?.category)==="speaking"&&activityPercent(row)!==null);
  const speakingTestRows=[...verifiedSpeakingRows,...speakingSummaryRows].filter(row=>activityPercent(row)!==null);
- const speakingTestAccuracy=averageNumber(speakingTestRows.map(activityPercent).filter(x=>x!==null));
+ const latestSpeakingTestRows=latestActivityRows(speakingTestRows,row=>row.lesson_id);
+ const speakingTestAccuracy=averageNumber(latestSpeakingTestRows.map(activityPercent).filter(x=>x!==null));
  const speakingPercent=speakingTestAccuracy===null?null:Math.max(0,Math.min(100,Math.round(speakingTestAccuracy)));
 
  const readingRows=learnerActivities.filter(row=>row.activity_type==="assessment"&&(row.category||row.details?.category)==="reading");
@@ -1664,7 +1665,7 @@ function calculateLearnerDashboardMetrics(learnerId,publishedLessons,publishedNo
   {key:"reading",label:"การอ่าน 阅读",icon:"📖",percent:readingPercent,note:readingExpected?"คะแนนเฉลี่ยจากแบบทดสอบการอ่าน · ทำแล้ว "+readingCompleted+" / "+readingExpected+" บท":"ยังไม่มีแบบทดสอบการอ่านในบทที่เปิดเรียน",view:"tests"},
   {key:"listening",label:"แบบทดสอบการฟัง",icon:"🎧",percent:listeningPercent,note:"คะแนนแบบทดสอบฟังเฉลี่ย "+(listeningQuizAverage===null?"—":Math.round(listeningQuizAverage)+"%")+" · ความครอบคลุม "+(listeningCoverage===null?"—":listeningCoverage+"%")+" ("+listenedPhrases.size+" / "+phraseTotal+" ประโยค)",view:"speaking"},
   {key:"speaking_practice",label:"ฝึกพูดประโยค",icon:"🗣️",percent:speakingPracticePercent,note:"คะแนนฝึกพูดเฉลี่ย "+(speakingPracticePercent===null?"—":speakingPracticePercent+"%")+" · ประเมินแล้ว "+latestSpeakingRows.length+" / "+phraseTotal+" ประโยค (ใช้คะแนนล่าสุดของแต่ละประโยค)",view:"speaking"},
-  {key:"speaking",label:"แบบทดสอบการพูด",icon:"🎙️",percent:speakingPercent,note:"คะแนนเฉลี่ยแบบทดสอบพูด "+(speakingTestRows.length?"จาก "+speakingTestRows.length+" ครั้ง":"ยังไม่มีผลสอบ")+" · ความครอบคลุม "+(speakingCoverage===null?"—":speakingCoverage+"%")+" ("+spokenPhrases.size+" / "+phraseTotal+" ประโยค)",view:"speaking"},
+  {key:"speaking",label:"แบบทดสอบการพูด",icon:"🎙️",percent:speakingPercent,note:"คะแนนสอบล่าสุดของแต่ละบท "+(speakingTestRows.length?"· มีประวัติ "+speakingTestRows.length+" ครั้ง":"· ยังไม่มีผลสอบ")+" · ความครอบคลุม "+(speakingCoverage===null?"—":speakingCoverage+"%")+" ("+spokenPhrases.size+" / "+phraseTotal+" ประโยค)",view:"speaking"},
   {key:"games",label:"เกมการเรียนรู้",icon:"🎮",percent:gamePercent,note:"คะแนนรวม 5 เกม · ทำแล้ว "+gameCompleted+" / "+gameExpected+" โหมด · แต่ละเกมน้ำหนัก 20%",view:"games"},
   {key:"vocabulary",label:"ทบทวนคำศัพท์",icon:"🔤",percent:vocabularyPercent,note:"จำได้ "+vocabularyKnown+" / "+vocabularyTotal+" คำ · ต้องทบทวน "+vocabularyNeeds+" คำ",view:"review"},
   {key:"zoom",label:"เวลาเรียน Zoom",icon:"🕒",percent:zoomPercent,note:zoomSessions.length?"ผ่านเกณฑ์ "+zoomPassed+" / "+zoomSessions.length+" ครั้ง · เกณฑ์อย่างน้อย 30 นาที":"ยังไม่มีข้อมูลวันที่นำเข้า Zoom",view:"progress"}
