@@ -70,15 +70,19 @@ test("six-skill score gives each of the five test categories and speaking equal 
   testRows.push({
     category: "vocabulary", lesson_id: "lesson-01", percent: 40, occurred_at: "2026-12-22T09:00:00Z"
   });
-  const speakingRows = [{
-    lesson_id: "lesson-01", percent: 79, speaking_assessment: true, occurred_at: "2026-12-23T10:00:00Z"
-  }];
+  const speakingRows = [79,100,100,79,100].map((percent,index)=>({
+    lesson_id: "lesson-01", percent, speaking_assessment: true,
+    occurred_at: `2026-12-23T10:0${index}:00Z`
+  }));
   const result = vm.runInNewContext("equalWeightSixSkillSummary(testRows, speakingRows)", {
     ...sandbox, testRows, speakingRows
   });
+  const speaking = result.scores.find(item=>item.key==="speaking");
   assert.equal(result.completed, 6);
   assert.equal(result.scores.length, 6);
-  assert.ok(Math.abs(result.overall - 96.5) < 1e-9);
+  assert.equal(speaking.count, 5);
+  assert.ok(Math.abs(speaking.percent - 91.6) < 1e-9);
+  assert.ok(Math.abs(result.overall - 98.6) < 1e-9);
 });
 
 test("six-skill total averages category averages rather than weighting categories by attempt count", () => {
@@ -131,4 +135,10 @@ test("Dashboard shows a separate six-skill overall and all six equal-weight cate
   assert.match(dashboard, /เฉลี่ยน้ำหนักเท่ากันจาก /);
   assert.match(dashboard, /คะแนนรวมคำนวณโดยเฉลี่ยคะแนนของแต่ละหมวดเท่ากัน หมวดละ 1\/6/);
   assert.match(dashboard, /formatSkillPercent\(sixSkillClassOverall\)/);
+});
+
+test("speaking percentage in the six-skill summary uses all completed attempts, matching the speaking card", () => {
+  assert.match(dashboard, /const validSpeaking=\(speakingRows\|\|\[\]\)\.map\(activityPercent\)/);
+  assert.match(dashboard, /const speakingValue=averageNumber\(validSpeaking\)/);
+  assert.match(dashboard, /count:validSpeaking\.length/);
 });
