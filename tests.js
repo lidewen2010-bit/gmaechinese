@@ -79,12 +79,13 @@
     const node=root?.querySelector("[data-test-toast]");
     if(node){node.textContent=message;node.classList.add("show");}
   }
-  function equalWeightSixSkillAverage(categoryRows=[],speakingRow=null){
+  function equalWeightSixSkillAverage(categoryRows=[],speakingRows=[]){
     const values=(categoryRows||[]).map(row=>Number(row?.percent))
       .filter(value=>Number.isFinite(value)&&value>=0&&value<=100);
-    if(speakingRow){
-      const speakingPercent=Number(speakingRow.percent);
-      if(Number.isFinite(speakingPercent)&&speakingPercent>=0&&speakingPercent<=100)values.push(speakingPercent);
+    const speakingValues=(speakingRows||[]).map(row=>Number(row?.percent))
+      .filter(value=>Number.isFinite(value)&&value>=0&&value<=100);
+    if(speakingValues.length){
+      values.push(speakingValues.reduce((sum,value)=>sum+value,0)/speakingValues.length);
     }
     const average=values.length?values.reduce((sum,value)=>sum+value,0)/values.length:null;
     return {
@@ -97,8 +98,18 @@
     const all=chapterHistory().filter(row=>CATEGORIES.some(category=>category.id===row.category));
     const speakingRows=speakingAssessmentHistory();
     const latestSpeakingTest=speakingRows[0]||null;
+    const speakingAverage=speakingRows.length?{
+      score:speakingRows.reduce((sum,row)=>sum+Number(row.score),0)/speakingRows.length,
+      max_score:speakingRows.reduce((sum,row)=>sum+Number(row.max_score),0)/speakingRows.length,
+      percent:speakingRows.reduce((sum,row)=>sum+Number(row.percent),0)/speakingRows.length,
+      attempts:speakingRows.length,
+      completed_questions:latestSpeakingTest?.completed_questions??null,
+      total_questions:latestSpeakingTest?.total_questions??null,
+      completed_at:latestSpeakingTest?.completed_at||"",
+      latest_percent:latestSpeakingTest?.percent??null
+    }:null;
     const latestByCategory=CATEGORIES.map(c=>categoryHistory(c.id).sort((a,b)=>new Date(b.completed_at)-new Date(a.completed_at))[0]).filter(Boolean);
-    const sixSkill=equalWeightSixSkillAverage(latestByCategory,latestSpeakingTest);
+    const sixSkill=equalWeightSixSkillAverage(latestByCategory,speakingRows);
     const avg=sixSkill.average??0;
     const avgLabel=sixSkill.average===null?"—":sixSkill.average.toFixed(2)+"%";
     return {
@@ -106,7 +117,7 @@
       completed:latestByCategory.length,
       avg,avgLabel,
       skillCompleted:sixSkill.completed,skillTotal:sixSkill.total,
-      latestByCategory,speakingAttempts:speakingRows.length,latestSpeakingTest
+      latestByCategory,speakingAttempts:speakingRows.length,latestSpeakingTest,speakingAverage
     };
   }
   function chapterSelector(){
@@ -118,12 +129,15 @@
       const cat=CATEGORIES.find(c=>c.id===x.category);
       return '<div class="test-history-row"><div><b>'+esc(cat?.name||x.category)+'</b><small>'+esc(x.score)+' / '+esc(x.max_score)+' คะแนน · '+escapeDate(x.completed_at)+'</small></div><strong>'+esc(x.percent)+'%</strong></div>';
     }).join("");
-    const speaking=s.latestSpeakingTest;
+    const speaking=s.speakingAverage;
+    const latestSpeaking=s.latestSpeakingTest;
     const speakingRow=speaking?
       '<div class="test-history-row"><div><b>แบบทดสอบการพูด 口语</b><small>'+
-      esc(speaking.score)+' / '+esc(speaking.max_score)+' คะแนน'+
+      esc(speaking.score.toFixed(2))+' / '+esc(speaking.max_score.toFixed(2))+' คะแนน'+
+      ' · ค่าเฉลี่ย '+esc(speaking.attempts)+' ครั้ง'+
       (speaking.completed_questions!==null&&speaking.total_questions!==null?' · ประเมิน '+esc(speaking.completed_questions)+' / '+esc(speaking.total_questions)+' ประโยค':'')+
-      ' · '+escapeDate(speaking.completed_at)+' · Practice Only</small></div><strong>'+Math.round(speaking.percent)+'%</strong></div>':"";
+      (latestSpeaking?' · ผลล่าสุด '+Math.round(latestSpeaking.percent)+'%':"")+
+      ' · '+escapeDate(speaking.completed_at)+' · Practice Only</small></div><strong>'+speaking.percent.toFixed(2)+'%</strong></div>':"";
     const rows=categoryRows+speakingRow;
     const speakingNote=s.speakingAttempts?' · ผลสอบพูด '+s.speakingAttempts+' ครั้ง':"";
     return '<section class="test-history-panel"><div class="test-history-heading"><h2>ประวัติการทำแบบทดสอบ ('+s.attempts+' ครั้ง)</h2><span>'+s.skillCompleted+'/'+s.skillTotal+' ทักษะที่มีผลล่าสุด'+speakingNote+'</span></div>'+
