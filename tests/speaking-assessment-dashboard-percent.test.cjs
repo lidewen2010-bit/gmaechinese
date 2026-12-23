@@ -35,7 +35,7 @@ test("home dashboard keeps its speaking test percentage topic", () => {
 
 test("six-skill score gives each of the five test categories and speaking equal weight", () => {
   const start = dashboard.indexOf("function equalWeightSixSkillSummary(");
-  const end = dashboard.indexOf("\\nfunction formatSkillPercent", start);
+  const end = dashboard.indexOf("\nfunction formatSkillPercent", start);
   assert.ok(start >= 0 && end > start, "six-skill scoring helper must exist");
   const helper = dashboard.slice(start, end);
   const sandbox = {
@@ -83,7 +83,7 @@ test("six-skill score gives each of the five test categories and speaking equal 
 
 test("six-skill total averages category averages rather than weighting categories by attempt count", () => {
   const start = dashboard.indexOf("function equalWeightSixSkillSummary(");
-  const end = dashboard.indexOf("\\nfunction formatSkillPercent", start);
+  const end = dashboard.indexOf("\nfunction formatSkillPercent", start);
   const helper = dashboard.slice(start, end);
   const sandbox = {
     DASHBOARD_TEST_CATEGORIES: ["vocabulary", "sentences", "listening", "conversation", "reading"],
