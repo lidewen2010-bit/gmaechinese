@@ -15,7 +15,7 @@ test("test center loads speaking assessment summaries separately from five verif
   assert.match(source, /speaking_test_percent/);
 });
 
-test("test history shows the speaking average and the latest attempt separately", () => {
+test("test history shows the latest speaking attempt and keeps the attempt count", () => {
   assert.match(source, /const latestSpeakingTest=speakingRows\[0\]\|\|null/);
   assert.match(source, /attempts:all\.length\+speakingRows\.length/);
   assert.match(source, /แบบทดสอบการพูด 口语/);
@@ -25,7 +25,7 @@ test("test history shows the speaking average and the latest attempt separately"
   assert.match(source, /Practice Only/);
 });
 
-test("test history uses an equal-weight average across five test categories plus speaking", () => {
+test("test history total uses equal weight across five test categories and the latest speaking result", () => {
   assert.ok(source.includes("function equalWeightSixSkillAverage(categoryRows=[],speakingRows=[])"));
   assert.ok(source.includes("const sixSkill=equalWeightSixSkillAverage(latestByCategory,speakingRows)"));
   assert.ok(source.includes("skillCompleted:sixSkill.completed,skillTotal:sixSkill.total"));
