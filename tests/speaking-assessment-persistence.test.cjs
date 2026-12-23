@@ -147,3 +147,12 @@ test("speaking test summary actions use delegated click handling in both speakin
   assert.match(speaking, /Promise\.resolve\(handleSpeakingTestAction\(\{currentTarget:button\}\)\)\.catch/);
   assert.match(dashboard, /speaking\.js\?v=20261223-speaking-summary-click-1/);
 });
+
+test("microphone controls use delegated click handling in both speaking views", () => {
+  assert.match(speaking, /closest\?\.\("\[data-speaking-action\]"\)/);
+  assert.match(speaking, /if\(action==="record"\)[\s\S]*?startRecording\(\)/);
+  assert.match(speaking, /else if\(action==="stop"\)stopRecording\(\)/);
+  assert.match(speaking, /else if\(action==="example"\)speakTarget\(\)/);
+  assert.doesNotMatch(speaking, /querySelector\('\[data-speaking-action="record"\]'\)\?\.addEventListener/);
+  assert.match(dashboard, /speaking\.js\?v=20261223-speaking-mic-delegation-2/);
+});
