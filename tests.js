@@ -138,12 +138,11 @@
     if(Number.isFinite(speakingValue)&&speakingValue>=0&&speakingValue<=100){
       values.push(speakingValue);
     }
-    const average=values.length?values.reduce((sum,value)=>sum+value,0)/values.length:null;
-    return {
-      average:average===null?null:Math.round(average*100)/100,
-      completed:values.length,
-      total:CATEGORIES.length+1
-    };
+    const total=CATEGORIES.length+1;
+    const scoreSum=values.reduce((sum,value)=>sum+value,0);
+    // Unassessed skills count as zero in the overall score; denominator is always six.
+    const average=Math.round((scoreSum/total)*100)/100;
+    return {average,completed:values.length,total};
   }
   function progressStats(){
     const all=chapterHistory().filter(row=>CATEGORIES.some(category=>category.id===row.category));
@@ -189,9 +188,9 @@
     const rows=categoryRows+speakingRow;
     const speakingNote=s.speakingAttempts?' · ผลสอบพูด '+s.speakingAttempts+' ครั้ง':"";
     return '<section class="test-history-panel"><div class="test-history-heading"><h2>ประวัติการทำแบบทดสอบ ('+s.attempts+' ครั้ง)</h2><span>'+s.skillCompleted+'/'+s.skillTotal+' ทักษะที่มีผลล่าสุด'+speakingNote+'</span></div>'+
-      '<div class="test-progress-overview"><div><small>คะแนนรวม 6 ทักษะ · น้ำหนักเท่ากันหมวดละ 1/6 · ใช้ผลสอบล่าสุดของแต่ละทักษะ</small><b>'+s.avgLabel+'</b></div><div class="test-progress-track"><span style="width:'+s.avg+'%"></span></div></div>'+
+      '<div class="test-progress-overview"><div><small>คะแนนรวม 6 ทักษะ · น้ำหนักเท่ากันหมวดละ 1/6 · หมวดที่ยังไม่มีผลสอบนับเป็น 0</small><b>'+s.avgLabel+'</b></div><div class="test-progress-track"><span style="width:'+s.avg+'%"></span></div></div>'+
       (rows?'<div class="test-history-list">'+rows+'</div>':'<p class="test-empty-history">ยังไม่มีประวัติการสอบ</p>')+
-      '<p class="test-save-note">คะแนนรวมใช้ผลสอบล่าสุดของ 5 หมวดหลักและผลสอบพูดครั้งล่าสุด โดยให้น้ำหนักแต่ละทักษะเท่ากัน · หมวดที่ยังไม่มีผลจะไม่นับเป็น 0</p></section>';
+      '<p class="test-save-note">คะแนนรวมใช้ผลสอบล่าสุดของ 5 หมวดหลักและผลสอบพูดครั้งล่าสุด โดยให้น้ำหนักแต่ละทักษะเท่ากัน · หมวดที่ยังไม่มีผลสอบนับเป็น 0</p></section>';
   }
   function categoryCards(){
     return '<div class="test-category-grid">'+CATEGORIES.map(cat=>{
