@@ -69,6 +69,17 @@ test("learning report reads practice-only speaking assessment summaries and lega
   assert.match(dashboard, /const speakingTestCount=\(data\.speakingTestRows\|\|\[\]\)\.length/);
 });
 
+test("learning report shows practice-only speaking scores as a separate percentage from speaking tests", () => {
+  assert.match(dashboard, /const speakingPracticeAccuracy=averageNumber\(latestSpeakingRows\.map\(activityPercent\)/);
+  assert.match(dashboard, /const speakingPracticePercent=speakingPracticeAccuracy===null\?null:/);
+  assert.match(dashboard, /key:"speaking_practice",label:"ฝึกพูดประโยค"/);
+  assert.match(dashboard, /คะแนนฝึกพูดเฉลี่ย /);
+  assert.match(dashboard, /ใช้คะแนนล่าสุดของแต่ละประโยค/);
+  assert.match(dashboard, /const speakingTestAccuracy=averageNumber\(speakingTestRows\.map\(activityPercent\)/);
+  assert.match(dashboard, /overallNote:"เฉลี่ยจาก "\+measurable\.length\+" \/ 10 หัวข้อที่มีข้อมูล"/);
+  assert.match(dashboard, /"speaking_practice","speaking","games"/);
+});
+
 test("all report surfaces use the same speaking and listening score sources", () => {
   assert.match(dashboard, /const speakingSummaryRows=allSpeakingActivityRows\.filter\(isSpeakingSummaryRow\)/);
   assert.match(dashboard, /speakingActivities\.filter\(isSpeakingSummaryRow\)/);
