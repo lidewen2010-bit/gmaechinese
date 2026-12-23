@@ -140,3 +140,10 @@ test("speaking progress card displays the latest completed assessment score and 
   assert.match(speaking, /คะแนนแบบทดสอบการพูดครั้งล่าสุด · มีประวัติ /);
   assert.match(speaking, /function speakingTestRows\(\)[\s\S]*?\.sort\(\(a,b\)=>new Date\(b\.completed_at\|\|b\.created_at\|\|0\)-new Date\(a\.completed_at\|\|a\.created_at\|\|0\)\)/);
 });
+
+test("speaking test summary actions use delegated click handling in both speaking views", () => {
+  assert.match(speaking, /function bindSpeakingTestActions\(\)[\s\S]*?closest\?\.\("\[data-speaking-test-action\]"\)/);
+  assert.equal((speaking.match(/bindSpeakingTestActions\(\);/g)||[]).length, 2);
+  assert.match(speaking, /Promise\.resolve\(handleSpeakingTestAction\(\{currentTarget:button\}\)\)\.catch/);
+  assert.match(dashboard, /speaking\.js\?v=20261223-speaking-summary-click-1/);
+});
