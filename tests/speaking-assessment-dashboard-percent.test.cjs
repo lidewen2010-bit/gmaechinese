@@ -24,7 +24,7 @@ test("speaking test percentages remain separate from ordinary speaking practice"
   );
   assert.match(
     dashboard,
-    /progressAverage\(latestActivityRows\(allSpeakingTests,row=>row\.lesson_id\),x=>activityPercent\(x\)\)/
+    /progressAverage\\(latestActivityRows\\(allSpeakingTests,row=>row\\.lesson_id\\),x=>activityPercent\\(x\\)\\)/
   );
 });
 
