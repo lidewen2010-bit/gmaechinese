@@ -276,13 +276,19 @@
     if(!Array.isArray(steps))return [];
     return steps.map(step=>{
       if(typeof step==="string"){
-        return {candidates:step.split("|").map(x=>x.trim()).filter(Boolean),pauseAfterSeconds:0};
+        const raw=step.split("|").map(x=>x.trim()).filter(Boolean);
+        const parsed=raw.map(value=>{
+          const match=/^([a-z0-9-]+)(?:@([0-9]+(?:\\.[0-9]+)?))?$/i.exec(value);
+          return match?{file:match[1],rate:match[2]?Number(match[2]):null}:null;
+        }).filter(Boolean);
+        return {candidates:parsed.map(x=>x.file),playbackRate:parsed[0]?.rate||null,pauseAfterSeconds:0};
       }
       if(step&&typeof step==="object"){
         const raw=Array.isArray(step.candidates)?step.candidates:
           String(step.candidates||"").split("|");
         return {
           candidates:raw.map(x=>String(x).trim()).filter(Boolean),
+          playbackRate:Number(step.playbackRate)||null,
           pauseAfterSeconds:Math.max(0,Math.min(1,Number(step.pauseAfterSeconds)||0)),
           baseTone:Number(step.baseTone)||0,
           surfaceTone:Number(step.surfaceTone)||0,
@@ -338,7 +344,7 @@
           if(!response.ok)continue;
           const type=response.headers.get("content-type")||"";
           if(type&&!/^audio\//i.test(type))continue;
-          return {file,pauseAfterSeconds:step.pauseAfterSeconds||0};
+          return {file,playbackRate:step.playbackRate||null,pauseAfterSeconds:step.pauseAfterSeconds||0};
         }catch(error){
           // Continue to the next tone spelling only; never skip a whole syllable.
         }
@@ -353,7 +359,7 @@
     let failed=false;
     for(const step of steps){
       if(playToken!==tokenState.value)break;
-      if(!await playFile(step.file,playToken,playbackRate)){
+      if(!await playFile(step.file,playToken,step.playbackRate||playbackRate)){
         failed=true;
         break; // Never continue speaking after one syllable fails.
       }
@@ -449,12 +455,13 @@
       for(let i=0;i<buffers.length;i++){
         const source=context.createBufferSource();
         source.buffer=buffers[i];
-        source.playbackRate.value=mobileRate;
+        const stepRate=normalizePlaybackRate(steps[i].playbackRate||mobileRate);
+        source.playbackRate.value=stepRate;
         source.connect(context.destination);
         const step=steps[i];
         source.start(startAt);
         sources.push(source);
-        startAt+=(buffers[i].duration/mobileRate)+MOBILE_GAP_SECONDS+(step.pauseAfterSeconds||0);
+        startAt+=(buffers[i].duration/stepRate)+MOBILE_GAP_SECONDS+(step.pauseAfterSeconds||0);
       }
       activeMobileSources=sources;
       const last=sources[sources.length-1];
