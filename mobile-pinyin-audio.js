@@ -1,7 +1,7 @@
 /* BIRD CHINESE CLASS AI THAILAND
-   Mobile-only connected Mandarin syllable player.
+   Shared connected Mandarin syllable player for desktop and mobile.
    - Audio-CMN human-recorded Mandarin syllables, pinned source commit.
-   - Desktop retains the original HTMLAudio sequence path.
+   - Both desktop and mobile resume Web Audio directly inside the user's click gesture.
    - Mobile preflights every syllable before playback so no phrase is silently truncated.
    - Mobile uses same-origin cached audio + Web Audio scheduling to reduce gaps.
    - Spoken Pinyin applies common Mandarin tone-sandhi rules; displayed Pinyin is unchanged.
@@ -496,16 +496,14 @@
       button.textContent="กำลังเล่น…";
     }
 
-    // User-adjustable speed and tightly connected syllables are mobile-only. Desktop keeps its tested player.
-    if(isMobileAudioDevice()){
-      const context=getMobileAudioContext();
-      if(context){
-        // Call resume before the first await to preserve the user's tap gesture on iOS/Android.
-        const resumePromise=context.state==="running"?Promise.resolve():context.resume().catch(()=>null);
-        const played=await playMobileSequence(steps,button,playToken,context,resumePromise);
-        if(played)return true;
-        if(playToken!==tokenState.value)return false;
-      }
+    // Use Web Audio on desktop and mobile. Resume synchronously in the click turn,
+    // before any fetch/decode await, so desktop autoplay policies do not reject playback.
+    const context=getMobileAudioContext();
+    if(context){
+      const resumePromise=context.state==="running"?Promise.resolve():context.resume().catch(()=>null);
+      const played=await playMobileSequence(steps,button,playToken,context,resumePromise);
+      if(played)return true;
+      if(playToken!==tokenState.value)return false;
     }
 
     // Preflight the complete phrase before playback. This prevents a missing syllable
@@ -523,8 +521,7 @@
     return playLegacySequence(resolvedFiles,button,playToken,playbackRate);
   }
 
-  // This file is invoked only on mobile by chinese-audio.js.
-  // Desktop continues to use its original browser speech path and original audio player.
+  // Shared recorded-audio playback for desktop and mobile; native speech remains available for other controls.
   window.BirdMobilePinyinAudio={
     playPinyinFallback(pinyinText,button,options={}){
       const hanzi=String(options.hanzi||button?.getAttribute?.("data-say")||"");
