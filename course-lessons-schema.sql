@@ -55,21 +55,21 @@ create policy "Course lessons: staff update" on public.course_lessons
 for update to authenticated
 using (
   (select public.is_gmae_teacher())
-  and id not in ('lesson-01','lesson-02','lesson-03','lesson-04')
-  and lesson_number not in (1,2,3,4)
+  and id not in ('lesson-01','lesson-02','lesson-03','lesson-04','lesson-05')
+  and lesson_number not in (1,2,3,4,5)
 )
 with check (
   (select public.is_gmae_teacher())
-  and id not in ('lesson-01','lesson-02','lesson-03','lesson-04')
-  and lesson_number not in (1,2,3,4)
+  and id not in ('lesson-01','lesson-02','lesson-03','lesson-04','lesson-05')
+  and lesson_number not in (1,2,3,4,5)
 );
 drop policy if exists "Course lessons: staff delete" on public.course_lessons;
 create policy "Course lessons: staff delete" on public.course_lessons
 for delete to authenticated
 using (
   (select public.is_gmae_teacher())
-  and id not in ('lesson-01','lesson-02','lesson-03','lesson-04')
-  and lesson_number not in (1,2,3,4)
+  and id not in ('lesson-01','lesson-02','lesson-03','lesson-04','lesson-05')
+  and lesson_number not in (1,2,3,4,5)
 );
 grant select,insert,update,delete on public.course_lessons to authenticated;
 
@@ -117,7 +117,7 @@ create trigger course_lessons_admin_publication
 before insert or update on public.course_lessons
 for each row execute function public.enforce_course_lessons_admin_publication();
 
--- Locked chapters 1–4 remain protected from content edits and deletion.
+-- Locked chapters 1–5 remain protected from content edits and deletion.
 -- Admins receive a narrow UPDATE policy, and the trigger below permits only
 -- publication status changes while preserving their content and lock metadata.
 create or replace function public.guard_locked_lesson_one()
@@ -127,15 +127,15 @@ set search_path = public, pg_temp
 as $$
 begin
   if tg_op = 'DELETE' then
-    if old.id in ('lesson-01','lesson-02','lesson-03','lesson-04')
-       or old.lesson_number in (1,2,3,4) then
-      raise exception 'บทที่ 1–4 ถูกล็อกไว้ ไม่อนุญาตให้ลบ';
+    if old.id in ('lesson-01','lesson-02','lesson-03','lesson-04','lesson-05')
+       or old.lesson_number in (1,2,3,4,5) then
+      raise exception 'บทที่ 1–5 ถูกล็อกไว้ ไม่อนุญาตให้ลบ';
     end if;
     return old;
   end if;
 
-  if old.id in ('lesson-01','lesson-02','lesson-03','lesson-04')
-     or old.lesson_number in (1,2,3,4) then
+  if old.id in ('lesson-01','lesson-02','lesson-03','lesson-04','lesson-05')
+     or old.lesson_number in (1,2,3,4,5) then
     if current_user in ('postgres', 'supabase_admin') then
       new.id := old.id;
       new.lesson_number := old.lesson_number;
@@ -146,7 +146,7 @@ begin
     end if;
 
     if not coalesce(public.is_gmae_admin(), false) then
-      raise exception 'บทที่ 1–4 ถูกล็อกไว้ การเปลี่ยนสถานะทำได้เฉพาะ Admin';
+      raise exception 'บทที่ 1–5 ถูกล็อกไว้ การเปลี่ยนสถานะทำได้เฉพาะ Admin';
     end if;
 
     if row(
@@ -158,7 +158,7 @@ begin
       old.description, old.unit_number, old.unit_title, old.lesson_date,
       old.video_id, old.content
     ) then
-      raise exception 'เนื้อหาบทที่ 1–4 ถูกล็อกไว้ Admin เปลี่ยนได้เฉพาะสถานะเผยแพร่';
+      raise exception 'เนื้อหาบทที่ 1–5 ถูกล็อกไว้ Admin เปลี่ยนได้เฉพาะสถานะเผยแพร่';
     end if;
 
     new.id := old.id;
@@ -184,13 +184,13 @@ for update
 to authenticated
 using (
   (select public.is_gmae_admin())
-  and (id in ('lesson-01','lesson-02','lesson-03','lesson-04')
-       or lesson_number in (1,2,3,4))
+  and (id in ('lesson-01','lesson-02','lesson-03','lesson-04','lesson-05')
+       or lesson_number in (1,2,3,4,5))
 )
 with check (
   (select public.is_gmae_admin())
-  and (id in ('lesson-01','lesson-02','lesson-03','lesson-04')
-       or lesson_number in (1,2,3,4))
+  and (id in ('lesson-01','lesson-02','lesson-03','lesson-04','lesson-05')
+       or lesson_number in (1,2,3,4,5))
 );
 
 commit;
