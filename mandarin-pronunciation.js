@@ -310,7 +310,11 @@
             if(!base)return [];
             syllables.push({
               ...base,original:token.original,erhua:true,
-              audioUnsupported:true,rule:"erhua-requires-native-tts",
+              // Audio-CMN has no dedicated erhua recordings for every syllable.
+              // Play the recorded base syllable rather than failing the whole phrase;
+              // UI reports that r-colouring is approximated when native Mandarin TTS is absent.
+              audioUnsupported:false,erhuaApproximation:true,
+              rule:"erhua-base-syllable-fallback",
               contour:"erhua"
             });
             continue;
