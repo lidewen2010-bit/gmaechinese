@@ -280,7 +280,7 @@
           if(window.BirdActivityStore?.isConfigured())remoteSpeakingHistory=await window.BirdActivityStore.list("speaking");
         }catch(error){toast("โหลดประวัติผลสอบพูดล่าสุดไม่สำเร็จ: "+(error.message||String(error)));}
         renderCatalog();
-      });
+      },lessonId);
       else toast("ระบบแบบทดสอบการพูดยังไม่พร้อม กรุณาโหลดหน้าใหม่");
     });
   }
