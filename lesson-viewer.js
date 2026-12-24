@@ -623,9 +623,12 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     const renderPracticeItem = item => {
       const practiceHanzi=normalizeAudioHanzi(item.hanzi||"");
       const pronunciation=window.BirdMandarinPronunciation;
-      const audioSeq=item.hanzi&&item.pinyin&&typeof pronunciation?.toAudioSequenceAttribute==="function"
+      // Lesson authors may pin a verified recording sequence for minimal tone pairs.
+      // This prevents a later pronunciation-engine change from merging the contrast.
+      const pinnedAudioSeq=String(item.audioSequence||"").trim();
+      const audioSeq=pinnedAudioSeq || (item.hanzi&&item.pinyin&&typeof pronunciation?.toAudioSequenceAttribute==="function"
         ?pronunciation.toAudioSequenceAttribute(item.pinyin,{hanzi:practiceHanzi,tokens:item.tokens||undefined})
-        :"";
+        :"");
       const audioButton=item.hanzi&&item.pinyin
         ?audioSeq
           ?'<button class="sound phonetic-practice-sound" type="button" data-audio-seq="'+esc(audioSeq)+'" data-idle-text="🔊 ฟังเสียง '+esc(item.pinyin)+'" aria-label="ฟังเสียงตามพินอิน '+esc(item.pinyin)+'">🔊 ฟังเสียง</button>'
