@@ -457,7 +457,7 @@ test("student pages reference the current audio assets", () => {
   assert.match(lessonHtml, /mobile-pinyin-audio\.js\?v=20261224-neutral-le-rate-2/);
   assert.match(vocabularyHtml, /mobile-pinyin-audio\.js\?v=20261219-mobile-phonetic-web-audio-1/);
   assert.match(lessonHtml, /mandarin-pronunciation\.js\?v=20261224-dialogue-neutral-alignment-3/);
-  assert.match(lessonHtml, /chinese-audio\.js\?v=20261224-erhua-recorded-fallback-2/);
+  assert.match(lessonHtml, /chinese-audio\.js\?v=20261224-dialogue-neutral-alignment-3/);
   assert.match(lessonHtml, /lesson-viewer\.js\?v=20261224-ch5-neutral-le-rate-8/);
   assert.match(lessonHtml, /pinyin-audio-sequences\.js\?v=20261224-neutral-le-rate-2/);
 });
@@ -614,7 +614,7 @@ test("lesson phonetic practice cards use Pinyin-derived recorded audio rather th
 
 test("lesson page refreshes pronunciation and viewer assets for Pinyin-driven practice audio", () => {
   const html = fs.readFileSync(root + "/lesson.html", "utf8");
-  assert.match(html, /mandarin-pronunciation\.js\?v=20261224-erhua-recorded-fallback-2/);
+  assert.match(html, /mandarin-pronunciation\.js\?v=20261224-dialogue-neutral-alignment-3/);
   assert.match(html, /lesson-viewer\.js\?v=20261224-ch5-neutral-le-rate-8/);
 });
 
