@@ -602,15 +602,20 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       sentences:["ประโยค","Sentences"],
       listening:["การฟัง","Listening"],
       conversation:["บทสนทนา","Conversation"],
-      reading:["การอ่าน","Reading"]
+      reading:["การอ่าน","Reading"],
+      speaking:["การพูด","Speaking Assessment"]
     };
-    const categories = Object.keys(testLabels).filter(key=>Array.isArray(tests[key]));
-    const categoryHtml = categories.length
-      ? '<div class="exercise-category-grid">'+categories.map(key=>{
+    const categories = Object.keys(testLabels);
+    const categoryHtml = '<div class="exercise-category-grid">'+categories.map(key=>{
           const info=testLabels[key];
-          return '<article class="exercise-category"><b>'+esc(info[0])+'</b><small>'+esc(info[1])+' · '+tests[key].length+' ข้อ</small><a href="dashboard.html?view=tests&lesson='+actionId+'" data-assessment-entry="1">เริ่มทำแบบฝึกหัด →</a></article>';
-        }).join("")+'</div>'
-      : '<div class="empty-note">ยังไม่มีแบบทดสอบของบทนี้</div>';
+          const isSpeaking=key==="speaking";
+          const count=isSpeaking?null:(Array.isArray(tests[key])?tests[key].length:0);
+          const destination=isSpeaking
+            ?'dashboard.html?view=speaking&lesson='+actionId
+            :'dashboard.html?view=tests&lesson='+actionId;
+          const label=isSpeaking?"เริ่มทดสอบการพูด →":"เริ่มทำแบบฝึกหัด →";
+          return '<article class="exercise-category"><b>'+esc(info[0])+'</b><small>'+esc(info[1])+(count===null?'':' · '+count+' ข้อ')+'</small><a href="'+destination+'"'+(isSpeaking?'':' data-assessment-entry="1"')+'>'+label+'</a></article>';
+        }).join("")+'</div>';
 
     // Book-based phonetic drills are stored in learning.exercises for each lesson.
     // Render only source-backed content; no synthetic questions or unverified audio.
@@ -700,7 +705,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
         '<div class="book-exercise"><h3>'+(lessonNumber === 3 ? '课本练习 · Textbook exercises | แบบฝึกหัดจากหนังสือ' : '语音练习 · Phonetic drills | แบบฝึกเสียง')+'</h3>'+bookExerciseHtml+'</div>'+
         '<div class="book-exercise"><h3>แบบทดสอบท้ายบท · Chapter assessment</h3>'+categoryHtml+'</div>'+
         '<div class="lesson-completion-box" style="margin-top:18px;padding:18px;border:1px solid #cfe5dc;border-radius:16px;background:#f3faf6">'+
-          '<h3>ยืนยันการเรียนบทนี้</h3><p>ต้องผ่านแบบทดสอบท้ายบททั้ง 5 หมวดด้วยคะแนนอย่างน้อย '+LESSON_ASSESSMENT_PASS_THRESHOLD+'% ทุกหมวด ระบบจะตรวจสอบผลจากฐานข้อมูลก่อนปลดล็อกบทถัดไป</p>'+
+          '<h3>ยืนยันการเรียนบทนี้</h3><p>ต้องผ่านแบบทดสอบท้ายบททั้ง 6 หมวดด้วยคะแนนอย่างน้อย '+LESSON_ASSESSMENT_PASS_THRESHOLD+'% ทุกหมวด ระบบจะตรวจสอบผลจากฐานข้อมูลก่อนปลดล็อกบทถัดไป</p>'+
           '<button type="button" class="btn" id="confirmLessonCompletion">ยืนยันว่าเรียนบทนี้แล้ว</button>'+
           '<span id="lessonCompletionStatus" role="status" style="display:block;margin-top:10px"></span>'+
         '</div>'+
@@ -897,7 +902,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
         previousConfirmed=previousRows.some(item=>item.status==="confirmed"&&item.server_verified===true);
       }else previousConfirmed=false;
       if(!previousConfirmed){
-        root.innerHTML='<section class="panel lesson-locked-panel" style="max-width:680px;margin:36px auto;padding:34px;text-align:center;border:1px solid #d8e9df;border-radius:20px;background:#f4faf6"><div class="lesson-locked-icon" style="font-size:38px">🔒</div><h2>บทเรียนนี้ยังไม่ปลดล็อก</h2><p>กรุณาผ่านแบบทดสอบท้ายบทก่อนหน้าให้ครบ 5 หมวด โดยได้คะแนนอย่างน้อย '+LESSON_ASSESSMENT_PASS_THRESHOLD+'% ทุกหมวด</p><a class="btn" href="dashboard.html?view=lessons">กลับไปหน้ารวมบทเรียน</a></section>';
+        root.innerHTML='<section class="panel lesson-locked-panel" style="max-width:680px;margin:36px auto;padding:34px;text-align:center;border:1px solid #d8e9df;border-radius:20px;background:#f4faf6"><div class="lesson-locked-icon" style="font-size:38px">🔒</div><h2>บทเรียนนี้ยังไม่ปลดล็อก</h2><p>กรุณาผ่านแบบทดสอบท้ายบทก่อนหน้าให้ครบ 6 หมวด โดยได้คะแนนอย่างน้อย '+LESSON_ASSESSMENT_PASS_THRESHOLD+'% ทุกหมวด</p><a class="btn" href="dashboard.html?view=lessons">กลับไปหน้ารวมบทเรียน</a></section>';
         return;
       }
     }
@@ -910,8 +915,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     render(row,showDraftPreview,availableRows,alreadyConfirmed,canReviewDraft);
     const confirmButton=root.querySelector("#confirmLessonCompletion");
     const completionStatus=root.querySelector("#lessonCompletionStatus");
-    const requiredCategories=["vocabulary","sentences","listening","conversation","reading"];
-    const categoryNames={vocabulary:"คำศัพท์",sentences:"ประโยค",listening:"การฟัง",conversation:"บทสนทนา",reading:"การอ่าน"};
+    const requiredCategories=["vocabulary","sentences","listening","conversation","reading","speaking"];
+    const categoryNames={vocabulary:"คำศัพท์",sentences:"ประโยค",listening:"การฟัง",conversation:"บทสนทนา",reading:"การอ่าน",speaking:"การพูด"};
     const refreshCompletionControl=async()=>{
       if(alreadyConfirmed){
         if(confirmButton){confirmButton.disabled=true;confirmButton.textContent="ยืนยันแล้ว ✓";}
@@ -929,7 +934,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       const missing=requiredCategories.filter(category=>!passed.has(category));
       if(!missing.length){
         if(confirmButton)confirmButton.disabled=false;
-        if(completionStatus)completionStatus.textContent="ผ่านเกณฑ์ครบทั้ง 5 หมวดแล้ว สามารถยืนยันเรียนจบบทนี้ได้";
+        if(completionStatus)completionStatus.textContent="ผ่านเกณฑ์ครบทั้ง 6 หมวดแล้ว สามารถยืนยันเรียนจบบทนี้ได้";
       }else{
         if(completionStatus)completionStatus.textContent="ยังต้องผ่าน: "+missing.map(category=>categoryNames[category]).join(" · ")+" (อย่างน้อย "+LESSON_ASSESSMENT_PASS_THRESHOLD+"% ต่อหมวด)";
       }
