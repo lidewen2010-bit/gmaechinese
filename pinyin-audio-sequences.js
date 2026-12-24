@@ -130,18 +130,16 @@
     const button=event.target.closest("[data-audio-seq]");
     if(!button)return;
 
-    const mobilePlayer=window.BirdMobilePinyinAudio;
-    const useMobileWebAudio=typeof mobilePlayer?.isMobileAudioDevice==="function"&&
-      mobilePlayer.isMobileAudioDevice()&&
-      typeof mobilePlayer.playAudioSequence==="function";
+    const sharedPlayer=window.BirdMobilePinyinAudio;
+    const useSharedWebAudio=typeof sharedPlayer?.playAudioSequence==="function";
 
-    if(useMobileWebAudio&&button.hasAttribute("aria-busy")){
-      if(button.dataset.audioPaused==="true")mobilePlayer.resume();
-      else mobilePlayer.pause();
+    if(useSharedWebAudio&&button.hasAttribute("aria-busy")){
+      if(button.dataset.audioPaused==="true")sharedPlayer.resume();
+      else sharedPlayer.pause();
       return;
     }
 
-    if(!useMobileWebAudio&&activeButton===button&&button.hasAttribute("aria-busy")){
+    if(!useSharedWebAudio&&activeButton===button&&button.hasAttribute("aria-busy")){
       if(button.dataset.audioPaused==="true"){
         button.dataset.audioPaused="false";
         currentAudio?.play?.().catch(()=>{});
@@ -158,10 +156,9 @@
       .split(",").map(x=>x.trim()).filter(Boolean);
     if(!files.length)return;
 
-    // Mobile uses the shared Web Audio scheduler, which resumes AudioContext
-    // synchronously in this click turn before fetching the syllable files.
-    if(useMobileWebAudio){
-      await mobilePlayer.playAudioSequence(files,button);
+    // Desktop and mobile use shared Web Audio, resumed synchronously in this click turn.
+    if(useSharedWebAudio){
+      await sharedPlayer.playAudioSequence(files,button);
       return;
     }
 
