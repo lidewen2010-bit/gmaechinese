@@ -44,7 +44,7 @@ export async function onRequestGet({params}){
       const upstream=await fetch(audioUrl,{method:"GET",headers:{Accept:"audio/mpeg"}});
       if(!upstream.ok)continue;
       const contentType=upstream.headers.get("content-type")||"";
-      if(contentType&&/^(text\\/|application\\/json)/i.test(contentType))continue;
+      if(contentType&&(contentType.startsWith("text/")||contentType.includes("application/json")))continue;
       const bytes=await upstream.arrayBuffer();
       if(!bytes.byteLength)continue;
       return new Response(bytes,{
