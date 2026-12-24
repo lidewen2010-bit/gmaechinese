@@ -59,15 +59,18 @@
 
   async function resolveCompleteSequence(steps,playToken){
     const resolved=await Promise.all(steps.map(async candidates=>{
-      for(const file of candidates){
+      for(const candidate of candidates){
         if(playToken!==token)return null;
-        if(!/^[a-z0-9-]+$/i.test(file))continue;
+        const match=/^([a-z0-9-]+)(?:@([0-9]+(?:\\.[0-9]+)?))?$/i.exec(candidate);
+        if(!match)continue;
+        const file=match[1];
+        const rate=match[2]?Number(match[2]):null;
         try{
           const response=await fetch(AUDIO_PROXY+encodeURIComponent(file),{
             method:"GET",mode:"same-origin",credentials:"same-origin",cache:"force-cache"
           });
           const type=response.headers.get("content-type")||"";
-          if(response.ok&&(!type||/^audio\\//i.test(type)))return file;
+          if(response.ok&&(!type||/^audio\\//i.test(type)))return {file,rate};
         }catch(error){
           // Try an alternate spelling for this same syllable only.
         }
@@ -101,9 +104,9 @@
       if(status)status.textContent="หาไฟล์เสียงไม่ครบทุกพยางค์ ระบบหยุดก่อนเริ่มเล่น";
       return false;
     }
-    for(const file of resolved){
+    for(const item of resolved){
       if(myToken!==token)break;
-      if(!await playFile(file,myToken,options.rate)){
+      if(!await playFile(item.file,myToken,item.rate||options.rate)){
         if(button)button.title="เสียงบางพยางค์เล่นไม่ได้ ระบบหยุดเพื่อไม่ให้อ่านประโยคไม่ครบ";
         const status=document.querySelector("[data-audio-status]");
         if(status)status.textContent="เสียงบางพยางค์เล่นไม่ได้ ระบบหยุดเพื่อไม่ให้อ่านประโยคไม่ครบ";
