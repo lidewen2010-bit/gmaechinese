@@ -61,7 +61,7 @@
     const resolved=await Promise.all(steps.map(async candidates=>{
       for(const candidate of candidates){
         if(playToken!==token)return null;
-        const match=/^([a-z0-9-]+)(?:@([0-9]+(?:\\.[0-9]+)?))?$/i.exec(candidate);
+        const match=/^([a-z0-9-]+)(?:@([0-9]+(?:\.[0-9]+)?))?$/i.exec(candidate);
         if(!match)continue;
         const file=match[1];
         const rate=match[2]?Number(match[2]):null;
