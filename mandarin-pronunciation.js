@@ -109,6 +109,17 @@
   function countHanzi(value){
     return (String(value||"").match(HANZI_RE)||[]).length;
   }
+  function normalizeHanziForPinyin(hanzi,hasErhua){
+    let value=String(hanzi||"")
+      // Dialogue lines include a speaker label in Hanzi while the Pinyin parser
+      // intentionally removes that label before counting spoken syllables.
+      .replace(/^[^:：]{1,48}[:：]\\s*/,"");
+    // 儿 is written as a separate character but is part of the preceding syllable
+    // in erhua Pinyin (e.g. yíxiàr). Exclude only this orthographic marker from
+    // Pinyin/Hanzi alignment and neutral-tone lexical matching.
+    if(hasErhua)value=value.replace(/儿/g,"");
+    return value;
+  }
   function applyNeutralLexicon(syllables,hanzi){
     const chars=Array.from(String(hanzi||"").match(HANZI_RE)||[]);
     if(chars.length!==syllables.length)return;
@@ -326,10 +337,10 @@
         wordIndex++;
       }
     }
-    const targetHanzi=String(options.hanzi||"");
-    const targetCount=countHanzi(targetHanzi);
     const hasErhua=syllables.some(item=>item.erhua===true);
-    const alignmentMismatch=targetCount>0&&targetCount!==syllables.length&&!hasErhua;
+    const targetHanzi=normalizeHanziForPinyin(options.hanzi,hasErhua);
+    const targetCount=countHanzi(targetHanzi);
+    const alignmentMismatch=targetCount>0&&targetCount!==syllables.length;
     if(alignmentMismatch){
       syllables.forEach(item=>{
         item.audioUnsupported=true;
