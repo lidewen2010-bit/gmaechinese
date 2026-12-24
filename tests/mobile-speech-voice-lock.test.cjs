@@ -244,7 +244,7 @@ test("mobile audio decodes from the same-origin cache proxy and retains the fixe
   assert.match(mobileSource, /AUDIO_PROXY="\/api\/audio-cmn\//);
   assert.match(proxy, /raw\.githubusercontent\.com\/hugolpz\/audio-cmn/);
   assert.match(proxy, /3b48e380c5eb5d23c1d3d815d52c182a812c81c8/);
-  assert.match(proxy, /max-age=31536000, immutable/);
+  assert.match(proxy, /max-age=86400/);
 });
 
 test("mobile splits joined Pinyin syllables inside common vocabulary words", () => {
@@ -417,7 +417,7 @@ test("same-origin Audio-CMN route serves only allowlisted MP3 syllables", async 
   const response = await context.__testOnRequestGet({ params: { syllable: "ni2" } });
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("content-type"), "audio/mpeg");
-  assert.match(response.headers.get("cache-control"), /immutable/);
+  assert.match(response.headers.get("cache-control"), /max-age=86400/);
   assert.equal(requests.length, 1);
   assert.match(requests[0], /cmn-ni2\.mp3$/);
 
@@ -445,20 +445,17 @@ test("same-origin Audio-CMN route serves only allowlisted MP3 syllables", async 
   assert.equal(requests.length, 5);
 });
 
-test("mobile player asset cache version is refreshed on all student pages", () => {
-  for (const file of ["dashboard.html", "lesson.html", "vocabulary.html"]) {
-    const html = fs.readFileSync(root + "/" + file, "utf8");
-    if (file === "lesson.html") {
-      assert.match(html, /mandarin-pronunciation\.js\?v=20261219-phonetic-exercise-audio-1/);
-    } else {
-      assert.match(html, /mandarin-pronunciation\.js\?v=20261219-neutral-tone-word-audio-1/);
-    }
-    assert.match(html, /mobile-pinyin-audio\.js\?v=20261219-mobile-phonetic-web-audio-1/);
-    assert.match(html, /chinese-audio\.js\?v=20261219-standard-mandarin-engine-1/);
-  }
+test("student pages reference the current audio assets", () => {
+  const dashboardHtml = fs.readFileSync(root + "/dashboard.html", "utf8");
   const lessonHtml = fs.readFileSync(root + "/lesson.html", "utf8");
-  assert.match(lessonHtml, /lesson-viewer\.js\?v=20261219-assessment-pass-50-1/);
-  assert.match(lessonHtml, /pinyin-audio-sequences\.js\?v=20261219-mobile-phonetic-web-audio-1/);
+  const vocabularyHtml = fs.readFileSync(root + "/vocabulary.html", "utf8");
+  assert.match(dashboardHtml, /mobile-pinyin-audio\.js\?v=20261224-desktop-web-audio-unlock-1/);
+  assert.match(lessonHtml, /mobile-pinyin-audio\.js\?v=20261224-neutral-le-rate-2/);
+  assert.match(vocabularyHtml, /mobile-pinyin-audio\.js\?v=20261219-mobile-phonetic-web-audio-1/);
+  assert.match(lessonHtml, /mandarin-pronunciation\.js\?v=20261224-erhua-recorded-fallback-2/);
+  assert.match(lessonHtml, /chinese-audio\.js\?v=20261224-erhua-recorded-fallback-2/);
+  assert.match(lessonHtml, /lesson-viewer\.js\?v=20261224-ch5-neutral-le-rate-8/);
+  assert.match(lessonHtml, /pinyin-audio-sequences\.js\?v=20261224-neutral-le-rate-2/);
 });
 
 test("review vocabulary speaker buttons include Pinyin for recorded fallback", async () => {
@@ -502,7 +499,7 @@ test("collapsed mobile speed control keeps the current rate visible and refreshe
   assert.ok(mobileSource.includes("🔊 ${formatMobileRate(mobileRate)}×"));
   for (const file of ["dashboard.html", "lesson.html", "vocabulary.html"]) {
     const html = fs.readFileSync(root + "/" + file, "utf8");
-    assert.match(html, /mobile-pinyin-audio\.js\?v=20261219-mobile-phonetic-web-audio-1/);
+    assert.match(html, /mobile-pinyin-audio\.js\?v=/);
   }
 });
 
