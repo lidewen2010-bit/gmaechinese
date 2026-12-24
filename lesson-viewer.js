@@ -705,7 +705,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
         '<div class="book-exercise"><h3>'+(lessonNumber === 3 ? '课本练习 · Textbook exercises | แบบฝึกหัดจากหนังสือ' : '语音练习 · Phonetic drills | แบบฝึกเสียง')+'</h3>'+bookExerciseHtml+'</div>'+
         '<div class="book-exercise"><h3>แบบทดสอบท้ายบท · Chapter assessment</h3>'+categoryHtml+'</div>'+
         '<div class="lesson-completion-box" style="margin-top:18px;padding:18px;border:1px solid #cfe5dc;border-radius:16px;background:#f3faf6">'+
-          '<h3>ยืนยันการเรียนบทนี้</h3><p>ต้องผ่านแบบทดสอบท้ายบท 5 หมวดที่ระบบตรวจสอบผลผ่านจากฐานข้อมูล และทำแบบฝึกพูดในหมวดที่ 6 '+LESSON_ASSESSMENT_PASS_THRESHOLD+'% ทุกหมวด ระบบจะตรวจสอบผลจากฐานข้อมูลก่อนปลดล็อกบทถัดไป</p>'+
+          '<h3>ยืนยันการเรียนบทนี้</h3><p>ต้องผ่านแบบทดสอบ 5 หมวดที่ระบบตรวจสอบผลจากฐานข้อมูล โดยได้อย่างน้อย '+LESSON_ASSESSMENT_PASS_THRESHOLD+'% ทุกหมวด ส่วนหมวดที่ 6 คือแบบฝึกพูด</p>'+
           '<button type="button" class="btn" id="confirmLessonCompletion">ยืนยันว่าเรียนบทนี้แล้ว</button>'+
           '<span id="lessonCompletionStatus" role="status" style="display:block;margin-top:10px"></span>'+
         '</div>'+
@@ -884,7 +884,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       return;
     }
     if(!row.content&&!canReviewDraft){
-      root.innerHTML='<section class="panel lesson-locked-panel" style="max-width:680px;margin:36px auto;padding:34px;text-align:center;border:1px solid #d8e9df;border-radius:20px;background:#f4faf6"><div class="lesson-locked-icon" style="font-size:38px">🔒</div><h2>บทเรียนนี้ยังไม่ปลดล็อก</h2><p>ต้องเรียนบทก่อนหน้าและผ่านแบบทดสอบท้ายบท 5 หมวดที่ระบบตรวจสอบผลผ่านจากฐานข้อมูล และทำแบบฝึกพูดในหมวดที่ 6 '+LESSON_ASSESSMENT_PASS_THRESHOLD+'% ทุกหมวดก่อน จึงจะเข้าเรียนบทนี้ได้</p><a class="btn" href="dashboard.html?view=lessons">กลับไปหน้ารวมบทเรียน</a></section>';
+      root.innerHTML='<section class="panel lesson-locked-panel" style="max-width:680px;margin:36px auto;padding:34px;text-align:center;border:1px solid #d8e9df;border-radius:20px;background:#f4faf6"><div class="lesson-locked-icon" style="font-size:38px">🔒</div><h2>บทเรียนนี้ยังไม่ปลดล็อก</h2><p>ต้องเรียนบทก่อนหน้าและผ่านแบบทดสอบ 5 หมวดที่ระบบตรวจสอบผลจากฐานข้อมูล โดยได้อย่างน้อย '+LESSON_ASSESSMENT_PASS_THRESHOLD+'% ทุกหมวดก่อน จึงจะเข้าเรียนบทนี้ได้</p><a class="btn" href="dashboard.html?view=lessons">กลับไปหน้ารวมบทเรียน</a></section>';
       return;
     }
     if(!row.content&&canReviewDraft){
@@ -902,7 +902,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
         previousConfirmed=previousRows.some(item=>item.status==="confirmed"&&item.server_verified===true);
       }else previousConfirmed=false;
       if(!previousConfirmed){
-        root.innerHTML='<section class="panel lesson-locked-panel" style="max-width:680px;margin:36px auto;padding:34px;text-align:center;border:1px solid #d8e9df;border-radius:20px;background:#f4faf6"><div class="lesson-locked-icon" style="font-size:38px">🔒</div><h2>บทเรียนนี้ยังไม่ปลดล็อก</h2><p>กรุณาผ่านแบบทดสอบท้ายบท 5 หมวดที่ระบบตรวจสอบผลผ่านจากฐานข้อมูล และทำแบบฝึกพูดในหมวดที่ 6 '+LESSON_ASSESSMENT_PASS_THRESHOLD+'% ทุกหมวด</p><a class="btn" href="dashboard.html?view=lessons">กลับไปหน้ารวมบทเรียน</a></section>';
+        root.innerHTML='<section class="panel lesson-locked-panel" style="max-width:680px;margin:36px auto;padding:34px;text-align:center;border:1px solid #d8e9df;border-radius:20px;background:#f4faf6"><div class="lesson-locked-icon" style="font-size:38px">🔒</div><h2>บทเรียนนี้ยังไม่ปลดล็อก</h2><p>กรุณาผ่านแบบทดสอบ 5 หมวดที่ระบบตรวจสอบผลจากฐานข้อมูล โดยได้อย่างน้อย '+LESSON_ASSESSMENT_PASS_THRESHOLD+'% ทุกหมวด</p><a class="btn" href="dashboard.html?view=lessons">กลับไปหน้ารวมบทเรียน</a></section>';
         return;
       }
     }
