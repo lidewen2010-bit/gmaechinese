@@ -299,7 +299,7 @@
     // displayed standard reading for playback while preserving the displayed source.
     raw=raw.split(/\s*\/\s*/)[0].trim();
     // Speaker names before a colon are labels, not part of the spoken phrase.
-      .replace(/^[^:：]{1,48}[:：]\s*/,"");
+    raw=raw.replace(/^[^:：]{1,48}[:：]\s*/,"");
     raw=raw.replace(/(^|[\s,，;；.!?！？。])([A-F])\s*[:：]\s*/gi,"$1");
     const chunks=raw.split(/([,，、;；.!?！？。…]+)/).filter(Boolean);
     const syllables=[];
