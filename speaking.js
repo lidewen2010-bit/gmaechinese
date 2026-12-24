@@ -901,6 +901,21 @@ function skillScoreCardsHtml(){
   '<article class="speaking-progress-card speaking-speaking-score"><small>🎙️ คะแนนการพูด</small><strong>'+speakingValue+'</strong><div class="speaking-history-progress"><span style="width:'+(speaking.score===null?0:speaking.score)+'%"></span></div><span>'+speakingNote+'</span></article>'+
  '</section>';
 }
+function bindSpeakingNextButtonDirect(){
+ if(!root)return;
+ root.querySelectorAll('[data-speaking-test-action="next"]').forEach(button=>{
+  if(button.dataset.directNextBound==="1")return;
+  button.dataset.directNextBound="1";
+  button.addEventListener("click",event=>{
+   event.preventDefault();
+   event.stopPropagation();
+   Promise.resolve(handleSpeakingTestAction({currentTarget:button})).catch(error=>{
+    render();
+    sayStatus("สรุปและบันทึกคะแนนพูดไม่สำเร็จ: "+(error?.message||"กรุณาลองอีกครั้ง"),"error");
+   });
+  });
+ });
+}
 function bindSpeakingTestActions(){
  if(!root||speakingActionRoots.has(root))return;
  speakingActionRoots.add(root);
@@ -955,6 +970,7 @@ function render(){
  root.querySelector("#speakingLesson").addEventListener("change",e=>selectLesson(e.target.value));
  root.querySelectorAll("[data-listening-quiz-action]").forEach(button=>button.addEventListener("click",handleListeningQuizAction));
  bindSpeakingTestActions();
+ bindSpeakingNextButtonDirect();
  root.querySelectorAll("[data-phrase-index]").forEach(b=>b.addEventListener("click",()=>selectPhrase(b.dataset.phraseIndex)));
 
 
@@ -980,6 +996,7 @@ function renderAssessmentOnly(){
  root.querySelector("#speakingLesson")?.addEventListener("change",e=>selectLesson(e.target.value));
  root.querySelector("[data-speaking-back]")?.addEventListener("click",()=>{assessmentOnly=false;if(typeof onAssessmentBack==="function")onAssessmentBack();});
  bindSpeakingTestActions();
+ bindSpeakingNextButtonDirect();
 
 
 
