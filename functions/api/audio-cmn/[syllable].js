@@ -35,28 +35,31 @@ export async function onRequestGet({params}){
     audioUrl=AUDIO_BASE+encodeURIComponent(audioKey)+".mp3";
   }
 
-  try{
-    const upstream=await fetch(audioUrl,{
-      method:"GET",
-      headers:{Accept:"audio/mpeg"}
-    });
-    if(!upstream.ok){
-      return new Response("Audio asset not found",{status:404,headers:{"Cache-Control":"public, max-age=300"}});
+  const upstreamUrls=[
+    "https://cdn.jsdelivr.net/gh/hugolpz/audio-cmn@"+AUDIO_COMMIT+(source==="Audio-CMN-HSK-Word"?"/18k-abr/hsk/cmn-":"/18k-abr/syllabs/cmn-")+encodeURIComponent(source==="Audio-CMN-HSK-Word"?decodeWordKey(audioKey):audioKey)+".mp3",
+    "https://raw.githubusercontent.com/hugolpz/audio-cmn/"+AUDIO_COMMIT+(source==="Audio-CMN-HSK-Word"?"/18k-abr/hsk/cmn-":"/18k-abr/syllabs/cmn-")+encodeURIComponent(source==="Audio-CMN-HSK-Word"?decodeWordKey(audioKey):audioKey)+".mp3"
+  ];
+  for(const audioUrl of upstreamUrls){
+    try{
+      const upstream=await fetch(audioUrl,{method:"GET",headers:{Accept:"audio/mpeg"}});
+      if(!upstream.ok)continue;
+      const contentType=upstream.headers.get("content-type")||"";
+      if(contentType&&/^(text\\/|application\\/json)/i.test(contentType))continue;
+      const bytes=await upstream.arrayBuffer();
+      if(!bytes.byteLength)continue;
+      return new Response(bytes,{
+        status:200,
+        headers:{
+          "Content-Type":"audio/mpeg",
+          "Content-Length":String(bytes.byteLength),
+          "Cache-Control":"public, max-age=86400",
+          "X-Bird-Audio-Source":source,
+          "X-Content-Type-Options":"nosniff"
+        }
+      });
+    }catch{
+      // Try the next approved mirror for the same pinned audio asset.
     }
-    const contentType=upstream.headers.get("content-type")||"";
-    if(contentType&&!/^audio\//i.test(contentType)){
-      return new Response("Upstream did not return audio",{status:502});
-    }
-    return new Response(upstream.body,{
-      status:200,
-      headers:{
-        "Content-Type":"audio/mpeg",
-        "Cache-Control":"public, max-age=31536000, immutable",
-        "X-Bird-Audio-Source":source,
-        "X-Content-Type-Options":"nosniff"
-      }
-    });
-  }catch{
-    return new Response("Audio source unavailable",{status:502,headers:{"Cache-Control":"no-store"}});
   }
+  return new Response("Audio source unavailable",{status:502,headers:{"Cache-Control":"no-store"}});
 }
