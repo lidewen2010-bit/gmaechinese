@@ -3,7 +3,7 @@
    HSK word/character clips provide genuine contextual neutral-tone audio (轻声).
 */
 const AUDIO_COMMIT="3b48e380c5eb5d23c1d3d815d52c182a812c81c8";
-const AUDIO_BASE="https://raw.githubusercontent.com/hugolpz/audio-cmn/"+AUDIO_COMMIT+"/18k-abr/syllabs/cmn-";
+const AUDIO_BASE="https://cdn.jsdelivr.net/gh/hugolpz/audio-cmn@"+AUDIO_COMMIT+"/18k-abr/syllabs/cmn-";
 const AUDIO_WORD_BASE="https://raw.githubusercontent.com/hugolpz/audio-cmn/"+AUDIO_COMMIT+"/18k-abr/hsk/cmn-";
 const AUDIO_CMN_NEUTRAL_WORDS=new Set([
   "妈妈","爸爸","谢谢","什么","我们","学生","朋友","孩子","你们","他们","她们",
