@@ -103,6 +103,7 @@ test("neutral-tone lexicon handles common words by lexical context", () => {
     ["xuéshēng", "学生", ["word-5b66751f"]],
     ["péngyou", "朋友", ["word-670b53cb"]],
     ["tóufa", "头发", ["word-593453d1"]],
+    ["rènshi", "认识", ["word-8ba48bc6"]],
     ["nàme", "那么", ["word-90a34e48"]],
     ["hēi de", "黑的", ["hei1", "word-7684"]],
     ["gēge", "哥哥", ["word-54e554e5"]],
@@ -182,6 +183,28 @@ test("erhua fallback plays the recorded base syllable without inventing an extra
     const erhuaStep=engine.toAudioSteps(pinyin,{hanzi}).find(item=>item.erhua);
     assert.deepEqual(Array.from(erhuaStep.candidates),[expected],pinyin);
   }
+});
+
+test("dialogue speaker labels and erhua markers are excluded from Hanzi/Pinyin alignment", () => {
+  const engine = loadEngine();
+  const firstPinyin = "Wáng Lán: Mǎlì, wǒ jièshào yíxiàr, zhè shì wǒ gēge.";
+  const firstHanzi = "王兰：玛丽，我介绍一下儿，这是我哥哥。";
+  const firstParsed = engine.parsePinyin(firstPinyin, { hanzi: firstHanzi });
+  assert.equal(firstParsed.length, 12);
+  assert.ok(firstParsed.every(item => !item.audioUnsupported));
+  const brother = engine.toAudioSteps(firstPinyin, { hanzi: firstHanzi })
+    .find(item => item.audioWord === "哥哥");
+  assert.ok(brother);
+  assert.deepEqual(Array.from(brother.candidates), ["word-54e554e5"]);
+
+  const secondPinyin = "Wáng Lín: Wǒ jiào Wáng Lín. Rènshi nǐ hěn gāoxìng.";
+  const secondHanzi = "王林：我叫王林。认识你很高兴。";
+  const secondParsed = engine.parsePinyin(secondPinyin, { hanzi: secondHanzi });
+  assert.ok(secondParsed.every(item => !item.audioUnsupported));
+  const recognition = engine.toAudioSteps(secondPinyin, { hanzi: secondHanzi })
+    .find(item => item.audioWord === "认识");
+  assert.ok(recognition);
+  assert.deepEqual(Array.from(recognition.candidates), ["word-8ba48bc6"]);
 });
 
 test("Pinyin-Hanzi misalignment refuses incomplete recorded fallback", () => {
