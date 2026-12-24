@@ -278,7 +278,7 @@
       if(typeof step==="string"){
         const raw=step.split("|").map(x=>x.trim()).filter(Boolean);
         const parsed=raw.map(value=>{
-          const match=/^([a-z0-9-]+)(?:@([0-9]+(?:\\.[0-9]+)?))?$/i.exec(value);
+          const match=/^([a-z0-9-]+)(?:@([0-9]+(?:\.[0-9]+)?))?$/i.exec(value);
           return match?{file:match[1],rate:match[2]?Number(match[2]):null}:null;
         }).filter(Boolean);
         return {candidates:parsed.map(x=>x.file),playbackRate:parsed[0]?.rate||null,pauseAfterSeconds:0};
