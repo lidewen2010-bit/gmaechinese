@@ -313,7 +313,7 @@ test("lesson grammar example audio buttons include the visible Pinyin for mobile
 
 test("mobile playback uses normal speed and a short inter-syllable gap", () => {
   assert.match(mobileSource, /const DEFAULT_MOBILE_RATE=1\.0/);
-  assert.match(mobileSource, /source\.playbackRate\.value=mobileRate/);
+  assert.match(mobileSource, /source\\.playbackRate\\.value=stepRate/);
   assert.match(mobileSource, /const MOBILE_GAP_SECONDS=0\.025/);
   assert.match(mobileSource, /source\.start\(startAt\)/);
   assert.match(mobileSource, /Promise\.all\(steps\.map/);
