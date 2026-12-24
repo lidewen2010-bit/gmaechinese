@@ -313,7 +313,7 @@ test("lesson grammar example audio buttons include the visible Pinyin for mobile
 
 test("mobile playback uses normal speed and a short inter-syllable gap", () => {
   assert.match(mobileSource, /const DEFAULT_MOBILE_RATE=1\.0/);
-  assert.match(mobileSource, /source\\.playbackRate\\.value=stepRate/);
+  assert.match(mobileSource, /source\.playbackRate\.value=stepRate/);
   assert.match(mobileSource, /const MOBILE_GAP_SECONDS=0\.025/);
   assert.match(mobileSource, /source\.start\(startAt\)/);
   assert.match(mobileSource, /Promise\.all\(steps\.map/);
@@ -424,19 +424,19 @@ test("same-origin Audio-CMN route serves only allowlisted MP3 syllables", async 
   const neutral = await context.__testOnRequestGet({ params: { syllable: "word-5417" } });
   assert.equal(neutral.status, 200);
   assert.equal(neutral.headers.get("x-bird-audio-source"), "Audio-CMN-HSK-Word");
-  assert.match(requests[1], /64k\/hsk\/cmn-%E5%90%97\.mp3$/);
+  assert.match(requests[1], /18k-abr\/hsk\/cmn-%E5%90%97\.mp3$/);
 
   const hair = await context.__testOnRequestGet({ params: { syllable: "word-593453d1" } });
   assert.equal(hair.status, 200);
-  assert.match(requests[2], /64k\/hsk\/cmn-%E5%A4%B4%E5%8F%91\.mp3$/);
+  assert.match(requests[2], /18k-abr\/hsk\/cmn-%E5%A4%B4%E5%8F%91\.mp3$/);
 
   const sibling = await context.__testOnRequestGet({ params: { syllable: "word-54e554e5" } });
   assert.equal(sibling.status, 200);
-  assert.match(requests[3], /64k\/hsk\/cmn-%E5%93%A5%E5%93%A5\.mp3$/);
+  assert.match(requests[3], /18k-abr\/hsk\/cmn-%E5%93%A5%E5%93%A5\.mp3$/);
 
   const which = await context.__testOnRequestGet({ params: { syllable: "word-54ea4e2a" } });
   assert.equal(which.status, 200);
-  assert.match(requests[4], /64k\/hsk\/cmn-%E5%93%AA%E4%B8%AA\.mp3$/);
+  assert.match(requests[4], /18k-abr\/hsk\/cmn-%E5%93%AA%E4%B8%AA\.mp3$/);
 
   const invalid = await context.__testOnRequestGet({ params: { syllable: "../secret" } });
   assert.equal(invalid.status, 400);
@@ -610,8 +610,8 @@ test("lesson phonetic practice cards use Pinyin-derived recorded audio rather th
 
 test("lesson page refreshes pronunciation and viewer assets for Pinyin-driven practice audio", () => {
   const html = fs.readFileSync(root + "/lesson.html", "utf8");
-  assert.match(html, /mandarin-pronunciation\.js\?v=20261219-phonetic-exercise-audio-1/);
-  assert.match(html, /lesson-viewer\.js\?v=20261219-assessment-pass-50-1/);
+  assert.match(html, /mandarin-pronunciation\.js\?v=20261224-erhua-recorded-fallback-2/);
+  assert.match(html, /lesson-viewer\.js\?v=20261224-ch5-neutral-le-rate-8/);
 });
 
 test("lesson assessment pass threshold is 50 percent in the UI and database migration", () => {
