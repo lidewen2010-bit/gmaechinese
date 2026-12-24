@@ -113,7 +113,7 @@
     let value=String(hanzi||"")
       // Dialogue lines include a speaker label in Hanzi while the Pinyin parser
       // intentionally removes that label before counting spoken syllables.
-      .replace(/^[^:：]{1,48}[:：]\\s*/,"");
+      .replace(/^[^:：]{1,48}[:：]\s*/,"");
     // 儿 is written as a separate character but is part of the preceding syllable
     // in erhua Pinyin (e.g. yíxiàr). Exclude only this orthographic marker from
     // Pinyin/Hanzi alignment and neutral-tone lexical matching.
@@ -299,7 +299,7 @@
     // displayed standard reading for playback while preserving the displayed source.
     raw=raw.split(/\s*\/\s*/)[0].trim();
     // Speaker names before a colon are labels, not part of the spoken phrase.
-    raw=raw.replace(/^[^:：]{1,48}[:：]\s*/,"");
+      .replace(/^[^:：]{1,48}[:：]\s*/,"");
     raw=raw.replace(/(^|[\s,，;；.!?！？。])([A-F])\s*[:：]\s*/gi,"$1");
     const chunks=raw.split(/([,，、;；.!?！？。…]+)/).filter(Boolean);
     const syllables=[];
