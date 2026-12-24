@@ -163,18 +163,24 @@ test("ellipsis placeholders pause instead of making the whole phrase unplayable"
   assert.deepEqual(filenames(engine, "yào……le", { hanzi: "要了" }), ["yao4", "word-4e86"]);
 });
 
-test("erhua remains one unsupported syllable rather than being spoken as an extra er syllable", () => {
+test("erhua fallback plays the recorded base syllable without inventing an extra er syllable", () => {
   const engine = loadEngine();
-  for (const [pinyin,hanzi] of [["nǎr","哪儿"],["zhèr","这儿"],["wánr","玩儿"],["yíxiàr","一下儿"],["huā(r)","花儿"]]) {
+  for (const [pinyin,hanzi,expected] of [
+    ["nǎr","哪儿","na3"],
+    ["zhèr","这儿","zhe4"],
+    ["wánr","玩儿","wan2"],
+    ["yíxiàr","一下儿","xia4"],
+    ["huā(r)","花儿","hua1"]
+  ]) {
     const parsed=engine.parsePinyin(pinyin,{hanzi});
     assert.equal(parsed.length,pinyin==="yíxiàr"?2:1,pinyin);
     const erhua=parsed.find(item=>item.erhua);
     assert.ok(erhua,pinyin);
-    assert.equal(erhua.rule,"erhua-requires-native-tts",pinyin);
-    assert.deepEqual(
-      Array.from(engine.toAudioSteps(pinyin,{hanzi}).filter(item=>item.erhua),item=>Array.from(item.candidates)),
-      [[]],pinyin
-    );
+    assert.equal(erhua.rule,"erhua-base-syllable-fallback",pinyin);
+    assert.equal(erhua.audioApproximation,undefined,pinyin);
+    assert.equal(erhua.erhuaApproximation,true,pinyin);
+    const erhuaStep=engine.toAudioSteps(pinyin,{hanzi}).find(item=>item.erhua);
+    assert.deepEqual(Array.from(erhuaStep.candidates),[expected],pinyin);
   }
 });
 
