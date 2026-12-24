@@ -636,10 +636,19 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
             ?'<button class="sound phonetic-practice-sound" type="button" data-audio-seq="'+esc(audioSeq)+'" data-idle-text="🔊 ฟังเสียง '+esc(item.pinyin)+'" aria-label="ฟังเสียงตามพินอิน '+esc(item.pinyin)+'">🔊 ฟังเสียง</button>'
             :'<button class="sound phonetic-practice-sound" type="button" data-say="'+esc(item.hanzi)+'" data-pinyin="'+esc(item.pinyin)+'" aria-label="ฟังเสียง '+esc(item.pinyin)+'">🔊 ฟังเสียง</button>'
         :"";
+      const meaningHtml=item.meaningTh
+        ?'<div class="phonetic-practice-meaning">'+esc(item.meaningTh)+'</div>'
+        :"";
+      const notesHtml=Array.isArray(item.pronunciationNotes)&&item.pronunciationNotes.length
+        ?'<div class="phonetic-practice-notes">'+item.pronunciationNotes.map(note=>
+          '<div class="phonetic-practice-note"><strong>'+esc(note.hanzi||"")+' ('+esc(note.pinyin||"")+')</strong>'+
+          '<span>'+esc(note.toneName||"")+' · '+esc(note.description||"")+'</span></div>'
+        ).join("")+'</div>'
+        :"";
       return '<article class="phonetic-practice-card">'+
         '<div class="phonetic-practice-pinyin">'+esc(item.pinyin || "")+'</div>'+
         '<div class="phonetic-practice-hanzi" lang="zh">'+esc(item.hanzi || "")+'</div>'+
-        audioButton+
+        meaningHtml+notesHtml+audioButton+
       '</article>';
     };
     const bookExerciseHtml = exerciseSections.length
