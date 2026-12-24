@@ -884,7 +884,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       return;
     }
     if(!row.content&&!canReviewDraft){
-      root.innerHTML='<section class="panel lesson-locked-panel" style="max-width:680px;margin:36px auto;padding:34px;text-align:center;border:1px solid #d8e9df;border-radius:20px;background:#f4faf6"><div class="lesson-locked-icon" style="font-size:38px">🔒</div><h2>บทเรียนนี้ยังไม่ปลดล็อก</h2><p>ต้องเรียนบทก่อนหน้าและผ่านแบบทดสอบท้ายบททั้ง 5 หมวดด้วยคะแนนอย่างน้อย '+LESSON_ASSESSMENT_PASS_THRESHOLD+'% ทุกหมวดก่อน จึงจะเข้าเรียนบทนี้ได้</p><a class="btn" href="dashboard.html?view=lessons">กลับไปหน้ารวมบทเรียน</a></section>';
+      root.innerHTML='<section class="panel lesson-locked-panel" style="max-width:680px;margin:36px auto;padding:34px;text-align:center;border:1px solid #d8e9df;border-radius:20px;background:#f4faf6"><div class="lesson-locked-icon" style="font-size:38px">🔒</div><h2>บทเรียนนี้ยังไม่ปลดล็อก</h2><p>ต้องเรียนบทก่อนหน้าและผ่านแบบทดสอบท้ายบททั้ง 6 หมวดด้วยคะแนนอย่างน้อย '+LESSON_ASSESSMENT_PASS_THRESHOLD+'% ทุกหมวดก่อน จึงจะเข้าเรียนบทนี้ได้</p><a class="btn" href="dashboard.html?view=lessons">กลับไปหน้ารวมบทเรียน</a></section>';
       return;
     }
     if(!row.content&&canReviewDraft){
@@ -953,7 +953,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
         if(completionStatus)completionStatus.textContent=next?"ผ่านเกณฑ์และยืนยันเรียนจบบทนี้แล้ว · บทที่ "+Number(next.lesson_number)+" จะเปิดให้เรียน":"ผ่านเกณฑ์และยืนยันเรียนจบบทสุดท้ายเรียบร้อย";
         await window.BirdCourseStore.reload().catch(()=>{});
       }else{
-        if(completionStatus)completionStatus.textContent="ยังไม่สามารถยืนยันได้: "+(saved?.error?.message||"กรุณาผ่านแบบทดสอบทั้ง 5 หมวดให้ครบ");
+        if(completionStatus)completionStatus.textContent="ยังไม่สามารถยืนยันได้: "+(saved?.error?.message||"กรุณาผ่านแบบทดสอบทั้ง 6 หมวดให้ครบ");
         await refreshCompletionControl();
       }
     });
