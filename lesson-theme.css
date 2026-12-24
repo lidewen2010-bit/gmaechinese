@@ -239,3 +239,6 @@
 .grammar-example-reference{font-size:11px;color:var(--muted);margin-top:3px}
 .grammar-example-audio{margin:0;white-space:nowrap}
 @media(max-width:650px){.grammar-example-grid{grid-template-columns:1fr}.grammar-example-card{grid-template-columns:auto minmax(0,1fr)}.grammar-example-audio{grid-column:2;justify-self:start}}
+
+/* Chapter 5: requested key terms only */
+.chapter5-blue-term{color:#1565C0 !important}
