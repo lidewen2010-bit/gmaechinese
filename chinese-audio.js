@@ -154,9 +154,12 @@
       const playback=player.playPinyinFallback(pinyin,button,{hanzi,tokens,rate:opts.rate});
       Promise.resolve(playback).then(ok=>{
         if(ok){
-          setStatus("เล่นเสียง Mandarin สำเร็จ · ใช้กฎออกเสียงมาตรฐาน");
+          const successMessage=hasErhua
+            ?"เล่นเสียงจากไฟล์บันทึกสำเร็จ · เสียง儿化ใช้เสียงพยางค์ฐานแทนเมื่ออุปกรณ์ไม่มีเสียง Mandarin"
+            :"เล่นเสียง Mandarin สำเร็จ · ใช้กฎออกเสียงมาตรฐาน";
+          setStatus(successMessage);
           if(typeof opts.onStart==="function"){try{opts.onStart();}catch{}}
-          report("เล่นเสียง Mandarin จากไฟล์บันทึก","info");
+          report(successMessage,"info");
           showDesktopControls(false);
         }else{
           const msg=hasErhua
