@@ -984,13 +984,13 @@ function renderAssessmentOnly(){
 
 
 }
-async function mountAssessment(target,_lessons,uid,onBack){
+async function mountAssessment(target,_lessons,uid,onBack,selectedLessonId){
  // Keep the assessment view active during every render, including the render triggered
  // immediately after the learner presses the microphone button.
  assessmentOnly=true;onAssessmentBack=typeof onBack==="function"?onBack:null;
  root=target;userId=String(uid||"");availableLessons=Array.isArray(_lessons)?_lessons:[];remoteHistory=null;remoteListeningHistory=null;
- if(window.BirdCourseDefaultLessonId&&availableLessons.some(x=>x.id===window.BirdCourseDefaultLessonId))lessonId=window.BirdCourseDefaultLessonId;
- if(!availableLessons.some(x=>x.id===lessonId))lessonId=availableLessons[0]?.id||"lesson-01";
+ const requestedLesson=String(selectedLessonId||window.BirdCourseDefaultLessonId||lessonId||"");
+ lessonId=availableLessons.some(x=>x.id===requestedLesson)?requestedLesson:(availableLessons[0]?.id||"lesson-01");
  phraseIndex=0;recognizedText="";lastScore=null;
  await loadHistories();
  renderAssessmentOnly();
