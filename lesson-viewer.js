@@ -718,6 +718,34 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       '</section>'+
       '<section class="panel"><div class="lesson-end-nav"><a class="btn" href="dashboard.html?view=lessons">กลับหน้ารวมบทเรียน</a>'+previousLink+'<span id="nextLessonLinkContainer">'+nextLink+'</span></div></section>';
 
+    if (lessonNumber === 5) {
+      const terms = ["我介绍", "北京大学", "张老师"];
+      const matcher = new RegExp("(" + terms.join("|") + ")", "g");
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const textNodes = [];
+      while (walker.nextNode()) {
+        if (matcher.test(walker.currentNode.nodeValue)) textNodes.push(walker.currentNode);
+        matcher.lastIndex = 0;
+      }
+      textNodes.forEach(node => {
+        const value = node.nodeValue;
+        const fragment = document.createDocumentFragment();
+        let lastIndex = 0;
+        value.replace(matcher, (match, term, offset) => {
+          fragment.appendChild(document.createTextNode(value.slice(lastIndex, offset)));
+          const span = document.createElement("span");
+          span.className = "chapter5-blue-term";
+          span.textContent = term;
+          fragment.appendChild(span);
+          lastIndex = offset + match.length;
+          return match;
+        });
+        fragment.appendChild(document.createTextNode(value.slice(lastIndex)));
+        node.parentNode?.replaceChild(fragment, node);
+        matcher.lastIndex = 0;
+      });
+    }
+
     bindAudio();
     bindWriting(row, vocabWords);
   }
