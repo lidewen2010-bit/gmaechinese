@@ -272,9 +272,25 @@
     return engine.toAudioSteps(pinyinText,{...options,applySandhi:applySandhi!==false});
   }
 
+  // Audio-CMN's 了 clip is the full third-tone reading liǎo, and le1-le4 are full tones.
+  // Play a short, quiet neutral le whose pitch follows the tone before it.
+  // Handled here so sequences pinned in lesson content are corrected as well.
+  function useNeutralLe(steps){
+    return steps.map((step,index)=>{
+      const file=step.candidates[0]||"";
+      const previous=steps[index-1]?.candidates[0]||"";
+      const isLe=file==="word-4e86"||/^le[1235]$/.test(file)||
+        // le4 is also a real word (乐), so require a sign that it stands in for 了.
+        (file==="le4"&&(step.playbackRate||/^wan[23]$/.test(previous)));
+      if(!isLe)return step;
+      const tone=/^[a-z]+([1-4])$/.exec(previous)?.[1]||"2";
+      return {...step,candidates:["neutral-le-"+tone],playbackRate:null};
+    });
+  }
+
   function normalizeSteps(steps){
     if(!Array.isArray(steps))return [];
-    return steps.map(step=>{
+    return useNeutralLe(steps.map(step=>{
       if(typeof step==="string"){
         const raw=step.split("|").map(x=>x.trim()).filter(Boolean);
         const parsed=raw.map(value=>{
@@ -300,7 +316,7 @@
         };
       }
       return {candidates:[],pauseAfterSeconds:0,erhua:false};
-    });
+    }));
   }
 
   async function playFile(file,playToken,playbackRate=mobileRate){

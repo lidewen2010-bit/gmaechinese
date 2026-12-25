@@ -20,8 +20,12 @@ function decodeWordKey(value){
   return AUDIO_CMN_NEUTRAL_WORDS.has(word)?word:null;
 }
 
-export async function onRequestGet({params}){
+export async function onRequestGet({params,request,env}){
   const audioKey=String(params?.syllable||"").toLowerCase();
+  // Neutral-tone 了, shortened and pitch-shifted from Audio-CMN le1/le4 (CC BY-SA 4.0).
+  if(/^neutral-le-[1-4]$/.test(audioKey)){
+    return env.ASSETS.fetch(new URL("/audio/"+audioKey+".mp3",request.url));
+  }
   let audioUrl="";
   let source="Audio-CMN-Syllable";
 

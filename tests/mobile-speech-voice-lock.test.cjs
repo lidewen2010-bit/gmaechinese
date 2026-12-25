@@ -453,9 +453,9 @@ test("student pages reference the current audio assets", () => {
   const dashboardHtml = fs.readFileSync(root + "/dashboard.html", "utf8");
   const lessonHtml = fs.readFileSync(root + "/lesson.html", "utf8");
   const vocabularyHtml = fs.readFileSync(root + "/vocabulary.html", "utf8");
-  assert.match(dashboardHtml, /mobile-pinyin-audio\.js\?v=20261224-desktop-web-audio-unlock-1/);
-  assert.match(lessonHtml, /mobile-pinyin-audio\.js\?v=20261224-neutral-le-rate-2/);
-  assert.match(vocabularyHtml, /mobile-pinyin-audio\.js\?v=20261219-mobile-phonetic-web-audio-1/);
+  assert.match(dashboardHtml, /mobile-pinyin-audio\.js\?v=20261225-neutral-le-tone-pair-1/);
+  assert.match(lessonHtml, /mobile-pinyin-audio\.js\?v=20261225-neutral-le-tone-pair-1/);
+  assert.match(vocabularyHtml, /mobile-pinyin-audio\.js\?v=20261225-neutral-le-tone-pair-1/);
   assert.match(lessonHtml, /mandarin-pronunciation\.js\?v=20261225-hanzi-pinyin-fallback-1/);
   assert.match(lessonHtml, /chinese-audio\.js\?v=20261225-hanzi-pinyin-fallback-1/);
   assert.match(lessonHtml, /lesson-viewer\.js\?v=20261225-ch5-grammar-audio-pinyin-2/);
@@ -792,4 +792,17 @@ test("every neutral-tone word clip the engine requests is allowed by the audio p
   for (const word of words.filter(word => !["得", "地"].includes(word))) {
     assert.ok(proxy.includes('"' + word + '"'), word);
   }
+});
+
+test("了 plays as a neutral le matched to the previous tone, including pinned sequences", () => {
+  const start = mobileSource.indexOf("  function useNeutralLe(");
+  const end = mobileSource.indexOf("  async function playFile(", start);
+  const normalize = vm.runInNewContext("(()=>{" + mobileSource.slice(start, end) + "return normalizeSteps;})()");
+  const files = steps => Array.from(normalize(steps), step => step.candidates[0]);
+  assert.deepEqual(files(["wan2", "word-4e86"]), ["wan2", "neutral-le-2"]);
+  assert.deepEqual(files(["wan3", "word-4e86"]), ["wan3", "neutral-le-3"]);
+  assert.deepEqual(files(["wan2", "le1@1.4"]), ["wan2", "neutral-le-2"]);
+  assert.deepEqual(files(["wan3", "le4"]), ["wan3", "neutral-le-3"]);
+  assert.deepEqual(files(["kuai4", "le4"]), ["kuai4", "le4"]);
+  for (const tone of [1, 2, 3, 4]) assert.ok(fs.existsSync(root + "/audio/neutral-le-" + tone + ".mp3"));
 });
