@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#fffbf2">
 <link rel="preconnect" href="https://jfbmapdocnxdxrbhvcjx.supabase.co" crossorigin>
-<link rel="modulepreload" href="https://esm.sh/@supabase/supabase-js@2" crossorigin>
+<link rel="modulepreload" href="https://esm.sh/@supabase/supabase-js@2.121.0/es2022/supabase-js.bundle.mjs" crossorigin>
+<link rel="preload" as="image" href="home-art/lake.webp">
 <title>หน้าหลักสมาชิก | BIRD CHINESE CLASS AI THAILAND</title>
 <style>
 :root{--ink:#1f2937;--muted:#64748b;--teal:#0f8f83;--teal-dark:#08786f;--mint:#e5f6f0;--cream:#fffbf2;--paper:#fff;--line:#dcebe5;--sky:#e8f3ff;--amber:#fff4d8;--rose:#fff0ef;--shadow:0 5px 18px rgba(20,65,55,.06)}
@@ -1825,6 +1826,7 @@ body.course-view{background:#fbf8ed}
 .hx-note{margin-top:10px!important;font-size:12px;color:#52685d}
 .hx-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px}
 .hx-tasks li{display:flex;align-items:center;gap:13px;padding:12px 2px;border-top:1px solid #e3ebdf}.hx-tasks i{color:var(--c)}.hx-tasks svg{width:29px}.hx-tasks li>span{min-width:0}.hx-tasks b{display:block;font-size:14px;overflow-wrap:anywhere}.hx-tasks small{font-size:12.5px;color:#52685d}
+.hx-wait{border-radius:8px;background:#dfe9df;color:transparent!important;user-select:none;animation:hx-wait 1.2s ease-in-out infinite alternate}.hx-tasks i.hx-wait{width:29px;height:29px}.hx-wait-video{height:190px;border-radius:14px}@keyframes hx-wait{to{opacity:.45}}
 .hx-empty,.hx-replay .replay-empty{padding:22px 14px;border:1px dashed #cfdfd3;border-radius:14px;text-align:center;font-size:13px;color:#52685d;background:#fbfdf9}
 @media(max-width:1420px){.hx-hero{background-position:79% bottom}.hx-six{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:1240px){.hx-quick{grid-template-columns:repeat(3,minmax(0,1fr))}.hx-hero:before{background:linear-gradient(90deg,#f7faf2f5 0,#f7faf2e0 48%,#f7faf200 78%)}.hx-two{grid-template-columns:minmax(0,1fr)}}
@@ -1832,12 +1834,12 @@ body.course-view{background:#fbf8ed}
 @media(max-width:720px){.hx-hero{display:block;min-height:0;padding:18px 16px 78px;border-radius:16px;text-align:center;background:linear-gradient(#f3f7ee00,#cfe9df 100%),#f3f7ee}.hx-hero:before{display:none}.hx-copy{max-width:none;margin:0 -16px;padding:0 16px 248px;background:linear-gradient(#f3f7ee 0,#f3f7ee calc(100% - 262px),#f3f7ee00 calc(100% - 200px)),url(home-art/lake.webp) 76% 100%/auto 268px no-repeat}
 .hx-hero h1{font-size:36px}.hx-skills{justify-content:center;gap:0 13px}.hx-skills button{font-size:14px}.hx-skills svg{width:21px}.hx-glass{margin-top:-62px;padding:14px 16px;background:#fffefae6}.hx-ring{width:104px}.hx-ring strong{font-size:24px}
 .hx-quick{grid-template-columns:1fr 1fr;gap:9px;margin:-58px 8px 0}.hx-lessons,.hx-six{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.hx-six>div{padding:10px 9px;gap:6px}.hx-card{padding:12px 13px 14px}.hx-art{height:96px}.hx-body h3{font-size:16px}.hx-state{padding:0 9px;font-size:12px}.hx-replay .replay-grid{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){.hx *{transition:none!important}}
+@media(prefers-reduced-motion:reduce){.hx *{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <header class="topbar"><div class="top-inner">
- <div class="brand"><div class="brand-mark"><img src="bird-chinese-ai-logo-hd.webp?v=logo-20261218-hd" alt="BIRD CHINESE AI"></div><div><div class="brand-name">BIRD CHINESE AI</div><div class="brand-sub">โรงเรียนสอนภาษาจีนออนไลน์ · 中文学习平台</div></div></div>
+ <div class="brand"><div class="brand-mark"><img src="home-art/logo-256.webp" alt="BIRD CHINESE AI"></div><div><div class="brand-name">BIRD CHINESE AI</div><div class="brand-sub">โรงเรียนสอนภาษาจีนออนไลน์ · 中文学习平台</div></div></div>
   <nav class="home-top-nav" id="homeTopNav" aria-label="เมนูหลัก">
    <button type="button" class="active" data-view="home"><span>⌂</span>หน้าหลัก</button>
    <button type="button" data-view="lessons"><span>▤</span>บทเรียน</button>
@@ -1860,7 +1862,7 @@ body.course-view{background:#fbf8ed}
  <button class="mobile-menu" id="mobileMenu" type="button">☰ เมนูหลัก</button>
  <div class="overlay" id="overlay"></div>
  <aside class="sidebar" id="sidebar">
-<div class="report-sidebar-brand"><svg class="nb-hills" viewBox="0 0 250 130" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 96Q34 62 74 88T150 80T250 66V130H0Z" fill="#dfe8d9"/><path d="M0 112Q50 82 96 106T190 100T250 92V130H0Z" fill="#cddfce"/><g fill="none" stroke="#7fa562" stroke-width="2" stroke-linecap="round"><path d="M252 76Q232 88 206 92M252 104Q238 102 226 96"/></g><g fill="#6f9c55"><path transform="translate(206 92) rotate(172) scale(0.95)" d="M0 0Q9-6 27 0 9 5 0 0z"/><path transform="translate(212 91) rotate(215) scale(0.8)" d="M0 0Q9-6 27 0 9 5 0 0z"/><path transform="translate(220 89) rotate(150) scale(0.9)" d="M0 0Q9-6 27 0 9 5 0 0z"/><path transform="translate(228 86) rotate(235) scale(0.8)" d="M0 0Q9-6 27 0 9 5 0 0z"/><path transform="translate(232 85) rotate(128) scale(0.95)" d="M0 0Q9-6 27 0 9 5 0 0z"/><path transform="translate(240 81) rotate(100) scale(0.9)" d="M0 0Q9-6 27 0 9 5 0 0z"/><path transform="translate(226 96) rotate(115) scale(0.85)" d="M0 0Q9-6 27 0 9 5 0 0z"/><path transform="translate(238 101) rotate(140) scale(0.8)" d="M0 0Q9-6 27 0 9 5 0 0z"/></g></svg><svg class="nb-corner" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 22V2h20M7 18V7h11M7 12h5V7" fill="none" stroke="#cfab63" stroke-width="1.4"/></svg><svg class="nb-corner nb-corner-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 22V2h20M7 18V7h11M7 12h5V7" fill="none" stroke="#cfab63" stroke-width="1.4"/></svg><div class="report-sidebar-book"><img src="bird-chinese-ai-logo-hd.webp?v=logo-20261218-hd" alt=""></div><div class="nb-name"><strong>BIRD CHINESE AI</strong><small>โรงเรียนสอนภาษาจีนออนไลน์</small><small lang="zh">中文学习平台</small></div></div>
+<div class="report-sidebar-brand"><svg class="nb-hills" viewBox="0 0 250 130" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 96Q34 62 74 88T150 80T250 66V130H0Z" fill="#dfe8d9"/><path d="M0 112Q50 82 96 106T190 100T250 92V130H0Z" fill="#cddfce"/><g fill="none" stroke="#7fa562" stroke-width="2" stroke-linecap="round"><path d="M252 76Q232 88 206 92M252 104Q238 102 226 96"/></g><g fill="#6f9c55"><path transform="translate(206 92) rotate(172) scale(0.95)" d="M0 0Q9-6 27 0 9 5 0 0z"/><path transform="translate(212 91) rotate(215) scale(0.8)" d="M0 0Q9-6 27 0 9 5 0 0z"/><path transform="translate(220 89) rotate(150) scale(0.9)" d="M0 0Q9-6 27 0 9 5 0 0z"/><path transform="translate(228 86) rotate(235) scale(0.8)" d="M0 0Q9-6 27 0 9 5 0 0z"/><path transform="translate(232 85) rotate(128) scale(0.95)" d="M0 0Q9-6 27 0 9 5 0 0z"/><path transform="translate(240 81) rotate(100) scale(0.9)" d="M0 0Q9-6 27 0 9 5 0 0z"/><path transform="translate(226 96) rotate(115) scale(0.85)" d="M0 0Q9-6 27 0 9 5 0 0z"/><path transform="translate(238 101) rotate(140) scale(0.8)" d="M0 0Q9-6 27 0 9 5 0 0z"/></g></svg><svg class="nb-corner" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 22V2h20M7 18V7h11M7 12h5V7" fill="none" stroke="#cfab63" stroke-width="1.4"/></svg><svg class="nb-corner nb-corner-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 22V2h20M7 18V7h11M7 12h5V7" fill="none" stroke="#cfab63" stroke-width="1.4"/></svg><div class="report-sidebar-book"><img src="home-art/logo-256.webp" alt=""></div><div class="nb-name"><strong>BIRD CHINESE AI</strong><small>โรงเรียนสอนภาษาจีนออนไลน์</small><small lang="zh">中文学习平台</small></div></div>
   <div class="nav-title">LEARNING MENU</div>
   <button class="nav-item active" data-view="home"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.6 1.8 11.4a1 1 0 0 0 .7 1.7H4.500v7.400a1 1 0 0 0 1 1H9.800v-6.300h4.400v6.300h4.300a1 1 0 0 0 1-1v-7.400h2a1 1 0 0 0 .700-1.700z"/></svg></span><span data-th="หน้าหลัก" data-en="Home">หน้าหลัก<small>Home</small></span></button>
   <button class="nav-item" data-view="lessons"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.500C9.500 4.500 6 4 2.500 4.500v14c3.500-.5 7 0 9.500 2 2.500-2 6-2.500 9.500-2v-14C18 4 14.500 4.500 12 6.500zM12 6.500v14"/></svg></span><span data-th="บทเรียน" data-en="My Lessons">บทเรียน<small>My Lessons</small></span></button>
@@ -1898,7 +1900,7 @@ body.course-view{background:#fbf8ed}
 <script src="hanzi-pinyin.js?v=20261225-ti4-aspirated-1"></script>
 <script src="chinese-audio.js?v=20261225-hanzi-pinyin-fallback-1"></script>
 <script src="mobile-pinyin-audio.js?v=20261225-ti4-aspirated-1"></script>
-<script src="course-lessons.js?v=20261225-parallel-catalog-1"></script>
+<script src="course-lessons.js?v=20261225-early-catalog-1"></script>
 <script src="student-activity.js?v=20261218-verified-assessments-1"></script>
 <script src="games.js?v=20261225-game-center-design-1"></script>
 <script src="review.js?v=20261225-review-design-1"></script>
@@ -1909,7 +1911,7 @@ body.course-view{background:#fbf8ed}
 <script src="membership.js?v=20261222-pin6-membership4-separated-2"></script>
 <script src="supabase-config.js"></script>
 <script type="module">
-import {createClient} from "https://esm.sh/@supabase/supabase-js@2";
+import {createClient} from "https://esm.sh/@supabase/supabase-js@2.121.0/es2022/supabase-js.bundle.mjs";
 const cfg=window.GMAE_SUPABASE_CONFIG||{};
 const root=document.getElementById("viewRoot");
 const toastEl=document.getElementById("toast");
@@ -1919,7 +1921,11 @@ let loadDataPromise=null,loadDataQueued=false;
 // arrives and are not remounted by background refreshes, which would discard an
 // unfinished quiz or game.
 const SELF_LOADING_VIEWS=new Set(["tests","games","review","speaking"]);
-let mountedModuleView="",accountLinksChecked=false;
+// Views whose module loads its own data; a routine refresh must not mount them again.
+const HOSTED_VIEWS=new Set(["zoom","courseAdmin","membershipAdmin"]);
+let mountedModuleView="",hostedView="",remountHosted=false,accountLinksChecked=false;
+// homeReady: every number on the home page is known. Until then it shows placeholders, never zeros.
+let homeReady=false,homeHtml="",lastLoadedAt=0;
 const homeworkSignedUrlCache=new Map();
 
 const TOTAL_COURSE_LESSONS=20;
@@ -1933,7 +1939,7 @@ const dashboardParams=new URLSearchParams(location.search);
 let requestedLessonId=dashboardParams.get("lesson")||"";
 let supabase,user,profile,membershipAccess=null,progress=[],attendanceRecords=[],activityRecords=[],studentProfiles=[],homeworkItems=[],homeworkRosterCount=0,attendanceTrackingAvailable=false,attendanceLoadError=null,zoomClassSessions=[],zoomClassSessionsAvailable=false,currentView=dashboardParams.get("view")||"home",language="th",channel=null,progressFilter="all",progressStudentId="";
 function showMembershipGate(){
- mountedModuleView="";
+ mountedModuleView="";hostedView="";homeHtml="";
  const sidebar=document.getElementById("sidebar"),mobileMenu=document.getElementById("mobileMenu"),shell=document.querySelector(".shell");
  if(sidebar)sidebar.hidden=true;if(mobileMenu)mobileMenu.hidden=true;
  if(shell){shell.style.gridTemplateColumns="minmax(0,1fr)";shell.style.width="min(980px,96%)";}
@@ -2834,20 +2840,23 @@ function homeLessonItems(staff){
  });
 }
 function homeLessonCards(items,staff){
+ if(!items.length&&!homeReady)return '<div class="hx-lessons" aria-hidden="true">'+'<div class="hx-lesson"><div class="hx-art hx-wait"></div><div class="hx-body"><h3><span class="hx-wait">00000</span></h3><p><span class="hx-wait">0000000</span></p><small><span class="hx-wait">000000000</span></small><div class="hx-state hx-wait"></div></div></div>'.repeat(4)+'</div>';
  if(!items.length)return '<div class="hx-empty">ยังไม่มีบทเรียนที่เผยแพร่ในขณะนี้</div>';
  // Start one lesson before the learner's current one so the row always shows where they are.
- const current=staff?0:items.findIndex(x=>x.open&&!x.done),last=Math.max(0,items.length-4);
- const start=current<0?last:Math.min(last,Math.max(0,current-1));
+ const current=staff?0:items.map(x=>x.open).lastIndexOf(true),last=Math.max(0,items.length-4);
+ const start=Math.min(last,Math.max(0,current-1));
  return '<div class="hx-lessons">'+items.slice(start,start+4).map(x=>{
   const l=x.lesson,title=l.title_zh||l.title||("บทที่ "+x.number),sub=l.title_en||l.en||l.title_th||l.description||"";
   const state=staff?'<div class="hx-state is-done">'+homeIcon("check")+'เผยแพร่แล้ว</div>'
    :!x.open?'<div class="hx-state">'+homeIcon("lock")+'รอปลดล็อก</div>'
+   :!homeReady?'<div class="hx-state is-open">'+homeIcon("play")+'เข้าเรียนได้</div>'
    :'<div class="hx-state '+(x.done?'is-done':'is-open')+'">'+homeIcon(x.done?"check":"play")+(x.done?'เรียนแล้ว':x.active?'กำลังเรียน':'พร้อมเรียน')+'<b>'+x.score+'%</b></div>';
   const card='<div class="hx-art"><img src="home-art/lesson-'+(x.index%4+1)+'.webp" alt="" loading="lazy" decoding="async"><span>'+String(x.number).padStart(2,"0")+'</span></div><div class="hx-body"><h3 lang="zh">'+escapeHTML(title)+'</h3><p>'+escapeHTML(l.pinyin||"")+'</p><small>'+escapeHTML(sub)+'</small>'+state+'</div>';
   return x.open?'<a class="hx-lesson" href="'+homeSafeLessonUrl(l)+'">'+card+'</a>':'<div class="hx-lesson is-locked">'+card+'</div>';
  }).join("")+'</div>';
 }
 function homeTaskList(staff,items){
+ if(!homeReady)return '<ul class="hx-tasks" aria-hidden="true">'+'<li><i class="hx-wait"></i><span><b><span class="hx-wait">000000000000</span></b><small><span class="hx-wait">0000000000000000</span></small></span></li>'.repeat(3)+'</ul>';
  const row=(icon,color,title,note)=>'<li style="--c:'+color+'"><i>'+homeIcon(icon)+'</i><span><b>'+title+'</b><small>'+note+'</small></span></li>';
  const attendance=attendanceSummary(staff?attendanceRecords:attendanceRecords.filter(r=>r.user_id===user?.id));
  const zoom=row("video","#1f78d0",staff?"สรุปเวลาเรียน Zoom":"เวลาเรียน Zoom","สะสม "+durationThai(attendance.totalSeconds)+" · ผ่านเกณฑ์ "+attendance.passedDays+" วัน");
@@ -2866,11 +2875,13 @@ function homeSixSkills(metrics){
  const icons={vocabulary:"cards",sentences:"pen",listening:"ear",conversation:"talk",reading:"book",speaking:"mic"};
  return '<div class="hx-six home-six-skill-grid">'+(metrics.sixSkillScores||[]).map(item=>{
   const value=Math.max(0,Math.min(100,Math.round(Number(item.percent)||0)));
-  return '<div><i>'+homeIcon(icons[item.key]||"book")+'</i><span>'+item.label+'</span><strong>'+formatSkillPercent(item.percent)+'</strong><div class="hx-bar"><span style="width:'+value+'%"></span></div></div>';
+  if(!homeReady)item={...item,percent:null};
+  return '<div><i>'+homeIcon(icons[item.key]||"book")+'</i><span>'+item.label+'</span><strong>'+(homeReady?formatSkillPercent(item.percent):'<span class="hx-wait">00%</span>')+'</strong><div class="hx-bar"><span style="width:'+value+'%"></span></div></div>';
  }).join("")+'</div><p class="hx-note">คะแนนรวมใช้ผลสอบล่าสุดของแต่ละหมวด หารด้วย 6 เสมอ · หมวดที่ยังไม่มีผลสอบนับเป็น 0</p>';
 }
 function renderHome(){
- const metrics=homeDashboardMetrics(),staff=["teacher","admin"].includes(profile?.role);
+ const staff=["teacher","admin"].includes(profile?.role);
+ const metrics=homeReady?homeDashboardMetrics():{sixSkillScores:[["vocabulary","คำศัพท์"],["sentences","ประโยค"],["listening","การฟัง"],["conversation","บทสนทนา"],["reading","การอ่าน"],["speaking","การพูด"]].map(([key,label])=>({key,label,percent:null}))};
  const displayName=profile?.display_name||user.user_metadata?.display_name||user.email?.split("@")[0]||"ผู้เรียน";
  const items=homeLessonItems(staff),done=items.filter(x=>x.done).length;
  const share=staff?Math.max(0,Math.min(100,Math.round(Number(metrics.overall)||0))):items.length?Math.round(done/items.length*100):0;
@@ -2880,12 +2891,12 @@ function renderHome(){
  const facts=staff
   ?[["นักเรียนในระบบ",Number(metrics.studentCount||0)+" คน"],["บทที่เผยแพร่",items.length+" บท"],["คะแนน 6 ทักษะ",six],["แบบทดสอบที่บันทึก",tests+" ครั้ง"]]
   :[["เรียนแล้ว",done+" / "+items.length+" บท"],["คะแนน 6 ทักษะ",six],["ระดับ",reportLevel(Number(metrics.sixSkillOverallScore)||0,Number(metrics.sixSkillCompleted||0))],["เวลาเรียน Zoom",durationThai(attendance.totalSeconds)]];
- return '<div class="hx"><section class="hx-hero"><div class="hx-copy"><span class="hx-hello"><span lang="zh">你好</span> · สวัสดี '+escapeHTML(displayName)+'</span><h1>เรียนภาษาจีน<span>ให้สนุกและมั่นใจ</span></h1><p>เรียนรู้ทีละขั้น ฝึก 4 ทักษะ และประยุกต์ใช้ได้จริง</p>'+homeSkillLinks()+'<button type="button" class="hx-start" data-view="lessons">'+homeIcon("play")+(staff?'เปิดบทเรียน':'เริ่มเรียนบทเรียน')+'</button></div>'+
-  '<aside class="hx-glass"><h2>'+(staff?'ความก้าวหน้าของชั้นเรียน':'ความก้าวหน้าของฉัน')+'</h2><div class="hx-ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="none" stroke="#d5e3d8" stroke-width="11"/>'+(share?'<circle cx="50" cy="50" r="42" fill="none" stroke="#1f8a4f" stroke-width="11" stroke-linecap="'+(share<100?'round':'butt')+'" pathLength="100" stroke-dasharray="'+share+' 200" transform="rotate(-90 50 50)"/>':'')+'</svg><strong>'+share+'%<small>'+(staff?'เฉลี่ยทั้งชั้น':'ทั้งหลักสูตร')+'</small></strong></div><dl>'+facts.map(x=>'<div><dt>'+x[0]+'</dt><dd>'+x[1]+'</dd></div>').join("")+'</dl></aside></section>'+
+ return '<div class="hx"'+(homeReady?'':' aria-busy="true"')+'><section class="hx-hero"><div class="hx-copy"><span class="hx-hello"><span lang="zh">你好</span> · สวัสดี '+escapeHTML(displayName)+'</span><h1>เรียนภาษาจีน<span>ให้สนุกและมั่นใจ</span></h1><p>เรียนรู้ทีละขั้น ฝึก 4 ทักษะ และประยุกต์ใช้ได้จริง</p>'+homeSkillLinks()+'<button type="button" class="hx-start" data-view="lessons">'+homeIcon("play")+(staff?'เปิดบทเรียน':'เริ่มเรียนบทเรียน')+'</button></div>'+
+  '<aside class="hx-glass"><h2>'+(staff?'ความก้าวหน้าของชั้นเรียน':'ความก้าวหน้าของฉัน')+'</h2><div class="hx-ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="none" stroke="#d5e3d8" stroke-width="11"/>'+(share?'<circle cx="50" cy="50" r="42" fill="none" stroke="#1f8a4f" stroke-width="11" stroke-linecap="'+(share<100?'round':'butt')+'" pathLength="100" stroke-dasharray="'+share+' 200" transform="rotate(-90 50 50)"/>':'')+'</svg><strong>'+(homeReady?share+'%':'<span class="hx-wait">00%</span>')+'<small>'+(staff?'เฉลี่ยทั้งชั้น':'ทั้งหลักสูตร')+'</small></strong></div><dl>'+facts.map(x=>'<div><dt>'+x[0]+'</dt><dd>'+(homeReady?x[1]:'<span class="hx-wait">000 000</span>')+'</dd></div>').join("")+'</dl></aside></section>'+
   homeQuickLinks(staff)+
-  '<section class="hx-card">'+homeHead("book",staff?"บทเรียนในหลักสูตร":"บทเรียนล่าสุด","lessons","ดูบทเรียนทั้งหมด ("+items.length+")")+homeLessonCards(items,staff)+'</section>'+
+  '<section class="hx-card">'+homeHead("book",staff?"บทเรียนในหลักสูตร":"บทเรียนล่าสุด","lessons",items.length?"ดูบทเรียนทั้งหมด ("+items.length+")":"ดูบทเรียนทั้งหมด")+homeLessonCards(items,staff)+'</section>'+
   '<section class="hx-card">'+homeHead("chart",staff?"คะแนนเฉลี่ยรายหมวด":"คะแนนรายหมวด 6 ทักษะ","progress","ดูรายงาน")+homeSixSkills(metrics)+'</section>'+
-  '<div class="hx-two"><section class="hx-card">'+homeHead("calendar",staff?"ติดตามการบ้าน":"กิจกรรมที่ต้องทำ",staff?"zoom":"progress","ดูทั้งหมด")+homeTaskList(staff,items)+'</section><section class="hx-card hx-replay">'+homeHead("play","วิดีโอเรียนย้อนหลัง","replay","ดูทั้งหมด")+replayCards(2)+'</section></div></div>';
+  '<div class="hx-two"><section class="hx-card">'+homeHead("calendar",staff?"ติดตามการบ้าน":"กิจกรรมที่ต้องทำ",staff?"zoom":"progress","ดูทั้งหมด")+homeTaskList(staff,items)+'</section><section class="hx-card hx-replay">'+homeHead("play","วิดีโอเรียนย้อนหลัง","replay","ดูทั้งหมด")+(homeReady?replayCards(2):'<div class="hx-wait hx-wait-video"></div>')+'</section></div></div>';
 }
 
 function pageHead(title,desc){return '<div class="page-head"><h1>'+title+'</h1><p>'+desc+'</p></div>';}
@@ -3383,6 +3394,10 @@ function render(view=currentView){
    console.error("BIRD dashboard render failed:",currentView,error);
    nextHtml=currentView==="home"?renderHomeFallback(error):'<div class="loading">หน้านี้โหลดไม่สำเร็จ กรุณาลองเลือกเมนูอีกครั้ง หรือโหลดหน้าใหม่</div>';
   }
+  // Background refreshes often bring nothing new: leave the page untouched then.
+  if(currentView==="home"&&nextHtml===homeHtml&&root.querySelector(".hx"))return;
+  homeHtml=currentView==="home"?nextHtml:"";
+  hostedView=HOSTED_VIEWS.has(currentView)?currentView:"";
   root.innerHTML=nextHtml;
  document.body.classList.toggle("report-view",currentView==="progress");
   document.body.classList.toggle("games-view",currentView==="games");
@@ -3444,14 +3459,17 @@ function render(view=currentView){
   root.querySelectorAll("[data-progress-student]").forEach(button=>button.addEventListener("click",()=>{progressStudentId=button.dataset.progressStudent;progressFilter="all";render("progress");}));
  }
  const accessibleModuleLessons=dashboardAccessibleLessons(user?.id);
- if(currentView==="games"){if(window.BirdGames)window.BirdGames.mount(root,accessibleModuleLessons,user.id);else root.innerHTML='<div class="loading">โหลดระบบเกมไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
- if(currentView==="review"){if(window.BirdReview)window.BirdReview.mount(root,accessibleModuleLessons,user.id);else root.innerHTML='<div class="loading">โหลดคลังคำศัพท์ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
- if(currentView==="speaking"){if(window.BirdSpeaking)window.BirdSpeaking.mount(root,accessibleModuleLessons,user.id);else root.innerHTML='<div class="loading">โหลดระบบฝึกพูดไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
- if(currentView==="tests"){if(window.BirdTests)window.BirdTests.mount(root,accessibleModuleLessons,user);else root.innerHTML='<div class="loading">โหลดระบบแบบทดสอบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
- if(currentView==="zoom"){if(window.BirdZoomAttendance)window.BirdZoomAttendance.mount(root,supabase,user,profile);else root.innerHTML='<div class="loading">โหลดระบบจัดการเวลาเรียนไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
- if(currentView==="courseAdmin"){if(window.BirdCourseAdmin)window.BirdCourseAdmin.mount(root,supabase,user,profile,async()=>{if(window.BirdCourseStore){await window.BirdCourseStore.reload();courseLessonRows=window.BirdCourseStore.list({includeDrafts:true});lessons=window.BirdCourseStore.dashboardLessons({includeDrafts:["teacher","admin"].includes(profile?.role)});}});else root.innerHTML='<div class="loading">โหลดตัวจัดการบทเรียนไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
- if(currentView==="membershipAdmin"){if(window.BirdMembershipAdmin)window.BirdMembershipAdmin.mount(root,supabase,user,profile);else root.innerHTML='<div class="loading">โหลดระบบสมาชิกไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
- if(window.innerWidth<=720)closeDrawer();
+ // Each module draws in its own box. If the user leaves before it has finished loading,
+ // the late result lands in the discarded box instead of replacing the page they opened.
+ let host=root;
+ if(hostedView||mountedModuleView){host=document.createElement("div");host.innerHTML=nextHtml;root.replaceChildren(host);}
+ if(currentView==="games"){if(window.BirdGames)window.BirdGames.mount(host,accessibleModuleLessons,user.id);else root.innerHTML='<div class="loading">โหลดระบบเกมไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
+ if(currentView==="review"){if(window.BirdReview)window.BirdReview.mount(host,accessibleModuleLessons,user.id);else root.innerHTML='<div class="loading">โหลดคลังคำศัพท์ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
+ if(currentView==="speaking"){if(window.BirdSpeaking)window.BirdSpeaking.mount(host,accessibleModuleLessons,user.id);else root.innerHTML='<div class="loading">โหลดระบบฝึกพูดไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
+ if(currentView==="tests"){if(window.BirdTests)window.BirdTests.mount(host,accessibleModuleLessons,user);else root.innerHTML='<div class="loading">โหลดระบบแบบทดสอบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
+ if(currentView==="zoom"){if(window.BirdZoomAttendance)window.BirdZoomAttendance.mount(host,supabase,user,profile);else root.innerHTML='<div class="loading">โหลดระบบจัดการเวลาเรียนไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
+ if(currentView==="courseAdmin"){if(window.BirdCourseAdmin)window.BirdCourseAdmin.mount(host,supabase,user,profile,async()=>{if(window.BirdCourseStore){await window.BirdCourseStore.reload();courseLessonRows=window.BirdCourseStore.list({includeDrafts:true});lessons=window.BirdCourseStore.dashboardLessons({includeDrafts:["teacher","admin"].includes(profile?.role)});}});else root.innerHTML='<div class="loading">โหลดตัวจัดการบทเรียนไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
+ if(currentView==="membershipAdmin"){if(window.BirdMembershipAdmin)window.BirdMembershipAdmin.mount(host,supabase,user,profile);else root.innerHTML='<div class="loading">โหลดระบบสมาชิกไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';}
 }
 function closeDrawer(){document.getElementById("sidebar").classList.remove("open");document.getElementById("overlay").classList.remove("show");}
 document.getElementById("mobileMenu").addEventListener("click",()=>{document.getElementById("sidebar").classList.add("open");document.getElementById("overlay").classList.add("show");});
@@ -3461,6 +3479,7 @@ document.addEventListener("click",event=>{
   if(!target||(!root.contains(target)&&!target.classList.contains("nav-item")&&!target.closest("#homeTopNav")))return;
  event.preventDefault();
  render(target.dataset.view||"home");
+ if(window.innerWidth<=720)closeDrawer();
 });
 document.getElementById("languageToggle").addEventListener("click",()=>{
  language=language==="th"?"en":"th";
@@ -3487,38 +3506,48 @@ async function loadDataInternal(){
  document.getElementById("topName").textContent=profile.display_name||user.user_metadata?.display_name||user.email?.split("@")[0]||"ผู้เรียน";
  document.getElementById("topAvatar").textContent=profileAvatar(profile.avatar_key).emoji;
  document.getElementById("topRole").textContent=profile.role==="teacher"?"ครูผู้สอน":profile.role==="admin"?"ผู้ดูแลระบบ":(membershipAccess.has_access?"สมาชิก":"รอเปิดใช้งาน");
+ const staffAccount=["teacher","admin"].includes(profile.role);
  document.getElementById("membershipAdminNav").hidden=profile.role!=="admin";
+ document.getElementById("zoomAttendanceNav").hidden=!staffAccount;
+ document.getElementById("courseAdminNav").hidden=!staffAccount;
  if(profile.role!=="admin"&&profile.role!=="teacher"&&!membershipAccess.has_access){
   showMembershipGate();
   return;
  }
  restoreMembershipLayout();
- if(window.BirdCourseStore){
-  const courseResult=await window.BirdCourseStore.configure(supabase,user);
-  if(!courseResult.ok)toast("โหลดหลักสูตรกลางไม่สำเร็จ: "+(courseResult.error?.message||"โปรดลองใหม่"));
-  courseLessonRows=window.BirdCourseStore.list({includeDrafts:true});
-  lessons=window.BirdCourseStore.dashboardLessons({includeDrafts:["teacher","admin"].includes(profile.role)});
-  if(!mountedModuleView&&requestedLessonId&&lessons.some(x=>x.id===requestedLessonId))window.BirdCourseDefaultLessonId=requestedLessonId;
- }
- // Render the Home preview only after the published curriculum has been read.
- // This keeps the sample lessons visible even if later, non-critical requests
- // (reports, attendance, homework or replay videos) are slow or fail.
- if(currentView==="home")render("home");
- // configure() connects the store synchronously; its sync with the server continues
- // while the requested activity opens.
+ // Show the home page at once; numbers and lessons fill in as they arrive.
+ if(currentView==="home"&&!homeReady)render("home");
+ // Everything below is requested together instead of one step after another.
  const activitySync=window.BirdActivityStore?.configure(supabase,user);
- activitySync?.catch(()=>{});
- if(SELF_LOADING_VIEWS.has(currentView)&&mountedModuleView!==currentView)render(currentView);
- if(activitySync){try{const sync=await activitySync;if(sync&&!sync.ok)toast("ประวัติกิจกรรมบางส่วนยังซิงค์ไม่สำเร็จ ระบบจะลองอีกครั้งเมื่อเข้าใช้งานครั้งถัดไป");}catch(error){toast("ระบบซิงค์กิจกรรมยังไม่พร้อม: "+(error.message||String(error)));}}
- const [profilesRes,progressRes,attendanceRes,homeworkRes,homeworkRosterRes,activityRes,zoomSessionsRes]=await Promise.all([
+ activitySync?.then(sync=>{if(sync&&!sync.ok)toast("ประวัติกิจกรรมบางส่วนยังซิงค์ไม่สำเร็จ ระบบจะลองอีกครั้งเมื่อเข้าใช้งานครั้งถัดไป");})
+  .catch(error=>toast("ระบบซิงค์กิจกรรมยังไม่พร้อม: "+(error.message||String(error))));
+ const readActivity=()=>supabase.from("student_activity_records").select("id,user_id,lesson_id,activity_type,activity_key,activity_name,category,score,max_score,percent,status,details,occurred_at").order("occurred_at",{ascending:false});
+ // Results still waiting on this device are sent first, so the numbers include them.
+ const activityQuery=activitySync&&hasUnsyncedActivity()?activitySync.catch(()=>{}).then(()=>readActivity()):readActivity();
+ const recordsPromise=Promise.all([
   supabase.from("profiles").select("id,display_name,avatar_key,email,role,created_at").order("created_at",{ascending:true}),
   supabase.from("learning_progress").select("user_id,lesson_id,score,max_score,completed_at,server_verified").order("completed_at",{ascending:false}),
   supabase.from("zoom_attendance_records").select("user_id,meeting_date,join_at,leave_at,eligible_seconds").order("meeting_date",{ascending:false}),
   supabase.from("zoom_homework_submissions").select("id,assignment_id,roster_id,user_id,student_name,student_email,status,note,submitted_at,checked_at,assignment:zoom_homework_assignments!inner(id,meeting_date,lesson_number,lesson_title,homework_title,instructions,sample_file_path,sample_file_name,sample_content_type,is_published,created_at)").order("checked_at",{ascending:false}),
   supabase.from("zoom_attendance_student_roster").select("id",{count:"exact",head:true}),
-  supabase.from("student_activity_records").select("id,user_id,lesson_id,activity_type,activity_key,activity_name,category,score,max_score,percent,status,details,occurred_at").order("occurred_at",{ascending:false}),
-  supabase.from("zoom_class_sessions").select("meeting_date,pass_threshold_minutes,lesson_number").order("meeting_date",{ascending:true})
+  activityQuery,
+  supabase.from("zoom_class_sessions").select("meeting_date,pass_threshold_minutes,lesson_number").order("meeting_date",{ascending:true}),
+  loadReplayVideos()
  ]);
+ recordsPromise.catch(()=>{});
+ if(window.BirdCourseStore){
+  const courseResult=await window.BirdCourseStore.configure(supabase,user,()=>{
+   if(currentView!=="home"||homeReady)return;
+   lessons=window.BirdCourseStore.dashboardLessons({includeDrafts:staffAccount});
+   render("home");
+  });
+  if(!courseResult.ok)toast("โหลดหลักสูตรกลางไม่สำเร็จ: "+(courseResult.error?.message||"โปรดลองใหม่"));
+  courseLessonRows=window.BirdCourseStore.list({includeDrafts:true});
+  lessons=window.BirdCourseStore.dashboardLessons({includeDrafts:staffAccount});
+  if(!mountedModuleView&&requestedLessonId&&lessons.some(x=>x.id===requestedLessonId))window.BirdCourseDefaultLessonId=requestedLessonId;
+ }
+ if(SELF_LOADING_VIEWS.has(currentView)&&mountedModuleView!==currentView)render(currentView);
+ const [profilesRes,progressRes,attendanceRes,homeworkRes,homeworkRosterRes,activityRes,zoomSessionsRes]=await recordsPromise;
  const profileRows=profilesRes.data||[];
  allProfiles=profileRows;
  profile=profileRows.find(x=>x.id===user.id)||{id:user.id,display_name:user.user_metadata?.display_name||"",avatar_key:"panda",role:"student",created_at:user.created_at};
@@ -3546,9 +3575,13 @@ async function loadDataInternal(){
  if(zoomSessionsRes.error)toast("อ่านวันเรียน Zoom สำหรับคำนวณเปอร์เซ็นต์ไม่สำเร็จ: "+zoomSessionsRes.error.message);
  attendanceTrackingAvailable=!attendanceRes.error;
  attendanceLoadError=attendanceRes.error||null;
- homeworkItems=[];
+ const homeworkRows=homeworkRes.error?[]:matchRowsToAccountsByEmail(homeworkRes.data||[],profileRows);
+ homeworkItems=homeworkRows.map(row=>({...row,assignment:Array.isArray(row.assignment)?row.assignment[0]:row.assignment}));
+ homeReady=true;
+ // The home page does not use the sample-file links prepared below.
+ if(currentView==="home")render("home");
  if(!homeworkRes.error){
-  homeworkItems=await Promise.all(matchRowsToAccountsByEmail(homeworkRes.data||[],profileRows).map(async row=>{
+  homeworkItems=await Promise.all(homeworkRows.map(async row=>{
    const assignment=Array.isArray(row.assignment)?row.assignment[0]:row.assignment;
    if(!assignment)return row;
    let signedUrl=null;
@@ -3574,14 +3607,22 @@ async function loadDataInternal(){
  if(activityRes.error)toast("อ่านผลกิจกรรมจากฐานข้อมูลกลางไม่สำเร็จ: "+activityRes.error.message);
  if(progressRes.error)toast("อ่านความก้าวหน้าไม่สำเร็จ โปรดลองโหลดหน้าใหม่");
  if(homeworkRes.error)toast("อ่านรายการการบ้านไม่สำเร็จ โปรดลองโหลดหน้าใหม่");
- await loadReplayVideos();
  const displayName=profile.display_name||user.user_metadata?.display_name||user.email?.split("@")[0]||"ผู้เรียน";
- document.getElementById("zoomAttendanceNav").hidden=!["teacher","admin"].includes(profile.role);
- document.getElementById("courseAdminNav").hidden=!["teacher","admin"].includes(profile.role);
  document.getElementById("topName").textContent=displayName;
   document.getElementById("topAvatar").textContent=profileAvatar(profile.avatar_key).emoji;
  document.getElementById("topRole").textContent=profile.role==="teacher"?"ครูผู้สอน":profile.role==="admin"?"ผู้ดูแลระบบ":"นักเรียน";
- if(mountedModuleView!==currentView)render(currentView);
+ lastLoadedAt=Date.now();
+ const keepHosted=hostedView===currentView&&!remountHosted;
+ remountHosted=false;
+ if(mountedModuleView!==currentView&&!keepHosted)render(currentView);
+}
+// Practice results saved on this device that have not reached the database yet.
+function hasUnsyncedActivity(){
+ try{
+  const pending=JSON.parse(localStorage.getItem("bird-activity-pending-v1-"+user.id)||"[]");
+  if(Array.isArray(pending)&&pending.length)return true;
+  return ["game","speaking","listening","vocabulary_review"].some(type=>localStorage.getItem("bird-activity-migrated-v1-"+user.id+"-"+type)!=="1");
+ }catch{return true;}
 }
 // Coalesce overlapping focus, realtime and UI-triggered refreshes into one
 // active load plus at most one trailing refresh, avoiding duplicate DB work.
@@ -3596,7 +3637,9 @@ async function loadData(){
  try{return await loadDataPromise;}
  finally{loadDataPromise=null;}
 }
-window.addEventListener("bird-homework-updated",()=>{if(user)loadData();});
+// Data changed in the database: open management screens are refreshed too.
+function reloadChangedData(){remountHosted=true;return loadData();}
+window.addEventListener("bird-homework-updated",()=>{if(user)reloadChangedData();});
 window.addEventListener("storage",event=>{
  if(currentView==="progress"&&event.key&&["bird-vocabulary-review-v1-","bird-assessment-history-v1-","bird-game-attempts-","bird-speaking-history-v1-","bird-listening-history-v1-"].some(prefix=>event.key===prefix+user?.id))render("progress");
 });
@@ -3613,8 +3656,9 @@ if(!cfg.url||!cfg.anonKey){
    if(event==="SIGNED_OUT"||!newSession?.user)window.location.replace("member.html");
    else if(event==="USER_UPDATED"){user=newSession.user;loadData();}
   });
-  try{channel=supabase.channel("dashboard-progress-"+user.id).on("postgres_changes",{event:"*",schema:"public",table:"learning_progress",filter:"user_id=eq."+user.id},()=>loadData()).on("postgres_changes",{event:"*",schema:"public",table:"zoom_attendance_records"},()=>loadData()).on("postgres_changes",{event:"*",schema:"public",table:"zoom_homework_submissions"},()=>loadData()).on("postgres_changes",{event:"*",schema:"public",table:"student_activity_records"},()=>loadData()).on("postgres_changes",{event:"*",schema:"public",table:"course_lessons"},()=>loadData()).subscribe();}catch{}
-  window.addEventListener("focus",()=>loadData());
+  try{channel=supabase.channel("dashboard-progress-"+user.id).on("postgres_changes",{event:"*",schema:"public",table:"learning_progress",filter:"user_id=eq."+user.id},()=>reloadChangedData()).on("postgres_changes",{event:"*",schema:"public",table:"zoom_attendance_records"},()=>reloadChangedData()).on("postgres_changes",{event:"*",schema:"public",table:"zoom_homework_submissions"},()=>reloadChangedData()).on("postgres_changes",{event:"*",schema:"public",table:"student_activity_records"},()=>reloadChangedData()).on("postgres_changes",{event:"*",schema:"public",table:"course_lessons"},()=>reloadChangedData()).subscribe();}catch{}
+  // Realtime already reports changes; returning to the tab only needs a refresh after a while.
+  window.addEventListener("focus",()=>{if(Date.now()-lastLoadedAt>60000)loadData();});
   window.setInterval(async()=>{
    if(profile?.role!=="student"||!membershipAccess?.has_access)return;
    if(membershipAccess.expires_at&&Date.now()>=new Date(membershipAccess.expires_at).getTime()){

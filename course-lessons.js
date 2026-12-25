@@ -29,14 +29,24 @@
    content:row.content&&typeof row.content==="object"?row.content:null
   };
  }
- async function reload(){
+ async function reload(onCatalog){
   if(!client||!user?.id)throw new Error("กรุณาเข้าสู่ระบบก่อนโหลดบทเรียน");
+  let early=false;
+  const catalogRequest=client.rpc("get_course_lesson_catalog",{p_target_user_id:null}).then(result=>{
+   // First load only: the lesson list is small, so offer it before the full content arrives.
+   if(onCatalog&&!rows.length&&!result.error&&result.data?.length){
+    rows=result.data.map(item=>({...item,content:null})).sort((a,b)=>Number(a.lesson_number)-Number(b.lesson_number));
+    early=true;
+    try{onCatalog();}catch(error){console.warn("Early lesson list failed",error);}
+   }
+   return result;
+  });
   const [{data:catalog,error:catalogError},{data:contentRows,error:contentError}]=await Promise.all([
-   client.rpc("get_course_lesson_catalog",{p_target_user_id:null}),
+   catalogRequest,
    client.from("course_lessons").select("*").order("lesson_number",{ascending:true})
   ]);
   if(catalogError)throw catalogError;
-  if(contentError)throw contentError;
+  if(contentError){if(early)rows=[];throw contentError;}
   const contentById=new Map((contentRows||[]).map(row=>[row.id,row]));
   rows=(catalog||[]).map(item=>{
    const full=contentById.get(item.id);
@@ -45,11 +55,11 @@
   }).sort((a,b)=>Number(a.lesson_number)-Number(b.lesson_number));
   return rows;
  }
- async function configure(supabaseClient,signedInUser){
+ async function configure(supabaseClient,signedInUser,onCatalog){
   client=supabaseClient||null;user=signedInUser||null;configured=!!(client&&user?.id);
   if(!configured)return {ok:false,error:new Error("Missing Supabase client or user")};
   if(loading)return loading;
-  loading=(async()=>{try{await reload();return {ok:true,count:rows.length};}catch(error){return {ok:false,error};}})();
+  loading=(async()=>{try{await reload(onCatalog);return {ok:true,count:rows.length};}catch(error){return {ok:false,error};}})();
   try{return await loading;}finally{loading=null;}
  }
  function list(options={}){
@@ -79,5 +89,5 @@
   window.dispatchEvent(new CustomEvent("bird-course-updated",{detail:{id,status}}));
   return data;
  }
- window.BirdCourseStore={configure,reload,list,get,dashboardLessons,moduleData,save,updateStatus,isConfigured:()=>configured};
+ window.BirdCourseStore={configure,reload:()=>reload(),list,get,dashboardLessons,moduleData,save,updateStatus,isConfigured:()=>configured};
 })();
