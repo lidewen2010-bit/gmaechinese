@@ -288,9 +288,19 @@
     });
   }
 
+  // Audio-CMN's ti4 clip has no aspiration and sounds like di4, which erases the
+  // 交替/浇地 contrast. Use the 替 recording of the same syllable. Remapped here, not
+  // in the proxy, because browsers have the bad ti4 clip cached.
+  const CLIP_REPLACEMENTS={ti4:"word-66ff"};
+  function replaceBadClips(steps){
+    return steps.map(step=>({
+      ...step,candidates:step.candidates.map(file=>CLIP_REPLACEMENTS[file]||file)
+    }));
+  }
+
   function normalizeSteps(steps){
     if(!Array.isArray(steps))return [];
-    return useNeutralLe(steps.map(step=>{
+    return replaceBadClips(useNeutralLe(steps.map(step=>{
       if(typeof step==="string"){
         const raw=step.split("|").map(x=>x.trim()).filter(Boolean);
         const parsed=raw.map(value=>{
@@ -316,7 +326,7 @@
         };
       }
       return {candidates:[],pauseAfterSeconds:0,erhua:false};
-    }));
+    })));
   }
 
   async function playFile(file,playToken,playbackRate=mobileRate){
@@ -414,7 +424,15 @@
       for(let i=0;i<frames;i+=4)peak=Math.max(peak,Math.abs(data[i]));
     }
     if(peak<0.005)return buffer;
-    const threshold=Math.max(0.0012,peak*0.012);
+    // Some clips carry background hiss, so silence is judged against the clip's own
+    // edges. The 5% cap protects clips that start or end directly on speech.
+    const edge=Math.min(frames,Math.floor(buffer.sampleRate*0.06));
+    let hiss=0;
+    for(let c=0;c<channels;c++){
+      const data=buffer.getChannelData(c);
+      for(let i=0;i<edge;i++)hiss=Math.max(hiss,Math.abs(data[i]),Math.abs(data[frames-1-i]));
+    }
+    const threshold=Math.max(0.0012,peak*0.012,Math.min(hiss*1.6,peak*0.05));
     let first=frames,last=0;
     for(let i=0;i<frames;i+=2){
       let level=0;

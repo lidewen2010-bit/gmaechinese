@@ -48,7 +48,9 @@
       }
       let length=Math.min(MAX_WORD,text.length-index);
       while(length>1&&!words.has(text.slice(index,index+length)))length--;
-      const reading=length>1?words.get(text.slice(index,index+length)):chars.get(char);
+      let reading=length>1?words.get(text.slice(index,index+length)):chars.get(char);
+      // 地 is the particle de only between words (慢慢地走); at the end it is dì (浇地).
+      if(char==="地"&&length===1&&!/[\u3400-\u9fff]/.test(text[index+1]||""))reading="dì";
       if(!reading)return "";
       output+=reading+" ";
       index+=length;

@@ -31,9 +31,11 @@
  }
  async function reload(){
   if(!client||!user?.id)throw new Error("กรุณาเข้าสู่ระบบก่อนโหลดบทเรียน");
-  const {data:catalog,error:catalogError}=await client.rpc("get_course_lesson_catalog",{p_target_user_id:null});
+  const [{data:catalog,error:catalogError},{data:contentRows,error:contentError}]=await Promise.all([
+   client.rpc("get_course_lesson_catalog",{p_target_user_id:null}),
+   client.from("course_lessons").select("*").order("lesson_number",{ascending:true})
+  ]);
   if(catalogError)throw catalogError;
-  const {data:contentRows,error:contentError}=await client.from("course_lessons").select("*").order("lesson_number",{ascending:true});
   if(contentError)throw contentError;
   const contentById=new Map((contentRows||[]).map(row=>[row.id,row]));
   rows=(catalog||[]).map(item=>{

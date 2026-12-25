@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#fffbf2">
+<link rel="preconnect" href="https://jfbmapdocnxdxrbhvcjx.supabase.co" crossorigin>
+<link rel="modulepreload" href="https://esm.sh/@supabase/supabase-js@2" crossorigin>
 <title>หน้าหลักสมาชิก | BIRD CHINESE CLASS AI THAILAND</title>
 <style>
 :root{--ink:#1f2937;--muted:#64748b;--teal:#0f8f83;--teal-dark:#08786f;--mint:#e5f6f0;--cream:#fffbf2;--paper:#fff;--line:#dcebe5;--sky:#e8f3ff;--amber:#fff4d8;--rose:#fff0ef;--shadow:0 5px 18px rgba(20,65,55,.06)}
@@ -1357,10 +1359,10 @@ button:not(.primary):not(.danger){border-color:#d2e2dc}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="mandarin-pronunciation.js?v=20261225-hanzi-pinyin-fallback-1"></script>
-<script src="hanzi-pinyin.js?v=20261225-hanzi-pinyin-fallback-1"></script>
+<script src="hanzi-pinyin.js?v=20261225-ti4-aspirated-1"></script>
 <script src="chinese-audio.js?v=20261225-hanzi-pinyin-fallback-1"></script>
-<script src="mobile-pinyin-audio.js?v=20261225-neutral-le-tone-pair-1"></script>
-<script src="course-lessons.js?v=20261218-secure-catalog-1"></script>
+<script src="mobile-pinyin-audio.js?v=20261225-ti4-aspirated-1"></script>
+<script src="course-lessons.js?v=20261225-parallel-catalog-1"></script>
 <script src="student-activity.js?v=20261218-verified-assessments-1"></script>
 <script src="games.js?v=20261219-game-progress-score-persistence-1"></script>
 <script src="review.js?v=20261221-flashcard-mode-1"></script>
@@ -1377,6 +1379,11 @@ const root=document.getElementById("viewRoot");
 const toastEl=document.getElementById("toast");
 let lessons=[],courseLessonRows=[],allProfiles=[],replayVideos=[];
 let loadDataPromise=null,loadDataQueued=false;
+// These views fetch what they need themselves, so they open before the report data
+// arrives and are not remounted by background refreshes, which would discard an
+// unfinished quiz or game.
+const SELF_LOADING_VIEWS=new Set(["tests","games","review","speaking"]);
+let mountedModuleView="",accountLinksChecked=false;
 const homeworkSignedUrlCache=new Map();
 
 const TOTAL_COURSE_LESSONS=20;
@@ -1390,6 +1397,7 @@ const dashboardParams=new URLSearchParams(location.search);
 let requestedLessonId=dashboardParams.get("lesson")||"";
 let supabase,user,profile,membershipAccess=null,progress=[],attendanceRecords=[],activityRecords=[],studentProfiles=[],homeworkItems=[],homeworkRosterCount=0,attendanceTrackingAvailable=false,attendanceLoadError=null,zoomClassSessions=[],zoomClassSessionsAvailable=false,currentView=dashboardParams.get("view")||"home",language="th",channel=null,progressFilter="all",progressStudentId="";
 function showMembershipGate(){
+ mountedModuleView="";
  const sidebar=document.getElementById("sidebar"),mobileMenu=document.getElementById("mobileMenu"),shell=document.querySelector(".shell");
  if(sidebar)sidebar.hidden=true;if(mobileMenu)mobileMenu.hidden=true;
  if(shell){shell.style.gridTemplateColumns="minmax(0,1fr)";shell.style.width="min(980px,96%)";}
@@ -2729,6 +2737,7 @@ function render(view=currentView){
   }
  }
  currentView=renderers[view]?view:"home";
+ mountedModuleView=SELF_LOADING_VIEWS.has(currentView)?currentView:"";
   let nextHtml="";
   try{nextHtml=renderers[currentView]();}
   catch(error){
@@ -2824,9 +2833,11 @@ document.getElementById("logoutBtn").addEventListener("click",async()=>{
 async function loadDataInternal(){
  // Check the signed-in account and membership entitlement before requesting
  // curriculum content or mounting any learning activity module.
- const quickProfile=await supabase.from("profiles").select("id,display_name,avatar_key,email,role,created_at").eq("id",user.id).maybeSingle();
+ const [quickProfile,accessResult]=await Promise.all([
+  supabase.from("profiles").select("id,display_name,avatar_key,email,role,created_at").eq("id",user.id).maybeSingle(),
+  supabase.rpc("membership_access_status")
+ ]);
  profile=quickProfile.data||{id:user.id,display_name:user.user_metadata?.display_name||"",avatar_key:"panda",role:"student",created_at:user.created_at};
- const accessResult=await supabase.rpc("membership_access_status");
  membershipAccess=accessResult.data||{has_access:false,status:"verify_error"};
  if(accessResult.error){membershipAccess={has_access:false,status:"verify_error"};}
  document.getElementById("topName").textContent=profile.display_name||user.user_metadata?.display_name||user.email?.split("@")[0]||"ผู้เรียน";
@@ -2842,14 +2853,19 @@ async function loadDataInternal(){
   const courseResult=await window.BirdCourseStore.configure(supabase,user);
   if(!courseResult.ok)toast("โหลดหลักสูตรกลางไม่สำเร็จ: "+(courseResult.error?.message||"โปรดลองใหม่"));
   courseLessonRows=window.BirdCourseStore.list({includeDrafts:true});
-  lessons=window.BirdCourseStore.dashboardLessons();
-  if(requestedLessonId&&lessons.some(x=>x.id===requestedLessonId))window.BirdCourseDefaultLessonId=requestedLessonId;
+  lessons=window.BirdCourseStore.dashboardLessons({includeDrafts:["teacher","admin"].includes(profile.role)});
+  if(!mountedModuleView&&requestedLessonId&&lessons.some(x=>x.id===requestedLessonId))window.BirdCourseDefaultLessonId=requestedLessonId;
  }
  // Render the Home preview only after the published curriculum has been read.
  // This keeps the sample lessons visible even if later, non-critical requests
  // (reports, attendance, homework or replay videos) are slow or fail.
  if(currentView==="home")render("home");
- if(window.BirdActivityStore){try{const sync=await window.BirdActivityStore.configure(supabase,user);if(sync&&!sync.ok)toast("ประวัติกิจกรรมบางส่วนยังซิงค์ไม่สำเร็จ ระบบจะลองอีกครั้งเมื่อเข้าใช้งานครั้งถัดไป");}catch(error){toast("ระบบซิงค์กิจกรรมยังไม่พร้อม: "+(error.message||String(error)));}}
+ // configure() connects the store synchronously; its sync with the server continues
+ // while the requested activity opens.
+ const activitySync=window.BirdActivityStore?.configure(supabase,user);
+ activitySync?.catch(()=>{});
+ if(SELF_LOADING_VIEWS.has(currentView)&&mountedModuleView!==currentView)render(currentView);
+ if(activitySync){try{const sync=await activitySync;if(sync&&!sync.ok)toast("ประวัติกิจกรรมบางส่วนยังซิงค์ไม่สำเร็จ ระบบจะลองอีกครั้งเมื่อเข้าใช้งานครั้งถัดไป");}catch(error){toast("ระบบซิงค์กิจกรรมยังไม่พร้อม: "+(error.message||String(error)));}}
  const [profilesRes,progressRes,attendanceRes,homeworkRes,homeworkRosterRes,activityRes,zoomSessionsRes]=await Promise.all([
   supabase.from("profiles").select("id,display_name,avatar_key,email,role,created_at").order("created_at",{ascending:true}),
   supabase.from("learning_progress").select("user_id,lesson_id,score,max_score,completed_at,server_verified").order("completed_at",{ascending:false}),
@@ -2863,15 +2879,17 @@ async function loadDataInternal(){
  allProfiles=profileRows;
  profile=profileRows.find(x=>x.id===user.id)||{id:user.id,display_name:user.user_metadata?.display_name||"",avatar_key:"panda",role:"student",created_at:user.created_at};
  studentProfiles=profileRows.filter(x=>x.role==="student");
- let linkedByEmail={attendanceLinked:0,homeworkLinked:0,errors:[]};
- if(["teacher","admin"].includes(profile.role)){
-  linkedByEmail=await persistExactEmailAccountLinks(profileRows);
-  if(linkedByEmail.errors.length)toast("จับคู่ด้วยอีเมลบางรายการยังบันทึกไม่ได้: "+linkedByEmail.errors.join(" · "));
+ // Two updates per account, one account at a time: run once per page load, in the background.
+ if(["teacher","admin"].includes(profile.role)&&!accountLinksChecked){
+  accountLinksChecked=true;
+  persistExactEmailAccountLinks(profileRows).then(linked=>{
+   if(linked.errors.length)toast("จับคู่ด้วยอีเมลบางรายการยังบันทึกไม่ได้: "+linked.errors.join(" · "));
+   if(linked.attendanceLinked||linked.homeworkLinked)loadData();
+  }).catch(error=>console.warn("Account linking failed",error));
  }
  if(window.BirdCourseStore){
   const staffCanReviewDrafts=["teacher","admin"].includes(profile.role);
   lessons=window.BirdCourseStore.dashboardLessons({includeDrafts:staffCanReviewDrafts});
-  if(requestedLessonId&&lessons.some(x=>x.id===requestedLessonId))window.BirdCourseDefaultLessonId=requestedLessonId;
  }
  if(["teacher","admin"].includes(profile.role)&&!studentProfiles.some(x=>x.id===progressStudentId))progressStudentId=studentProfiles[0]?.id||"";
  else if(!["teacher","admin"].includes(profile.role))progressStudentId=user.id;
@@ -2919,7 +2937,7 @@ async function loadDataInternal(){
  document.getElementById("topName").textContent=displayName;
   document.getElementById("topAvatar").textContent=profileAvatar(profile.avatar_key).emoji;
  document.getElementById("topRole").textContent=profile.role==="teacher"?"ครูผู้สอน":profile.role==="admin"?"ผู้ดูแลระบบ":"นักเรียน";
- render(currentView);
+ if(mountedModuleView!==currentView)render(currentView);
 }
 // Coalesce overlapping focus, realtime and UI-triggered refreshes into one
 // active load plus at most one trailing refresh, avoiding duplicate DB work.
