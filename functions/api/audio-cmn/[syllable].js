@@ -7,7 +7,7 @@ const AUDIO_BASE="https://cdn.jsdelivr.net/gh/hugolpz/audio-cmn@"+AUDIO_COMMIT+"
 const AUDIO_WORD_BASE="https://raw.githubusercontent.com/hugolpz/audio-cmn/"+AUDIO_COMMIT+"/18k-abr/hsk/cmn-";
 const AUDIO_CMN_NEUTRAL_WORDS=new Set([
   "妈妈","爸爸","谢谢","什么","我们","学生","朋友","孩子","你们","他们","她们",
-  "头发","那么","哥哥","妹妹","认识","哪个","这个","那个","吗","呢","吧","了","的"
+  "头发","那么","哥哥","妹妹","认识","哪个","这个","那个","休息","姐姐","大夫","吗","呢","吧","了","的"
 ]);
 
 function decodeWordKey(value){
