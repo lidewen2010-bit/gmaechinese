@@ -1375,6 +1375,8 @@ const cfg=window.GMAE_SUPABASE_CONFIG||{};
 const root=document.getElementById("viewRoot");
 const toastEl=document.getElementById("toast");
 let lessons=[],courseLessonRows=[],allProfiles=[],replayVideos=[];
+let loadDataPromise=null,loadDataQueued=false;
+const homeworkSignedUrlCache=new Map();
 
 const TOTAL_COURSE_LESSONS=20;
 const PROFILE_AVATARS=[
@@ -2818,7 +2820,7 @@ document.getElementById("logoutBtn").addEventListener("click",async()=>{
  window.location.replace("member.html");
 });
 
-async function loadData(){
+async function loadDataInternal(){
  // Check the signed-in account and membership entitlement before requesting
  // curriculum content or mounting any learning activity module.
  const quickProfile=await supabase.from("profiles").select("id,display_name,avatar_key,email,role,created_at").eq("id",user.id).maybeSingle();
@@ -2835,6 +2837,9 @@ async function loadData(){
   return;
  }
  restoreMembershipLayout();
+ // Paint the Home shell only after access is verified. Non-critical reports,
+ // attendance, homework and storage requests continue in the background.
+ if(currentView==="home")render("home");
  if(window.BirdCourseStore){
   const courseResult=await window.BirdCourseStore.configure(supabase,user);
   if(!courseResult.ok)toast("โหลดหลักสูตรกลางไม่สำเร็จ: "+(courseResult.error?.message||"โปรดลองใหม่"));
@@ -2879,17 +2884,24 @@ async function loadData(){
  attendanceLoadError=attendanceRes.error||null;
  homeworkItems=[];
  if(!homeworkRes.error){
-  const signedCache=new Map();
   homeworkItems=await Promise.all(matchRowsToAccountsByEmail(homeworkRes.data||[],profileRows).map(async row=>{
    const assignment=Array.isArray(row.assignment)?row.assignment[0]:row.assignment;
    if(!assignment)return row;
    let signedUrl=null;
-   if(assignment.sample_file_path){
-    if(!signedCache.has(assignment.sample_file_path)){
-     const {data,error}=await supabase.storage.from("homework-samples").createSignedUrl(assignment.sample_file_path,3600);
-     signedCache.set(assignment.sample_file_path,error?null:data?.signedUrl||null);
+   const filePath=assignment.sample_file_path;
+   if(filePath){
+    // Cache the in-flight Promise immediately so concurrent rows never request
+    // the same signed URL more than once. Keep successful URLs across refreshes.
+    let cached=homeworkSignedUrlCache.get(filePath);
+    if(!cached||cached.expiresAt<=Date.now()){
+     cached={expiresAt:Date.now()+50*60*1000,promise:null};
+     cached.promise=supabase.storage.from("homework-samples").createSignedUrl(filePath,3600)
+      .then(({data,error})=>error?null:data?.signedUrl||null)
+      .catch(()=>null);
+     homeworkSignedUrlCache.set(filePath,cached);
     }
-    signedUrl=signedCache.get(assignment.sample_file_path);
+    signedUrl=await cached.promise;
+    if(!signedUrl&&homeworkSignedUrlCache.get(filePath)===cached)homeworkSignedUrlCache.delete(filePath);
    }
    return {...row,assignment:{...assignment,sample_signed_url:signedUrl}};
   }));
@@ -2906,6 +2918,19 @@ async function loadData(){
   document.getElementById("topAvatar").textContent=profileAvatar(profile.avatar_key).emoji;
  document.getElementById("topRole").textContent=profile.role==="teacher"?"ครูผู้สอน":profile.role==="admin"?"ผู้ดูแลระบบ":"นักเรียน";
  render(currentView);
+}
+// Coalesce overlapping focus, realtime and UI-triggered refreshes into one
+// active load plus at most one trailing refresh, avoiding duplicate DB work.
+async function loadData(){
+ if(loadDataPromise){loadDataQueued=true;return loadDataPromise;}
+ loadDataPromise=(async()=>{
+  do{
+   loadDataQueued=false;
+   await loadDataInternal();
+  }while(loadDataQueued);
+ })();
+ try{return await loadDataPromise;}
+ finally{loadDataPromise=null;}
 }
 window.addEventListener("bird-homework-updated",()=>{if(user)loadData();});
 window.addEventListener("storage",event=>{
