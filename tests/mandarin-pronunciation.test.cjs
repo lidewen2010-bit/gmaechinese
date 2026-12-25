@@ -207,6 +207,25 @@ test("dialogue speaker labels and erhua markers are excluded from Hanzi/Pinyin a
   assert.deepEqual(Array.from(recognition.candidates), ["word-8ba48bc6"]);
 });
 
+test("和子 is pronounced Hézǐ with third-tone 子, not neutral-tone zi", () => {
+  const engine = loadEngine();
+  const pinyin = "Hézi: Wǒ shì Zhāng lǎoshī de xuésheng, wǒ xìng Shānxià, jiào Hézi. Nǐ shì ...?";
+  const hanzi = "和子：我是张老师的学生，我姓山下，叫和子。你是——？";
+  const parsed = engine.parsePinyin(pinyin, { hanzi });
+  assert.ok(parsed.length > 0);
+  assert.ok(parsed.every(item => !item.audioUnsupported));
+  const nameIndex = parsed.findIndex((item,index) =>
+    item.clean === "zi" && parsed[index-1]?.clean === "he"
+  );
+  assert.notEqual(nameIndex, -1);
+  assert.equal(parsed[nameIndex].baseTone, 3);
+  assert.equal(parsed[nameIndex].surfaceTone, 3);
+  assert.equal(parsed[nameIndex].rule, "lexical-personal-name-tone");
+  const steps = engine.toAudioSteps(pinyin, { hanzi });
+  assert.ok(steps.some(item => item.candidates.includes("zi3")));
+  assert.ok(!steps.some(item => item.candidates.includes("zi5")));
+});
+
 test("Pinyin-Hanzi misalignment refuses incomplete recorded fallback", () => {
   const engine = loadEngine();
   const mismatch=engine.toAudioSteps("shù",{hanzi:"数名词"});
