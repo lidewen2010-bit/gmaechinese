@@ -458,7 +458,7 @@ test("student pages reference the current audio assets", () => {
   assert.match(vocabularyHtml, /mobile-pinyin-audio\.js\?v=20261225-ti4-aspirated-1/);
   assert.match(lessonHtml, /mandarin-pronunciation\.js\?v=20261225-hanzi-pinyin-fallback-1/);
   assert.match(lessonHtml, /chinese-audio\.js\?v=20261225-hanzi-pinyin-fallback-1/);
-  assert.match(lessonHtml, /lesson-viewer\.js\?v=20261225-ch5-grammar-audio-pinyin-2/);
+  assert.match(lessonHtml, /lesson-viewer\.js\?v=20261225-six-category-total-1/);
   assert.match(lessonHtml, /pinyin-audio-sequences\.js\?v=20261224-neutral-le-rate-2/);
 });
 
@@ -615,7 +615,7 @@ test("lesson phonetic practice cards use Pinyin-derived recorded audio rather th
 test("lesson page refreshes pronunciation and viewer assets for Pinyin-driven practice audio", () => {
   const html = fs.readFileSync(root + "/lesson.html", "utf8");
   assert.match(html, /mandarin-pronunciation\.js\?v=20261225-hanzi-pinyin-fallback-1/);
-  assert.match(html, /lesson-viewer\.js\?v=20261225-ch5-grammar-audio-pinyin-2/);
+  assert.match(html, /lesson-viewer\.js\?v=20261225-six-category-total-1/);
 });
 
 test("lesson assessment pass threshold is 50 percent in the UI and database migration", () => {
@@ -625,8 +625,8 @@ test("lesson assessment pass threshold is 50 percent in the UI and database migr
     "utf8"
   );
   assert.match(lessonViewerSource, /LESSON_ASSESSMENT_PASS_THRESHOLD\s*=\s*50/);
-  assert.match(lessonViewerSource, /Number\(item\.percent\)>=LESSON_ASSESSMENT_PASS_THRESHOLD/);
-  assert.match(lessonViewerSource, /อย่างน้อย '\+LESSON_ASSESSMENT_PASS_THRESHOLD\+'%/);
+  assert.match(lessonViewerSource, /total>=LESSON_ASSESSMENT_PASS_THRESHOLD/);
+  assert.match(lessonViewerSource, /คะแนนรวม '\+LESSON_ASSESSMENT_PASS_THRESHOLD\+'% ขึ้นไป/);
   assert.doesNotMatch(lessonViewerSource, /80%|percent\)>=80/);
   assert.match(migrationSource, /v_percent>=50/);
   assert.match(migrationSource, /coalesce\(result\.percent,0\)>=50/);
@@ -696,7 +696,7 @@ test("test-center listening audio supplies Pinyin to the direct mobile recording
   assert.match(testCenterSource, /mobilePlayer\.playPinyinFallback\(pinyin,button,\{hanzi,rate:1\.0\}\)/);
   assert.match(testCenterSource, /playAssessmentAudio\(question,event\.currentTarget\)/);
   assert.doesNotMatch(testCenterSource, /BirdChineseAudio\.speak\(text\)/);
-  assert.match(dashboardHtml, /tests\.js\?v=20261221-test-center-polish-2/);
+  assert.match(dashboardHtml, /tests\.js\?v=20261225-six-category-total-1/);
 });
 
 test("test-center history ignores unverified legacy rows and uses the 50 percent pass threshold", () => {

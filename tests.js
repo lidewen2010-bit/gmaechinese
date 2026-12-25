@@ -188,9 +188,9 @@
     const rows=categoryRows+speakingRow;
     const speakingNote=s.speakingAttempts?' · ผลสอบพูด '+s.speakingAttempts+' ครั้ง':"";
     return '<section class="test-history-panel"><div class="test-history-heading"><h2>ประวัติการทำแบบทดสอบ ('+s.attempts+' ครั้ง)</h2><span>'+s.skillCompleted+'/'+s.skillTotal+' ทักษะที่มีผลล่าสุด'+speakingNote+'</span></div>'+
-      '<div class="test-progress-overview"><div><small>คะแนนรวม 6 ทักษะ · น้ำหนักเท่ากันหมวดละ 1/6 · หมวดที่ยังไม่มีผลสอบนับเป็น 0</small><b>'+s.avgLabel+'</b></div><div class="test-progress-track"><span style="width:'+s.avg+'%"></span></div></div>'+
+      '<div class="test-progress-overview"><div><small>คะแนนรวม 6 ทักษะ · น้ำหนักเท่ากันหมวดละ 1/6 · หมวดที่ยังไม่มีผลสอบนับเป็น 0</small><b>'+s.avgLabel+' · '+(s.skillCompleted<s.skillTotal?'สอบแล้ว '+s.skillCompleted+'/'+s.skillTotal+' หมวด':s.avg>=50?'ผ่าน ✓':'ยังไม่ผ่าน')+'</b></div><div class="test-progress-track"><span style="width:'+s.avg+'%"></span></div></div>'+
       (rows?'<div class="test-history-list">'+rows+'</div>':'<p class="test-empty-history">ยังไม่มีประวัติการสอบ</p>')+
-      '<p class="test-save-note">คะแนนรวมใช้ผลสอบล่าสุดของ 5 หมวดหลักและผลสอบพูดครั้งล่าสุด โดยให้น้ำหนักแต่ละทักษะเท่ากัน · หมวดที่ยังไม่มีผลสอบนับเป็น 0</p></section>';
+      '<p class="test-save-note">คะแนนรวมใช้ผลสอบล่าสุดของ 5 หมวดหลักและผลสอบพูดครั้งล่าสุด โดยให้น้ำหนักแต่ละทักษะเท่ากัน · หมวดที่ยังไม่มีผลสอบนับเป็น 0 · สอบครบ 6 หมวดและคะแนนรวม 50% ขึ้นไป ถือว่าผ่าน</p></section>';
   }
   function categoryCards(){
     return '<div class="test-category-grid">'+CATEGORIES.map(cat=>{

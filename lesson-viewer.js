@@ -624,9 +624,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
           const info=testLabels[key];
           const isSpeaking=key==="speaking";
           const count=isSpeaking?null:(Array.isArray(tests[key])?tests[key].length:0);
-          const destination=isSpeaking
-            ?'dashboard.html?view=speaking&lesson='+actionId
-            :'dashboard.html?view=tests&lesson='+actionId;
+          // The scored speaking test starts from the tests page; view=speaking is practice only.
+          const destination='dashboard.html?view=tests&lesson='+actionId;
           const label=isSpeaking?"เริ่มทดสอบการพูด →":"เริ่มทำแบบฝึกหัด →";
           return '<article class="exercise-category"><b>'+esc(info[0])+'</b><small>'+esc(info[1])+(count===null?'':' · '+count+' ข้อ')+'</small><a href="'+destination+'"'+(isSpeaking?'':' data-assessment-entry="1"')+'>'+label+'</a></article>';
         }).join("")+'</div>';
@@ -733,7 +732,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
         '<div class="book-exercise"><h3>'+(lessonNumber === 3 ? '课本练习 · Textbook exercises | แบบฝึกหัดจากหนังสือ' : '语音练习 · Phonetic drills | แบบฝึกเสียง')+'</h3>'+bookExerciseHtml+'</div>'+
         '<div class="book-exercise"><h3>แบบทดสอบท้ายบท · Chapter assessment</h3>'+categoryHtml+'</div>'+
         '<div class="lesson-completion-box" style="margin-top:18px;padding:18px;border:1px solid #cfe5dc;border-radius:16px;background:#f3faf6">'+
-          '<h3>ยืนยันการเรียนบทนี้</h3><p>ต้องผ่านแบบทดสอบ 5 หมวดที่ระบบตรวจสอบผลจากฐานข้อมูล โดยได้อย่างน้อย '+LESSON_ASSESSMENT_PASS_THRESHOLD+'% ทุกหมวด ส่วนหมวดที่ 6 คือแบบฝึกพูด</p>'+
+          '<h3>ยืนยันการเรียนบทนี้</h3><p>ทำแบบทดสอบให้ครบทั้ง 6 หมวด รวมการพูด และได้คะแนนรวม '+LESSON_ASSESSMENT_PASS_THRESHOLD+'% ขึ้นไป จึงจะผ่านบทนี้</p>'+
+          '<div id="lessonScoreSummary"></div>'+
           '<button type="button" class="btn" id="confirmLessonCompletion">ยืนยันว่าเรียนบทนี้แล้ว</button>'+
           '<span id="lessonCompletionStatus" role="status" style="display:block;margin-top:10px"></span>'+
         '</div>'+
@@ -912,7 +912,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       return;
     }
     if(!row.content&&!canReviewDraft){
-      root.innerHTML='<section class="panel lesson-locked-panel" style="max-width:680px;margin:36px auto;padding:34px;text-align:center;border:1px solid #d8e9df;border-radius:20px;background:#f4faf6"><div class="lesson-locked-icon" style="font-size:38px">🔒</div><h2>บทเรียนนี้ยังไม่ปลดล็อก</h2><p>ต้องเรียนบทก่อนหน้าและผ่านแบบทดสอบ 5 หมวดที่ระบบตรวจสอบผลจากฐานข้อมูล โดยได้อย่างน้อย '+LESSON_ASSESSMENT_PASS_THRESHOLD+'% ทุกหมวดก่อน จึงจะเข้าเรียนบทนี้ได้</p><a class="btn" href="dashboard.html?view=lessons">กลับไปหน้ารวมบทเรียน</a></section>';
+      root.innerHTML='<section class="panel lesson-locked-panel" style="max-width:680px;margin:36px auto;padding:34px;text-align:center;border:1px solid #d8e9df;border-radius:20px;background:#f4faf6"><div class="lesson-locked-icon" style="font-size:38px">🔒</div><h2>บทเรียนนี้ยังไม่ปลดล็อก</h2><p>ต้องเรียนบทก่อนหน้าและทำแบบทดสอบครบทั้ง 6 หมวดโดยได้คะแนนรวม '+LESSON_ASSESSMENT_PASS_THRESHOLD+'% ขึ้นไปก่อน จึงจะเข้าเรียนบทนี้ได้</p><a class="btn" href="dashboard.html?view=lessons">กลับไปหน้ารวมบทเรียน</a></section>';
       return;
     }
     if(!row.content&&canReviewDraft){
@@ -930,7 +930,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
         previousConfirmed=previousRows.some(item=>item.status==="confirmed"&&item.server_verified===true);
       }else previousConfirmed=false;
       if(!previousConfirmed){
-        root.innerHTML='<section class="panel lesson-locked-panel" style="max-width:680px;margin:36px auto;padding:34px;text-align:center;border:1px solid #d8e9df;border-radius:20px;background:#f4faf6"><div class="lesson-locked-icon" style="font-size:38px">🔒</div><h2>บทเรียนนี้ยังไม่ปลดล็อก</h2><p>กรุณาผ่านแบบทดสอบ 5 หมวดที่ระบบตรวจสอบผลจากฐานข้อมูล โดยได้อย่างน้อย '+LESSON_ASSESSMENT_PASS_THRESHOLD+'% ทุกหมวด</p><a class="btn" href="dashboard.html?view=lessons">กลับไปหน้ารวมบทเรียน</a></section>';
+        root.innerHTML='<section class="panel lesson-locked-panel" style="max-width:680px;margin:36px auto;padding:34px;text-align:center;border:1px solid #d8e9df;border-radius:20px;background:#f4faf6"><div class="lesson-locked-icon" style="font-size:38px">🔒</div><h2>บทเรียนนี้ยังไม่ปลดล็อก</h2><p>กรุณาทำแบบทดสอบบทก่อนหน้าให้ครบทั้ง 6 หมวด ได้คะแนนรวม '+LESSON_ASSESSMENT_PASS_THRESHOLD+'% ขึ้นไป และกดยืนยันการเรียน</p><a class="btn" href="dashboard.html?view=lessons">กลับไปหน้ารวมบทเรียน</a></section>';
         return;
       }
     }
@@ -943,12 +943,48 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     render(row,showDraftPreview,availableRows,alreadyConfirmed,canReviewDraft);
     const confirmButton=root.querySelector("#confirmLessonCompletion");
     const completionStatus=root.querySelector("#lessonCompletionStatus");
-    const requiredCategories=["vocabulary","sentences","listening","conversation","reading"];
-    const categoryNames={vocabulary:"คำศัพท์",sentences:"ประโยค",listening:"การฟัง",conversation:"บทสนทนา",reading:"การอ่าน"};
+    const requiredCategories=["vocabulary","sentences","listening","conversation","reading","speaking"];
+    const categoryNames={vocabulary:"คำศัพท์",sentences:"ประโยค",listening:"การฟัง",conversation:"บทสนทนา",reading:"การอ่าน",speaking:"การพูด"};
+    // Same rule as private.confirm_lesson_completion and the total on the tests page:
+    // the latest result of each category, averaged with equal weight.
+    const sixCategoryResult=(activity,speakingRows)=>{
+      const latest={};
+      const keep=(category,percent,item)=>{
+        const at=new Date(item.completed_at||0).getTime();
+        if(Number.isFinite(percent)&&(!latest[category]||at>latest[category].at))latest[category]={percent,at};
+      };
+      activity.forEach(item=>{
+        if(item.server_verified===true&&["passed","needs_practice"].includes(item.status)&&requiredCategories.includes(item.category))
+          keep(item.category,item.percent,item);
+      });
+      speakingRows.forEach(item=>{
+        if(item.speaking_assessment===true&&item.speaking_test_completed_questions===item.speaking_test_total_questions)
+          keep("speaking",item.speaking_test_percent,item);
+      });
+      const missing=requiredCategories.filter(category=>!latest[category]);
+      const total=Math.round(requiredCategories.reduce((sum,category)=>sum+(latest[category]?.percent||0),0)/requiredCategories.length*100)/100;
+      return {latest,missing,total,passed:!missing.length&&total>=LESSON_ASSESSMENT_PASS_THRESHOLD};
+    };
+    const showScoreSummary=result=>{
+      const box=root.querySelector("#lessonScoreSummary");
+      if(!box)return;
+      const verdict=alreadyConfirmed?"ยืนยันแล้ว ✓":result.passed?"ผ่าน ✓":result.missing.length?"ทำแล้ว "+(requiredCategories.length-result.missing.length)+" / "+requiredCategories.length+" หมวด":"ยังไม่ผ่าน";
+      box.innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;margin:12px 0">'+
+        requiredCategories.map(category=>'<div style="padding:8px 10px;border:1px solid #d8e9df;border-radius:10px;background:#fff"><small style="display:block">'+categoryNames[category]+'</small><b>'+
+          (result.latest[category]?Math.round(result.latest[category].percent*100)/100+'%':'ยังไม่สอบ')+'</b></div>').join("")+'</div>'+
+        '<p style="font-size:1.1em"><b>คะแนนรวม 6 หมวด: '+result.total.toFixed(2)+'% · '+verdict+'</b><br><small>เฉลี่ยผลสอบล่าสุดของแต่ละหมวดเท่ากัน หมวดที่ยังไม่สอบนับเป็น 0</small></p>';
+    };
+    const loadSixCategoryResult=async()=>{
+      const [activity,speakingRows]=await Promise.all(["assessment","speaking"].map(async type=>{
+        try{return await window.BirdActivityStore?.list(type,row.id)||[];}catch{return [];}
+      }));
+      return sixCategoryResult(activity,speakingRows);
+    };
     const refreshCompletionControl=async()=>{
       if(alreadyConfirmed){
         if(confirmButton){confirmButton.disabled=true;confirmButton.textContent="ยืนยันแล้ว ✓";}
         if(completionStatus)completionStatus.textContent="บันทึกการยืนยันเรียนบทนี้แล้ว";
+        if(!canReviewDraft)showScoreSummary(await loadSixCategoryResult());
         return;
       }
       if(canReviewDraft){
@@ -957,15 +993,15 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
         return;
       }
       if(confirmButton)confirmButton.disabled=true;
-      const activity=await window.BirdActivityStore?.list("assessment",row.id).catch(()=>[]);
-      const passed=new Set((activity||[]).filter(item=>item.server_verified===true&&item.status==="passed"&&Number(item.percent)>=LESSON_ASSESSMENT_PASS_THRESHOLD).map(item=>item.category));
-      const missing=requiredCategories.filter(category=>!passed.has(category));
-      if(!missing.length){
+      const result=await loadSixCategoryResult();
+      showScoreSummary(result);
+      if(result.passed){
         if(confirmButton)confirmButton.disabled=false;
-        if(completionStatus)completionStatus.textContent="ผ่านเกณฑ์ครบทั้ง 5 หมวดที่ตรวจสอบจากฐานข้อมูลแล้ว สามารถยืนยันเรียนจบบทนี้ได้";
-      }else{
-        if(completionStatus)completionStatus.textContent="ยังต้องผ่าน: "+missing.map(category=>categoryNames[category]).join(" · ")+" (อย่างน้อย "+LESSON_ASSESSMENT_PASS_THRESHOLD+"% ต่อหมวด)";
-      }
+        if(completionStatus)completionStatus.textContent="ผ่านเกณฑ์แล้ว สามารถยืนยันเรียนจบบทนี้ได้";
+      }else if(result.missing.length){
+        if(completionStatus)completionStatus.textContent="ยังไม่ได้สอบ: "+result.missing.map(category=>categoryNames[category]).join(" · ")+
+          (result.missing.includes("speaking")&&!(window.SpeechRecognition||window.webkitSpeechRecognition)?" · เบราว์เซอร์นี้ทดสอบการพูดไม่ได้ กรุณาใช้ Chrome หรือ Edge":"");
+      }else if(completionStatus)completionStatus.textContent="คะแนนรวมยังไม่ถึง "+LESSON_ASSESSMENT_PASS_THRESHOLD+"% สอบซ้ำหมวดที่ได้คะแนนน้อยเพื่อเพิ่มคะแนนรวมได้";
     };
     await refreshCompletionControl();
     confirmButton?.addEventListener("click",async()=>{
@@ -974,6 +1010,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       const saved=await window.BirdActivityStore?.confirmLessonCompletion(row.id);
       if(saved?.ok){
         alreadyConfirmed=true;
+        showScoreSummary(await loadSixCategoryResult());
         confirmButton.textContent="ยืนยันแล้ว ✓";
         const next=availableRows.find(x=>Number(x.lesson_number)===lessonNumber+1&&x.status==="published");
         const nextContainer=root.querySelector("#nextLessonLinkContainer");
@@ -981,7 +1018,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
         if(completionStatus)completionStatus.textContent=next?"ผ่านเกณฑ์และยืนยันเรียนจบบทนี้แล้ว · บทที่ "+Number(next.lesson_number)+" จะเปิดให้เรียน":"ผ่านเกณฑ์และยืนยันเรียนจบบทสุดท้ายเรียบร้อย";
         await window.BirdCourseStore.reload().catch(()=>{});
       }else{
-        if(completionStatus)completionStatus.textContent="ยังไม่สามารถยืนยันได้: "+(saved?.error?.message||"กรุณาผ่านแบบทดสอบทั้ง 5 หมวดให้ครบ");
+        if(completionStatus)completionStatus.textContent="ยังไม่สามารถยืนยันได้: "+(saved?.error?.message||"กรุณาทำแบบทดสอบให้ครบทั้ง 6 หมวด");
         await refreshCompletionControl();
       }
     });
