@@ -131,8 +131,31 @@
     showDesktopControls(false);
     setStatus("หยุดเสียงแล้ว");
   }
+  function resolveNearbyPinyin(button){
+    if(!button||typeof button.closest!=="function")return "";
+    const scopes=[
+      ".word",".line",".guided-substitution-result",".guided-substitution-choice",
+      ".guided-substitution-line",".grammar-example",".phonetic-practice-card"
+    ];
+    const selectors=[
+      ".pinyin",".guided-substitution-pinyin",".guided-substitution-choice-pinyin",
+      ".grammar-example-pinyin",".phonetic-practice-pinyin"
+    ];
+    for(const selector of scopes){
+      const card=button.closest(selector);
+      if(!card)continue;
+      for(const pinyinSelector of selectors){
+        const node=card.querySelector(pinyinSelector);
+        const value=String(node?.textContent||"").trim().replace(/^Pinyin\\s*[:：]\\s*/i,"");
+        // Only accept visible Latin Pinyin; never infer pronunciation from Hanzi.
+        if(value&&/[A-Za-züÜǖǘǚǜāáǎàēéěèīíǐìōóǒòūúǔù]/i.test(value)&&
+          !/[\\u0E00-\\u0E7F\\u3400-\\u9fff]/.test(value))return value;
+      }
+    }
+    return "";
+  }
   function startRecordedFallback(button,opts,report){
-    const pinyin=String(opts.pinyin||button?.getAttribute?.("data-pinyin")||button?.dataset?.pinyin||"").trim();
+    const pinyin=String(opts.pinyin||button?.getAttribute?.("data-pinyin")||button?.dataset?.pinyin||resolveNearbyPinyin(button)||"").trim();
     const hanzi=String(opts.hanzi||button?.getAttribute?.("data-say")||button?.dataset?.say||"").trim();
     let tokens=opts.tokens||null;
     if(!tokens&&button?.dataset?.tokens){
