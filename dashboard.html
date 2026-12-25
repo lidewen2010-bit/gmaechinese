@@ -1522,6 +1522,85 @@ button:not(.primary):not(.danger){border-color:#d2e2dc}
 }
 @media(prefers-reduced-motion:reduce){.games-view .game-type-tab{transition:none}.games-view .game-type-tab:hover{transform:none}}
 </style>
+<style id="vocabulary-review-theme">
+/* ทบทวนคำศัพท์: presentation only, active while the review view is open */
+.vocab-view{background:#fbf8ed;--teal:#2f8365;--teal-dark:#28745d;--ink:#234638;--muted:#66796f}
+.vocab-view .shell{width:min(1480px,98%);gap:16px}
+.vocab-view .sidebar{background:#fffefa;border-color:#dce9df;box-shadow:0 6px 22px rgba(37,79,62,.055)}
+.vocab-view .nav-item.active{background:linear-gradient(100deg,#28745d,#17644e);box-shadow:0 4px 12px rgba(40,116,93,.18)}
+.vocab-view .content{min-width:0}
+.vocab-view .review-head-panel{position:relative;overflow:hidden;gap:18px;min-height:112px;padding:14px 20px;border-color:#dce9df;background:linear-gradient(100deg,#fffefa 45%,#eaf4ec);box-shadow:0 6px 20px rgba(37,79,62,.05)}
+.rv-books{flex:0 0 96px;width:96px}
+.rv-title{flex:1 1 auto;min-width:0}
+.vocab-view .review-head-panel h1{font-size:clamp(20px,2vw,29px);line-height:1.4;color:#1c3a2e}
+.vocab-view .review-head-panel h1 span{color:#2f8365}
+.vocab-view .review-head-panel p{font-size:13px;color:#52685d}
+.rv-desk{flex:0 1 290px;min-width:0;align-self:flex-end;height:98px;margin-bottom:-14px}
+.vocab-view .review-head-controls{flex:0 0 auto}
+.vocab-view .review-head-controls label{font-size:13px;color:#28745d}
+.vocab-view .review-head-controls select{min-width:215px;max-width:260px;min-height:44px;border-color:#cfe1d5;border-radius:14px;background:#fffefa;color:#234638;font-size:14px}
+.vocab-view .review-filter-panel{margin:14px 0;padding:0;border:0;background:none}
+.vocab-view .review-tabs{gap:11px}
+.vocab-view .review-filter,.vocab-view .review-random{display:inline-flex;align-items:center;gap:9px;min-height:46px;padding:10px 21px;border:1px solid #dce9df;border-radius:16px;background:#fffefa;color:#234638;font-size:13.5px;box-shadow:0 4px 12px rgba(37,79,62,.06);cursor:pointer}
+.vocab-view .review-tabs svg{flex:0 0 19px;width:19px;height:19px;color:#2f8365}
+.vocab-view .review-filter:hover,.vocab-view .review-random:hover{border-color:#9ccbb0}
+.vocab-view .review-filter:focus-visible,.vocab-view .review-random:focus-visible{outline:3px solid #17644e;outline-offset:2px}
+.vocab-view .review-filter.active{background:linear-gradient(100deg,#2f8365,#1b6a51);border-color:#28745d;color:#fff}
+.vocab-view .review-filter.active svg{color:#fff}
+.vocab-view .review-random{background:#fff8e3;border-color:#f3e3b4;color:#7d5312}.vocab-view .review-random svg{color:#d39a1f}
+.vocab-view .review-progress-panel{grid-template-columns:auto minmax(0,1fr) minmax(0,1.05fr);gap:24px;margin:0 0 16px;padding:16px 20px;border-color:#dce9df;border-radius:18px;background:#fffefa;box-shadow:0 6px 20px rgba(37,79,62,.05)}
+.rv-ring{position:relative;width:118px;height:118px}
+.rv-ring>svg{display:block;width:100%;height:100%}
+.rv-ring>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#1f5f45}
+.rv-ring>div svg{width:19px;height:19px;color:#2f8365}
+.rv-ring strong{font-size:23px;line-height:1.2}.rv-ring small{font-size:11px;color:#52685d}
+.vocab-view .review-progress-main h2{margin:0;font-size:18px;color:#1c3a2e}
+.vocab-view .review-progress-main p{margin:4px 0 12px;font-size:13.5px;color:#52685d}
+.vocab-view .review-progress-main p b{color:#28745d}
+.vocab-view .review-progress-track{display:flex;gap:0;height:15px;margin:0;background:#dfe9e2}
+.vocab-view .review-progress-track span{border-radius:0;background:none}
+.vocab-view .review-progress-track .segment-known{background:#2f8365}
+.vocab-view .review-progress-track .segment-review{background:#e79a3c}
+.vocab-view .review-progress-stats{gap:12px}
+.vocab-view .review-progress-stats>div{display:flex;gap:10px;align-items:flex-start;padding:13px 14px;border-radius:15px}
+.vocab-view .review-progress-stats i{flex:0 0 28px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;color:#fff}
+.vocab-view .review-progress-stats i svg{width:17px;height:17px}
+.vocab-view .review-progress-stats small{font-size:12.5px;color:#3d5a4d}
+.vocab-view .review-progress-stats b{margin:2px 0 0;font-size:21px;line-height:1.3;color:#1c3a2e;white-space:nowrap}
+.vocab-view .review-progress-stats b span{font-size:13px}
+.vocab-view .review-progress-stats em{font-style:normal;font-size:15px;font-weight:850}
+.vocab-view .status-known{background:#edf7f0;border-color:#d0e8d8}.vocab-view .status-known i{background:#2f8365}.vocab-view .status-known em{color:#1f6a48}
+.vocab-view .status-review{background:#fff6ea;border-color:#f5e0c2}.vocab-view .status-review i{background:#dd8522}.vocab-view .status-review em{color:#a4560b}
+.vocab-view .status-unassessed{background:#f4f6f5;border-color:#e1e7e3}.vocab-view .status-unassessed i{background:#83938a}.vocab-view .status-unassessed em{color:#52655b}
+.vocab-view .review-flashcard-area{max-width:900px;border-color:#dce9df;background:#fffefa;box-shadow:0 6px 20px rgba(37,79,62,.05)}
+.vocab-view .flashcard-counter{display:inline-block;padding:6px 15px;border-radius:99px;background:#eaf4ec;color:#28745d}
+.vocab-view .flashcard{border-color:#c6dfcf;box-shadow:0 7px 22px rgba(37,79,62,.08);cursor:pointer}
+.vocab-view .flashcard-label,.vocab-view .flashcard-hint{font-size:12.5px;color:#5f766a;letter-spacing:0}
+.vocab-view .flashcard-pinyin{color:#28745d}
+.vocab-view .flashcard-known{background:linear-gradient(135deg,#2f8365,#1b6a51)}
+.vocab-view .flashcard-navigation button{min-height:44px;font-size:12.5px;cursor:pointer}
+.vocab-view .flashcard-navigation button:disabled{cursor:not-allowed}
+.vocab-view .review-message{font-size:12.5px;color:#28745d}.vocab-view .review-footnote{font-size:11.5px;color:#66796f}
+@media(max-width:1320px){
+ .vocab-view .review-progress-panel{grid-template-columns:auto minmax(0,1fr)}
+ .vocab-view .review-progress-stats{grid-column:1/-1}
+}
+@media(max-width:1180px){.rv-desk{display:none}}
+@media(max-width:720px){
+ .vocab-view .shell{width:calc(100% - 20px)}
+ .vocab-view .review-head-panel{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;min-height:0;padding:14px}
+ .rv-books{width:62px}.vocab-view .review-head-panel h1{font-size:18px}.vocab-view .review-head-panel p{font-size:12px}
+ .vocab-view .review-head-controls{grid-column:1/-1}.vocab-view .review-head-controls select{max-width:none}
+ .vocab-view .review-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;overflow:visible;padding:0}
+ .vocab-view .review-filter,.vocab-view .review-random{justify-content:center;gap:7px;padding:9px 8px;font-size:12.5px;white-space:nowrap}
+ .vocab-view .review-progress-panel{gap:14px;padding:14px}
+ .rv-ring{width:92px;height:92px}.rv-ring strong{font-size:19px}.rv-ring small{font-size:10.5px}.rv-ring>div svg{width:15px;height:15px}
+ .vocab-view .review-progress-main h2{font-size:15px}.vocab-view .review-progress-main p{font-size:12px;margin-bottom:9px}
+ .vocab-view .review-progress-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .vocab-view .review-progress-stats>div{flex-direction:column;gap:6px;padding:10px 9px}
+ .vocab-view .review-progress-stats small{font-size:11.5px}.vocab-view .review-progress-stats b{font-size:18px}
+}
+</style>
 </head>
 <body>
 <header class="topbar"><div class="top-inner">
@@ -1591,7 +1670,7 @@ button:not(.primary):not(.danger){border-color:#d2e2dc}
 <script src="course-lessons.js?v=20261225-parallel-catalog-1"></script>
 <script src="student-activity.js?v=20261218-verified-assessments-1"></script>
 <script src="games.js?v=20261225-game-center-design-1"></script>
-<script src="review.js?v=20261221-flashcard-mode-1"></script>
+<script src="review.js?v=20261225-review-design-1"></script>
 <script src="speaking.js?v=20261223-speaking-mic-delegation-2"></script>
 <script src="tests.js?v=20261225-six-category-total-1"></script>
 <script src="zoom-attendance.js?v=20261218-import-lesson-select-1"></script>
@@ -3030,6 +3109,7 @@ function render(view=currentView){
   root.innerHTML=nextHtml;
  document.body.classList.toggle("report-view",currentView==="progress");
   document.body.classList.toggle("games-view",currentView==="games");
+  document.body.classList.toggle("vocab-view",currentView==="review");
   document.body.classList.toggle("home-redesign",currentView==="home");
   const homeTopNav=document.getElementById("homeTopNav");
   const homeStaff=["teacher","admin"].includes(profile?.role);

@@ -60,13 +60,32 @@ function visibleWords(){
  const indices=order.length===words.length?order:words.map((_,i)=>i);
  return indices.map(i=>words[i]).filter(w=>filter==="all"||st[w.h]===filter);
 }
+// ---- Page artwork (decorative only) ----
+const icon=body=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+body+'</svg>';
+const ICONS={
+ all:icon('<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>'),
+ review:icon('<path d="M20 11a8 8 0 0 0-14.5-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14.5 4L20 15M20 20v-5h-5"/>'),
+ known:icon('<path d="M6 12.5l4 4 8-9"/>'),
+ random:icon('<path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/>'),
+ none:icon('<path d="M12 7v6M12 17h.01"/>'),
+ book:icon('<path d="M12 6.5C10 5 7 4.5 3.5 4.5v13c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2v-13c-3.5 0-6.5.5-8.5 2zM12 6.5v13"/>')
+};
+const BOOKS_ART='<svg class="rv-books" viewBox="0 0 110 84" aria-hidden="true"><path d="M8 58l66-10 28 10v14l-66 10L8 72z" fill="#c9693a"/><path d="M36 70l66-11v10l-66 11z" fill="#fff3df"/><path d="M8 58l66-10 28 10-66 12z" fill="#e88a56"/><path d="M12 30l62-12 28 10v16L40 57 12 46z" fill="#1f6a4c"/><path d="M40 43l62-13v11L40 54z" fill="#fff8e8"/><path d="M12 30l62-12 28 11-62 13z" fill="#3f9d72"/><path d="M34 30l32-6 10 4-32 7z" fill="#8fd0ab"/></svg>';
+const DESK_ART='<svg class="rv-desk" viewBox="0 0 330 110" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><ellipse cx="165" cy="103" rx="160" ry="11" fill="#d5e7d9"/><g fill="#7fb594"><path d="M52 66Q26 60 24 34q26 4 28 32zM54 66q-6-32 12-50 16 24-12 50zM56 66q6-26 32-28-4 26-32 28z"/></g><path d="M36 64h36l-5 34H41z" fill="#f4efe2"/><path d="M34 62h40v8H34z" fill="#e4dcc8"/><g transform="rotate(-4 170 60)"><rect x="112" y="24" width="116" height="70" rx="9" fill="#d99a55"/><rect x="118" y="29" width="104" height="58" rx="6" fill="#fff6e3"/><text x="170" y="71" text-anchor="middle" font-size="37" font-weight="800" fill="#6a3b1c" font-family="Noto Sans SC,Microsoft YaHei,sans-serif">你好</text></g><g stroke-width="6" stroke-linecap="round"><path d="M262 56l-6-34" stroke="#3f9d72"/><path d="M272 56V14" stroke="#e58a3a"/><path d="M282 56l5-36" stroke="#4a90d9"/></g><path d="M250 48h44l-4 50h-36z" fill="#e6b56c"/><path d="M250 48h44l-1 9h-42z" fill="#cf9749"/></svg>';
+function ringHtml(percent){
+ const length=2*Math.PI*50;
+ return '<div class="rv-ring" aria-hidden="true"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="#dfe9e2" stroke-width="12"/>'+(percent>0?'<circle cx="60" cy="60" r="50" fill="none" stroke="#2f8365" stroke-width="12" stroke-linecap="'+(percent>=100?'butt':'round')+'" stroke-dasharray="'+(length*percent/100)+' '+length+'" transform="rotate(-90 60 60)"/>':'')+'</svg><div>'+ICONS.book+'<strong>'+percent+'%</strong><small>จำได้</small></div></div>';
+}
+function statCard(kind,iconHtml,label,count,percent){
+ return '<div class="status-'+kind+'"><i>'+iconHtml+'</i><div><small>'+label+'</small><b>'+count+' <span>คำ</span></b><em>'+percent+'%</em></div></div>';
+}
 function tabs(){
  const total=deck().words.length,review=countState("review"),known=countState("known");
  return '<div class="review-tabs">'+
- '<button type="button" class="review-filter '+(filter==="all"?"active":"")+'" data-review-filter="all">ทั้งหมด ('+total+')</button>'+
- '<button type="button" class="review-filter '+(filter==="review"?"active":"")+'" data-review-filter="review">ต้องทบทวน ('+review+')</button>'+
- '<button type="button" class="review-filter '+(filter==="known"?"active":"")+'" data-review-filter="known">จำได้แล้ว ('+known+')</button>'+
- '<button type="button" class="review-random" data-review-random>⚒ สุ่มคำศัพท์</button></div>';
+ '<button type="button" class="review-filter '+(filter==="all"?"active":"")+'" data-review-filter="all" aria-pressed="'+(filter==="all")+'">'+ICONS.all+'ทั้งหมด ('+total+')</button>'+
+ '<button type="button" class="review-filter '+(filter==="review"?"active":"")+'" data-review-filter="review" aria-pressed="'+(filter==="review")+'">'+ICONS.review+'ต้องทบทวน ('+review+')</button>'+
+ '<button type="button" class="review-filter '+(filter==="known"?"active":"")+'" data-review-filter="known" aria-pressed="'+(filter==="known")+'">'+ICONS.known+'จำได้แล้ว ('+known+')</button>'+
+ '<button type="button" class="review-random" data-review-random>'+ICONS.random+'สุ่มคำศัพท์</button></div>';
 }
 function cardHtml(word,index){
  const state=statuses()[word.h];
@@ -90,11 +109,11 @@ function render(){
  const knownPercent=pct(known),reviewPercent=pct(review),remainingPercent=pct(remaining);
  const coveragePercent=pct(assessed);
  if(!availableLessons.length){root.innerHTML='<div class="review-empty">ยังไม่มีบทเรียนที่เผยแพร่สำหรับทบทวนคำศัพท์</div>';return;}
- root.innerHTML='<section class="review-head-panel"><div><h1>แฟลชการ์ดคำศัพท์ — '+esc(deck().label)+'</h1><p>ฝึกนึกคำศัพท์ก่อนเปิดดูคำตอบ แล้วเลือกว่าจำได้หรือยังต้องทบทวน</p></div>'+
+ root.innerHTML='<section class="review-head-panel">'+BOOKS_ART+'<div class="rv-title"><h1>ทบทวนคำศัพท์ — <span lang="zh">'+esc(deck().label)+'</span></h1><p>ฝึกนึกคำศัพท์ก่อนเปิดดูคำตอบ แล้วเลือกว่าจำได้หรือยังต้องทบทวน</p></div>'+DESK_ART+
  '<div class="review-head-controls"><label for="reviewLessonSelect">เลือกบทเรียน</label><select id="reviewLessonSelect">'+availableLessons.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===lessonId?"selected":"")+'>'+esc('บทที่ '+(x.number||'')+' · '+(x.title||''))+'</option>').join("")+'</select></div></section>'+
  '<section class="review-filter-panel">'+tabs()+'</section>'+
- '<div class="review-summary"><span>คำศัพท์ที่แสดง <b>'+words.length+'</b> / '+total+' คำ</span><span>จำได้แล้ว <b class="known-count">'+known+'</b> · ต้องทบทวน <b class="review-count">'+review+'</b></span></div>'+
- '<section class="review-progress-panel"><div class="review-progress-main"><div class="review-progress-head"><span>สรุปผลการจดจำคำศัพท์</span><strong>'+knownPercent+'% จำได้</strong></div><div class="review-progress-track review-progress-stacked" role="img" aria-label="จำได้แล้ว '+known+' คำ '+knownPercent+' เปอร์เซ็นต์, ต้องทบทวน '+review+' คำ '+reviewPercent+' เปอร์เซ็นต์, ยังไม่ประเมิน '+remaining+' คำ '+remainingPercent+' เปอร์เซ็นต์"><span class="segment-known" style="width:'+knownPercent+'%"></span><span class="segment-review" style="width:'+reviewPercent+'%"></span><span class="segment-unassessed" style="width:'+remainingPercent+'%"></span></div><div class="review-progress-meta"><span>ประเมินแล้ว <b>'+assessed+' / '+total+'</b> คำ ('+coveragePercent+'%)</span><span>ทั้งหมด <b>'+total+'</b> คำ = 100%</span></div></div><div class="review-progress-stats review-status-stats"><div class="status-known"><small>✓ จำได้แล้ว</small><b>'+known+' คำ · '+knownPercent+'%</b></div><div class="status-review"><small>↻ ต้องทบทวน</small><b>'+review+' คำ · '+reviewPercent+'%</b></div><div class="status-unassessed"><small>○ ยังไม่ประเมิน</small><b>'+remaining+' คำ · '+remainingPercent+'%</b></div></div></section>'+
+ '<section class="review-progress-panel">'+ringHtml(knownPercent)+'<div class="review-progress-main"><h2>สรุปผลการทบทวนคำศัพท์</h2><p>ประเมินแล้ว <b>'+assessed+' / '+total+'</b> คำ ('+coveragePercent+'%)</p><div class="review-progress-track review-progress-stacked" role="img" aria-label="จำได้แล้ว '+known+' คำ '+knownPercent+' เปอร์เซ็นต์, ต้องทบทวน '+review+' คำ '+reviewPercent+' เปอร์เซ็นต์, ยังไม่ประเมิน '+remaining+' คำ '+remainingPercent+' เปอร์เซ็นต์"><span class="segment-known" style="width:'+knownPercent+'%"></span><span class="segment-review" style="width:'+reviewPercent+'%"></span><span class="segment-unassessed" style="width:'+remainingPercent+'%"></span></div></div>'+
+ '<div class="review-progress-stats review-status-stats">'+statCard("known",ICONS.known,"จำได้แล้ว",known,knownPercent)+statCard("review",ICONS.review,"ต้องทบทวน",review,reviewPercent)+statCard("unassessed",ICONS.none,"ยังไม่ประเมิน",remaining,remainingPercent)+'</div></section>'+
  '<section class="review-flashcard-area">'+(current?'<div class="flashcard-counter">บัตรที่ '+(cardIndex+1)+' / '+words.length+'</div><button type="button" class="flashcard '+(answerRevealed?'is-revealed':'')+'" data-flashcard-flip aria-label="เปิดดูคำตอบ"><span class="flashcard-label">'+(answerRevealed?'คำตอบ':'ลองนึกคำอ่านและความหมาย')+'</span><strong class="flashcard-hanzi" lang="zh">'+esc(current.h)+'</strong>'+(answerRevealed?'<span class="flashcard-pinyin">'+esc(current.p)+'</span><span class="flashcard-meaning">'+esc(current.m)+'</span>':'<span class="flashcard-hint">แตะบัตรเพื่อเปิดดูคำตอบ</span>')+'</button><div class="flashcard-actions">'+(answerRevealed?'<button type="button" class="flashcard-again" data-flash-action="review">↻ ยังจำไม่ได้</button><button type="button" class="flashcard-known" data-flash-action="known">✓ จำได้แล้ว</button>':'<button type="button" class="flashcard-reveal" data-flashcard-flip>เปิดดูคำตอบ</button>')+'</div><div class="flashcard-navigation"><button type="button" data-flash-nav="prev" '+(cardIndex===0?'disabled':'')+'>← ก่อนหน้า</button><button type="button" data-flash-nav="next" '+(cardIndex>=words.length-1?'disabled':'')+'>ถัดไป →</button></div>':'<div class="review-empty">ไม่มีคำศัพท์ในหมวดนี้<br><small>ลองเลือก “ทั้งหมด” หรือ “ต้องทบทวน”</small></div>')+'</section>'+
  '<div class="review-message" data-review-message aria-live="polite">'+(randomOrder?"สุ่มลำดับคำศัพท์แล้ว":"สถานะจะถูกบันทึกอัตโนมัติเมื่อกด “จำได้” หรือ “ยังจำไม่ได้”")+'</div>'+
  '<div class="review-footnote">บันทึกสถานะทบทวนในฐานข้อมูลกลางตามบัญชีผู้เรียนและบทเรียน</div>';
