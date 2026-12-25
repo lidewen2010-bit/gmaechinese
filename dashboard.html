@@ -1693,6 +1693,69 @@ button:not(.primary):not(.danger){border-color:#d2e2dc}
 }
 @media(prefers-reduced-motion:reduce){.ex-card{transition:none}.ex-card:hover{transform:none}}
 </style>
+<style id="lesson-list-theme">
+/* บทเรียนภาษาจีน: presentation only, active while the lessons view is open */
+body.course-view{background:#fbf8ed}
+.course-view .shell{width:min(1480px,98%);gap:16px}
+.course-view .sidebar{background:#fffefa;border-color:#dce9df;box-shadow:0 6px 22px rgba(37,79,62,.055)}
+.course-view .nav-item.active{background:linear-gradient(100deg,#28745d,#17644e);box-shadow:0 4px 12px rgba(40,116,93,.18)}
+.course-view .content{min-width:0}
+.ls-hero{border:1px solid #d3e6d8;border-radius:22px;background:linear-gradient(180deg,#eef6ea,#fbfaf0 340px,#f3f8f0);box-shadow:0 8px 26px rgba(37,79,62,.06);overflow:hidden}
+.ls-banner{position:relative;display:flex;align-items:center;gap:20px;min-height:142px;padding:16px 24px;background:linear-gradient(90deg,#fbf8ea 25%,#dceeea)}
+.ls-scene{position:absolute;right:0;bottom:0;width:62%;height:100%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 32%);mask-image:linear-gradient(90deg,transparent,#000 32%)}
+.ls-book{position:relative;flex:0 0 104px;width:104px}
+.ls-title{position:relative;min-width:0}
+.ls-title h1{margin:0;font-size:clamp(24px,2.4vw,36px);line-height:1.35;color:#1c3a2e}
+.ls-title p{margin:2px 0 0;font-size:14px;color:#3d5a4d}
+.ls-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 18px 4px}
+.ls-filters{display:flex;flex-wrap:wrap;gap:10px}
+.ls-filters button{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:9px 19px;border:1px solid #dce9df;border-radius:16px;background:#fffefa;color:#234638;font-size:13.5px;font-weight:850;box-shadow:0 4px 12px rgba(37,79,62,.06);cursor:pointer}
+.ls-filters i{font-style:normal;color:#2f8365}
+.ls-filters button:hover{border-color:#9ccbb0}
+.ls-filters button.active{background:linear-gradient(100deg,#2f8365,#1b6a51);border-color:#28745d;color:#fff}.ls-filters button.active i{color:#fff}
+.ls-filters button:focus-visible,.ls-link:focus-visible{outline:3px solid #17644e;outline-offset:2px}
+.ls-overall{flex:0 1 330px;display:flex;align-items:center;gap:14px;padding:12px 18px;border:1px solid #dce9df;border-radius:18px;background:#fffefa;box-shadow:0 6px 18px rgba(37,79,62,.08)}
+.ls-overall svg{flex:0 0 38px;width:38px}
+.ls-overall>div{flex:1;min-width:0}
+.ls-overall p{display:flex;justify-content:space-between;gap:10px;margin:0 0 7px;font-size:13px;color:#1c3a2e}.ls-overall p span{color:#52685d;white-space:nowrap}
+.ls-track{height:9px;border-radius:99px;background:#dfe9e2;overflow:hidden}.ls-track span{display:block;height:100%;border-radius:99px;background:#2f8365}
+.ls-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;padding:14px 18px 20px}
+.ls-card{position:relative;display:flex;min-width:0;min-height:300px;border:2px solid #fff;border-radius:20px;background:#fffefa;box-shadow:0 5px 16px rgba(37,79,62,.09);overflow:hidden;transition:transform .16s,box-shadow .16s}
+.ls-card[hidden],.ls-empty[hidden]{display:none}
+.ls-card:not(.is-locked):hover{transform:translateY(-3px);box-shadow:0 11px 22px rgba(37,79,62,.16)}
+.ls-art{position:absolute;top:0;right:0;width:100%;height:112px;-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}
+.ls-card.is-locked .ls-art{opacity:.55}
+.ls-body{position:relative;display:flex;flex-direction:column;flex:1;min-width:0;padding:98px 15px 14px}
+.ls-tag{align-self:flex-start;margin-left:-9px;padding:3px 9px;border-radius:99px;background:#fffefa;color:#28745d;font-size:11.5px;font-weight:900;letter-spacing:.3px}
+.ls-body h3{margin:4px 0 2px;font-size:22px;line-height:1.35;color:#1c3a2e;overflow-wrap:anywhere}
+.ls-pinyin{font-size:12.5px;line-height:1.5;color:#3d5a4d}
+.ls-body p{margin:5px 0 0;font-size:12px;line-height:1.5;color:#66796f;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ls-foot{margin-top:auto;padding-top:12px}
+.ls-state{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:850;color:#52685d}
+.ls-state strong{font-size:14px;color:#1c3a2e}
+.ls-state.is-done,.ls-state.is-active,.ls-state.is-published{color:#1f6a48}
+.ls-state.is-draft{color:#7d5312}
+.ls-state.is-locked{padding-top:10px;border-top:1px solid #e4ebe5;font-weight:700;color:#5f7168}
+.ls-foot .ls-track{margin-top:7px}
+.ls-foot small{display:block;margin-top:6px;font-size:11.5px;color:#66796f}
+.ls-link{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:11px;border-radius:13px;background:linear-gradient(100deg,#2f8365,#1b6a51);color:#fff;font-size:13px;font-weight:850}
+.ls-link::after{content:"";position:absolute;inset:0}
+.ls-empty{margin:0;padding:30px 16px 40px;text-align:center;font-size:14px;color:#52685d}
+.course-view .notice{font-size:12.5px;color:#52685d}
+@media(max-width:1320px){.ls-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:1100px){.ls-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.ls-bar{flex-direction:column-reverse;align-items:stretch}.ls-overall{flex:none}.ls-scene{width:36%;opacity:.65}}
+@media(max-width:720px){
+ .course-view .shell{width:calc(100% - 20px)}
+ .ls-banner{gap:12px;min-height:0;padding:16px 14px}.ls-book{flex-basis:66px;width:66px}.ls-title h1{font-size:21px}.ls-title p{font-size:12.5px}.ls-scene{width:44%;opacity:.5}
+ .ls-bar{padding:12px 12px 0}.ls-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ls-filters button{justify-content:center;padding:8px 6px;font-size:12.5px}
+ .ls-grid{grid-template-columns:minmax(0,1fr);gap:12px;padding:12px}
+ .ls-card{min-height:0}
+ .ls-art{left:auto;width:52%;height:100%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 60%);mask-image:linear-gradient(90deg,transparent,#000 60%);max-height:112px}
+ .ls-body{padding:13px 14px}.ls-body h3,.ls-pinyin,.ls-body p{max-width:62%}
+ .ls-foot{padding-top:14px}
+}
+@media(prefers-reduced-motion:reduce){.ls-card{transition:none}.ls-card:not(.is-locked):hover{transform:none}}
+</style>
 </head>
 <body>
 <header class="topbar"><div class="top-inner">
@@ -2188,19 +2251,54 @@ function dashboardAccessibleLessons(learnerId=user?.id){
  const unlocked=unlockedLessonIdsForLearner(learnerId,staff&&learnerId===user?.id);
  return lessons.filter(lesson=>unlocked.has(lesson.id)&&(staff||lesson.status==="published"));
 }
-function lessonCards(){
- const staff=["teacher","admin"].includes(profile?.role);
- const unlockedLessonIds=unlockedLessonIdsForLearner(user?.id,staff);
- return '<div class="lesson-grid">'+lessons.map(l=>{
+// ---- หน้าบทเรียน: ภาพประกอบ (ตกแต่งเท่านั้น) ----
+const LESSON_PAGODA='<g fill="#a8452f"><path d="M30 22h40l-7-10H37zM20 46h60l-9-13H29zM10 74h80L78 58H22z"/><path d="M48 2h4v11h-4z"/></g><g fill="#f0d3a0"><path d="M38 22h24v11H38zM31 46h38v12H31zM24 74h52v22H24z"/></g><path d="M43 79h14v17H43z" fill="#7d3324"/><path d="M14 96h72v6H14z" fill="#cdbb95"/>';
+const LESSON_BLOSSOM=(x,y,s=1)=>'<g transform="translate('+x+' '+y+') scale('+s+')"><g fill="#f4a9bd"><circle cx="0" cy="-6" r="5"/><circle cx="6" cy="-2" r="5"/><circle cx="4" cy="5" r="5"/><circle cx="-4" cy="5" r="5"/><circle cx="-6" cy="-2" r="5"/></g><circle r="3" fill="#fff1c4"/></g>';
+const LESSON_LANTERN=(x,y,s=1)=>'<g transform="translate('+x+' '+y+') scale('+s+')"><path d="M0-40v18" stroke="#8a5a2b" stroke-width="2"/><ellipse cx="0" cy="0" rx="23" ry="20" fill="#d6402f"/><ellipse cx="0" cy="0" rx="11" ry="20" fill="#e8604a"/><path d="M-11-23h22v6h-22zM-11 17h22v6h-22z" fill="#f0b63e"/><path d="M-5 23v15M0 23v19M5 23v15" stroke="#f0b63e" stroke-width="2.4"/></g>';
+const LESSON_SCENES=[
+ '<path d="M0 0h240v110H0z" fill="#fbeecb"/><circle cx="196" cy="26" r="13" fill="#f9d265"/><path d="M0 110Q60 50 120 78T240 40V110Z" fill="#c5dcb0"/><path d="M40 110Q120 70 170 88T240 70V110Z" fill="#94bf8c"/><path d="M58 104Q104 74 142 82T236 50" fill="none" stroke="#c9ab78" stroke-width="13"/><path d="M58 97Q104 67 142 75T236 43" fill="none" stroke="#a78857" stroke-width="4" stroke-dasharray="6 4"/><path d="M128 52h27v36h-27zM124 45h7v8h-7zM138 45h7v8h-7zM152 45h7v8h-7z" fill="#d8bc8a"/><path d="M137 65h9v13h-9z" fill="#7d6238"/><path d="M206 33h19v26h-19zM203 28h6v6h-6zM213 28h6v6h-6zM222 28h6v6h-6z" fill="#d8bc8a"/>',
+ '<path d="M0 0h240v110H0z" fill="#dceff1"/><path d="M0 92Q50 44 104 74T240 46V110H0Z" fill="#b4d8d2"/><path d="M0 98h240v12H0z" fill="#9ccfc9"/><path d="M40 103h52M176 105h40" stroke="#dff2ef" stroke-width="2.4" stroke-linecap="round"/><g transform="translate(118 5)">'+LESSON_PAGODA+'</g>',
+ '<path d="M0 0h240v110H0z" fill="#edf4de"/><g stroke="#6fa66f" stroke-width="3" fill="none" stroke-linecap="round"><path d="M240 6Q196 10 160 30"/></g><g fill="#8dbf80"><path d="M218 9q-4 20-20 25 0-20 20-25zM196 13q-14-13-30-8 8 15 30 8zM182 20q0 18-15 25-3-19 15-25z"/></g><ellipse cx="152" cy="98" rx="62" ry="9" fill="#cfae7a"/><path d="M106 60h88q-2 34-32 36h-24q-30-2-32-36z" fill="#fffefa"/><path d="M193 66q22-2 20 13t-27 12" fill="none" stroke="#fffefa" stroke-width="6"/><ellipse cx="150" cy="60" rx="44" ry="9" fill="#e9dfc9"/><ellipse cx="150" cy="61" rx="37" ry="6" fill="#c98a3a"/><path d="M138 46q-7-8 0-15M156 46q-7-8 0-15" fill="none" stroke="#c9d8bf" stroke-width="3" stroke-linecap="round"/>',
+ '<path d="M0 0h240v110H0z" fill="#fbe9dd"/><path d="M0 110Q90 78 150 94T240 82V110Z" fill="#f3d3bd"/><path d="M78 0h162v8H78z" fill="#a8452f"/>'+LESSON_LANTERN(196,52,1.08)+LESSON_LANTERN(134,42,.8),
+ '<path d="M0 0h240v110H0z" fill="#fdeef0"/><path d="M0 110Q80 74 150 92T240 80V110Z" fill="#f5d8dd"/><path d="M244 20Q190 26 158 52T104 72M200 27q-6-14-24-18M176 40q8 16 0 34" fill="none" stroke="#8a5a45" stroke-width="4.4" stroke-linecap="round"/>'+[[104,72],[128,62,1.1],[152,54,.9],[176,9],[190,18,.8],[178,74,1.1],[206,28,1.2],[226,18,.9],[168,40,.8],[222,50,.7]].map(x=>LESSON_BLOSSOM(...x)).join("")
+];
+const LESSON_BANNER_ART='<svg class="ls-scene" viewBox="0 0 640 150" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><path d="M0 128Q90 60 176 104T350 72T500 84T640 58V150H0Z" fill="#c4dfd6"/><path d="M120 134Q220 86 310 116T470 100T640 96V150H120Z" fill="#a4cdb5"/><path d="M0 126h640v24H0z" fill="#b5dcd9"/><path d="M80 134h74M210 141h96M470 136h60" stroke="#e2f3f0" stroke-width="3" stroke-linecap="round"/><g transform="translate(296 24)">'+LESSON_PAGODA+'</g><path d="M646 14Q572 18 530 46T464 62M588 23q-10-16-32-16M556 34q6 16-4 30" fill="none" stroke="#8a5a45" stroke-width="5" stroke-linecap="round"/>'+[[464,62,1.1],[488,58],[512,52,1.2],[534,42],[552,66,1.1],[556,8],[572,14,.9],[590,24,1.3],[612,16],[630,24,1.2],[600,40,.9]].map(x=>LESSON_BLOSSOM(...x)).join("")+'</svg>';
+const LESSON_BOOK_ART='<svg class="ls-book" viewBox="0 0 120 92" aria-hidden="true"><path d="M60 22Q36 8 8 16v62q28-8 52 6 24-14 52-6V16Q84 8 60 22z" fill="#a8452f"/><path d="M60 21Q38 8 14 14v57q24-5 46 7 22-12 46-7V14Q82 8 60 21z" fill="#fff6e3"/><path d="M60 21v57" stroke="#dcb98a" stroke-width="3"/><g fill="none" stroke="#cfae7a" stroke-width="3" stroke-linecap="round"><path d="M24 27q14-2 26 4M24 39q14-2 26 4M24 51q14-2 26 4M96 27q-14-2-26 4M96 39q-14-2-26 4M96 51q-14-2-26 4"/></g><path d="M82 62v24l6-5 6 5V60z" fill="#2f8365"/></svg>';
+let lessonFilter="all";
+function lessonStatus(lesson,unlocked,staff){
+ if(staff)return lesson.status==="published"?"published":"draft";
+ const data=progressLessonData(lesson.id,user?.id);
+ if(data.lessonConfirmed)return "done";
+ return unlocked&&data.hasActivity?"active":"new";
+}
+function lessonCards(statuses,unlockedLessonIds,staff){
+ return '<div class="ls-grid">'+lessons.map((l,index)=>{
   const lessonNumber=Number(l.number??l.lesson_number)||0;
-  const unlocked=unlockedLessonIds.has(l.id);
-  const row=getRow(l.id),score=row?percent(row):0;
+  const unlocked=unlockedLessonIds.has(l.id),status=statuses.get(l.id);
+  const row=getRow(l.id);
   const safeLessonUrl=(/^([a-zA-Z0-9._/-]+(\?[^\s"']*)?|https?:\/\/[^\s"']+)$/.test(String(l.url||"")))?escapeHTML(l.url):"#";
-  const accessLink=unlocked
-   ?'<a class="lesson-link" href="'+safeLessonUrl+'">เข้าเรียนบทที่ '+lessonNumber+' →</a>'
-   :'<span class="lesson-link is-locked" aria-disabled="true">🔒 ปลดล็อกเมื่อยืนยันบทที่ '+(lessonNumber-1)+'</span>';
-  return '<article class="lesson-card '+(unlocked?"":"lesson-locked")+'"><div class="lesson-top"><span class="lesson-tag">LESSON '+escapeHTML(l.number)+(l.status==="published"?"":" · DRAFT")+'</span><span class="lesson-progress">'+(unlocked?'ความก้าวหน้า '+escapeHTML(score)+'%':'🔒 ยังไม่ปลดล็อก')+'</span></div><h3 lang="zh">'+escapeHTML(l.title)+'</h3><div class="lesson-pinyin">'+escapeHTML(l.pinyin)+' · '+escapeHTML(l.en)+'</div><p class="lesson-desc">'+escapeHTML(l.description)+'</p><div class="lesson-result">'+(row?'ผลล่าสุด '+escapeHTML(row.score)+'/'+escapeHTML(row.max_score)+' คะแนน':unlocked?'ยังไม่มีผลการเรียนที่บันทึก':'ต้องยืนยันเรียนบทที่ '+(lessonNumber-1)+' ก่อน')+'</div>'+accessLink+'</article>';
- }).join("")+'</div>';
+  // Same per-lesson progress number as the learning report.
+  const score=staff?0:Math.max(0,Math.min(100,Math.round(Number(progressLessonData(l.id,user?.id).progressPercent)||0)));
+  const label={done:"✓ เรียนแล้ว",active:"▶ กำลังเรียน",new:"ยังไม่เริ่ม · พร้อมเรียน",published:"✓ เผยแพร่แล้ว",draft:"✎ ฉบับร่าง"}[status];
+  const state=!unlocked
+   ?'<div class="ls-state is-locked"><span>🔒 ล็อก (ต้องยืนยันเรียนจบบทที่ '+(lessonNumber-1)+' ก่อน)</span></div>'
+   :'<div class="ls-state is-'+status+'"><span>'+label+'</span>'+(staff?'':'<strong>'+score+'%</strong>')+'</div>'+
+    (staff?'':'<div class="ls-track" role="progressbar" aria-label="ความก้าวหน้าบทที่ '+lessonNumber+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+score+'"><span style="width:'+score+'%"></span></div>');
+  const names=[l.pinyin,l.en].filter(Boolean).map(escapeHTML).join(" · ");
+  return '<article class="ls-card '+(unlocked?"":"is-locked")+'" data-lesson-status="'+status+'"'+(lessonFilter==="all"||lessonFilter===status?'':' hidden')+'><svg class="ls-art" viewBox="0 0 240 110" preserveAspectRatio="xMaxYMin slice" aria-hidden="true">'+LESSON_SCENES[index%LESSON_SCENES.length]+'</svg>'+
+   '<div class="ls-body"><span class="ls-tag">LESSON '+escapeHTML(l.number)+(l.status==="published"?"":" · DRAFT")+'</span><h3 lang="zh">'+escapeHTML(l.title)+'</h3><div class="ls-pinyin">'+names+'</div>'+(l.description?'<p>'+escapeHTML(l.description)+'</p>':'')+
+   '<div class="ls-foot">'+state+(row?'<small>ผลล่าสุด '+escapeHTML(row.score)+'/'+escapeHTML(row.max_score)+' คะแนน</small>':'')+
+   (unlocked?'<a class="ls-link" href="'+safeLessonUrl+'">เข้าเรียนบทที่ '+lessonNumber+' →</a>':'')+'</div></div></article>';
+ }).join("")+'</div><p class="ls-empty" role="status"'+([...statuses.values()].some(x=>lessonFilter==="all"||x===lessonFilter)?' hidden':'')+'>ยังไม่มีบทเรียนในหมวดนี้</p>';
+}
+function attachLessonFilters(){
+ root.querySelectorAll("[data-lesson-filter]").forEach(button=>button.addEventListener("click",()=>{
+  lessonFilter=button.dataset.lessonFilter;
+  let visible=0;
+  root.querySelectorAll("[data-lesson-status]").forEach(card=>{card.hidden=lessonFilter!=="all"&&card.dataset.lessonStatus!==lessonFilter;if(!card.hidden)visible++;});
+  root.querySelectorAll("[data-lesson-filter]").forEach(item=>{const on=item===button;item.classList.toggle("active",on);item.setAttribute("aria-pressed",String(on));});
+  root.querySelector(".ls-empty").hidden=visible>0;
+ }));
 }
 function replayVideoId(value){
  try{
@@ -2717,7 +2815,20 @@ function renderHome(){
 }
 
 function pageHead(title,desc){return '<div class="page-head"><h1>'+title+'</h1><p>'+desc+'</p></div>';}
-function renderLessons(){const staff=["teacher","admin"].includes(profile?.role);return pageHead("บทเรียนภาษาจีน",staff?"เลือกบทเรียนเพื่อตรวจสอบหรือเข้าเรียน":"บทเรียนที่เปิดให้เรียนในระบบขณะนี้")+'<section class="panel">'+lessonCards()+'</section><p class="notice">'+(staff?"บทที่มีป้าย DRAFT เป็นฉบับร่าง สามารถเปิดตรวจสอบได้เฉพาะครูและผู้ดูแลระบบ นักเรียนจะไม่เห็นจนกว่าจะเผยแพร่":"เริ่มเรียนบทที่ 1 ก่อน บทถัดไปจะปลดล็อกเมื่อเข้าแบบทดสอบท้ายบทและกดยืนยันเรียนจบบทก่อนหน้า")+'</p>';}
+function renderLessons(){
+ const staff=["teacher","admin"].includes(profile?.role);
+ const unlockedLessonIds=unlockedLessonIdsForLearner(user?.id,staff);
+ const statuses=new Map(lessons.map(l=>[l.id,lessonStatus(l,unlockedLessonIds.has(l.id),staff)]));
+ const count=key=>[...statuses.values()].filter(x=>x===key).length;
+ const filters=[["all","ทั้งหมด",lessons.length],...(staff?[["published","เผยแพร่แล้ว",count("published")],["draft","ฉบับร่าง",count("draft")]]:[["active","กำลังเรียน",count("active")],["done","เรียนแล้ว",count("done")],["new","ยังไม่เริ่ม",count("new")]])];
+ if(!filters.some(x=>x[0]===lessonFilter))lessonFilter="all";
+ const done=count(staff?"published":"done"),share=lessons.length?Math.round(done/lessons.length*100):0;
+ const marks={all:"▦",active:"▶",done:"✓",new:"○",published:"✓",draft:"✎"};
+ return '<section class="ls-hero"><header class="ls-banner">'+LESSON_BANNER_ART+LESSON_BOOK_ART+'<div class="ls-title"><h1>บทเรียนภาษาจีน</h1><p>'+(staff?"เลือกบทเรียนเพื่อตรวจสอบหรือเข้าเรียน":"บทเรียนที่เป็นระบบ เรียนเป็นขั้นตอนจากพื้นฐานสู่การสื่อสารได้จริง")+'</p></div></header>'+
+  '<div class="ls-bar"><div class="ls-filters" role="group" aria-label="กรองบทเรียน">'+filters.map(x=>'<button type="button" class="'+(lessonFilter===x[0]?"active":"")+'" data-lesson-filter="'+x[0]+'" aria-pressed="'+(lessonFilter===x[0])+'"><i aria-hidden="true">'+marks[x[0]]+'</i>'+x[1]+' ('+x[2]+')</button>').join("")+'</div>'+
+  '<div class="ls-overall"><svg viewBox="0 0 40 34" aria-hidden="true"><path d="M3 20h8v12H3z" fill="#8fc3a5"/><path d="M16 12h8v20h-8z" fill="#55a27c"/><path d="M29 3h8v29h-8z" fill="#28745d"/></svg><div><p><b>'+(staff?"บทที่เผยแพร่แล้ว":"ความก้าวหน้ารวม")+'</b><span>'+done+' / '+lessons.length+' บท</span></p><div class="ls-track"><span style="width:'+share+'%"></span></div></div></div></div>'+
+  lessonCards(statuses,unlockedLessonIds,staff)+'</section><p class="notice">'+(staff?"บทที่มีป้าย DRAFT เป็นฉบับร่าง สามารถเปิดตรวจสอบได้เฉพาะครูและผู้ดูแลระบบ นักเรียนจะไม่เห็นจนกว่าจะเผยแพร่":"เริ่มเรียนบทที่ 1 ก่อน บทถัดไปจะปลดล็อกเมื่อเข้าแบบทดสอบท้ายบทและกดยืนยันเรียนจบบทก่อนหน้า")+'</p>';;
+}
 function renderReplay(){return pageHead("วิดีโอเรียนย้อนหลัง","เลือกวิดีโอเพื่อทบทวนเนื้อหาในแต่ละบท")+replayAdminPanel()+'<section class="panel replay-panel">'+replayCards()+'</section>';}
 function renderReview(){return '<div class="loading">กำลังโหลดคลังทบทวนคำศัพท์…</div>';}
 function renderGames(){return '<div class="loading">กำลังเตรียมเกมตามบทเรียน…</div>';}
@@ -3203,6 +3314,7 @@ function render(view=currentView){
   document.body.classList.toggle("games-view",currentView==="games");
   document.body.classList.toggle("vocab-view",currentView==="review");
   document.body.classList.toggle("exam-view",currentView==="tests");
+  document.body.classList.toggle("course-view",currentView==="lessons");
   document.body.classList.toggle("home-redesign",currentView==="home");
   const homeTopNav=document.getElementById("homeTopNav");
   const homeStaff=["teacher","admin"].includes(profile?.role);
@@ -3214,6 +3326,7 @@ function render(view=currentView){
  document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===currentView));
  attachVideoButtons();
  if(currentView==="replay")attachReplayAdmin();
+ if(currentView==="lessons")attachLessonFilters();
  root.querySelectorAll("[data-progress-open]").forEach(b=>b.addEventListener("click",()=>openProgressActivity(b.dataset.progressOpen,b.dataset.lessonId)));
   if(currentView==="profile"){
    const form=root.querySelector("#profileEditForm");
