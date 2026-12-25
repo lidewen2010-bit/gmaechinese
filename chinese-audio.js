@@ -146,10 +146,10 @@
       if(!card)continue;
       for(const pinyinSelector of selectors){
         const node=card.querySelector(pinyinSelector);
-        const value=String(node?.textContent||"").trim().replace(/^Pinyin\\s*[:：]\\s*/i,"");
+        const value=String(node?.textContent||"").trim().replace(/^Pinyin\s*[:：]\s*/i,"");
         // Only accept visible Latin Pinyin; never infer pronunciation from Hanzi.
         if(value&&/[A-Za-züÜǖǘǚǜāáǎàēéěèīíǐìōóǒòūúǔù]/i.test(value)&&
-          !/[\\u0E00-\\u0E7F\\u3400-\\u9fff]/.test(value))return value;
+          !/[\u0E00-\u0E7F\u3400-\u9fff]/.test(value))return value;
       }
     }
     return "";
