@@ -192,26 +192,50 @@
       (rows?'<div class="test-history-list">'+rows+'</div>':'<p class="test-empty-history">ยังไม่มีประวัติการสอบ</p>')+
       '<p class="test-save-note">คะแนนรวมใช้ผลสอบล่าสุดของ 5 หมวดหลักและผลสอบพูดครั้งล่าสุด โดยให้น้ำหนักแต่ละทักษะเท่ากัน · หมวดที่ยังไม่มีผลสอบนับเป็น 0 · สอบครบ 6 หมวดและคะแนนรวม 50% ขึ้นไป ถือว่าผ่าน</p></section>';
   }
-  function categoryCards(){
-    return '<div class="test-category-grid">'+CATEGORIES.map(cat=>{
-      const count=chapter().tests[cat.id].length, history=categoryHistory(cat.id);
-      const latest=history.slice().sort((a,b)=>new Date(b.completed_at)-new Date(a.completed_at))[0];
-      return '<article class="test-category-card tone-'+cat.color+'"><div class="test-category-icon">'+catIcon(cat.icon)+'</div><div class="test-category-copy"><h3>'+cat.name+'</h3><p>'+ (CATEGORIES.indexOf(cat)+1)+'. '+cat.en+' · '+count+' ข้อ</p>'+(latest?'<small>ผลล่าสุด '+latest.score+'/'+latest.max_score+' ('+latest.percent+'%)</small>':'')+'</div><button type="button" class="test-start-button" data-start-test="'+cat.id+'">เริ่มสอบ</button></article>';
-    }).join("")+
-      '<article class="test-category-card tone-rose speaking-assessment-entry"><div class="test-category-icon">'+
-      '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4m-4 0h8"/></svg>'+
-      '</div><div class="test-category-copy"><h3>แบบทดสอบการพูด</h3><p>Speaking Assessment · พูดตามประโยคและรับคะแนน</p></div><button type="button" class="test-start-button" data-start-speaking-assessment>เริ่มสอบ</button></article>'+
-      '</div>';
+  // ---- Page artwork (decorative only) ----
+  const ART={
+    bird:'<svg class="ex-bird" viewBox="0 0 170 132" aria-hidden="true"><path d="M28 132q0-44 46-44t46 44z" fill="#c8392e"/><path d="M66 90h16l-8 12z" fill="#f6c445"/><path d="M74 104v28" stroke="#f6c445" stroke-width="3" stroke-dasharray="4 6"/><path d="M34 112q-20-2-24-20l7-15q5-1 5 5l-1 9q12 0 20 9z" fill="#23303a"/><path d="M40 56q0-40 36-40t36 40-36 40-36-40z" fill="#23303a"/><path d="M58 58q0-27 24-27t24 27-24 29-24-29z" fill="#fffefa"/><circle cx="76" cy="50" r="7" fill="#23303a"/><circle cx="78.5" cy="47.5" r="2.5" fill="#fff"/><path d="M88 42q42-6 52 26-14-4-26 2-16 6-27-4z" fill="#f6b73c"/><path d="M87 66q14 9 28 3 12-4 25-1-14 14-32 12-16-2-21-14z" fill="#e5862f"/><path d="M126 48q12 7 14 20-9-3-17-1 6-10 3-19z" fill="#23303a"/><path d="M42 48Q44 10 76 10t34 32" fill="none" stroke="#e2574a" stroke-width="7" stroke-linecap="round"/><rect x="33" y="42" width="18" height="29" rx="8" fill="#e2574a"/><g transform="rotate(8 130 100)"><rect x="106" y="74" width="48" height="58" rx="6" fill="#2f8365"/><rect x="111" y="81" width="38" height="51" rx="3" fill="#fffefa"/><rect x="120" y="69" width="20" height="10" rx="4" fill="#c9a24a"/><g fill="none" stroke="#2f8365" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M116 93l3 3 6-6M116 107l3 3 6-6M116 121l3 3 6-6"/><path d="M131 94h13M131 108h13M131 122h13" stroke="#c3d8ca"/></g></g><path d="M112 114q-10-2-13 8 6 8 16 4z" fill="#23303a"/></svg>',
+    scene:'<svg class="ex-scene" viewBox="0 0 520 130" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><path d="M0 130Q90 62 170 100T320 64T450 78T520 62V130Z" fill="#cfe5d5"/><path d="M90 130Q180 86 260 112T400 96T520 92V130Z" fill="#a9d0b6"/><g class="ex-pagoda" transform="translate(-34 43) scale(.65)"><g fill="#b4513a"><path d="M398 46h48l-8-11h-32zM390 72h64l-10-13h-44zM382 100h80l-12-15h-56zM420 22h4v14h-4z"/></g><g fill="#f3d9a8"><path d="M408 46h28v13h-28zM402 72h40v13h-40zM396 100h52v24h-52z"/></g><path d="M415 107h14v17h-14z" fill="#8c3d2c"/></g><path d="M230 130Q330 112 410 122T520 116V130Z" fill="#86bb98"/></svg>',
+    trophy:'<svg class="ex-trophy" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 12H5c0 14 6 20 15 21M50 12h9c0 14-6 20-15 21" fill="none" stroke="#e2a51f" stroke-width="4"/><path d="M14 6h36v14c0 14-8 22-18 22S14 34 14 20z" fill="#f6c445"/><path d="M40 6h10v14c0 12-6 19-13 21 3-9 4-22 3-35z" fill="#e2a51f"/><path d="M28 41h8v9h-8z" fill="#c98a12"/><path d="M19 50h26v8H19z" fill="#8a5a2b"/><path d="M32 13l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" fill="#fff6d8"/></svg>',
+    vocabulary:'<svg viewBox="0 0 72 60" aria-hidden="true"><path d="M36 12Q22 4 6 8v42q16-4 30 4 14-8 30-4V8q-16-4-30 4z" fill="#d97a35"/><path d="M36 13Q23 6 10 10v35q14-3 26 4 12-7 26-4V10q-13-4-26 3z" fill="#fff6e3"/><path d="M36 13v36" stroke="#e8c79a" stroke-width="2"/><text x="36" y="39" text-anchor="middle" font-size="25" font-weight="800" fill="#8a3f16" font-family="Noto Sans SC,Microsoft YaHei,sans-serif">词</text></svg>',
+    sentences:'<svg viewBox="0 0 72 60" aria-hidden="true"><path d="M6 14h13a6 6 0 1 1 11 0h12v12a6 6 0 1 1 0 11v13H6z" fill="#3f9d72"/><path d="M45 22h8a5 5 0 1 1 9 0h6v30H45V39a8 8 0 0 0 0-10z" fill="#f0a23c"/></svg>',
+    listening:'<svg viewBox="0 0 72 60" aria-hidden="true"><path d="M14 38V30a22 22 0 0 1 44 0v8" fill="none" stroke="#7a5bb5" stroke-width="6"/><rect x="7" y="32" width="15" height="23" rx="7" fill="#9b7bd4"/><rect x="50" y="32" width="15" height="23" rx="7" fill="#9b7bd4"/></svg>',
+    conversation:'<svg viewBox="0 0 72 60" aria-hidden="true"><path d="M12 6h32a8 8 0 0 1 8 8v12a8 8 0 0 1-8 8H24l-10 9v-9h-2a8 8 0 0 1-8-8V14a8 8 0 0 1 8-8z" fill="#4a90d9"/><path d="M34 24h26a8 8 0 0 1 8 8v10a8 8 0 0 1-8 8h-1v8l-9-8H34a8 8 0 0 1-8-8V32a8 8 0 0 1 8-8z" fill="#a9b9f2" stroke="#fffefa" stroke-width="2"/><g fill="#33477a"><circle cx="38" cy="37" r="2.5"/><circle cx="47" cy="37" r="2.5"/><circle cx="56" cy="37" r="2.5"/></g></svg>',
+    reading:'<svg viewBox="0 0 72 60" aria-hidden="true"><path d="M36 12Q22 4 6 8v42q16-4 30 4 14-8 30-4V8q-16-4-30 4z" fill="#2f8365"/><path d="M36 13Q23 6 10 10v35q14-3 26 4 12-7 26-4V10q-13-4-26 3z" fill="#fffefa"/><g fill="none" stroke="#8fc3a5" stroke-width="3" stroke-linecap="round"><path d="M16 19q8-1 14 2M16 28q8-1 14 2M16 37q8-1 14 2M56 19q-8-1-14 2M56 28q-8-1-14 2M56 37q-8-1-14 2"/></g></svg>',
+    speaking:'<svg viewBox="0 0 72 60" aria-hidden="true"><rect x="26" y="3" width="20" height="33" rx="10" fill="#d9647a"/><path d="M30 13h12M30 20h12M30 27h12" stroke="#f6c3cd" stroke-width="2.5" stroke-linecap="round"/><path d="M18 26v2a18 18 0 0 0 36 0v-2M36 46v9M26 56h20" fill="none" stroke="#8c3a4c" stroke-width="4" stroke-linecap="round"/></svg>'
+  };
+  const CROWN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l-1-9 5 4 4-7 4 7 5-4-1 9zM4 19h16v2H4z" fill="currentColor"/></svg>';
+  const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.7.9-4.9 4.6 1.2 6.7L12 17.5l-5.9 3.3 1.2-6.7L2.4 9.5l6.7-.9z" fill="currentColor"/></svg>';
+  // Stars only illustrate the saved percent (one per 25%); they are not a stored score.
+  function starRow(percent){
+    const earned=Number.isFinite(percent)?Math.max(0,Math.min(4,Math.floor(percent/25))):0;
+    return '<div class="ex-stars" role="img" aria-label="ได้ '+earned+' จาก 4 ดาว">'+[1,2,3,4].map(n=>'<i class="'+(n<=earned?'on':'')+'">'+STAR+'</i>').join("")+'</div>';
   }
-  function catIcon(name){
-    const paths={
-      book:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22.5z"/><path d="M4 5.5v17M8 7h8M8 11h8"/>',
-      message:'<path d="M21 11.5a7.5 7.5 0 0 1-7.5 7.5H8l-5 3v-6.5A7.5 7.5 0 0 1 10.5 8H13"/>',
-      headphones:'<path d="M3 14v-3a9 9 0 0 1 18 0v3"/><rect x="3" y="13" width="4" height="7" rx="2"/><rect x="17" y="13" width="4" height="7" rx="2"/>',
-      users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
-      reading:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22.5z"/><path d="M4 5.5v17M8 7h8M8 11h8M8 15h5"/>'
-    };
-    return '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[name]||paths.book)+'</svg>';
+  function categoryCard({id,name,note,result,percent,action}){
+    return '<article class="ex-card ex-'+id+'">'+(percent>=100?'<span class="ex-crown" title="ได้เต็ม 100%">'+CROWN+'</span>':'')+
+      '<div class="ex-icon">'+ART[id]+'</div><h3>'+name.replace(/([\u3400-\u9fff]+)/g,'<span lang="zh">$1</span>')+'</h3><p>'+note+'</p>'+
+      '<div class="ex-result '+(result?'':'is-empty')+'">'+(result||'ยังไม่ได้สอบ')+'</div>'+starRow(percent)+
+      '<button type="button" class="test-start-button" '+action+' aria-label="'+(result?'สอบอีกครั้ง ':'เริ่มสอบ ')+name+'">'+(result?'สอบอีกครั้ง':'เริ่มสอบ')+'</button></article>';
+  }
+  function categoryCards(s){
+    const speaking=s.speakingLatest;
+    return '<div class="ex-grid">'+CATEGORIES.map(cat=>{
+      const count=chapter().tests[cat.id].length;
+      const latest=s.latestByCategory.find(row=>row.category===cat.id);
+      return categoryCard({id:cat.id,name:cat.name,note:count+' ข้อ',action:'data-start-test="'+cat.id+'"',
+        percent:latest?Number(latest.percent):NaN,
+        result:latest?esc(latest.score)+'/'+esc(latest.max_score)+' ('+esc(latest.percent)+'%)':''});
+    }).join("")+
+      categoryCard({id:"speaking",name:"แบบทดสอบการพูด",note:"ประเมินการพูด",action:"data-start-speaking-assessment",
+        percent:speaking?Number(speaking.percent):NaN,result:speaking?Math.round(speaking.percent)+'%':''})+'</div>';
+  }
+  function overallCard(s){
+    const done=s.skillCompleted>=s.skillTotal,passed=done&&s.avg>=50;
+    const line=(ok,text)=>'<li class="'+(ok?'ok':'')+'"><i aria-hidden="true">'+(ok?'✓':'')+'</i>'+text+'</li>';
+    return '<aside class="ex-overall"><div class="ex-total">'+ART.trophy+'<div><small>ผลการทดสอบรวม</small><strong>'+s.avg+'%</strong></div></div>'+
+      '<ul>'+line(done,done?'ทำครบ '+s.skillTotal+' หมวด':'ทำแล้ว '+s.skillCompleted+' / '+s.skillTotal+' หมวด')+
+      line(s.attempts>0,'สอบแล้ว '+s.attempts+' ครั้ง')+
+      line(passed,passed?'ผ่านเกณฑ์รวม 50%':done?'ยังไม่ถึงเกณฑ์รวม 50%':'ผ่านเมื่อครบ 6 หมวด และรวม 50% ขึ้นไป')+'</ul></aside>';
   }
 
   function normalizeAudioHanzi(value){
@@ -267,10 +291,8 @@
   function renderCatalog(){
     view="catalog";activeCategory=null;locked=false;
     const s=progressStats();
-    root.innerHTML='<div class="page-head"><h1>แบบทดสอบท้ายบท — บทที่ '+(String(lessonNumber()))+': <span lang="zh">'+esc(chapter().title)+'</span></h1><p>เลือกบทเรียนและประเภทแบบทดสอบ สามารถสอบซ้ำได้ และระบบจะบันทึกผลทุกครั้ง</p></div>'+
-      '<section class="test-catalog-panel"><div class="test-catalog-header">'+chapterSelector()+
-      '<div class="test-chapter-summary"><span>📘 '+esc(chapter().title)+'</span><span>สอบแล้ว '+s.attempts+' ครั้ง</span></div></div>'+
-      categoryCards()+'</section>'+progressPanel()+
+    root.innerHTML='<section class="ex-hero"><header class="ex-banner">'+ART.scene+ART.bird+'<div class="ex-title"><h1>แบบทดสอบท้ายบท — <span>บทที่ '+(String(lessonNumber()))+': <span lang="zh">'+esc(chapter().title)+'</span></span></h1><p>ทดสอบให้ครบทุกหมวด รับคะแนนและสะสมดาว · สอบซ้ำได้ ระบบบันทึกผลทุกครั้ง</p></div>'+chapterSelector()+'</header>'+
+      '<div class="ex-board">'+categoryCards(s)+overallCard(s)+'</div></section>'+progressPanel()+
       '<div class="test-toast" data-test-toast role="status" aria-live="polite"></div>';
     root.querySelector("#testChapterSelect").addEventListener("change",e=>{lessonId=e.target.value;renderCatalog();});
     root.querySelectorAll("[data-start-test]").forEach(button=>button.addEventListener("click",()=>startTest(button.dataset.startTest)));

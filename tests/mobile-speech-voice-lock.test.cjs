@@ -696,7 +696,7 @@ test("test-center listening audio supplies Pinyin to the direct mobile recording
   assert.match(testCenterSource, /mobilePlayer\.playPinyinFallback\(pinyin,button,\{hanzi,rate:1\.0\}\)/);
   assert.match(testCenterSource, /playAssessmentAudio\(question,event\.currentTarget\)/);
   assert.doesNotMatch(testCenterSource, /BirdChineseAudio\.speak\(text\)/);
-  assert.match(dashboardHtml, /tests\.js\?v=20261225-six-category-total-1/);
+  assert.match(dashboardHtml, /tests\.js\?v=20261225-test-center-design-1/);
 });
 
 test("test-center history ignores unverified legacy rows and uses the 50 percent pass threshold", () => {
