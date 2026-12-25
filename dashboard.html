@@ -2837,9 +2837,6 @@ async function loadDataInternal(){
   return;
  }
  restoreMembershipLayout();
- // Paint the Home shell only after access is verified. Non-critical reports,
- // attendance, homework and storage requests continue in the background.
- if(currentView==="home")render("home");
  if(window.BirdCourseStore){
   const courseResult=await window.BirdCourseStore.configure(supabase,user);
   if(!courseResult.ok)toast("โหลดหลักสูตรกลางไม่สำเร็จ: "+(courseResult.error?.message||"โปรดลองใหม่"));
@@ -2847,6 +2844,10 @@ async function loadDataInternal(){
   lessons=window.BirdCourseStore.dashboardLessons();
   if(requestedLessonId&&lessons.some(x=>x.id===requestedLessonId))window.BirdCourseDefaultLessonId=requestedLessonId;
  }
+ // Render the Home preview only after the published curriculum has been read.
+ // This keeps the sample lessons visible even if later, non-critical requests
+ // (reports, attendance, homework or replay videos) are slow or fail.
+ if(currentView==="home")render("home");
  if(window.BirdActivityStore){try{const sync=await window.BirdActivityStore.configure(supabase,user);if(sync&&!sync.ok)toast("ประวัติกิจกรรมบางส่วนยังซิงค์ไม่สำเร็จ ระบบจะลองอีกครั้งเมื่อเข้าใช้งานครั้งถัดไป");}catch(error){toast("ระบบซิงค์กิจกรรมยังไม่พร้อม: "+(error.message||String(error)));}}
  const [profilesRes,progressRes,attendanceRes,homeworkRes,homeworkRosterRes,activityRes,zoomSessionsRes]=await Promise.all([
   supabase.from("profiles").select("id,display_name,avatar_key,email,role,created_at").order("created_at",{ascending:true}),
