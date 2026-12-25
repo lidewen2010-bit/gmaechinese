@@ -2832,14 +2832,14 @@ async function loadDataInternal(){
  document.getElementById("topAvatar").textContent=profileAvatar(profile.avatar_key).emoji;
  document.getElementById("topRole").textContent=profile.role==="teacher"?"ครูผู้สอน":profile.role==="admin"?"ผู้ดูแลระบบ":(membershipAccess.has_access?"สมาชิก":"รอเปิดใช้งาน");
  document.getElementById("membershipAdminNav").hidden=profile.role!=="admin";
- // Paint the Home shell as soon as account entitlement is known. Non-critical
- // reports, attendance, homework and storage requests continue in the background.
- if(currentView==="home")render("home");
  if(profile.role!=="admin"&&profile.role!=="teacher"&&!membershipAccess.has_access){
   showMembershipGate();
   return;
  }
  restoreMembershipLayout();
+ // Paint the Home shell only after access is verified. Non-critical reports,
+ // attendance, homework and storage requests continue in the background.
+ if(currentView==="home")render("home");
  if(window.BirdCourseStore){
   const courseResult=await window.BirdCourseStore.configure(supabase,user);
   if(!courseResult.ok)toast("โหลดหลักสูตรกลางไม่สำเร็จ: "+(courseResult.error?.message||"โปรดลองใหม่"));
