@@ -120,6 +120,24 @@
     if(hasErhua)value=value.replace(/儿/g,"");
     return value;
   }
+  function applyFixedNameTones(syllables,hanzi){
+    const chars=Array.from(String(hanzi||"").match(HANZI_RE)||[]);
+    if(chars.length!==syllables.length)return;
+    const source=chars.join("");
+    // 和子 is the learner's personal name in this dialogue. 子 is read zǐ
+    // (third tone) here, not the neutral-tone suffix used in words like 孩子.
+    let at=source.indexOf("和子");
+    while(at>=0){
+      const item=syllables[at+1];
+      if(item&&item.clean==="zi"&&item.baseTone===5){
+        item.baseTone=3;
+        item.surfaceTone=3;
+        item.contour="full";
+        item.rule="lexical-personal-name-tone";
+      }
+      at=source.indexOf("和子",at+2);
+    }
+  }
   function applyNeutralLexicon(syllables,hanzi){
     const chars=Array.from(String(hanzi||"").match(HANZI_RE)||[]);
     if(chars.length!==syllables.length)return;
@@ -349,6 +367,7 @@
     }
     if(options.applySandhi!==false){
       assignWordGroups(syllables,options.tokens,targetHanzi);
+      applyFixedNameTones(syllables,targetHanzi);
       applyNeutralLexicon(syllables,targetHanzi);
       applyThirdToneSandhi(syllables);
       applyYiBuSandhi(syllables,targetHanzi);
