@@ -1296,6 +1296,106 @@ button:not(.primary):not(.danger){border-color:#d2e2dc}
 </style>
 <link rel="stylesheet" href="course-admin.css?v=20261218-admin-publish-toggle-1">
 <link rel="stylesheet" href="review.css?v=20261221-premium-flashcard-2">
+<style id="learning-report-theme">
+/* Individual learning report: presentation only. */
+.report-view .lr-banner{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;min-height:96px;padding:16px 20px;border:1px solid #dce9df;border-radius:20px;background:linear-gradient(100deg,#fffefa 35%,#e6f1e6)}
+.report-view .lr-banner-icon{display:grid;place-items:center;flex:0 0 52px;width:52px;height:52px;border-radius:15px;background:#28745d;color:#fff}
+.report-view .lr-banner-icon svg{width:30px;height:30px}
+.report-view .lr-banner-copy{position:relative;z-index:1;min-width:0}
+.report-view .lr-banner h1{margin:0;font-size:clamp(20px,2.1vw,30px);line-height:1.3;color:#1f4435}
+.report-view .lr-banner p{margin:2px 0 0;font-size:14px;color:#5d7367}
+.report-view .lr-scene{position:absolute;right:0;bottom:0;width:min(430px,46%);height:100%}
+.report-view .lr-card{min-width:0;padding:17px 18px;background:#fffefa;border:1px solid #dce9df;border-radius:18px;box-shadow:0 5px 18px rgba(29,72,54,.05)}
+.report-view .lr-card h2{margin:0;font-size:17px;line-height:1.4;color:#234638}
+.report-view .lr-sub{margin:1px 0 12px;font-size:12px;line-height:1.5;color:#66796f}
+.report-view .lr-learner{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.report-view .lr-person{display:flex;align-items:center;gap:12px;min-width:0}
+.report-view .lr-avatar{display:grid;place-items:center;flex:0 0 52px;width:52px;height:52px;border-radius:50%;background:#dff1e5;font-size:29px}
+.report-view .lr-person b{display:block;font-size:16px;color:#234638;overflow-wrap:anywhere}
+.report-view .lr-person small{display:block;font-size:12px;line-height:1.5;color:#66796f;overflow-wrap:anywhere}
+.report-view .lr-filters{display:flex;gap:10px;flex-wrap:wrap;min-width:0}
+.report-view .lr-filters label{display:grid;gap:4px;width:250px;max-width:100%;font-size:12px;font-weight:700;color:#5d7367}
+.report-view .lr-filters select{width:100%;min-height:44px;padding:9px 12px;font:inherit;font-size:14px;color:#245c49;background:#fff;border:1px solid #cfe0d4;border-radius:12px}
+.report-view .lr-filters select:focus-visible,.report-view .lr-lesson summary:focus-visible,.report-view .lr-details summary:focus-visible{outline:3px solid #8cc3a6;outline-offset:2px}
+.report-view .lr-row{display:grid;gap:14px;align-items:stretch}
+.report-view .lr-row-top{grid-template-columns:minmax(215px,.75fr) minmax(0,1.9fr) minmax(265px,1.1fr)}
+.report-view .lr-row-bottom{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.report-view .lr-overall{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:linear-gradient(180deg,#fffefa,#eef6ee)}
+.report-view .lr-gauge{position:relative;width:min(210px,100%);aspect-ratio:1}
+.report-view .lr-gauge svg{display:block;width:100%;height:100%}
+.report-view .lr-gauge-copy{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.report-view .lr-gauge-copy small{font-size:12px;color:#5d7367}
+.report-view .lr-gauge-copy strong{font-size:33px;line-height:1.2;color:#1f4435}
+.report-view .lr-level{margin-top:-22px;position:relative;padding:6px 17px;border-radius:99px;background:#28745d;color:#fff;font-size:14px;font-weight:800}
+.report-view .lr-overall .lr-sub{margin:9px 0 0}
+.report-view .lr-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:1;margin-top:12px}
+.report-view .lr-tile{display:flex;align-items:center;gap:10px;min-width:0;padding:11px;background:#fff;border:1px solid #e3ece5;border-radius:14px}
+.report-view .lr-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:11px;color:var(--c);background:var(--b)}
+.report-view .lr-icon svg{width:21px;height:21px}
+.report-view .lr-summary,.report-view .lr-skill-card{display:flex;flex-direction:column}
+.report-view .lr-tile div{min-width:0}
+.report-view .lr-tile small{display:block;font-size:12px;line-height:1.35;font-weight:700;color:#425e51}
+.report-view .lr-tile strong{display:block;font-size:22px;line-height:1.3;color:#1f4435}
+.report-view .lr-tile span:not(.lr-icon){display:block;font-size:11.5px;line-height:1.4;color:#66796f}
+.report-view .lr-lessons{display:flex;flex-direction:column}
+.report-view .lr-lesson-list{display:grid;align-content:start;gap:2px;max-height:290px;scrollbar-width:thin;scrollbar-color:#b9d3c2 transparent;overflow:auto;margin-right:-8px;padding-right:8px}
+.report-view .lr-lesson{border-bottom:1px solid #edf2ed}
+.report-view .lr-lesson:last-child{border-bottom:0}
+.report-view .lr-lesson summary{display:grid;grid-template-columns:56px minmax(40px,1fr) 44px 12px;align-items:center;gap:8px;min-height:44px;cursor:pointer;list-style:none;font-size:13px;color:#2f5041;border-radius:8px}
+.report-view .lr-lesson summary::-webkit-details-marker{display:none}
+.report-view .lr-lesson summary strong{text-align:right;color:#1f4435}
+.report-view .lr-lesson summary i{width:7px;height:7px;border:solid #28745d;border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .15s}
+.report-view .lr-lesson[open] summary i{transform:rotate(45deg)}
+.report-view .lr-bar{display:block;height:9px;overflow:hidden;border-radius:99px;background:#e4ece5}
+.report-view .lr-bar span{display:block;height:100%;border-radius:99px;background:#2f8365}
+.report-view .lr-lesson-more{display:grid;gap:6px;padding:0 0 12px;font-size:12px;line-height:1.5;color:#5d7367}
+.report-view .lr-lesson-more b{color:#2f5041}
+.report-view .lr-lesson-more .lr-bar{height:7px}
+.report-view .lr-lesson-more .lr-bar span{background:#83bd9c}
+.report-view .lr-skills{flex:1;align-items:center;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.report-view .lr-skill{text-align:center;min-width:0}
+.report-view .lr-skill-ring{position:relative;width:min(76px,100%);aspect-ratio:1;margin:0 auto 6px;color:#28745d}
+.report-view .lr-skill-ring>svg{display:block;width:100%;height:100%}
+.report-view .lr-skill-ring span{position:absolute;inset:0;display:grid;place-items:center}
+.report-view .lr-skill-ring span svg{width:36%;height:36%}
+.report-view .lr-skill strong{display:block;font-size:17px;line-height:1.35;color:#1f4435}
+.report-view .lr-skill b{display:block;font-size:13px;color:#2f5041}
+.report-view .lr-skill small{display:block;font-size:11px;color:#66796f}
+.report-view .lr-trend svg{display:block;width:100%;max-width:520px;height:auto;margin:0 auto;overflow:visible}
+.report-view .lr-trend text{font-size:12px;fill:#5d7367}
+.report-view .lr-trend text.lr-value{font-weight:800;fill:#1f4435}
+.report-view .lr-details summary{min-height:32px;display:flex;align-items:center;cursor:pointer;font-size:14px;font-weight:800;color:#245c49;border-radius:8px}
+.report-view .lr-details dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px;margin:12px 0 0}
+.report-view .lr-details dt{font-size:13px;font-weight:800;color:#2f5041}
+.report-view .lr-details dd{margin:2px 0 0;font-size:12px;line-height:1.6;color:#5d7367;overflow-wrap:anywhere}
+.report-view .lr-details code{font-size:12px;overflow-wrap:anywhere}
+.report-view .learning-report-page .learning-report-panel{padding:17px 18px;border-radius:18px;border-color:#dce9df}
+.report-view .learning-report-page .learning-panel-title h2{font-size:17px;color:#234638}
+.report-view .learning-report-page .learning-panel-title p{font-size:12px;color:#66796f}
+.report-view .learning-report-page .learning-recommendation b{font-size:13px}
+.report-view .learning-report-page .learning-recommendation small{font-size:12px;line-height:1.55}
+.report-view .learning-report-page .learning-recommendation button{min-height:40px;font-size:12px}
+.report-view .learning-report-page .learning-data-note{font-size:12px;color:#66796f}
+@media(max-width:1320px){
+ .report-view .lr-row-top{grid-template-columns:minmax(205px,.6fr) minmax(0,1.6fr)}
+ .report-view .lr-lessons{grid-column:1/-1}
+ .report-view .lr-skills{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px}
+}
+@media(max-width:1000px){
+ .report-view .lr-row-top,.report-view .lr-row-bottom{grid-template-columns:minmax(0,1fr)}
+ .report-view .lr-lesson-list{max-height:none}
+}
+@media(max-width:720px){
+ .report-view .lr-banner{min-height:84px;padding:13px 14px}
+ .report-view .lr-scene{width:34%;opacity:.18}
+ .report-view .lr-card,.report-view .learning-report-page .learning-report-panel{padding:14px}
+ .report-view .lr-filters,.report-view .lr-filters label{width:100%}
+ .report-view .lr-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .report-view .lr-tile{flex-direction:column;align-items:flex-start;gap:6px}.report-view .lr-tile:last-child{grid-column:1/-1}
+ .report-view .lr-skills{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px}
+ .report-view .lr-details dl{grid-template-columns:minmax(0,1fr)}
+}
+</style>
 </head>
 <body>
 <header class="topbar"><div class="top-inner">
@@ -2043,7 +2143,42 @@ function renderClassOverview(){
  const warning=(unlinkedZoom||unlinkedHomework)?'<div class="learning-link-warning">ยังมีรายการที่ไม่ผูกกับรหัสบัญชี: Zoom '+unlinkedZoom+' รายการ · การบ้าน '+unlinkedHomework+' รายการ รายการเหล่านี้จะไม่นำไปคิดในรายงานรายบุคคลจนกว่าจะจับคู่ด้วยอีเมลหรือครูยืนยันตัวตนในเมนูจัดการเวลาเรียน <a href="#" data-view="zoom">เปิดจัดการเวลาเรียน</a></div>':"";
  return '<section class="learning-report-panel learning-class-overview"><div class="learning-class-head"><div><h2>ภาพรวมผลการเรียนทั้งชั้น</h2><p>สรุปรวมจากบัญชีผู้เรียนจริง · เลือก “ดูรายงาน” เพื่อเปิดข้อมูลรายบุคคล</p></div><span class="learning-report-eyebrow">'+summaries.length+' บัญชีผู้เรียน</span></div><div class="learning-class-stats"><article class="learning-class-stat"><small>บัญชีนักเรียน</small><strong>'+summaries.length+'</strong></article><article class="learning-class-stat"><small>นักเรียนที่มีข้อมูลการเรียน</small><strong>'+active+'</strong></article><article class="learning-class-stat"><small>คะแนนทดสอบเฉลี่ยของชั้น</small><strong>'+(testRows.length?progressAverage(testRows,x=>x.testAverage)+"%":"—")+'</strong></article><article class="learning-class-stat"><small>คะแนนรวม 6 ทักษะ</small><strong>'+formatSkillPercent(sixSkillClassOverall)+'</strong></article><article class="learning-class-stat"><small>เวลา Zoom รวม</small><strong>'+durationThai(zoomTotal)+'</strong></article></div><div class="learning-report-table-wrap"><table class="learning-report-table"><thead><tr><th>นักเรียน / รหัสบัญชี</th><th>ประวัติกิจกรรม</th><th>ยืนยันเรียนจบ</th><th>แบบทดสอบ</th><th>เกม</th><th>คำศัพท์</th><th>ฟัง</th><th>พูด</th><th>Zoom</th><th>การบ้าน</th><th>รายงาน</th></tr></thead><tbody>'+body+'</tbody></table></div><p class="learning-chart-note">การบ้านส่งแล้ว '+homeworkSubmitted+'/'+homeworkTotal+' รายการ · แสดงเฉพาะบัญชี role=student ที่มีใน Supabase Auth · </p>'+warning+'</section>';
 }
-function reportSourceCards(chapterData,learnerId,attendance){
+const REPORT_ICONS={
+ book:'<path d="M12 6.5C10 5 7 4.5 3.5 4.5v13C7 17.5 10 18 12 19.5c2-1.5 5-2 8.5-2v-13C17 4.5 14 5 12 6.5zM12 6.5v13"/>',
+ check:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8 12.5 3 3 5.5-6.5"/>',
+ test:'<path d="M6 3.5h9l4 4v13H6zM9.5 11h6M9.5 15h6M14.5 3.5V8H19"/>',
+ read:'<path d="M5 4.5h11a3 3 0 0 1 3 3v12H8a3 3 0 0 1-3-3zM5 16.5a3 3 0 0 1 3-3h11M9 8.5h6"/>',
+ listen:'<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13.5" width="4.5" height="7" rx="2"/><rect x="16.5" y="13.5" width="4.5" height="7" rx="2"/>',
+ mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6"/>',
+ game:'<path d="M8 7h8a5 5 0 0 1 5 5l-.5 4a2.5 2.5 0 0 1-4.5 1l-1.5-2h-5L8 17a2.5 2.5 0 0 1-4.5-1L3 12a5 5 0 0 1 5-5zM8 9.5v4M6 11.5h4M15.5 10.5h.01M17.5 12.5h.01"/>',
+ word:'<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M12 8v8M8 10h8v3.5H8z"/>',
+ zoom:'<rect x="3" y="6.5" width="12.5" height="11" rx="2.5"/><path d="m15.5 11 5.5-3v8l-5.5-3z"/>',
+ sentence:'<path d="M4 5h16v11H10l-4 3.5V16H4zM8 9h8M8 12h5"/>',
+ talk:'<path d="M3.5 4.5h11v8h-6l-3 2.5v-2.5h-2zM17 9h3.5v8.5h-2V20l-3-2.5H10V15"/>',
+ chart:'<path d="M4 20h16M6.5 20v-6M11 20v-9M15.5 20V8M5 9l5-4 4 1.5L20 3"/>'
+};
+function reportIcon(name){
+ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+REPORT_ICONS[name]+'</svg>';
+}
+function reportLevel(value,completed){
+ if(!completed)return "ยังไม่มีผลสอบ";
+ return value>=80?"🏆 ดีเยี่ยม":value>=65?"ดี":value>=50?"พอใช้":"ควรฝึกเพิ่ม";
+}
+// The same six-skill score as the gauge, recalculated from results saved up to each week.
+function reportTrendChart(testRows,speakingRows){
+ const now=Date.now(),upTo=(rows,at)=>rows.filter(row=>new Date(row.occurred_at||row.completed_at||0).getTime()<=at);
+ const points=[4,3,2,1,0].map((weeks,index)=>{
+  const at=weeks?now-weeks*7*86400000:Infinity;
+  const value=equalWeightSixSkillSummary(upTo(testRows,at),upTo(speakingRows,at)).overall;
+  return {value,x:62+index*82,y:150-value*1.2,label:weeks?new Date(at).toLocaleDateString("th-TH",{day:"numeric",month:"short"}):"วันนี้"};
+ });
+ const line=points.map((p,i)=>(i?"L":"M")+p.x+" "+p.y.toFixed(1)).join(" ");
+ const grid=[0,25,50,75,100].map(v=>'<line x1="40" x2="410" y1="'+(150-v*1.2)+'" y2="'+(150-v*1.2)+'" stroke="#e3ebe4"/><text x="34" y="'+(154-v*1.2)+'" text-anchor="end">'+v+'%</text>').join("");
+ return '<svg viewBox="0 0 416 178" role="img" aria-label="คะแนนรวม 6 ทักษะย้อนหลัง: '+points.map(p=>escapeHTML(p.label)+" "+formatSkillPercent(p.value)).join(", ")+'">'+grid+
+  '<path d="'+line+' L390 150 L62 150Z" fill="#2f8365" opacity=".13"/><path d="'+line+'" fill="none" stroke="#2f8365" stroke-width="2" stroke-linejoin="round"/>'+
+  points.map(p=>'<g><title>'+escapeHTML(p.label)+" · "+formatSkillPercent(p.value)+'</title><circle cx="'+p.x+'" cy="'+p.y.toFixed(1)+'" r="14" fill="transparent"/><circle cx="'+p.x+'" cy="'+p.y.toFixed(1)+'" r="4.5" fill="#fffefa" stroke="#2f8365" stroke-width="2"/><text class="lr-value" x="'+p.x+'" y="'+(p.y-10).toFixed(1)+'" text-anchor="middle">'+Math.round(p.value)+'%</text><text x="'+p.x+'" y="172" text-anchor="middle">'+escapeHTML(p.label)+'</text></g>').join("")+'</svg>';
+}
+function reportSourceCards(chapterData,learnerId,attendance,lessonListHtml){
  const allAssessments=chapterData.flatMap(x=>x.testRows);
  const tests=allAssessments.filter(x=>DASHBOARD_TEST_CATEGORIES.includes(x.category));
  const speakingTests=[...allAssessments.filter(x=>x.category==="speaking"),...chapterData.flatMap(x=>x.speakingTestRows||[])];
@@ -2117,7 +2252,33 @@ function reportSourceCards(chapterData,learnerId,attendance){
     "เริ่มนับเวลา 19:00 น. · ผ่านคิดเป็น 100%"
   ].join(" · ")]
  ];
- return '<section class="learning-source-section"><div class="learning-source-heading"><h2>ความก้าวหน้า 9 หัวข้อ</h2><p>เรียงจากความคืบหน้าหลักสูตร → ผลประเมินทักษะ → กิจกรรมฝึกเสริม → เวลาเรียน Zoom</p></div><div class="learning-source-grid">'+cards.map(x=>'<article class="learning-source-card"><div class="source-icon">'+x[0]+'</div><small>'+x[1]+'</small><strong>'+x[2]+'</strong><span>'+x[3]+'</span></article>').join("")+'</div></section>';
+ // Presentation for cards[1..9]: icon, icon colour, icon background, short caption.
+ const tileLooks=[
+  ["book","#28745d","#e3f2e8",studied+" / "+lessonTotal+" บท"],
+  ["check","#8a6410","#fdf1cf",completedLessonCount+" / "+lessonTotal+" บท"],
+  ["test","#b0562a","#fdeadd",tests.length+" ครั้ง"],
+  ["read","#28745d","#e3f2e8",readingCompleted+" / "+readingExpected+" บท"],
+  ["listen","#1f6f94","#e0f1f8","ฟังแล้ว "+listeningUnique+" / "+listeningExpected+" ประโยค"],
+  ["mic","#b5483f","#fde8e4","พูดแล้ว "+speakingUnique+" / "+speakingExpected+" ประโยค"],
+  ["game","#6d4fae","#eee8fa",gameSummary.played+" / "+gameSummary.expected+" รูปแบบ"],
+  ["word","#6d4fae","#eee8fa",known+" / "+totalWords+" คำ"],
+  ["zoom","#2b62a8","#e4edfa",zoomSessionCount?(zoomSummary?.passed??0)+" / "+zoomSessionCount+" ครั้ง":"ยังไม่มีข้อมูล"]
+ ];
+ const tiles=cards.slice(1).map((x,i)=>'<article class="lr-tile"><span class="lr-icon" style="--c:'+tileLooks[i][1]+';--b:'+tileLooks[i][2]+'">'+reportIcon(tileLooks[i][0])+'</span><div><small>'+x[1]+'</small><strong>'+x[2]+'</strong><span>'+tileLooks[i][3]+'</span></div></article>').join("");
+ const overall=Math.max(0,Math.min(100,Number(sixSkillSummary.overall)||0));
+ const arc=(value,color)=>'<path d="M44.5 155.5A78.5 78.5 0 1 1 155.5 155.5" fill="none" stroke="'+color+'" stroke-width="15" stroke-linecap="round" pathLength="100" stroke-dasharray="'+value+' 200"/>';
+ const gauge='<section class="lr-card lr-overall"><div class="lr-gauge"><svg viewBox="0 0 200 200" aria-hidden="true">'+arc(100,"#dfe9e1")+(overall?arc(overall,"#2f8365"):"")+'</svg><div class="lr-gauge-copy"><small>คะแนนรวม 6 ทักษะ</small><strong>'+formatSkillPercent(sixSkillSummary.overall)+'</strong></div></div><span class="lr-level">'+reportLevel(overall,sixSkillSummary.completed)+'</span><p class="lr-sub">มีผลสอบแล้ว '+sixSkillSummary.completed+' / 6 หมวด</p></section>';
+ const skillLooks={vocabulary:["word","Vocabulary"],sentences:["sentence","Sentences"],listening:["listen","Listening"],conversation:["talk","Conversation"],reading:["read","Reading"],speaking:["mic","Speaking"]};
+ const skills=sixSkillSummary.scores.map(item=>{
+  const value=Math.max(0,Math.min(100,Number(item.percent)||0)),look=skillLooks[item.key];
+  return '<div class="lr-skill"><div class="lr-skill-ring"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="35" fill="none" stroke="#e1eae3" stroke-width="7"/>'+(value?'<circle cx="40" cy="40" r="35" fill="none" stroke="#2f8365" stroke-width="7" stroke-linecap="'+(value<100?"round":"butt")+'" pathLength="100" stroke-dasharray="'+value+' 200" transform="rotate(-90 40 40)"/>':"")+'</svg><span>'+reportIcon(look[0])+'</span></div><strong>'+(item.percent===null?"—":Math.round(value)+"%")+'</strong><b>'+item.label+'</b><small>'+look[1]+'</small></div>';
+ }).join("");
+ return '<div class="lr-row lr-row-top">'+gauge+
+  '<section class="lr-card lr-summary"><h2>สรุปผลการเรียนรู้ (9 หัวข้อ)</h2><div class="lr-tiles">'+tiles+'</div></section>'+
+  '<section class="lr-card lr-lessons"><h2>ความก้าวหน้ารายบทเรียน</h2><p class="lr-sub">แตะที่บทเพื่อดูเวลาเรียน Zoom</p><div class="lr-lesson-list">'+lessonListHtml+'</div></section></div>'+
+  '<div class="lr-row lr-row-bottom"><section class="lr-card lr-skill-card"><h2>ผลการเรียนรู้รายทักษะ</h2><p class="lr-sub">คะแนนสอบล่าสุดของแต่ละหมวด</p><div class="lr-skills">'+skills+'</div></section>'+
+  '<section class="lr-card lr-trend"><h2>แนวโน้มการเรียนรู้</h2><p class="lr-sub">คะแนนรวม 6 ทักษะสะสม ย้อนหลัง 4 สัปดาห์</p>'+reportTrendChart(allAssessments,speakingTests)+'</section></div>'+
+  '<details class="lr-card lr-details"><summary>ดูที่มาของคะแนนทุกหัวข้อ</summary><dl>'+cards.map(x=>'<div><dt>'+x[1]+' · '+x[2]+'</dt><dd>'+x[3]+'</dd></div>').join("")+'<div><dt>รหัสบัญชีที่ใช้เชื่อมข้อมูลทุกระบบ</dt><dd><code>'+escapeHTML(learnerId||"ยังไม่มีรหัสบัญชี")+'</code></dd></div></dl></details>';
 }
 function studentHomeworkSection(selected="all",learnerId=null){
  const lessonNumber=selected==="all"?null:Number(String(selected).match(/\d+/)?.[0]||0);
@@ -2458,12 +2619,9 @@ function progressChapterBar(data,zoomSummary){
  const label="บทที่ "+String(lessonNumber).padStart(2,"0")+" · "+(lesson.title||data.lessonId);
  const zoomPercent=zoomSummary?zoomSummary.percent:null;
  const zoomLabel=zoomSummary?"ผ่าน "+zoomSummary.passed+"/"+zoomSummary.total+" ครั้ง · ครั้งละอย่างน้อย 30 นาที":"ยังไม่มีวันที่เรียน Zoom ที่ผูกกับบทนี้";
- return '<div class="learning-lesson-progress-item">'+
-  '<div class="learning-lesson-progress-top"><span>'+escapeHTML(label)+' · ความก้าวหน้ากิจกรรม</span><strong>'+percentValue+'%</strong></div>'+
-  '<div class="learning-lesson-progress-track" role="progressbar" aria-label="'+escapeHTML(label)+' ความก้าวหน้ากิจกรรม" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+percentValue+'"><span style="width:'+percentValue+'%"></span></div>'+
-  '<div class="learning-lesson-progress-top learning-lesson-zoom-top"><span>เวลาเรียน Zoom <small>'+escapeHTML(zoomLabel)+'</small></span><strong>'+(zoomPercent===null?"—":zoomPercent+"%")+'</strong></div>'+
-  '<div class="learning-lesson-progress-track learning-lesson-zoom-track" role="progressbar" aria-label="'+escapeHTML(label)+' เวลาเรียน Zoom" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+(zoomPercent===null?0:zoomPercent)+'"><span style="width:'+(zoomPercent===null?0:zoomPercent)+'%"></span></div>'+
- '</div>';
+ const bar=(value,name)=>'<span class="lr-bar" role="progressbar" aria-label="'+escapeHTML(label+" "+name)+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+value+'"><span style="width:'+value+'%"></span></span>';
+ return '<details class="lr-lesson"><summary><span>บทที่ '+lessonNumber+'</span>'+bar(percentValue,"ความก้าวหน้ากิจกรรม")+'<strong>'+percentValue+'%</strong><i aria-hidden="true"></i></summary>'+
+  '<div class="lr-lesson-more"><b>'+escapeHTML(label)+'</b><span>เวลาเรียน Zoom '+(zoomPercent===null?"—":zoomPercent+"%")+' · '+escapeHTML(zoomLabel)+'</span>'+bar(zoomPercent===null?0:zoomPercent,"เวลาเรียน Zoom")+'</div></details>';
 }
 
 function progressRecommendations(chapterData){
@@ -2658,7 +2816,6 @@ function renderProgress(){
   }).join("");
  const reportName=escapeHTML(learnerProfile?.display_name||learnerProfile?.email||"ผู้เรียน");
  const reportEmail=escapeHTML(learnerProfile?.email||"");
- const reportAccountId=escapeHTML(learnerId||"ยังไม่มีรหัสบัญชี");
  const filterLabel=selected==="all"?"แสดงข้อมูลทุกบทที่มีในระบบ":"กำลังแสดงข้อมูลเฉพาะบทที่เลือก";
  const learnerOptions=staffView?[(profile?.id===user.id?profile:null),...studentProfiles.filter(p=>p.id!==user.id)].filter(Boolean):[];
  const learnerFilter=staffView?'<label for="progressStudentFilter">เลือกผู้เรียน<select id="progressStudentFilter">'+learnerOptions.map(p=>'<option value="'+escapeHTML(p.id)+'" '+(p.id===learnerId?"selected":"")+'>'+(p.id===user.id?"บัญชีของฉัน · ":"")+escapeHTML(p.display_name||p.email||"ผู้เรียน")+(p.email?" · "+escapeHTML(p.email):"")+(p.role==="admin"?" (ผู้ดูแลระบบ)":p.role==="teacher"?" (ครู)":"")+'</option>').join("")+'</select></label>':"";
@@ -2666,13 +2823,13 @@ function renderProgress(){
  const linkableZoom=attendanceRecords.filter(x=>!x.user_id).length;
  const linkableHomework=homeworkItems.filter(x=>!x.user_id).length;
  const unmatchedNote=staffView&&(linkableZoom||linkableHomework)?'<div class="learning-link-warning">ยังมีข้อมูลที่ไม่ได้ผูกกับบัญชี: Zoom '+linkableZoom+' รายการ · การบ้าน '+linkableHomework+' รายการ ข้อมูลเหล่านี้จะไม่ถูกรวมในรายงานรายบุคคลจนกว่าจะจับคู่ด้วยอีเมลที่ไม่ซ้ำ หรือครูยืนยันตัวตนใน <a href="#" data-view="zoom">จัดการเวลาเรียน</a></div>':"";
- const sourceCards=reportSourceCards(chapterData,learnerId,attendance);
+ const sourceCards=reportSourceCards(chapterData,learnerId,attendance,chapterHtml||'<div class="learning-no-recommendation">ยังไม่มีบทเรียนที่ปลดล็อก</div>');
  return '<div class="learning-report-page">'+
   classOverview+
-  '<section class="learning-report-header"><div><span class="learning-report-eyebrow">学习报告 · STUDENT LEARNING REPORT</span><h1>รายงานผลการเรียนรายบุคคล</h1><p>ผู้เรียน: '+reportName+' · '+reportEmail+' · '+filterLabel+'</p></div><div class="learning-report-filters">'+learnerFilter+'<label for="progressChapterFilter">เลือกรายวิชา / บทเรียน<select id="progressChapterFilter">'+filterOptions+'</select></label></div></section>'+
-  '<section class="learning-account-id"><span>รหัสบัญชีเดียวที่ใช้เชื่อมข้อมูลทุกระบบ · Supabase Auth UUID</span><code>'+reportAccountId+'</code></section>'+
+  '<header class="lr-banner"><span class="lr-banner-icon">'+reportIcon("chart")+'</span><div class="lr-banner-copy"><h1>รายงานผลการเรียนรายบุคคล</h1><p>学习报告 · Student Learning Report</p></div>'+
+  '<svg class="lr-scene" viewBox="0 0 430 110" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><path d="M0 110Q70 45 130 78T250 52T370 60T430 40V110Z" fill="#cfe4d3"/><path d="M60 110Q140 66 210 90T330 78T430 70V110Z" fill="#a9cfb4"/><g fill="#28745d"><path d="M306 32h40l-6-9h-28zM300 54h52l-8-11h-36zM294 78h64l-10-13h-44zM324 10h4v13h-4z"/><path d="M314 32h24v11h-24zM311 54h30v11h-30zM308 78h36v24h-36z" fill="#5c9f7f"/><path d="M321 87h10v15h-10z"/></g><path d="M170 110Q260 88 330 101T430 96V110Z" fill="#7fb594"/></svg></header>'+
+  '<section class="lr-card lr-learner"><div class="lr-person"><span class="lr-avatar" aria-hidden="true">'+profileAvatar(learnerProfile?.avatar_key).emoji+'</span><div><b>ผู้เรียน : '+reportName+'</b><small>'+reportEmail+'</small><small>'+filterLabel+'</small></div></div><div class="lr-filters">'+learnerFilter+'<label for="progressChapterFilter">เลือกบทเรียน<select id="progressChapterFilter">'+filterOptions+'</select></label></div></section>'+
   sourceCards+unmatchedNote+
-   '<section class="learning-chapters-section learning-report-panel"><div class="learning-panel-title"><div><h2>ความก้าวหน้าแยกตามบทเรียน</h2></div></div><div class="learning-lesson-progress-list">'+(chapterHtml||'<div class="learning-no-recommendation">ยังไม่มีบทเรียนที่ปลดล็อก</div>')+'</div></section>'+
   studentHomeworkSection(selected,learnerId)+
    '<div class="learning-report-grid learning-report-grid-single">'+
    '<section class="learning-report-panel learning-advice-panel"><div class="learning-panel-title"><div><h2>💡 คำแนะนำการเรียนรู้</h2><p>แสดงเฉพาะกิจกรรมที่ยังไม่สมบูรณ์ของแต่ละบท เพื่อเพิ่มความก้าวหน้ารายบทให้ถึง 100%</p></div></div><div class="learning-recommendations">'+(recommendations.length?recommendations.map(group=>'<article class="learning-recommendation learning-recommendation-group"><div class="learning-recommendation-head"><div><b>'+escapeHTML(group.title)+'</b><small>'+escapeHTML(group.detail)+'</small></div></div><div class="learning-recommendation-task-list">'+group.tasks.map(task=>'<div class="learning-recommendation-task"><div><b>'+escapeHTML(task.title)+'</b><small>'+escapeHTML(task.detail)+'</small></div><button type="button" data-progress-open="'+escapeHTML(task.view)+'" data-lesson-id="'+escapeHTML(task.lessonId)+'">'+escapeHTML(task.button)+'</button></div>').join("")+'</div></article>').join(""):'<div class="learning-no-recommendation">ไม่พบกิจกรรมที่ยังไม่สมบูรณ์จากข้อมูลล่าสุดของบทเรียนที่เลือก</div>')+'</div></section></div>'+
