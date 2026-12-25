@@ -122,6 +122,22 @@
     render();
   }
 
+  // ---- Page artwork (decorative only) ----
+  const svgIcon = (body,cls="") => '<svg class="'+cls+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+body+'</svg>';
+  const ICON_CHECK='<path d="M6 12.5l4 4 8-9"/>', ICON_ARROW='<path d="M5 12h14M13 6l6 6-6 6"/>', ICON_CROWN='<path d="M4 17l-1-9 5 4 4-7 4 7 5-4-1 9z" fill="currentColor"/>';
+  const ART = {
+    pad:'<svg class="gx-pad" viewBox="0 0 96 72" aria-hidden="true"><path d="M26 10h44c14 0 22 20 24 38 1 12-4 18-11 18-9 0-12-14-21-14H34c-9 0-12 14-21 14C6 66 1 60 2 48 4 30 12 10 26 10z" fill="#1d6a4f"/><path d="M26 6h44c14 0 22 20 24 37 1 12-4 18-11 18-9 0-12-14-21-14H34c-9 0-12 14-21 14C6 61 1 55 2 43 4 26 12 6 26 6z" fill="#2f8f68"/><path d="M28 18v16M20 26h16" stroke="#fff" stroke-width="6" stroke-linecap="round"/><g fill="#fff"><circle cx="69" cy="18" r="4"/><circle cx="69" cy="34" r="4"/><circle cx="61" cy="26" r="4"/><circle cx="77" cy="26" r="4"/></g></svg>',
+    scene:'<svg class="gx-scene" viewBox="0 0 430 110" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><path d="M0 110Q70 45 130 78T250 52T370 60T430 40V110Z" fill="#dcebdd"/><path d="M60 110Q140 66 210 90T330 78T430 70V110Z" fill="#c3deca"/><g fill="none" stroke="#8fbf9d" stroke-width="4" stroke-linecap="round"><path d="M392 110V14M412 110V30"/></g><g fill="#7fb594"><path d="M392 34q-26-4-36 12 24 6 36-12zM392 58q-24 0-32 16 22 4 32-16zM392 22q20-12 34 0-16 12-34 0zM412 56q-18 4-22 20 18-2 22-20z"/></g></svg>',
+    trophy:'<svg class="gx-stat-art" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 12H5c0 14 6 20 15 21M50 12h9c0 14-6 20-15 21" fill="none" stroke="#e2a51f" stroke-width="4"/><path d="M14 6h36v14c0 14-8 22-18 22S14 34 14 20z" fill="#f6c445"/><path d="M40 6h10v14c0 12-6 19-13 21 3-9 4-22 3-35z" fill="#e2a51f"/><path d="M28 41h8v9h-8z" fill="#c98a12"/><path d="M19 50h26v8H19z" rx="2" fill="#8a5a2b"/><path d="M32 13l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" fill="#fff6d8"/></svg>',
+    medal:'<svg class="gx-stat-art" viewBox="0 0 64 64" aria-hidden="true"><path d="M20 38l-6 22 10-4 6 6 4-20zM44 38l6 22-10-4-6 6-4-20z" fill="#e58a3a"/><circle cx="32" cy="26" r="22" fill="#e2a51f"/><circle cx="32" cy="26" r="17" fill="#f9d265"/><path d="M32 15l3.4 7 7.6 1-5.5 5.3 1.3 7.6-6.8-3.6-6.8 3.6 1.3-7.6-5.5-5.3 7.6-1z" fill="#fff6d8"/></svg>',
+    books:'<div class="gx-books" aria-hidden="true"><svg viewBox="0 0 170 112"><path d="M22 74Q2 62 4 40q22 2 28 24zM20 92Q2 92-2 76q18-6 28 8zM136 40q2-20 22-26 4 22-14 32z" fill="#6fae7f"/><path d="M18 78l78-12 40 14v18l-78 12-40-14z" fill="#c9572f"/><path d="M58 96l78-12v12l-78 12z" fill="#fff3df"/><path d="M18 78l78-12 40 14-78 14z" fill="#e97b4b"/><rect x="38" y="10" width="92" height="56" rx="10" fill="#e39a35" transform="rotate(-6 84 38)"/><rect x="43" y="14" width="82" height="46" rx="7" fill="#fff4dc" transform="rotate(-6 84 38)"/><text x="84" y="49" text-anchor="middle" font-size="31" font-weight="800" fill="#6a3b1c" transform="rotate(-6 84 38)" font-family="Noto Sans SC,Microsoft YaHei,sans-serif">汉语</text><g transform="translate(98 66) scale(.7)"><path d="M26 6h44c14 0 22 20 24 37 1 12-4 18-11 18-9 0-12-14-21-14H34c-9 0-12 14-21 14C6 61 1 55 2 43 4 26 12 6 26 6z" fill="#4a90d9"/><path d="M28 18v16M20 26h16" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="69" cy="18" r="4" fill="#ffd45e"/><circle cx="69" cy="34" r="4" fill="#ff9d8a"/><circle cx="61" cy="26" r="4" fill="#fff"/><circle cx="77" cy="26" r="4" fill="#9fe3b4"/></g></svg></div>',
+    flashcards:'<span class="gx-art gx-art-flash" lang="zh" aria-hidden="true"><i></i><i></i><i>你</i></span>',
+    matching:'<span class="gx-art gx-art-match" aria-hidden="true"><i lang="zh">你</i><i>คุณ</i></span>',
+    fill:'<span class="gx-art gx-art-fill" aria-hidden="true"><i lang="zh">我 <u></u> 学生。</i><b>✏️</b></span>',
+    builder:'<span class="gx-art" aria-hidden="true"><svg viewBox="0 0 150 72"><path d="M10 8h22a8 8 0 1 1 14 0h26v20a8 8 0 1 1 0 14v22H10z" fill="#f7cf57"/><path d="M76 8h20a8 8 0 1 0 14 0h30v18a8 8 0 1 1 0 14v24H76V45a10 10 0 0 0 0-20z" fill="#a9b9f2"/><g font-size="29" font-weight="800" fill="#1f3a30" text-anchor="middle" font-family="Noto Sans SC,Microsoft YaHei,sans-serif"><text x="38" y="49">你</text><text x="112" y="49">好</text></g></svg></span>',
+    writing:'<span class="gx-art gx-art-write" aria-hidden="true"><i lang="zh">你</i><b>🖌️</b></span>'
+  };
+
   function selectorHtml() {
     return '<div class="game-select-row"><label for="birdGameLesson">เลือกบทเรียนที่จะเล่น</label><select id="birdGameLesson">'+
       availableLessons.map(c=>'<option value="'+esc(c.id)+'" '+(c.id===lessonId?'selected':'')+'>'+esc('บทที่ '+(c.number||"")+' · '+(c.title||""))+'</option>').join("")+
@@ -201,13 +217,34 @@
   }
   function gameScoreSummaryHtml() {
     const summary=gameScoreSummary(attempts().filter(row=>row.lesson_id===lessonId));
-    return '<section class="game-overall-score"><div class="game-overall-score-head"><div><b>ความก้าวหน้ารวมเกมการเรียนรู้</b><small>รวมคะแนน 5 เกม · แต่ละเกมมีน้ำหนักเท่ากัน 20%</small></div><strong>'+summary.percent+'%</strong></div>'+
-      '<div class="game-overall-score-track"><span style="width:'+summary.percent+'%"></span></div>'+
-      '<div class="game-overall-score-detail">ทำแล้ว '+summary.played+' / '+summary.total+' รูปแบบ'+summary.scores.map(x=>' · '+x.label.replace(/^\d+\. /,"")+': '+(x.type==="writing"?x.characterCount+'/'+x.expectedCharacters+' ตัวอักษร':Math.round(x.percent)+'%')).join("")+'</div>'+
+    return '<section class="game-overall-score"><div class="game-overall-score-head"><span class="gx-target">'+svgIcon('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l8-8M17 4v3h3"/>')+'</span><div><b>ความก้าวหน้ารวมเกมการเรียนรู้</b><small>รวมคะแนน 5 เกม · แต่ละเกมมีน้ำหนักเท่ากัน 20%</small></div>'+
+      '<div class="game-overall-score-track"><span style="width:'+summary.percent+'%"></span></div><strong>'+summary.percent+'%'+(summary.percent>=100?'<i class="gx-check">'+svgIcon(ICON_CHECK)+'</i>':'')+'</strong></div>'+
+      '<div class="game-overall-score-detail"><div class="gx-done"><b>ทำแล้ว '+summary.played+' / '+summary.total+' เกม</b></div>'+summary.scores.map(x=>
+        '<div class="gx-score '+(x.percent>=100?'is-full':x.played?'is-played':'')+'"><i class="gx-check">'+(x.played?svgIcon(ICON_CHECK):'')+'</i><div><small>'+x.label.replace(/^\d+\. /,"")+'</small><b>'+(x.type==="writing"?x.characterCount+'/'+x.expectedCharacters+' ตัวอักษร':Math.round(x.percent)+'%')+'</b></div></div>').join("")+'</div>'+
       '<small class="game-overall-score-note">Chinese Writing นับจากอักษรที่เขียนผ่านไม่ซ้ำกัน 5 ตัว · เกมอื่นใช้คะแนนล่าสุดของแต่ละเกม</small></section>';
   }
+  function tabStatus(score) {
+    if(score.type==="writing")return score.characterCount+' / '+score.expectedCharacters+' ('+score.percent+'%)';
+    if(!score.played)return 'ยังไม่ได้เล่น';
+    return (score.percent>=100?'เสร็จแล้ว ':'คะแนนล่าสุด ')+Math.round(score.percent)+'%';
+  }
   function tabsHtml() {
-    return '<div class="game-type-tabs">'+TYPES.map(t=>'<button type="button" class="game-type-tab '+(mode===t[0]?'active':'')+'" data-game-mode="'+t[0]+'"><b>'+t[1]+'</b><small>'+t[2]+'</small></button>').join("")+'</div>';
+    const scores=gameScoreSummary(attempts().filter(row=>row.lesson_id===lessonId)).scores;
+    return '<div class="game-type-tabs">'+TYPES.map((t,index)=>{
+      const score=scores[index],full=score.percent>=100;
+      return '<button type="button" class="game-type-tab gx-'+t[0]+' '+(mode===t[0]?'active':'')+'" data-game-mode="'+t[0]+'" aria-pressed="'+(mode===t[0])+'">'+
+        (full?'<span class="gx-crown" title="ได้เต็ม 100%">'+svgIcon(ICON_CROWN)+'</span>':'')+ART[t[0]]+
+        '<span class="gx-tab-text"><span><b>'+t[1]+'</b><small>'+t[2]+'</small></span><span class="gx-go">'+svgIcon(ICON_ARROW)+'</span></span>'+
+        '<span class="gx-status '+(score.played?'is-played':'')+'"><i class="gx-check">'+(score.played?svgIcon(ICON_CHECK):'')+'</i>'+tabStatus(score)+'</span></button>';
+    }).join("")+'</div>';
+  }
+  function bannerHtml() {
+    const summary=gameScoreSummary(attempts().filter(row=>row.lesson_id===lessonId));
+    const full=summary.scores.filter(x=>x.percent>=100).length;
+    return '<header class="gx-banner"><div class="gx-title">'+ART.scene+ART.pad+'<div><h1>เกมการเรียนรู้</h1><p>เลือกบทเรียนก่อน แล้วเลือกเกมที่ต้องการฝึก</p></div></div>'+
+      '<div class="gx-stat">'+ART.trophy+'<div><small>คะแนนรวมบทนี้</small><strong>'+summary.percent+'%</strong></div></div>'+
+      '<div class="gx-stat">'+ART.medal+'<div><small>เกมที่ทำแล้ว</small><strong>'+summary.played+' / '+summary.total+' เกม</strong><span class="gx-mini"><i style="width:'+summary.played/summary.total*100+'%"></i></span></div></div>'+
+      '<div class="gx-stat gx-badges"><div><small>เกมที่ได้เต็ม 100%</small><div role="img" aria-label="ได้เต็ม '+full+' จาก '+summary.total+' เกม">'+summary.scores.map(x=>'<i class="'+(x.percent>=100?'on':'')+'" title="'+x.label.replace(/^\d+\. /,"")+'">'+svgIcon(ICON_CROWN)+'</i>').join("")+'</div></div></div></header>';
   }
   function headerHtml(title,sub,progress) {
     return '<div class="game-mode-head"><div><b>'+title+'</b><small>'+sub+'</small></div><span>'+progress+'</span></div>';
@@ -371,9 +408,9 @@
   function gameHtml() {
     const current=lesson();
     let body=mode==="flashcards"?renderFlash():mode==="matching"?renderMatching():mode==="fill"?renderFill():mode==="builder"?renderBuilder():renderWriting();
-    return '<div class="page-head"><h1>เกมการเรียนรู้</h1><p>เลือกบทเรียนก่อน แล้วเลือกเกมที่ต้องการฝึก</p></div>'+
-      '<section class="game-center-panel"><div class="game-center-head"><div><span>🎮 GAME CENTER</span><h2>เกมทบทวนภาษาจีน — <span lang="zh">'+esc(current.label)+'</span></h2><p>เกมทุกแบบใช้คำศัพท์และประโยคจากบทเรียนที่เลือก</p></div></div>'+
-      selectorHtml()+tabsHtml()+gameScoreSummaryHtml()+'<div class="game-play-area">'+body+'</div></section>'+historyHtml();
+    return bannerHtml()+
+      '<section class="game-center-panel"><div class="game-center-head">'+ART.books+'<div><span>🎮 GAME CENTER</span><h2>เกมทบทวนภาษาจีน — <span lang="zh">'+esc(current.label)+'</span></h2><p>เกมทุกแบบใช้คำศัพท์และประโยคจากบทเรียนที่เลือก</p></div></div>'+
+      selectorHtml()+tabsHtml()+'</section>'+gameScoreSummaryHtml()+'<div class="game-play-area">'+body+'</div>'+historyHtml();
   }
 
   function loadWriterScript() {
@@ -413,6 +450,7 @@
     });
     root.querySelectorAll("[data-game-mode]").forEach(btn=>btn.addEventListener("click",()=>{
       mode=btn.dataset.gameMode;render();
+      root.querySelector(".game-play-area")?.scrollIntoView({behavior:window.matchMedia?.("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
     }));
     if(mode==="writing"){
       if(writingCharsLessonId===lessonId&&writingChar)initWriter("animate");

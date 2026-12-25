@@ -723,7 +723,7 @@ test("game progress preserves per-game scores through Supabase practice-only rec
   assert.match(gameSource, /row\?\.details\?\.game_score/);
   assert.match(gameSource, /function localAttempts\(\)/);
   assert.match(gameSource, /const localScore=gameScoreValue\(local\)/);
-  assert.match(dashboardHtml, /games\.js\?v=20261219-game-progress-score-persistence-1/);
+  assert.match(dashboardHtml, /games\.js\?v=20261225-game-center-design-1/);
 });
 
 test("game scores remain practice progress and are not promoted to verified lesson assessments", () => {
