@@ -200,7 +200,20 @@ function validateToPublish(payload){
  if(wordCount<4)missing.push("คำศัพท์อย่างน้อย 4 คำ");
  if(sentenceCount<2)missing.push("ประโยคตัวอย่างอย่างน้อย 2 ประโยค");
  const extensionGroups=Array.isArray(l.extension_dialogues)?l.extension_dialogues:[];
- if(extensionGroups.length!==2||extensionGroups.some(group=>!Array.isArray(group)||group.length<2))missing.push("บทสนทนา Extension ให้ครบ 2 ชุด (ชุดละอย่างน้อย 2 ช่วงบทพูด)");
+ const hasStructuredExtension=extensionGroups.length===2&&extensionGroups.every(group=>
+  Array.isArray(group)&&group.length>=2&&group.every(item=>{
+   if(Array.isArray(item))return item.length>=3&&item.slice(0,3).every(value=>String(value??"").trim());
+   return !!item&&[item.hanzi||item.h,item.pinyin||item.p,item.meaning||item.m].every(value=>String(value??"").trim());
+  })
+ );
+ // Backward compatibility: earlier lessons store Extension examples in learning.ext
+ // as Chinese/Pinyin/Thai triples rather than grouped extension_dialogues.
+ const legacyExtension=Array.isArray(l.ext)?l.ext:[];
+ const hasLegacyExtension=legacyExtension.length>=4&&legacyExtension.every(item=>{
+  if(Array.isArray(item))return item.length>=3&&item.slice(0,3).every(value=>String(value??"").trim());
+  return !!item&&[item.hanzi||item.h,item.pinyin||item.p,item.meaning||item.m].every(value=>String(value??"").trim());
+ });
+ if(!hasStructuredExtension&&!hasLegacyExtension)missing.push("Extension ต้องมีบทสนทนาแบบใหม่ 2 ชุด หรือมีตัวอย่างรูปแบบเดิมอย่างน้อย 4 รายการ");
  if(testCount<1)missing.push("แบบทดสอบอย่างน้อย 1 ข้อ");
  return missing;
 }
