@@ -456,9 +456,9 @@ test("student pages reference the current audio assets", () => {
   assert.match(dashboardHtml, /mobile-pinyin-audio\.js\?v=20261224-desktop-web-audio-unlock-1/);
   assert.match(lessonHtml, /mobile-pinyin-audio\.js\?v=20261224-neutral-le-rate-2/);
   assert.match(vocabularyHtml, /mobile-pinyin-audio\.js\?v=20261219-mobile-phonetic-web-audio-1/);
-  assert.match(lessonHtml, /mandarin-pronunciation\.js\?v=20261225-hezi-name-tone-1/);
-  assert.match(lessonHtml, /chinese-audio\.js\?v=20261224-erhua-recorded-fallback-2/);
-  assert.match(lessonHtml, /lesson-viewer\.js\?v=20261224-ch5-neutral-le-rate-8/);
+  assert.match(lessonHtml, /mandarin-pronunciation\.js\?v=20261225-hanzi-pinyin-fallback-1/);
+  assert.match(lessonHtml, /chinese-audio\.js\?v=20261225-hanzi-pinyin-fallback-1/);
+  assert.match(lessonHtml, /lesson-viewer\.js\?v=20261225-ch5-grammar-audio-pinyin-2/);
   assert.match(lessonHtml, /pinyin-audio-sequences\.js\?v=20261224-neutral-le-rate-2/);
 });
 
@@ -614,8 +614,8 @@ test("lesson phonetic practice cards use Pinyin-derived recorded audio rather th
 
 test("lesson page refreshes pronunciation and viewer assets for Pinyin-driven practice audio", () => {
   const html = fs.readFileSync(root + "/lesson.html", "utf8");
-  assert.match(html, /mandarin-pronunciation\.js\?v=20261225-hezi-name-tone-1/);
-  assert.match(html, /lesson-viewer\.js\?v=20261224-ch5-neutral-le-rate-8/);
+  assert.match(html, /mandarin-pronunciation\.js\?v=20261225-hanzi-pinyin-fallback-1/);
+  assert.match(html, /lesson-viewer\.js\?v=20261225-ch5-grammar-audio-pinyin-2/);
 });
 
 test("lesson assessment pass threshold is 50 percent in the UI and database migration", () => {
@@ -762,4 +762,34 @@ test("Desktop speaking assessment keeps its existing MediaRecorder and SpeechRec
   assert.match(desktopPath, /new MediaRecorder\(stream/);
   assert.match(desktopPath, /recognition\.start\(\)/);
   assert.match(desktopPath, /audioBlob=new Blob\(chunks/);
+});
+
+test("buttons without lesson Pinyin still play from recordings when no Mandarin voice exists", () => {
+  const window = {};
+  const context = vm.createContext({ window });
+  for (const file of ["hanzi-pinyin.js", "mandarin-pronunciation.js"]) {
+    vm.runInContext(fs.readFileSync(root + "/" + file, "utf8"), context);
+  }
+  const toPinyin = window.BirdHanziPinyin.toPinyin;
+  const files = hanzi => Array.from(
+    window.BirdMandarinPronunciation.toAudioSteps(toPinyin(hanzi), { hanzi }), step => step.candidates[0]);
+  assert.deepEqual(files("你来"), ["ni3", "lai2"]);
+  assert.deepEqual(files("我休息"), ["wo3", "word-4f11606f"]);
+  assert.deepEqual(files("我介绍一下儿。"), ["wo3", "jie4", "shao4", "yi2", "xia4"]);
+  assert.deepEqual(files("我们"), ["word-62114eec"]);
+  assert.deepEqual(files("句"), ["jv4"]);
+  assert.equal(toPinyin("女儿"), "nǚ ér");
+  assert.equal(toPinyin("银行"), "yín háng");
+  assert.equal(toPinyin("25号"), "");
+  assert.equal(toPinyin("你龘"), "");
+});
+
+test("every neutral-tone word clip the engine requests is allowed by the audio proxy", () => {
+  const engine = fs.readFileSync(root + "/mandarin-pronunciation.js", "utf8");
+  const proxy = fs.readFileSync(root + "/functions/api/audio-cmn/[syllable].js", "utf8");
+  const words = [...engine.match(/const NEUTRAL_WORDS=\{([\s\S]*?)\};/)[1].matchAll(/"([^"]+)":/g)].map(m => m[1]);
+  assert.ok(words.length > 100);
+  for (const word of words.filter(word => !["得", "地"].includes(word))) {
+    assert.ok(proxy.includes('"' + word + '"'), word);
+  }
 });

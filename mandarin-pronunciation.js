@@ -22,15 +22,18 @@
     "妈妈":[1],"爸爸":[1],"谢谢":[1],"什么":[1],"我们":[1],
     "学生":[1],"朋友":[1],"孩子":[1],"你们":[1],"他们":[1],"她们":[1],
     "头发":[1],"那么":[1],"哥哥":[1],"妹妹":[1],"认识":[1],"哪个":[1],"这个":[1],"那个":[1],"休息":[1],"姐姐":[1],"大夫":[1],
-    "吗":[0],"呢":[0],"吧":[0],"了":[0],"的":[0]
+    "吗":[0],"呢":[0],"吧":[0],"了":[0],"的":[0],"得":[0],"地":[0],
+    "们":[0],"啊":[0],"呀":[0],"啦":[0],"嘛":[0],
+    "先生":[1],"告诉":[1],"东西":[1],"名字":[1],"喜欢":[1],"漂亮":[1],"时候":[1],"衣服":[1],"桌子":[1],"椅子":[1],"儿子":[1],"孙子":[1],"房子":[1],"本子":[1],"杯子":[1],"裤子":[1],"帽子":[1],"筷子":[1],"裙子":[1],"瓶子":[1],"盘子":[1],"句子":[1],"个子":[1],"样子":[1],"日子":[1],"嗓子":[1],"肚子":[1],"鼻子":[1],"包子":[1],"饺子":[1],"眼睛":[1],"觉得":[1],"舒服":[1],"便宜":[1],"明白":[1],"麻烦":[1],"客气":[1],"关系":[1],"消息":[1],"事情":[1],"意思":[1],"地方":[1],"暖和":[1],"凉快":[1],"热闹":[1],"清楚":[1],"聪明":[1],"干净":[1],"打算":[1],"商量":[1],"收拾":[1],"护士":[1],"丈夫":[1],"弟弟":[1],"奶奶":[1],"爷爷":[1],"叔叔":[1],"太太":[1],"咱们":[1],"它们":[1],"怎么":[1],"这么":[1],"多么":[1],"点心":[1],"豆腐":[1],"月亮":[1],"晚上":[1],"行李":[1],"钥匙":[1],"窗户":[1],"耳朵":[1],"馒头":[1],"故事":[1],"葡萄":[1],"姑娘":[1]
   };
+  // 得/地 as particles sound exactly like 的. Their own clips may hold another reading.
+  const NEUTRAL_AUDIO_ALIAS={"得":"的","地":"的"};
+  // Longest words first, so 们 cannot split a clip already chosen for 我们.
+  const NEUTRAL_ENTRIES=Object.entries(NEUTRAL_WORDS).sort((a,b)=>b[0].length-a[0].length);
   // These exact lexical items have verified word/character recordings in Audio-CMN's
   // HSK collection. Whole-word clips preserve the natural neutral-tone syllable
   // and avoid substituting the deleted tone-5 syllable copies.
-  const NEUTRAL_WORD_AUDIO=new Set([
-    "妈妈","爸爸","谢谢","什么","我们","学生","朋友","孩子","你们","他们","她们",
-    "头发","那么","哥哥","妹妹","认识","哪个","这个","那个","休息","姐姐","大夫","吗","呢","吧","了","的"
-  ]);
+  const NEUTRAL_WORD_AUDIO=new Set(Object.keys(NEUTRAL_WORDS));
   const HANZI_NUMBER_CHARS="零〇一二三四五六七八九十百千万两";
   const HANZI_RE=/[\u3400-\u4dbf\u4e00-\u9fff〇0-9]/g;
   // Common lexical groups needed to resolve multi-third-tone phrases when
@@ -142,9 +145,13 @@
     const chars=Array.from(String(hanzi||"").match(HANZI_RE)||[]);
     if(chars.length!==syllables.length)return;
     const source=chars.join("");
-    for(const [word,positions] of Object.entries(NEUTRAL_WORDS)){
+    for(const [word,positions] of NEUTRAL_ENTRIES){
       let at=source.indexOf(word);
       while(at>=0){
+        if(syllables.slice(at,at+word.length).some(item=>item.neutralAudioGroup)){
+          at=source.indexOf(word,at+1);
+          continue;
+        }
         const matched=[];
         positions.forEach(position=>{
           const index=at+position;
@@ -164,7 +171,7 @@
             const item=syllables[at+offset];
             if(item){
               item.neutralAudioGroup=group;
-              item.neutralAudioWord=word;
+              item.neutralAudioWord=NEUTRAL_AUDIO_ALIAS[word]||word;
               item.neutralAudioStart=at;
               item.neutralAudioLength=word.length;
             }
@@ -376,6 +383,8 @@
     return syllables;
   }
   function toneFilename(item){
+    // Audio-CMN stores this one syllable as jv4; there is no ju4 file.
+    if(item.clean==="ju"&&item.surfaceTone===4)return "jv4";
     return item.clean+String(item.surfaceTone);
   }
   function neutralWordFilename(word){

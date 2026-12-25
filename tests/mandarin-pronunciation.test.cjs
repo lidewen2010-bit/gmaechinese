@@ -131,7 +131,7 @@ test("joined Pinyin, tone-number Pinyin, apostrophes and dialogue labels are par
   const engine = loadEngine();
   assert.deepEqual(filenames(engine, "bàba", { hanzi: "爸爸" }), ["word-72387238"]);
   assert.deepEqual(filenames(engine, "tóufa", { hanzi: "头发" }), ["word-593453d1"]);
-  assert.deepEqual(filenames(engine, "yǎnjing", { hanzi: "眼睛" }), ["yan3", "jing5"]);
+  assert.deepEqual(filenames(engine, "yǎnjing", { hanzi: "眼睛" }), ["word-773c775b"]);
   assert.deepEqual(filenames(engine, "Tiān'ānmén", { hanzi: "天安门" }), ["tian1", "an1", "men2"]);
   assert.deepEqual(filenames(engine, "Dàwèi: Nǐ hǎo!", { hanzi: "你好" }), ["ni2", "hao3"]);
   assert.deepEqual(filenames(engine, "A: Nǐ hǎo. B: Wǒ hěn hǎo.", { hanzi: "你好我很好" }),

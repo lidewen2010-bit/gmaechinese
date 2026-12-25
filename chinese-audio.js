@@ -159,17 +159,23 @@
     return "";
   }
   function startRecordedFallback(button,opts,report){
-    const pinyin=String(opts.pinyin||button?.getAttribute?.("data-pinyin")||button?.dataset?.pinyin||resolveNearbyPinyin(button)||"").trim();
+    let pinyin=String(opts.pinyin||button?.getAttribute?.("data-pinyin")||button?.dataset?.pinyin||resolveNearbyPinyin(button)||"").trim();
     const hanzi=String(opts.hanzi||button?.getAttribute?.("data-say")||button?.dataset?.say||"").trim();
     let tokens=opts.tokens||null;
     if(!tokens&&button?.dataset?.tokens){
       try{tokens=JSON.parse(button.dataset.tokens);}catch{tokens=null;}
     }
+    const parse=value=>window.BirdMandarinPronunciation?.parsePinyin?.(value,{hanzi,tokens})||[];
+    // Substitution choices such as 你来 have no lesson Pinyin, and some entries have
+    // Pinyin that does not line up with the Hanzi. Look those up in the dictionary.
+    if(!pinyin||parse(pinyin).some(item=>item.audioUnsupported)){
+      pinyin=window.BirdHanziPinyin?.toPinyin?.(hanzi)||pinyin;
+    }
     const primary=window.BirdMobilePinyinAudio;
     const secondary=window.BirdPinyinAudio;
     const player=typeof primary?.playPinyinFallback==="function"?primary:secondary;
     if(!pinyin||typeof player?.playPinyinFallback!=="function")return false;
-    const parsed=window.BirdMandarinPronunciation?.parsePinyin?.(pinyin,{hanzi,tokens})||[];
+    const parsed=parse(pinyin);
     const hasErhua=parsed.some(item=>item.erhua||item.rule==="erhua-requires-native-tts");
     const hasNeutral=parsed.some(item=>item.surfaceTone===5||item.contour==="neutral");
     try{
