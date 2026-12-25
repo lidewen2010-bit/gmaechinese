@@ -572,7 +572,21 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
             '<div class="grammar-example-grid">'+examples.map((example,exampleIndex)=>{
               const hanzi = String(example.hanzi || '');
               const cleanAudio = hanzi.replace(/（[^）]*）/g,'').replace(/\([^)]*\)/g,'').trim();
-              const audioPinyin = String(example.pinyin || getAudioPinyin(cleanAudio) || '').trim();
+              const GRAMMAR_EXAMPLE_PINYIN = {
+              "他来。":"Tā lái.",
+              "张老师在家。":"Zhāng lǎoshī zài jiā.",
+              "我去北京大学。":"Wǒ qù Běijīng Dàxué.",
+              "他的书":"Tā de shū",
+              "张老师的学生":"Zhāng lǎoshī de xuésheng",
+              "王兰的哥哥":"Wáng Lán de gēge",
+              "我哥哥":"Wǒ gēge",
+              "他姐姐":"Tā jiějie",
+              "我们学校":"Wǒmen xuéxiào",
+              "他是大夫。":"Tā shì dàifu.",
+              "大卫是她哥哥。":"Dàwèi shì tā gēge.",
+              "我不是学生，是老师。":"Wǒ bú shì xuésheng, shì lǎoshī."
+            };
+            const audioPinyin = String(example.pinyin || getAudioPinyin(cleanAudio) || GRAMMAR_EXAMPLE_PINYIN[cleanAudio] || '').trim();
               const audioTokens = sectionAudioTokens.get(getAudioTarget(cleanAudio));
               const reference = [example.reference,example.referenceTh].filter(Boolean).join(' · ');
               return '<article class="grammar-example-card">'+
