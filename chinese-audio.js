@@ -144,8 +144,12 @@
     for(const selector of scopes){
       const card=button.closest(selector);
       if(!card)continue;
-      for(const pinyinSelector of selectors){
-        const node=card.querySelector(pinyinSelector);
+      // Dialogue rows render Pinyin in a plain <small> element, not .pinyin.
+      // Scope this exception to .line so speaker labels elsewhere are never read.
+      const nodes=selector===".line"
+        ?[...card.querySelectorAll("small"),...selectors.map(sel=>card.querySelector(sel)).filter(Boolean)]
+        :selectors.map(sel=>card.querySelector(sel)).filter(Boolean);
+      for(const node of nodes){
         const value=String(node?.textContent||"").trim().replace(/^Pinyin\s*[:：]\s*/i,"");
         // Only accept visible Latin Pinyin; never infer pronunciation from Hanzi.
         if(value&&/[A-Za-züÜǖǘǚǜāáǎàēéěèīíǐìōóǒòūúǔù]/i.test(value)&&
