@@ -1365,6 +1365,13 @@ button:not(.primary):not(.danger){border-color:#d2e2dc}
 .report-view .lr-trend svg{display:block;width:100%;max-width:520px;height:auto;margin:0 auto;overflow:visible}
 .report-view .lr-trend text{font-size:12px;fill:#5d7367}
 .report-view .lr-trend text.lr-value{font-weight:800;fill:#1f4435}
+/* Trend chart draws itself once it scrolls into view (owner-approved 2026-12-30). --t is how far along the line each point sits. */
+@media screen{.lr-trend .is-waiting .lr-line,.lr-trend .is-waiting .lr-area,.lr-trend .is-waiting .lr-dot,.lr-trend .is-waiting .lr-value{opacity:0}}
+.lr-trend .is-drawing .lr-line{stroke-dasharray:1.01 2;animation:lr-draw 1.8s linear backwards}
+.lr-trend .is-drawing .lr-area{animation:lr-fade .7s ease-out 1.5s backwards}
+.lr-trend .is-drawing .lr-dot{transform-box:fill-box;transform-origin:center;animation:lr-pop .35s cubic-bezier(.3,1.5,.6,1) calc(var(--t)*1.8s) backwards}
+.lr-trend .is-drawing .lr-value{animation:lr-fade .35s ease-out calc(var(--t)*1.8s + .1s) backwards}
+@keyframes lr-draw{from{stroke-dashoffset:1.01}}@keyframes lr-fade{from{opacity:0}}@keyframes lr-pop{from{opacity:0;transform:scale(0)}}
 .report-view .lr-details summary{min-height:32px;display:flex;align-items:center;cursor:pointer;font-size:14px;font-weight:800;color:#245c49;border-radius:8px}
 .report-view .lr-details dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px;margin:12px 0 0}
 .report-view .lr-details dt{font-size:13px;font-weight:800;color:#2f5041}
@@ -2672,11 +2679,28 @@ function reportTrendChart(testRows,speakingRows){
   const value=equalWeightSixSkillSummary(upTo(testRows,at),upTo(speakingRows,at)).overall;
   return {value,x:62+index*82,y:150-value*1.2,label:weeks?new Date(at).toLocaleDateString("th-TH",{day:"numeric",month:"short"}):"วันนี้"};
  });
+ let length=0;
+ points.forEach((p,i)=>{if(i)length+=Math.hypot(p.x-points[i-1].x,p.y-points[i-1].y);p.along=length;});
  const line=points.map((p,i)=>(i?"L":"M")+p.x+" "+p.y.toFixed(1)).join(" ");
  const grid=[0,25,50,75,100].map(v=>'<line x1="40" x2="410" y1="'+(150-v*1.2)+'" y2="'+(150-v*1.2)+'" stroke="#e3ebe4"/><text x="34" y="'+(154-v*1.2)+'" text-anchor="end">'+v+'%</text>').join("");
  return '<svg viewBox="0 0 416 178" role="img" aria-label="คะแนนรวม 6 ทักษะย้อนหลัง: '+points.map(p=>escapeHTML(p.label)+" "+formatSkillPercent(p.value)).join(", ")+'">'+grid+
-  '<path d="'+line+' L390 150 L62 150Z" fill="#2f8365" opacity=".13"/><path d="'+line+'" fill="none" stroke="#2f8365" stroke-width="2" stroke-linejoin="round"/>'+
-  points.map(p=>'<g><title>'+escapeHTML(p.label)+" · "+formatSkillPercent(p.value)+'</title><circle cx="'+p.x+'" cy="'+p.y.toFixed(1)+'" r="14" fill="transparent"/><circle cx="'+p.x+'" cy="'+p.y.toFixed(1)+'" r="4.5" fill="#fffefa" stroke="#2f8365" stroke-width="2"/><text class="lr-value" x="'+p.x+'" y="'+(p.y-10).toFixed(1)+'" text-anchor="middle">'+Math.round(p.value)+'%</text><text x="'+p.x+'" y="172" text-anchor="middle">'+escapeHTML(p.label)+'</text></g>').join("")+'</svg>';
+  '<path class="lr-area" d="'+line+' L390 150 L62 150Z" fill="#2f8365" opacity=".13"/><path class="lr-line" pathLength="1" d="'+line+'" fill="none" stroke="#2f8365" stroke-width="2" stroke-linejoin="round"/>'+
+  points.map(p=>'<g style="--t:'+(p.along/length).toFixed(3)+'"><title>'+escapeHTML(p.label)+" · "+formatSkillPercent(p.value)+'</title><circle cx="'+p.x+'" cy="'+p.y.toFixed(1)+'" r="14" fill="transparent"/><circle class="lr-dot" cx="'+p.x+'" cy="'+p.y.toFixed(1)+'" r="4.5" fill="#fffefa" stroke="#2f8365" stroke-width="2"/><text class="lr-value" x="'+p.x+'" y="'+(p.y-10).toFixed(1)+'" text-anchor="middle">'+Math.round(p.value)+'%</text><text x="'+p.x+'" y="172" text-anchor="middle">'+escapeHTML(p.label)+'</text></g>').join("")+'</svg>';
+}
+let drawnTrend="";
+// Draws when seen, and again on the next visit or when the numbers change, but not on every background refresh.
+function drawReportTrend(){
+ const svg=root.querySelector(".lr-trend svg");
+ if(!svg||!window.IntersectionObserver||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+ const key=progressStudentId+svg.outerHTML;
+ if(key===drawnTrend)return;
+ svg.classList.add("is-waiting");
+ const observer=new IntersectionObserver(entries=>{
+  if(!entries.some(entry=>entry.isIntersecting))return;
+  observer.disconnect();drawnTrend=key;
+  svg.classList.replace("is-waiting","is-drawing");
+ },{threshold:.4});
+ observer.observe(svg);
 }
 function reportSourceCards(chapterData,learnerId,attendance,lessonListHtml){
  const allAssessments=chapterData.flatMap(x=>x.testRows);
@@ -3476,7 +3500,9 @@ function render(view=currentView){
     }finally{saveButton.disabled=false;}
    });
   }
+ if(currentView!=="progress")drawnTrend="";
  if(currentView==="progress"){
+  drawReportTrend();
   const selector=root.querySelector("#progressChapterFilter");
   selector?.addEventListener("change",e=>{progressFilter=e.target.value;render("progress");});
   const studentSelector=root.querySelector("#progressStudentFilter");
