@@ -1353,15 +1353,38 @@ button:not(.primary):not(.danger){border-color:#d2e2dc}
 .report-view .lr-lesson-more b{color:#2f5041}
 .report-view .lr-lesson-more .lr-bar{height:7px}
 .report-view .lr-lesson-more .lr-bar span{background:#83bd9c}
-.report-view .lr-skills{flex:1;align-items:center;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
-.report-view .lr-skill{text-align:center;min-width:0}
-.report-view .lr-skill-ring{position:relative;width:min(76px,100%);aspect-ratio:1;margin:0 auto 6px;color:#28745d}
-.report-view .lr-skill-ring>svg{display:block;width:100%;height:100%}
-.report-view .lr-skill-ring span{position:absolute;inset:0;display:grid;place-items:center}
-.report-view .lr-skill-ring span svg{width:36%;height:36%}
-.report-view .lr-skill strong{display:block;font-size:17px;line-height:1.35;color:#1f4435}
+/* Six-skill bar chart (owner-approved 2026-12-30): upright bars where there is room, sideways bars in a narrow card. --v is the score, --c the colour that skill always keeps. */
+.report-view .lr-skill-card{container-type:inline-size}
+.report-view .lr-skills{--plot:172px;flex:1;display:grid;grid-template-columns:34px repeat(6,minmax(0,1fr));align-content:center;margin-top:12px}
+.report-view .lr-axis{position:relative;grid-area:1/1/2/-1;height:var(--plot);margin:26px 0 0 40px;border-bottom:1px solid #b9cbbe;background:linear-gradient(#e3ebe4 1px,transparent 1px) 0 0/100% 25%}
+.report-view .lr-axis span{position:absolute;right:calc(100% + 7px);bottom:calc(var(--v)*1%);transform:translateY(50%);font-size:12px;line-height:1;color:#5d7367}
+.report-view .lr-skill{position:relative;grid-area:1/calc(var(--i) + 2);min-width:0;margin-top:26px;text-align:center}
+.report-view .lr-skillbar{position:relative;width:min(44px,62%);height:var(--plot);margin:0 auto}
+.report-view .lr-skillbar i{position:absolute;inset:auto 0 0;height:calc(var(--v)*1%);border-radius:7px 7px 0 0;overflow:hidden}
+.report-view .lr-skillbar i:before{content:"";position:absolute;inset:0;background:var(--c)}
+.report-view .lr-skillbar i svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(180deg)}
+.report-view .lr-skillbar i rect{x:1px;y:-10px;width:calc(100% - 2px);height:calc(100% + 9px);rx:6px;fill:none;stroke:var(--c);stroke-width:2}
+.report-view .lr-skillbar strong{position:absolute;left:50%;bottom:calc(var(--v)*1% + 3px);transform:translateX(-50%);font-size:15px;line-height:1.35;color:#1f4435}
+.report-view .lr-skill-name{display:block;padding-top:9px}
+.report-view .lr-skill-name svg{display:block;width:21px;height:21px;margin:0 auto 3px;color:var(--c)}
 .report-view .lr-skill b{display:block;font-size:13px;color:#2f5041}
 .report-view .lr-skill small{display:block;font-size:11px;color:#66796f}
+@container (max-width:460px){
+.report-view .lr-skills{grid-template-columns:minmax(0,1fr);gap:13px}.report-view .lr-axis{display:none}
+.report-view .lr-skill{display:grid;grid-area:auto;grid-template-columns:112px minmax(0,1fr);align-items:center;gap:10px;margin:0;text-align:left}
+.report-view .lr-skill-name{display:grid;grid-template-columns:21px minmax(0,1fr);column-gap:8px;align-items:center;order:-1;padding:0}.report-view .lr-skill-name svg{grid-row:1/3;margin:0}.report-view .lr-skill b,.report-view .lr-skill small{line-height:1.3}
+.report-view .lr-skillbar{width:auto;height:18px;margin:0 50px 0 0;border-radius:0 6px 6px 0;background:#ecefeb}
+.report-view .lr-skillbar i{inset:0 auto 0 0;width:calc(var(--v)*1%);height:auto;border-radius:0 6px 6px 0}
+.report-view .lr-skillbar i svg{transform:none}.report-view .lr-skillbar i rect{x:-10px;y:1px;width:calc(100% + 9px);height:calc(100% - 2px);rx:5px}
+.report-view .lr-skillbar strong{left:calc(100% + 8px);bottom:50%;transform:translateY(50%)}
+}
+@media screen{.lr-skills.is-waiting i,.lr-skills.is-waiting strong{opacity:0}}
+/* Each outline is traced from the baseline, then the colour fills in behind it. */
+.lr-skills.is-drawing .lr-skillbar rect{stroke-dasharray:1.01 2;animation:lr-draw .95s ease-in-out calc(var(--i)*.13s) backwards}
+.lr-skills.is-drawing i:before{animation:lr-fill .55s cubic-bezier(.2,.75,.3,1) calc(var(--i)*.13s + .8s) backwards}
+.lr-skills.is-drawing strong{animation:lr-fade .35s ease-out calc(var(--i)*.13s + 1.05s) backwards}
+@keyframes lr-fill{from{clip-path:inset(var(--from))}to{clip-path:inset(0)}}
+.report-view .lr-skillbar i{--from:100% 0 0 0}@container (max-width:460px){.report-view .lr-skillbar i{--from:0 100% 0 0}}
 .report-view .lr-trend svg{display:block;width:100%;max-width:520px;height:auto;margin:0 auto;overflow:visible}
 .report-view .lr-trend text{font-size:12px;fill:#5d7367}
 .report-view .lr-trend text.lr-value{font-weight:800;fill:#1f4435}
@@ -1387,7 +1410,6 @@ button:not(.primary):not(.danger){border-color:#d2e2dc}
 @media(max-width:1320px){
  .report-view .lr-row-top{grid-template-columns:minmax(205px,.6fr) minmax(0,1.6fr)}
  .report-view .lr-lessons{grid-column:1/-1}
- .report-view .lr-skills{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px}
 }
 @media(max-width:1000px){
  .report-view .lr-row-top,.report-view .lr-row-bottom{grid-template-columns:minmax(0,1fr)}
@@ -1400,7 +1422,6 @@ button:not(.primary):not(.danger){border-color:#d2e2dc}
  .report-view .lr-filters,.report-view .lr-filters label{width:100%}
  .report-view .lr-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
  .report-view .lr-tile{flex-direction:column;align-items:flex-start;gap:6px}.report-view .lr-tile:last-child{grid-column:1/-1}
- .report-view .lr-skills{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px}
  .report-view .lr-details dl{grid-template-columns:minmax(0,1fr)}
 }
 /* Learning summary icons as Liquid Glass (owner-approved 2026-12-30, icons only). */
@@ -2687,20 +2708,21 @@ function reportTrendChart(testRows,speakingRows){
   '<path class="lr-area" d="'+line+' L390 150 L62 150Z" fill="#2f8365" opacity=".13"/><path class="lr-line" pathLength="1" d="'+line+'" fill="none" stroke="#2f8365" stroke-width="2" stroke-linejoin="round"/>'+
   points.map(p=>'<g style="--t:'+(p.along/length).toFixed(3)+'"><title>'+escapeHTML(p.label)+" · "+formatSkillPercent(p.value)+'</title><circle cx="'+p.x+'" cy="'+p.y.toFixed(1)+'" r="14" fill="transparent"/><circle class="lr-dot" cx="'+p.x+'" cy="'+p.y.toFixed(1)+'" r="4.5" fill="#fffefa" stroke="#2f8365" stroke-width="2"/><text class="lr-value" x="'+p.x+'" y="'+(p.y-10).toFixed(1)+'" text-anchor="middle">'+Math.round(p.value)+'%</text><text x="'+p.x+'" y="172" text-anchor="middle">'+escapeHTML(p.label)+'</text></g>').join("")+'</svg>';
 }
-let drawnTrend="";
-// Draws when seen, and again on the next visit or when the numbers change, but not on every background refresh.
-function drawReportTrend(){
- const svg=root.querySelector(".lr-trend svg");
- if(!svg||!window.IntersectionObserver||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
- const key=progressStudentId+svg.outerHTML;
- if(key===drawnTrend)return;
- svg.classList.add("is-waiting");
- const observer=new IntersectionObserver(entries=>{
-  if(!entries.some(entry=>entry.isIntersecting))return;
-  observer.disconnect();drawnTrend=key;
-  svg.classList.replace("is-waiting","is-drawing");
- },{threshold:.4});
- observer.observe(svg);
+let drawnCharts={};
+// Charts draw when seen, and again on the next visit or when the numbers change, but not on every background refresh.
+function drawReportCharts(){
+ if(!window.IntersectionObserver||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+ [".lr-trend svg",".lr-skills"].forEach(name=>{
+  const chart=root.querySelector(name),key=chart&&progressStudentId+chart.outerHTML;
+  if(!chart||key===drawnCharts[name])return;
+  chart.classList.add("is-waiting");
+  const observer=new IntersectionObserver(entries=>{
+   if(!entries.some(entry=>entry.isIntersecting))return;
+   observer.disconnect();drawnCharts[name]=key;
+   chart.classList.replace("is-waiting","is-drawing");
+  },{threshold:.4});
+  observer.observe(chart);
+ });
 }
 function reportSourceCards(chapterData,learnerId,attendance,lessonListHtml){
  const allAssessments=chapterData.flatMap(x=>x.testRows);
@@ -2792,15 +2814,15 @@ function reportSourceCards(chapterData,learnerId,attendance,lessonListHtml){
  const overall=Math.max(0,Math.min(100,Number(sixSkillSummary.overall)||0));
  const arc=(value,color)=>'<path d="M44.5 155.5A78.5 78.5 0 1 1 155.5 155.5" fill="none" stroke="'+color+'" stroke-width="15" stroke-linecap="round" pathLength="100" stroke-dasharray="'+value+' 200"/>';
  const gauge='<section class="lr-card lr-overall"><div class="lr-gauge"><svg viewBox="0 0 200 200" aria-hidden="true">'+arc(100,"#dfe9e1")+(overall?arc(overall,"#2f8365"):"")+'</svg><div class="lr-gauge-copy"><small>คะแนนรวม 6 ทักษะ</small><strong>'+formatSkillPercent(sixSkillSummary.overall)+'</strong></div></div><span class="lr-level">'+reportLevel(overall,sixSkillSummary.completed)+'</span><p class="lr-sub">มีผลสอบแล้ว '+sixSkillSummary.completed+' / 6 หมวด</p></section>';
- const skillLooks={vocabulary:["word","Vocabulary"],sentences:["sentence","Sentences"],listening:["listen","Listening"],conversation:["talk","Conversation"],reading:["read","Reading"],speaking:["mic","Speaking"]};
- const skills=sixSkillSummary.scores.map(item=>{
+ const skillLooks={vocabulary:["word","Vocabulary","#7a55c7"],sentences:["sentence","Sentences","#b57a0c"],listening:["listen","Listening","#1f86b5"],conversation:["talk","Conversation","#d0652f"],reading:["read","Reading","#2f8365"],speaking:["mic","Speaking","#c9425a"]};
+ const skills=sixSkillSummary.scores.map((item,index)=>{
   const value=Math.max(0,Math.min(100,Number(item.percent)||0)),look=skillLooks[item.key];
-  return '<div class="lr-skill"><div class="lr-skill-ring"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="35" fill="none" stroke="#e1eae3" stroke-width="7"/>'+(value?'<circle cx="40" cy="40" r="35" fill="none" stroke="#2f8365" stroke-width="7" stroke-linecap="'+(value<100?"round":"butt")+'" pathLength="100" stroke-dasharray="'+value+' 200" transform="rotate(-90 40 40)"/>':"")+'</svg><span>'+reportIcon(look[0])+'</span></div><strong>'+(item.percent===null?"—":Math.round(value)+"%")+'</strong><b>'+item.label+'</b><small>'+look[1]+'</small></div>';
+  return '<div class="lr-skill" style="--v:'+value+';--i:'+index+';--c:'+look[2]+'"><div class="lr-skillbar">'+(value?'<i><svg aria-hidden="true"><rect pathLength="1"/></svg></i>':"")+'<strong>'+(item.percent===null?"—":Math.round(value)+"%")+'</strong></div><div class="lr-skill-name">'+reportIcon(look[0])+'<b>'+item.label+'</b><small>'+look[1]+'</small></div></div>';
  }).join("");
  return '<div class="lr-row lr-row-top">'+gauge+
   '<section class="lr-card lr-summary"><h2>สรุปผลการเรียนรู้ (9 หัวข้อ)</h2><div class="lr-tiles">'+tiles+'</div></section>'+
   '<section class="lr-card lr-lessons"><h2>ความก้าวหน้ารายบทเรียน</h2><p class="lr-sub">แตะที่บทเพื่อดูเวลาเรียน Zoom</p><div class="lr-lesson-list">'+lessonListHtml+'</div></section></div>'+
-  '<div class="lr-row lr-row-bottom"><section class="lr-card lr-skill-card"><h2>ผลการเรียนรู้รายทักษะ</h2><p class="lr-sub">คะแนนสอบล่าสุดของแต่ละหมวด</p><div class="lr-skills">'+skills+'</div></section>'+
+  '<div class="lr-row lr-row-bottom"><section class="lr-card lr-skill-card"><h2>ผลการเรียนรู้รายทักษะ</h2><p class="lr-sub">คะแนนสอบล่าสุดของแต่ละหมวด</p><div class="lr-skills"><div class="lr-axis" aria-hidden="true">'+[0,25,50,75,100].map(v=>'<span style="--v:'+v+'">'+v+'%</span>').join("")+'</div>'+skills+'</div></section>'+
   '<section class="lr-card lr-trend"><h2>แนวโน้มการเรียนรู้</h2><p class="lr-sub">คะแนนรวม 6 ทักษะสะสม ย้อนหลัง 4 สัปดาห์</p>'+reportTrendChart(allAssessments,speakingTests)+'</section></div>'+
   '<details class="lr-card lr-details"><summary>ดูที่มาของคะแนนทุกหัวข้อ</summary><dl>'+cards.map(x=>'<div><dt>'+x[1]+' · '+x[2]+'</dt><dd>'+x[3]+'</dd></div>').join("")+'<div><dt>รหัสบัญชีที่ใช้เชื่อมข้อมูลทุกระบบ</dt><dd><code>'+escapeHTML(learnerId||"ยังไม่มีรหัสบัญชี")+'</code></dd></div></dl></details>';
 }
@@ -3500,9 +3522,9 @@ function render(view=currentView){
     }finally{saveButton.disabled=false;}
    });
   }
- if(currentView!=="progress")drawnTrend="";
+ if(currentView!=="progress")drawnCharts={};
  if(currentView==="progress"){
-  drawReportTrend();
+  drawReportCharts();
   const selector=root.querySelector("#progressChapterFilter");
   selector?.addEventListener("change",e=>{progressFilter=e.target.value;render("progress");});
   const studentSelector=root.querySelector("#progressStudentFilter");
