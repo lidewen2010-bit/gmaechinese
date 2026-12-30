@@ -257,3 +257,6 @@
 .lesson-check[aria-checked="true"]{background:color-mix(in srgb,var(--c) 12%,#fff)}
 .lesson-check[aria-checked="true"] svg{background:var(--c)}.lesson-check[aria-checked="true"] path{stroke-dashoffset:0}
 @media(prefers-reduced-motion:no-preference){.lesson-check path{transition:stroke-dashoffset .4s ease-out .15s}}
+/* Score bar of each skill in the lesson confirmation box. */
+.lesson-score-bar{height:8px;margin-top:7px;border-radius:99px;background:#dfe9e2;overflow:hidden}.lesson-score-bar i{display:block;height:100%;border-radius:99px;background:var(--c)}
+@media screen and (prefers-reduced-motion:no-preference){.lesson-score-bar i{transition:width .9s cubic-bezier(.45,.05,.3,1) calc(var(--i)*.13s)}.is-waiting .lesson-score-bar i{width:0!important}}

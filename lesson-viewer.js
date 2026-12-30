@@ -954,6 +954,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     };
     const requiredCategories=["vocabulary","sentences","listening","conversation","reading","speaking"];
     const categoryNames={vocabulary:"คำศัพท์",sentences:"ประโยค",listening:"การฟัง",conversation:"บทสนทนา",reading:"การอ่าน",speaking:"การพูด"};
+    // Same colour per skill as SKILL_COLORS in dashboard.html.
+    const categoryColors={vocabulary:"#7a55c7",sentences:"#b57a0c",listening:"#1f86b5",conversation:"#d0652f",reading:"#2f8365",speaking:"#c9425a"};
     // Same rule as private.confirm_lesson_completion and the total on the tests page:
     // the latest result of each category, averaged with equal weight.
     const sixCategoryResult=(activity,speakingRows)=>{
@@ -974,14 +976,25 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       const total=Math.round(requiredCategories.reduce((sum,category)=>sum+(latest[category]?.percent||0),0)/requiredCategories.length*100)/100;
       return {latest,missing,total,passed:!missing.length&&total>=LESSON_ASSESSMENT_PASS_THRESHOLD};
     };
+    let scoreBarsWatched=false;
     const showScoreSummary=result=>{
       const box=root.querySelector("#lessonScoreSummary");
       if(!box)return;
       const verdict=alreadyConfirmed?"ยืนยันแล้ว ✓":result.passed?"ผ่าน ✓":result.missing.length?"ทำแล้ว "+(requiredCategories.length-result.missing.length)+" / "+requiredCategories.length+" หมวด":"ยังไม่ผ่าน";
       box.innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;margin:12px 0">'+
-        requiredCategories.map(category=>'<div style="padding:8px 10px;border:1px solid #d8e9df;border-radius:10px;background:#fff"><small style="display:block">'+categoryNames[category]+'</small><b>'+
-          (result.latest[category]?Math.round(result.latest[category].percent*100)/100+'%':'ยังไม่สอบ')+'</b></div>').join("")+'</div>'+
+        requiredCategories.map((category,i)=>'<div style="padding:8px 10px;border:1px solid #d8e9df;border-radius:10px;background:#fff"><small style="display:block">'+categoryNames[category]+'</small><b>'+
+          (result.latest[category]?Math.round(result.latest[category].percent*100)/100+'%':'ยังไม่สอบ')+'</b>'+
+          '<div class="lesson-score-bar" aria-hidden="true"><i style="--c:'+categoryColors[category]+';--i:'+i+';width:'+Math.max(0,Math.min(100,result.latest[category]?.percent||0))+'%"></i></div></div>').join("")+'</div>'+
         '<p style="font-size:1.1em"><b>คะแนนรวม 6 หมวด: '+result.total.toFixed(2)+'% · '+verdict+'</b><br><small>เฉลี่ยผลสอบล่าสุดของแต่ละหมวดเท่ากัน หมวดที่ยังไม่สอบนับเป็น 0</small></p>';
+      // The bars fill the first time they are seen. Watch only once the scores are in the box.
+      if(scoreBarsWatched||!window.IntersectionObserver)return;
+      scoreBarsWatched=true;
+      box.classList.add("is-waiting");
+      const observer=new IntersectionObserver(entries=>{
+        if(!entries.some(entry=>entry.isIntersecting))return;
+        observer.disconnect();box.classList.remove("is-waiting");
+      },{threshold:.4});
+      observer.observe(box);
     };
     const loadSixCategoryResult=async()=>{
       const [activity,speakingRows]=await Promise.all(["assessment","speaking"].map(async type=>{
