@@ -6,6 +6,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
   const root = document.getElementById("lessonRoot");
   const cfg = window.GMAE_SUPABASE_CONFIG || {};
   const LESSON_ASSESSMENT_PASS_THRESHOLD = 50;
+  // Same colour per lesson as LESSON_COLORS in dashboard.html.
+  const LESSON_COLORS=["#2f8365","#d9692a","#2f6fc4","#c9425a","#7a55c7","#0d8f9c","#b57a0c","#bd4a97"];
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   }[c]));
@@ -734,7 +736,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
         '<div class="lesson-completion-box" style="margin-top:18px;padding:18px;border:1px solid #cfe5dc;border-radius:16px;background:#f3faf6">'+
           '<h3>ยืนยันการเรียนบทนี้</h3><p>ทำแบบทดสอบให้ครบทั้ง 6 หมวด รวมการพูด และได้คะแนนรวม '+LESSON_ASSESSMENT_PASS_THRESHOLD+'% ขึ้นไป จึงจะผ่านบทนี้</p>'+
           '<div id="lessonScoreSummary"></div>'+
-          '<button type="button" class="btn" id="confirmLessonCompletion">ยืนยันว่าเรียนบทนี้แล้ว</button>'+
+          '<button type="button" class="lesson-check" id="confirmLessonCompletion" role="checkbox" aria-checked="false" style="--c:'+LESSON_COLORS[(lessonNumber-1)%LESSON_COLORS.length]+'">'+
+            '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.8 4.8L19 7.5"/></svg><span>ยืนยันว่าเรียนบทนี้แล้ว</span></button>'+
           '<span id="lessonCompletionStatus" role="status" style="display:block;margin-top:10px"></span>'+
         '</div>'+
       '</section>'+
@@ -943,6 +946,12 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     render(row,showDraftPreview,availableRows,alreadyConfirmed,canReviewDraft);
     const confirmButton=root.querySelector("#confirmLessonCompletion");
     const completionStatus=root.querySelector("#lessonCompletionStatus");
+    const tickConfirmation=()=>{
+      if(!confirmButton)return;
+      confirmButton.disabled=true;
+      confirmButton.setAttribute("aria-checked","true");
+      confirmButton.querySelector("span").textContent="ยืนยันแล้ว";
+    };
     const requiredCategories=["vocabulary","sentences","listening","conversation","reading","speaking"];
     const categoryNames={vocabulary:"คำศัพท์",sentences:"ประโยค",listening:"การฟัง",conversation:"บทสนทนา",reading:"การอ่าน",speaking:"การพูด"};
     // Same rule as private.confirm_lesson_completion and the total on the tests page:
@@ -982,7 +991,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     };
     const refreshCompletionControl=async()=>{
       if(alreadyConfirmed){
-        if(confirmButton){confirmButton.disabled=true;confirmButton.textContent="ยืนยันแล้ว ✓";}
+        tickConfirmation();
         if(completionStatus)completionStatus.textContent="บันทึกการยืนยันเรียนบทนี้แล้ว";
         if(!canReviewDraft)showScoreSummary(await loadSixCategoryResult());
         return;
@@ -1011,7 +1020,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       if(saved?.ok){
         alreadyConfirmed=true;
         showScoreSummary(await loadSixCategoryResult());
-        confirmButton.textContent="ยืนยันแล้ว ✓";
+        tickConfirmation();
         const next=availableRows.find(x=>Number(x.lesson_number)===lessonNumber+1&&x.status==="published");
         const nextContainer=root.querySelector("#nextLessonLinkContainer");
         if(next&&nextContainer)nextContainer.innerHTML='<a class="btn" href="lesson.html?lesson='+encodeURIComponent(next.id)+'">บทที่ '+Number(next.lesson_number)+' →</a>';

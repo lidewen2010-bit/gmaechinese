@@ -246,3 +246,14 @@
 
 /* Chapter 5: requested key terms only */
 .chapter5-blue-term{color:#1565C0 !important}
+/* Lesson confirmation checkbox: --c is the lesson's colour. */
+.lesson-check{display:inline-flex;align-items:center;gap:12px;max-width:100%;min-height:50px;padding:10px 18px 10px 12px;border:2px solid var(--c);border-radius:14px;background:#fff;color:var(--ink);font:inherit;font-weight:800;text-align:left;cursor:pointer}
+.lesson-check svg{flex:0 0 28px;width:28px;height:28px;border:2.5px solid var(--c);border-radius:8px;background:#fff;transition:background .2s}
+.lesson-check path{fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:22;stroke-dashoffset:22}
+.lesson-check:hover:enabled{background:color-mix(in srgb,var(--c) 9%,#fff)}
+.lesson-check:focus-visible{outline:3px solid var(--c);outline-offset:3px}
+.lesson-check:disabled{cursor:default}
+.lesson-check[aria-checked="false"]:disabled{border-color:#cbd5d0;color:var(--muted)}.lesson-check[aria-checked="false"]:disabled svg{border-color:#b3c0ba}
+.lesson-check[aria-checked="true"]{background:color-mix(in srgb,var(--c) 12%,#fff)}
+.lesson-check[aria-checked="true"] svg{background:var(--c)}.lesson-check[aria-checked="true"] path{stroke-dashoffset:0}
+@media(prefers-reduced-motion:no-preference){.lesson-check path{transition:stroke-dashoffset .4s ease-out .15s}}
