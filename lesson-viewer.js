@@ -8,6 +8,17 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
   const LESSON_ASSESSMENT_PASS_THRESHOLD = 50;
   // Same colour per lesson as LESSON_COLORS in dashboard.html.
   const LESSON_COLORS=["#2f8365","#d9692a","#2f6fc4","#c9425a","#7a55c7","#0d8f9c","#b57a0c","#bd4a97"];
+  // Cover art per lesson: same drawings and order as LESSON_SCENES in dashboard.html. Change both together.
+  const LESSON_PAGODA='<g fill="#a8452f"><path d="M30 22h40l-7-10H37zM20 46h60l-9-13H29zM10 74h80L78 58H22z"/><path d="M48 2h4v11h-4z"/></g><g fill="#f0d3a0"><path d="M38 22h24v11H38zM31 46h38v12H31zM24 74h52v22H24z"/></g><path d="M43 79h14v17H43z" fill="#7d3324"/><path d="M14 96h72v6H14z" fill="#cdbb95"/>';
+  const LESSON_BLOSSOM=(x,y,s=1)=>'<g transform="translate('+x+' '+y+') scale('+s+')"><g fill="#f4a9bd"><circle cx="0" cy="-6" r="5"/><circle cx="6" cy="-2" r="5"/><circle cx="4" cy="5" r="5"/><circle cx="-4" cy="5" r="5"/><circle cx="-6" cy="-2" r="5"/></g><circle r="3" fill="#fff1c4"/></g>';
+  const LESSON_LANTERN=(x,y,s=1)=>'<g transform="translate('+x+' '+y+') scale('+s+')"><path d="M0-40v18" stroke="#8a5a2b" stroke-width="2"/><ellipse cx="0" cy="0" rx="23" ry="20" fill="#d6402f"/><ellipse cx="0" cy="0" rx="11" ry="20" fill="#e8604a"/><path d="M-11-23h22v6h-22zM-11 17h22v6h-22z" fill="#f0b63e"/><path d="M-5 23v15M0 23v19M5 23v15" stroke="#f0b63e" stroke-width="2.4"/></g>';
+  const LESSON_SCENES=[
+   '<path d="M0 0h240v110H0z" fill="#fbeecb"/><circle cx="196" cy="26" r="13" fill="#f9d265"/><path d="M0 110Q60 50 120 78T240 40V110Z" fill="#c5dcb0"/><path d="M40 110Q120 70 170 88T240 70V110Z" fill="#94bf8c"/><path d="M58 104Q104 74 142 82T236 50" fill="none" stroke="#c9ab78" stroke-width="13"/><path d="M58 97Q104 67 142 75T236 43" fill="none" stroke="#a78857" stroke-width="4" stroke-dasharray="6 4"/><path d="M128 52h27v36h-27zM124 45h7v8h-7zM138 45h7v8h-7zM152 45h7v8h-7z" fill="#d8bc8a"/><path d="M137 65h9v13h-9z" fill="#7d6238"/><path d="M206 33h19v26h-19zM203 28h6v6h-6zM213 28h6v6h-6zM222 28h6v6h-6z" fill="#d8bc8a"/>',
+   '<path d="M0 0h240v110H0z" fill="#dceff1"/><path d="M0 92Q50 44 104 74T240 46V110H0Z" fill="#b4d8d2"/><path d="M0 98h240v12H0z" fill="#9ccfc9"/><path d="M40 103h52M176 105h40" stroke="#dff2ef" stroke-width="2.4" stroke-linecap="round"/><g transform="translate(118 5)">'+LESSON_PAGODA+'</g>',
+   '<path d="M0 0h240v110H0z" fill="#edf4de"/><g stroke="#6fa66f" stroke-width="3" fill="none" stroke-linecap="round"><path d="M240 6Q196 10 160 30"/></g><g fill="#8dbf80"><path d="M218 9q-4 20-20 25 0-20 20-25zM196 13q-14-13-30-8 8 15 30 8zM182 20q0 18-15 25-3-19 15-25z"/></g><ellipse cx="152" cy="98" rx="62" ry="9" fill="#cfae7a"/><path d="M106 60h88q-2 34-32 36h-24q-30-2-32-36z" fill="#fffefa"/><path d="M193 66q22-2 20 13t-27 12" fill="none" stroke="#fffefa" stroke-width="6"/><ellipse cx="150" cy="60" rx="44" ry="9" fill="#e9dfc9"/><ellipse cx="150" cy="61" rx="37" ry="6" fill="#c98a3a"/><path d="M138 46q-7-8 0-15M156 46q-7-8 0-15" fill="none" stroke="#c9d8bf" stroke-width="3" stroke-linecap="round"/>',
+   '<path d="M0 0h240v110H0z" fill="#fbe9dd"/><path d="M0 110Q90 78 150 94T240 82V110Z" fill="#f3d3bd"/><path d="M78 0h162v8H78z" fill="#a8452f"/>'+LESSON_LANTERN(196,52,1.08)+LESSON_LANTERN(134,42,.8),
+   '<path d="M0 0h240v110H0z" fill="#fdeef0"/><path d="M0 110Q80 74 150 92T240 80V110Z" fill="#f5d8dd"/><path d="M244 20Q190 26 158 52T104 72M200 27q-6-14-24-18M176 40q8 16 0 34" fill="none" stroke="#8a5a45" stroke-width="4.4" stroke-linecap="round"/>'+[[104,72],[128,62,1.1],[152,54,.9],[176,9],[190,18,.8],[178,74,1.1],[206,28,1.2],[226,18,.9],[168,40,.8],[222,50,.7]].map(x=>LESSON_BLOSSOM(...x)).join("")
+  ];
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   }[c]));
@@ -707,7 +718,9 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
     root.className = "";
     root.innerHTML =
-      '<section class="hero"><div class="eyebrow">CHINESE LESSON · '+String(lessonNumber).padStart(2,"0")+'</div>'+
+      '<section class="hero lesson-cover" style="--c:'+LESSON_COLORS[(lessonNumber-1)%LESSON_COLORS.length]+'">'+
+        '<svg class="lesson-cover-art" viewBox="0 0 240 110" preserveAspectRatio="xMaxYMin slice" aria-hidden="true">'+LESSON_SCENES[(lessonNumber-1)%LESSON_SCENES.length]+'</svg>'+
+        '<div class="eyebrow">CHINESE LESSON · '+String(lessonNumber).padStart(2,"0")+'</div>'+
         '<h1>บทที่ '+String(lessonNumber).padStart(2,"0")+' <span lang="zh">'+esc(row.title_zh)+'</span></h1>'+
         '<p>'+esc(dash(titleEn)+(titleEn&&titleTh?" · ":"")+titleTh)+'</p>'+
         '<div class="meta">'+dateMeta+'</div>'+
