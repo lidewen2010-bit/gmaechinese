@@ -1797,7 +1797,13 @@ body.course-view{background:#fbf8ed}
 .ls-overall svg{flex:0 0 38px;width:38px}
 .ls-overall>div{flex:1;min-width:0}
 .ls-overall p{display:flex;justify-content:space-between;gap:10px;margin:0 0 7px;font-size:13px;color:#1c3a2e}.ls-overall p span{color:#52685d;white-space:nowrap}
-.ls-track{height:9px;border-radius:99px;background:#dfe9e2;overflow:hidden}.ls-track span{display:block;height:100%;border-radius:99px;background:#2f8365}
+.ls-track{height:9px;border-radius:99px;background:#dfe9e2;overflow:hidden}.ls-track span{display:block;height:100%;border-radius:99px;background:var(--c)}
+/* Lesson colours match the lesson bars in the report (LESSON_COLORS). drawReportCharts starts the drawing. */
+.ls-stack{display:flex}.ls-stack span{border-radius:0}.ls-stack span:not(:last-child){background:linear-gradient(90deg,var(--c) calc(100% - 2px),#fffefa 0)}.ls-stack span:last-child{border-radius:0 99px 99px 0}
+@media screen{.ls-track.is-waiting span{opacity:0}}
+.ls-track.is-drawing span{animation:ls-draw .95s cubic-bezier(.45,.05,.3,1) calc(var(--i,0)*.15s) backwards}
+.ls-stack.is-drawing span{animation:ls-draw .45s ease-in-out calc(var(--n)*.4s) backwards}
+@keyframes ls-draw{from{width:0}}
 .ls-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;padding:14px 18px 20px}
 .ls-card{position:relative;display:flex;min-width:0;min-height:300px;border:2px solid #fff;border-radius:20px;background:#fffefa;box-shadow:0 5px 16px rgba(37,79,62,.09);overflow:hidden;transition:transform .16s,box-shadow .16s}
 .ls-card[hidden],.ls-empty[hidden]{display:none}
@@ -2478,7 +2484,7 @@ function lessonCards(statuses,unlockedLessonIds,staff){
   const state=!unlocked
    ?'<div class="ls-state is-locked"><span>🔒 ล็อก (ต้องยืนยันเรียนจบบทที่ '+(lessonNumber-1)+' ก่อน)</span></div>'
    :'<div class="ls-state is-'+status+'"><span>'+label+'</span>'+(staff?'':'<strong>'+score+'%</strong>')+'</div>'+
-    (staff?'':'<div class="ls-track" role="progressbar" aria-label="ความก้าวหน้าบทที่ '+lessonNumber+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+score+'"><span style="width:'+score+'%"></span></div>');
+    (staff?'':'<div class="ls-track" role="progressbar" aria-label="ความก้าวหน้าบทที่ '+lessonNumber+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+score+'" style="--i:'+index%5+'"><span style="--c:'+LESSON_COLORS[index%LESSON_COLORS.length]+';width:'+score+'%"></span></div>');
   const names=[l.pinyin,l.en].filter(Boolean).map(escapeHTML).join(" · ");
   return '<article class="ls-card '+(unlocked?"":"is-locked")+'" data-lesson-status="'+status+'"'+(lessonFilter==="all"||lessonFilter===status?'':' hidden')+'><svg class="ls-art" viewBox="0 0 240 110" preserveAspectRatio="xMaxYMin slice" aria-hidden="true">'+LESSON_SCENES[index%LESSON_SCENES.length]+'</svg>'+
    '<div class="ls-body"><span class="ls-tag">LESSON '+escapeHTML(l.number)+(l.status==="published"?"":" · DRAFT")+'</span><h3 lang="zh">'+escapeHTML(l.title)+'</h3><div class="ls-pinyin">'+names+'</div>'+(l.description?'<p>'+escapeHTML(l.description)+'</p>':'')+
@@ -2778,8 +2784,11 @@ let drawnCharts={};
 // Charts draw when seen, and again on the next visit or when the numbers change, but not on every background refresh.
 function drawReportCharts(){
  if(!window.IntersectionObserver||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
- [".hx-ring",".hx-six",".lr-gauge svg",".lr-lesson-list",".lr-trend svg",".lr-skills"].forEach(name=>{
-  const chart=root.querySelector(name),key=chart&&progressStudentId+chart.outerHTML;
+ const charts=[".hx-ring",".hx-six",".lr-gauge svg",".lr-lesson-list",".lr-trend svg",".lr-skills"].map(name=>[name,root.querySelector(name)]);
+ // Lesson cards can fill many screens on a phone, so each of their bars waits for its own turn.
+ root.querySelectorAll(".ls-track").forEach((chart,i)=>charts.push([".ls-track"+i,chart]));
+ charts.forEach(([name,chart])=>{
+  const key=chart&&progressStudentId+chart.outerHTML;
   if(!chart||key===drawnCharts[name])return;
   chart.classList.add("is-waiting");
   const observer=new IntersectionObserver(entries=>{
@@ -3051,11 +3060,13 @@ function renderLessons(){
  const count=key=>[...statuses.values()].filter(x=>x===key).length;
  const filters=[["all","ทั้งหมด",lessons.length],...(staff?[["published","เผยแพร่แล้ว",count("published")],["draft","ฉบับร่าง",count("draft")]]:[["active","กำลังเรียน",count("active")],["done","เรียนแล้ว",count("done")],["new","ยังไม่เริ่ม",count("new")]])];
  if(!filters.some(x=>x[0]===lessonFilter))lessonFilter="all";
- const done=count(staff?"published":"done"),share=lessons.length?Math.round(done/lessons.length*100):0;
+ const done=count(staff?"published":"done");
+ // One equal part per finished lesson, in that lesson's colour.
+ const doneParts=lessons.map((l,index)=>statuses.get(l.id)===(staff?"published":"done")?LESSON_COLORS[index%LESSON_COLORS.length]:"").filter(Boolean).map((color,i)=>'<span style="--c:'+color+';--n:'+i+';width:'+(100/lessons.length).toFixed(3)+'%"></span>').join("");
  const marks={all:"▦",active:"▶",done:"✓",new:"○",published:"✓",draft:"✎"};
  return '<section class="ls-hero"><header class="ls-banner">'+LESSON_BANNER_ART+LESSON_BOOK_ART+'<div class="ls-title"><h1>บทเรียนภาษาจีน</h1><p>'+(staff?"เลือกบทเรียนเพื่อตรวจสอบหรือเข้าเรียน":"บทเรียนที่เป็นระบบ เรียนเป็นขั้นตอนจากพื้นฐานสู่การสื่อสารได้จริง")+'</p></div></header>'+
   '<div class="ls-bar"><div class="ls-filters" role="group" aria-label="กรองบทเรียน">'+filters.map(x=>'<button type="button" class="'+(lessonFilter===x[0]?"active":"")+'" data-lesson-filter="'+x[0]+'" aria-pressed="'+(lessonFilter===x[0])+'"><i aria-hidden="true">'+marks[x[0]]+'</i>'+x[1]+' ('+x[2]+')</button>').join("")+'</div>'+
-  '<div class="ls-overall"><svg viewBox="0 0 40 34" aria-hidden="true"><path d="M3 20h8v12H3z" fill="#8fc3a5"/><path d="M16 12h8v20h-8z" fill="#55a27c"/><path d="M29 3h8v29h-8z" fill="#28745d"/></svg><div><p><b>'+(staff?"บทที่เผยแพร่แล้ว":"ความก้าวหน้ารวม")+'</b><span>'+done+' / '+lessons.length+' บท</span></p><div class="ls-track"><span style="width:'+share+'%"></span></div></div></div></div>'+
+  '<div class="ls-overall"><svg viewBox="0 0 40 34" aria-hidden="true"><path d="M3 20h8v12H3z" fill="#8fc3a5"/><path d="M16 12h8v20h-8z" fill="#55a27c"/><path d="M29 3h8v29h-8z" fill="#28745d"/></svg><div><p><b>'+(staff?"บทที่เผยแพร่แล้ว":"ความก้าวหน้ารวม")+'</b><span>'+done+' / '+lessons.length+' บท</span></p><div class="ls-track ls-stack">'+doneParts+'</div></div></div></div>'+
   lessonCards(statuses,unlockedLessonIds,staff)+'</section><p class="notice">'+(staff?"บทที่มีป้าย DRAFT เป็นฉบับร่าง สามารถเปิดตรวจสอบได้เฉพาะครูและผู้ดูแลระบบ นักเรียนจะไม่เห็นจนกว่าจะเผยแพร่":"เริ่มเรียนบทที่ 1 ก่อน บทถัดไปจะปลดล็อกเมื่อเข้าแบบทดสอบท้ายบทและกดยืนยันเรียนจบบทก่อนหน้า")+'</p>';;
 }
 function renderReplay(){return pageHead("วิดีโอเรียนย้อนหลัง","เลือกวิดีโอเพื่อทบทวนเนื้อหาในแต่ละบท")+replayAdminPanel()+'<section class="panel replay-panel">'+replayCards()+'</section>';}
@@ -3598,7 +3609,7 @@ function render(view=currentView){
    });
   }
  if(drawnCharts.view!==currentView)drawnCharts={view:currentView};
- if(currentView==="home"&&homeReady)drawReportCharts();
+ if((currentView==="home"||currentView==="lessons")&&homeReady)drawReportCharts();
  if(currentView==="progress"){
   drawReportCharts();
   const selector=root.querySelector("#progressChapterFilter");
