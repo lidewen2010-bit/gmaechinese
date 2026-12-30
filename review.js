@@ -73,8 +73,26 @@ const ICONS={
 const BOOKS_ART='<svg class="rv-books" viewBox="0 0 110 84" aria-hidden="true"><path d="M8 58l66-10 28 10v14l-66 10L8 72z" fill="#c9693a"/><path d="M36 70l66-11v10l-66 11z" fill="#fff3df"/><path d="M8 58l66-10 28 10-66 12z" fill="#e88a56"/><path d="M12 30l62-12 28 10v16L40 57 12 46z" fill="#1f6a4c"/><path d="M40 43l62-13v11L40 54z" fill="#fff8e8"/><path d="M12 30l62-12 28 11-62 13z" fill="#3f9d72"/><path d="M34 30l32-6 10 4-32 7z" fill="#8fd0ab"/></svg>';
 const DESK_ART='<svg class="rv-desk" viewBox="0 0 330 110" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><ellipse cx="165" cy="103" rx="160" ry="11" fill="#d5e7d9"/><g fill="#7fb594"><path d="M52 66Q26 60 24 34q26 4 28 32zM54 66q-6-32 12-50 16 24-12 50zM56 66q6-26 32-28-4 26-32 28z"/></g><path d="M36 64h36l-5 34H41z" fill="#f4efe2"/><path d="M34 62h40v8H34z" fill="#e4dcc8"/><g transform="rotate(-4 170 60)"><rect x="112" y="24" width="116" height="70" rx="9" fill="#d99a55"/><rect x="118" y="29" width="104" height="58" rx="6" fill="#fff6e3"/><text x="170" y="71" text-anchor="middle" font-size="37" font-weight="800" fill="#6a3b1c" font-family="Noto Sans SC,Microsoft YaHei,sans-serif">你好</text></g><g stroke-width="6" stroke-linecap="round"><path d="M262 56l-6-34" stroke="#3f9d72"/><path d="M272 56V14" stroke="#e58a3a"/><path d="M282 56l5-36" stroke="#4a90d9"/></g><path d="M250 48h44l-4 50h-36z" fill="#e6b56c"/><path d="M250 48h44l-1 9h-42z" fill="#cf9749"/></svg>';
 function ringHtml(percent){
- const length=2*Math.PI*50;
- return '<div class="rv-ring" aria-hidden="true"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="#dfe9e2" stroke-width="12"/>'+(percent>0?'<circle cx="60" cy="60" r="50" fill="none" stroke="#2f8365" stroke-width="12" stroke-linecap="'+(percent>=100?'butt':'round')+'" stroke-dasharray="'+(length*percent/100)+' '+length+'" transform="rotate(-90 60 60)"/>':'')+'</svg><div>'+ICONS.book+'<strong>'+percent+'%</strong><small>จำได้</small></div></div>';
+ return '<div class="rv-ring" aria-hidden="true"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="#dfe9e2" stroke-width="12"/>'+(percent>0?'<circle class="rv-arc" cx="60" cy="60" r="50" fill="none" stroke="#7a55c7" stroke-width="12" pathLength="100" stroke-linecap="'+(percent>=100?'butt':'round')+'" stroke-dasharray="'+percent+' 200" transform="rotate(-90 60 60)"/>':'')+'</svg><div>'+ICONS.book+'<strong>'+percent+'%</strong><small>จำได้</small></div></div>';
+}
+// The ring and bar draw when first seen, then move on from the last result when a word is marked.
+// Turning a card redraws the page but leaves them still.
+let shown=null;
+function drawSummary(known,review){
+ const from=shown&&shown.lessonId===lessonId?shown:{known:0,review:0};
+ const next={lessonId,known,review};
+ if((from.known===known&&from.review===review)||!window.IntersectionObserver||window.matchMedia("(prefers-reduced-motion:reduce)").matches){shown=next;return;}
+ const panel=root.querySelector(".review-progress-panel");
+ panel.style.setProperty("--known-from",from.known);
+ panel.style.setProperty("--review-from",from.review);
+ panel.classList.add("is-drawing","is-waiting");
+ if(!from.known&&!from.review)panel.classList.add("is-first");
+ const observer=new IntersectionObserver(entries=>{
+  if(!entries.some(entry=>entry.isIntersecting))return;
+  observer.disconnect();panel.classList.remove("is-waiting");
+  if(panel.isConnected)shown=next;
+ },{threshold:.4});
+ observer.observe(panel.querySelector(".rv-ring"));
 }
 function statCard(kind,iconHtml,label,count,percent){
  return '<div class="status-'+kind+'"><i>'+iconHtml+'</i><div><small>'+label+'</small><b>'+count+' <span>คำ</span></b><em>'+percent+'%</em></div></div>';
@@ -117,6 +135,7 @@ function render(){
  '<section class="review-flashcard-area">'+(current?'<div class="flashcard-counter">บัตรที่ '+(cardIndex+1)+' / '+words.length+'</div><button type="button" class="flashcard '+(answerRevealed?'is-revealed':'')+'" data-flashcard-flip aria-label="เปิดดูคำตอบ"><span class="flashcard-label">'+(answerRevealed?'คำตอบ':'ลองนึกคำอ่านและความหมาย')+'</span><strong class="flashcard-hanzi" lang="zh">'+esc(current.h)+'</strong>'+(answerRevealed?'<span class="flashcard-pinyin">'+esc(current.p)+'</span><span class="flashcard-meaning">'+esc(current.m)+'</span>':'<span class="flashcard-hint">แตะบัตรเพื่อเปิดดูคำตอบ</span>')+'</button><div class="flashcard-actions">'+(answerRevealed?'<button type="button" class="flashcard-again" data-flash-action="review">↻ ยังจำไม่ได้</button><button type="button" class="flashcard-known" data-flash-action="known">✓ จำได้แล้ว</button>':'<button type="button" class="flashcard-reveal" data-flashcard-flip>เปิดดูคำตอบ</button>')+'</div><div class="flashcard-navigation"><button type="button" data-flash-nav="prev" '+(cardIndex===0?'disabled':'')+'>← ก่อนหน้า</button><button type="button" data-flash-nav="next" '+(cardIndex>=words.length-1?'disabled':'')+'>ถัดไป →</button></div>':'<div class="review-empty">ไม่มีคำศัพท์ในหมวดนี้<br><small>ลองเลือก “ทั้งหมด” หรือ “ต้องทบทวน”</small></div>')+'</section>'+
  '<div class="review-message" data-review-message aria-live="polite">'+(randomOrder?"สุ่มลำดับคำศัพท์แล้ว":"สถานะจะถูกบันทึกอัตโนมัติเมื่อกด “จำได้” หรือ “ยังจำไม่ได้”")+'</div>'+
  '<div class="review-footnote">บันทึกสถานะทบทวนในฐานข้อมูลกลางตามบัญชีผู้เรียนและบทเรียน</div>';
+ drawSummary(knownPercent,reviewPercent);
  root.querySelector("#reviewLessonSelect").addEventListener("change",e=>{
   lessonId=e.target.value;filter="all";order=[];randomOrder=false;render();
  });
@@ -144,7 +163,7 @@ async function mount(target,_lessons,uid){
  if(window.BirdCourseDefaultLessonId&&availableLessons.some(x=>x.id===window.BirdCourseDefaultLessonId))lessonId=window.BirdCourseDefaultLessonId;
  window.BirdCourseDefaultLessonId="";
  if(!availableLessons.some(x=>x.id===lessonId))lessonId=availableLessons[0]?.id||"";
- filter="all";order=[];randomOrder=false;cardIndex=0;answerRevealed=false;
+ filter="all";order=[];randomOrder=false;cardIndex=0;answerRevealed=false;shown=null;
  try{
   if(window.BirdActivityStore?.isConfigured()){
    const rows=await window.BirdActivityStore.list("vocabulary_review");

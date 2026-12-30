@@ -1600,8 +1600,8 @@ button:not(.primary):not(.danger){border-color:#d2e2dc}
 .vocab-view .review-progress-panel{grid-template-columns:auto minmax(0,1fr) minmax(0,1.05fr);gap:24px;margin:0 0 16px;padding:16px 20px;border-color:#dce9df;border-radius:18px;background:#fffefa;box-shadow:0 6px 20px rgba(37,79,62,.05)}
 .rv-ring{position:relative;width:118px;height:118px}
 .rv-ring>svg{display:block;width:100%;height:100%}
-.rv-ring>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#1f5f45}
-.rv-ring>div svg{width:19px;height:19px;color:#2f8365}
+.rv-ring>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#5b3aa6}
+.rv-ring>div svg{width:19px;height:19px;color:#7a55c7}
 .rv-ring strong{font-size:23px;line-height:1.2}.rv-ring small{font-size:11px;color:#52685d}
 .vocab-view .review-progress-main h2{margin:0;font-size:18px;color:#1c3a2e}
 .vocab-view .review-progress-main p{margin:4px 0 12px;font-size:13.5px;color:#52685d}
@@ -1610,6 +1610,15 @@ button:not(.primary):not(.danger){border-color:#d2e2dc}
 .vocab-view .review-progress-track span{border-radius:0;background:none}
 .vocab-view .review-progress-track .segment-known{background:#2f8365}
 .vocab-view .review-progress-track .segment-review{background:#e79a3c}
+/* Summary ring (purple, the vocabulary colour) and status bar draw themselves; review.js sets where they start. */
+.review-progress-panel.is-drawing .rv-arc{animation:rv-arc-draw 1.4s cubic-bezier(.45,.05,.3,1) backwards}
+.review-progress-panel.is-drawing .segment-known{animation:rv-known-draw .9s cubic-bezier(.45,.05,.3,1) backwards}
+.review-progress-panel.is-drawing .segment-review{animation:rv-review-draw .9s cubic-bezier(.45,.05,.3,1) backwards}
+.review-progress-panel.is-first .segment-known{animation-delay:.35s}.review-progress-panel.is-first .segment-review{animation-delay:1.15s}
+@media screen{.review-progress-panel.is-waiting .rv-arc,.review-progress-panel.is-waiting .review-progress-track span{animation-play-state:paused}}
+.review-progress-panel.is-first .rv-arc{--shift:8}
+@keyframes rv-arc-draw{from{stroke-dasharray:var(--known-from) 200;stroke-dashoffset:var(--shift,0)}}
+@keyframes rv-known-draw{from{width:calc(var(--known-from)*1%)}}@keyframes rv-review-draw{from{width:calc(var(--review-from)*1%)}}
 .vocab-view .review-progress-stats{gap:12px}
 .vocab-view .review-progress-stats>div{display:flex;gap:10px;align-items:flex-start;padding:13px 14px;border-radius:15px}
 .vocab-view .review-progress-stats i{flex:0 0 28px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;color:#fff}
@@ -1986,7 +1995,7 @@ body.course-view{background:#fbf8ed}
 <script src="course-lessons.js?v=20261225-early-catalog-1"></script>
 <script src="student-activity.js?v=20261218-verified-assessments-1"></script>
 <script src="games.js?v=20261225-game-center-design-1"></script>
-<script src="review.js?v=20261225-review-design-1"></script>
+<script src="review.js?v=20261230-review-draw-1"></script>
 <script src="speaking.js?v=20261223-speaking-mic-delegation-2"></script>
 <script src="tests.js?v=20261225-test-center-design-1"></script>
 <script src="zoom-attendance.js?v=20261218-import-lesson-select-1"></script>
