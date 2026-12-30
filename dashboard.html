@@ -1697,7 +1697,9 @@ button:not(.primary):not(.danger){border-color:#d2e2dc}
 .ex-result{margin-top:7px;font-size:14px;font-weight:850;color:#1f6a48}
 .ex-result.is-empty{font-weight:700;font-size:12.5px;color:#66796f}
 .ex-stars{display:flex;justify-content:center;gap:3px;margin:5px 0 11px}
-.ex-stars i{width:19px;height:19px;color:#dcdccb}.ex-stars i.on{color:#f2b526}
+.ex-stars i{position:relative;width:19px;height:19px;color:#dcdccb}
+.ex-stars b{position:absolute;inset:0 auto 0 0;width:var(--fill);overflow:hidden;color:#f2b526}.ex-stars b svg{width:19px}
+.ex-total .ex-stars{margin:5px 0 0}.ex-total .ex-stars i{color:#ffffff3d}.ex-total .ex-stars b{color:#ffcf4a}
 .ex-stars svg{display:block;width:100%;height:100%}
 .ex-crown{position:absolute;top:9px;right:8px;display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#f6c445;color:#8a5608;border:2px solid #fff1c4}
 .ex-crown svg{width:15px;height:15px}
@@ -1722,6 +1724,17 @@ button:not(.primary):not(.danger){border-color:#d2e2dc}
 .exam-view .test-progress-track{height:10px;background:#dfe9e2}.exam-view .test-progress-track span{background:#2f8365}
 .exam-view .test-history-list{grid-template-columns:repeat(2,minmax(0,1fr))}
 .exam-view .test-history-row{border-color:#e1ebe4;background:#fbfdf8}.exam-view .test-history-row b{font-size:13.5px;color:#234638}
+/* One colour per skill, the same as SKILL_COLORS on Home and in the report. The total bar is the six skills side by side, each up to a sixth. tests.js starts the drawing. */
+.ex-color-vocabulary{--ec:#7a55c7}.ex-color-sentences{--ec:#b57a0c}.ex-color-listening{--ec:#1f86b5}.ex-color-conversation{--ec:#d0652f}.ex-color-reading{--ec:#2f8365}.ex-color-speaking{--ec:#c9425a}
+.ex-track{width:84%;height:7px;margin:7px auto 3px;border-radius:99px;background:#e6ebe0;overflow:hidden}.ex-track .ex-bar{display:block;height:100%;border-radius:99px;background:var(--ec)}
+.exam-view .ex-stack{display:flex}.exam-view .ex-stack .ex-bar{border-radius:0;background:var(--ec)}.exam-view .ex-stack .ex-bar:not(:last-child){background:linear-gradient(90deg,var(--ec) calc(100% - 2px),#fffefa 0)}
+.exam-view .test-history-row[class*=ex-color]{border-left:5px solid var(--ec)}
+.is-drawing .ex-bar{animation:ex-bar-draw .55s ease-in-out calc(var(--i)*.35s) backwards}
+.ex-grid.is-drawing .ex-bar{animation-duration:.9s;animation-delay:calc(var(--i)*.13s)}
+.is-drawing .ex-stars b{animation:ex-star-fill .22s linear calc(var(--i)*.13s + .25s + var(--n)*.2s) backwards}
+@media screen{.is-waiting .ex-bar,.is-waiting .ex-stars b{animation-play-state:paused!important}}
+@keyframes ex-star-fill{from{width:var(--fill-from)}}
+@keyframes ex-bar-draw{from{width:var(--from)}}
 .exam-view .test-save-note{font-size:11.5px;color:#66796f}
 .exam-view .test-taking-top>span{font-size:14px;color:#28745d}.exam-view .test-taking-meta{font-size:12.5px;color:#52685d}
 .exam-view .test-back-button{min-height:44px;background:#eaf4ec;color:#28745d;font-size:12.5px;cursor:pointer}
@@ -2005,7 +2018,7 @@ body.course-view{background:#fbf8ed}
 <script src="games.js?v=20261225-game-center-design-1-draw-1"></script>
 <script src="review.js?v=20261230-review-draw-1"></script>
 <script src="speaking.js?v=20261223-speaking-mic-delegation-2"></script>
-<script src="tests.js?v=20261225-test-center-design-1"></script>
+<script src="tests.js?v=20261225-test-center-design-1-draw-1"></script>
 <script src="zoom-attendance.js?v=20261218-import-lesson-select-1"></script>
 <script src="course-admin.js?v=20261225-legacy-extension-compat-1"></script>
 <script src="membership.js?v=20261222-pin6-membership4-separated-2"></script>

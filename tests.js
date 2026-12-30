@@ -169,6 +169,46 @@
       latestByCategory,speakingAttempts:speakingRows.length,latestSpeakingTest,speakingLatest
     };
   }
+  // Latest percent of each of the six skills, in card order; 0 when there is no result yet.
+  const SKILL_IDS=[...CATEGORIES.map(category=>category.id),"speaking"];
+  function skillPercents(s){
+    return SKILL_IDS.map(id=>{
+      const value=Number((id==="speaking"?s.speakingLatest:s.latestByCategory.find(row=>row.category===id))?.percent);
+      return value>=0&&value<=100?value:0;
+    });
+  }
+  // Bars and stars draw when first seen; after a test only the changed skill moves on from its last result.
+  let shownScores={};
+  function drawScores(s){
+    if(!window.IntersectionObserver||window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)return;
+    const now=skillPercents(s);
+    [".ex-grid",".ex-overall",".test-progress-overview"].forEach(name=>{
+      const box=root.querySelector(name),last=shownScores[name];
+      const from=last?.lessonId===lessonId?last.scores:null;
+      if(!box||(from||now.map(()=>0)).every((value,i)=>value===now[i]))return;
+      box.querySelectorAll("[data-ex-bar]").forEach(bar=>{
+        const i=Number(bar.dataset.exBar);
+        bar.style.setProperty("--from",(from?from[i]:0)/Number(bar.dataset.exShare)+"%");
+        bar.style.setProperty("--i",from?0:i);
+      });
+      box.querySelectorAll("[data-ex-stars]").forEach(stars=>{
+        const i=Number(stars.dataset.exStars);
+        const before=!from?0:i<0?from.reduce((sum,value)=>sum+value,0)/from.length:from[i];
+        stars.style.setProperty("--i",from||i<0?0:i);
+        [...stars.children].forEach((star,n)=>star.style.setProperty("--fill-from",starFill(before,n)));
+      });
+      box.classList.add("is-drawing","is-waiting");
+      const observer=new IntersectionObserver(entries=>{
+        if(!entries.some(entry=>entry.isIntersecting))return;
+        observer.disconnect();box.classList.remove("is-waiting");
+        if(box.isConnected)shownScores[name]={lessonId,scores:now};
+      },{threshold:.3});
+      observer.observe(box);
+    });
+  }
+  function skillBar(id,percent,share){
+    return percent>0?'<span class="ex-bar ex-color-'+id+'" data-ex-bar="'+SKILL_IDS.indexOf(id)+'" data-ex-share="'+share+'" style="width:'+(percent/share).toFixed(2)+'%"></span>':"";
+  }
   function chapterSelector(){
     return '<div class="test-chapter-select"><label for="testChapterSelect">เลือกบทเรียน</label><select id="testChapterSelect">'+
       availableLessons.map(x=>'<option value="'+esc(x.id)+'" '+(lessonId===x.id?"selected":"")+'>'+'บทที่ '+esc(x.number||String(Number(x.id.replace("lesson-",""))||0).padStart(2,"0"))+' · '+esc(x.title||window.BirdCourseStore?.get(x.id)?.title_zh||"")+'</option>').join("")+'</select></div>';
@@ -176,11 +216,11 @@
   function progressPanel(){
     const s=progressStats(),categoryRows=s.latestByCategory.map(x=>{
       const cat=CATEGORIES.find(c=>c.id===x.category);
-      return '<div class="test-history-row"><div><b>'+esc(cat?.name||x.category)+'</b><small>'+esc(x.score)+' / '+esc(x.max_score)+' คะแนน · '+escapeDate(x.completed_at)+'</small></div><strong>'+esc(x.percent)+'%</strong></div>';
+      return '<div class="test-history-row ex-color-'+esc(x.category)+'"><div><b>'+esc(cat?.name||x.category)+'</b><small>'+esc(x.score)+' / '+esc(x.max_score)+' คะแนน · '+escapeDate(x.completed_at)+'</small></div><strong>'+esc(x.percent)+'%</strong></div>';
     }).join("");
     const speaking=s.speakingLatest;
     const speakingRow=speaking?
-      '<div class="test-history-row"><div><b>แบบทดสอบการพูด 口语</b><small>'+
+      '<div class="test-history-row ex-color-speaking"><div><b>แบบทดสอบการพูด 口语</b><small>'+
       esc(speaking.score)+' / '+esc(speaking.max_score)+' คะแนน'+
       ' · คะแนนสอบครั้งล่าสุด · มีประวัติ '+esc(speaking.attempts)+' ครั้ง'+
       (speaking.completed_questions!==null&&speaking.total_questions!==null?' · ประเมิน '+esc(speaking.completed_questions)+' / '+esc(speaking.total_questions)+' ประโยค':'')+
@@ -188,7 +228,7 @@
     const rows=categoryRows+speakingRow;
     const speakingNote=s.speakingAttempts?' · ผลสอบพูด '+s.speakingAttempts+' ครั้ง':"";
     return '<section class="test-history-panel"><div class="test-history-heading"><h2>ประวัติการทำแบบทดสอบ ('+s.attempts+' ครั้ง)</h2><span>'+s.skillCompleted+'/'+s.skillTotal+' ทักษะที่มีผลล่าสุด'+speakingNote+'</span></div>'+
-      '<div class="test-progress-overview"><div><small>คะแนนรวม 6 ทักษะ · น้ำหนักเท่ากันหมวดละ 1/6 · หมวดที่ยังไม่มีผลสอบนับเป็น 0</small><b>'+s.avgLabel+' · '+(s.skillCompleted<s.skillTotal?'สอบแล้ว '+s.skillCompleted+'/'+s.skillTotal+' หมวด':s.avg>=50?'ผ่าน ✓':'ยังไม่ผ่าน')+'</b></div><div class="test-progress-track"><span style="width:'+s.avg+'%"></span></div></div>'+
+      '<div class="test-progress-overview"><div><small>คะแนนรวม 6 ทักษะ · น้ำหนักเท่ากันหมวดละ 1/6 · หมวดที่ยังไม่มีผลสอบนับเป็น 0</small><b>'+s.avgLabel+' · '+(s.skillCompleted<s.skillTotal?'สอบแล้ว '+s.skillCompleted+'/'+s.skillTotal+' หมวด':s.avg>=50?'ผ่าน ✓':'ยังไม่ผ่าน')+'</b></div><div class="test-progress-track ex-stack">'+skillPercents(s).map((percent,i)=>skillBar(SKILL_IDS[i],percent,SKILL_IDS.length)).join("")+'</div></div>'+
       (rows?'<div class="test-history-list">'+rows+'</div>':'<p class="test-empty-history">ยังไม่มีประวัติการสอบ</p>')+
       '<p class="test-save-note">คะแนนรวมใช้ผลสอบล่าสุดของ 5 หมวดหลักและผลสอบพูดครั้งล่าสุด โดยให้น้ำหนักแต่ละทักษะเท่ากัน · หมวดที่ยังไม่มีผลสอบนับเป็น 0 · สอบครบ 6 หมวดและคะแนนรวม 50% ขึ้นไป ถือว่าผ่าน</p></section>';
   }
@@ -206,15 +246,18 @@
   };
   const CROWN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l-1-9 5 4 4-7 4 7 5-4-1 9zM4 19h16v2H4z" fill="currentColor"/></svg>';
   const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.7.9-4.9 4.6 1.2 6.7L12 17.5l-5.9 3.3 1.2-6.7L2.4 9.5l6.7-.9z" fill="currentColor"/></svg>';
-  // Stars only illustrate the saved percent (one per 25%); they are not a stored score.
-  function starRow(percent){
-    const earned=Number.isFinite(percent)?Math.max(0,Math.min(4,Math.floor(percent/25))):0;
-    return '<div class="ex-stars" role="img" aria-label="ได้ '+earned+' จาก 4 ดาว">'+[1,2,3,4].map(n=>'<i class="'+(n<=earned?'on':'')+'">'+STAR+'</i>').join("")+'</div>';
+  // Star rating: five stars of 20% each, filled to the exact percent. It only illustrates the saved score.
+  // skill is the place in SKILL_IDS, or -1 for the overall score.
+  const starFill=(percent,n)=>Math.max(0,Math.min(100,(percent-n*20)*5)).toFixed(1)+"%";
+  function starRow(percent,skill){
+    const value=percent>0?Math.min(100,percent):0;
+    return '<div class="ex-stars" data-ex-stars="'+skill+'" role="img" aria-label="ได้ '+Number((value/20).toFixed(1))+' จาก 5 ดาว">'+
+      [0,1,2,3,4].map(n=>'<i style="--fill:'+starFill(value,n)+';--n:'+n+'">'+STAR+'<b>'+STAR+'</b></i>').join("")+'</div>';
   }
   function categoryCard({id,name,note,result,percent,action}){
     return '<article class="ex-card ex-'+id+'">'+(percent>=100?'<span class="ex-crown" title="ได้เต็ม 100%">'+CROWN+'</span>':'')+
       '<div class="ex-icon">'+ART[id]+'</div><h3>'+name.replace(/([\u3400-\u9fff]+)/g,'<span lang="zh">$1</span>')+'</h3><p>'+note+'</p>'+
-      '<div class="ex-result '+(result?'':'is-empty')+'">'+(result||'ยังไม่ได้สอบ')+'</div>'+starRow(percent)+
+      '<div class="ex-result '+(result?'':'is-empty')+'">'+(result||'ยังไม่ได้สอบ')+'</div><div class="ex-track">'+skillBar(id,percent,1)+'</div>'+starRow(percent,SKILL_IDS.indexOf(id))+
       '<button type="button" class="test-start-button" '+action+' aria-label="'+(result?'สอบอีกครั้ง ':'เริ่มสอบ ')+name+'">'+(result?'สอบอีกครั้ง':'เริ่มสอบ')+'</button></article>';
   }
   function categoryCards(s){
@@ -232,7 +275,7 @@
   function overallCard(s){
     const done=s.skillCompleted>=s.skillTotal,passed=done&&s.avg>=50;
     const line=(ok,text)=>'<li class="'+(ok?'ok':'')+'"><i aria-hidden="true">'+(ok?'✓':'')+'</i>'+text+'</li>';
-    return '<aside class="ex-overall"><div class="ex-total">'+ART.trophy+'<div><small>ผลการทดสอบรวม</small><strong>'+s.avg+'%</strong></div></div>'+
+    return '<aside class="ex-overall"><div class="ex-total">'+ART.trophy+'<div><small>ผลการทดสอบรวม</small><strong>'+s.avg+'%</strong>'+starRow(s.avg,-1)+'</div></div>'+
       '<ul>'+line(done,done?'ทำครบ '+s.skillTotal+' หมวด':'ทำแล้ว '+s.skillCompleted+' / '+s.skillTotal+' หมวด')+
       line(s.attempts>0,'สอบแล้ว '+s.attempts+' ครั้ง')+
       line(passed,passed?'ผ่านเกณฑ์รวม 50%':done?'ยังไม่ถึงเกณฑ์รวม 50%':'ผ่านเมื่อครบ 6 หมวด และรวม 50% ขึ้นไป')+'</ul></aside>';
@@ -294,6 +337,7 @@
     root.innerHTML='<section class="ex-hero"><header class="ex-banner">'+ART.scene+ART.bird+'<div class="ex-title"><h1>แบบทดสอบท้ายบท — <span>บทที่ '+(String(lessonNumber()))+': <span lang="zh">'+esc(chapter().title)+'</span></span></h1><p>ทดสอบให้ครบทุกหมวด รับคะแนนและสะสมดาว · สอบซ้ำได้ ระบบบันทึกผลทุกครั้ง</p></div>'+chapterSelector()+'</header>'+
       '<div class="ex-board">'+categoryCards(s)+overallCard(s)+'</div></section>'+progressPanel()+
       '<div class="test-toast" data-test-toast role="status" aria-live="polite"></div>';
+    drawScores(s);
     root.querySelector("#testChapterSelect").addEventListener("change",e=>{lessonId=e.target.value;renderCatalog();});
     root.querySelectorAll("[data-start-test]").forEach(button=>button.addEventListener("click",()=>startTest(button.dataset.startTest)));
     root.querySelector("[data-start-speaking-assessment]")?.addEventListener("click",()=>{
@@ -406,7 +450,7 @@
   }
 
   async function mount(target,lessons,user){
-    root=target;userId=String(user?.id||user||"");remoteHistory=null;remoteSpeakingHistory=null;
+    root=target;userId=String(user?.id||user||"");remoteHistory=null;remoteSpeakingHistory=null;shownScores={};
     bindSpeakingAssessmentRefresh();
     availableLessons=Array.isArray(lessons)?lessons:[];
     if(window.BirdCourseDefaultLessonId&&availableLessons.some(x=>x.id===window.BirdCourseDefaultLessonId))lessonId=window.BirdCourseDefaultLessonId;
