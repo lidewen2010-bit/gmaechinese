@@ -1812,7 +1812,7 @@ body.course-view{background:#fbf8ed}
 .hx-glass{position:relative;z-index:1;flex:0 0 262px;padding:18px 20px;border-radius:24px;background:#fffefac7;-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);border:1px solid #ffffffd9;box-shadow:0 14px 36px #1c3a2e33}
 .hx-glass h2{font-size:16px;font-weight:850;text-align:center}.hx-glass dl div{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid #1c3a2e1f;font-size:13px}.hx-glass dt{color:#385348;font-weight:650}.hx-glass dd{font-weight:850;text-align:right}
 .hx-ring{position:relative;width:128px;margin:10px auto}.hx-ring strong{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:29px;line-height:1.1;font-weight:900}.hx-ring small{display:block;font-size:11.5px;font-weight:700;color:#40564b}
-.hx-quick{position:relative;z-index:2;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:-66px 22px 0}
+.hx-quick{position:relative;z-index:2;min-width:0;margin:-66px 22px 0}.hx-quick-set{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}.hx-quick-set[aria-hidden]{display:none}
 .hx-quick button{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:14px 8px;border:1px solid #dce9df;border-radius:18px;background:linear-gradient(180deg,#fff,#fbfcf7);box-shadow:0 1px 2px #1c3a2e14,0 6px 16px #1c3a2e1a;color:#1c3a2e;text-align:center;transition:translate .15s}.hx-quick button:hover{translate:0 -3px}
 .hx-quick i{width:54px;height:48px;margin-bottom:4px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(145deg,#fff,var(--b) 60%);box-shadow:0 2px 5px #1c3a2e1a;color:var(--c)}.hx-quick i svg{width:29px}.hx-quick b{font-size:14px;line-height:1.35}.hx-quick small{font-size:11.5px;line-height:1.35;color:#52685d}
 .hx-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 10px;margin-bottom:8px}.hx-head h2{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:850}.hx-head i{color:#1c8a4b}.hx-head svg{width:28px}.hx-head button{min-height:44px;padding:0;border:0;background:none;color:#13713d;font-size:13px;font-weight:800}
@@ -1829,12 +1829,21 @@ body.course-view{background:#fbf8ed}
 .hx-wait{border-radius:8px;background:#dfe9df;color:transparent!important;user-select:none;animation:hx-wait 1.2s ease-in-out infinite alternate}.hx-tasks i.hx-wait{width:29px;height:29px}.hx-wait-video{height:190px;border-radius:14px}@keyframes hx-wait{to{opacity:.45}}
 .hx-empty,.hx-replay .replay-empty{padding:22px 14px;border:1px dashed #cfdfd3;border-radius:14px;text-align:center;font-size:13px;color:#52685d;background:#fbfdf9}
 @media(max-width:1420px){.hx-hero{background-position:79% bottom}.hx-six{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:1240px){.hx-quick{grid-template-columns:repeat(3,minmax(0,1fr))}.hx-hero:before{background:linear-gradient(90deg,#f7faf2f5 0,#f7faf2e0 48%,#f7faf200 78%)}.hx-two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1240px){.hx-quick-set{grid-template-columns:repeat(3,minmax(0,1fr))}.hx-hero:before{background:linear-gradient(90deg,#f7faf2f5 0,#f7faf2e0 48%,#f7faf200 78%)}.hx-two{grid-template-columns:minmax(0,1fr)}}
 @media(min-width:721px) and (max-width:1000px){.hx-hero{padding:28px 22px 86px;gap:14px}.hx-glass{flex-basis:218px;padding:16px}.hx-lessons{grid-template-columns:1fr 1fr}}
 @media(max-width:720px){.hx-hero{display:block;min-height:0;padding:18px 16px 78px;border-radius:16px;text-align:center;background:linear-gradient(#f3f7ee00,#cfe9df 100%),#f3f7ee}.hx-hero:before{display:none}.hx-copy{max-width:none;margin:0 -16px;padding:0 16px 248px;background:linear-gradient(#f3f7ee 0,#f3f7ee calc(100% - 262px),#f3f7ee00 calc(100% - 200px)),url(home-art/lake.webp) 76% 100%/auto 268px no-repeat}
 .hx-hero h1{font-size:36px}.hx-skills{justify-content:center;gap:0 13px}.hx-skills button{font-size:14px}.hx-skills svg{width:21px}.hx-glass{margin-top:-62px;padding:14px 16px;background:#fffefae6}.hx-ring{width:104px}.hx-ring strong{font-size:24px}
-.hx-quick{grid-template-columns:1fr 1fr;gap:9px;margin:-58px 8px 0}.hx-lessons,.hx-six{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.hx-six>div{padding:10px 9px;gap:6px}.hx-card{padding:12px 13px 14px}.hx-art{height:96px}.hx-body h3{font-size:16px}.hx-state{padding:0 9px;font-size:12px}.hx-replay .replay-grid{grid-template-columns:1fr}}
+.hx-quick{margin:-58px 8px 0}.hx-quick-set{grid-template-columns:1fr 1fr;gap:9px}.hx-lessons,.hx-six{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.hx-six>div{padding:10px 9px;gap:6px}.hx-card{padding:12px 13px 14px}.hx-art{height:96px}.hx-body h3{font-size:16px}.hx-state{padding:0 9px;font-size:12px}.hx-replay .replay-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.hx *{transition:none!important;animation:none!important}}
+/* Home shortcuts loop sideways forever: two identical sets, each at least as wide as the row. Computers only: phones, tablets, keyboard focus and reduced motion get the plain grid above. */
+@media(prefers-reduced-motion:no-preference) and (min-width:721px) and (hover:hover) and (pointer:fine){
+.hx-quick:not(:has(:focus-visible)){container-type:inline-size;overflow:hidden;padding:8px 0 22px;margin-top:-74px;margin-bottom:-22px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px calc(100% - 28px),transparent)}
+.hx-quick:not(:has(:focus-visible)) .hx-quick-track{display:flex;width:max-content;animation:hx-quick-loop 36s linear infinite;animation-delay:var(--at,0s)}
+.hx-quick:not(:has(:focus-visible)) .hx-quick-set{display:flex;gap:0}
+.hx-quick:not(:has(:focus-visible)) .hx-quick-set button{flex:none;width:calc(max(182px,100cqw/6 - 12px));margin-right:12px}
+}
+.hx-quick:hover .hx-quick-track{animation-play-state:paused}
+@keyframes hx-quick-loop{to{transform:translateX(-50%)}}
 </style>
 </head>
 <body>
@@ -2825,7 +2834,9 @@ function homeQuickLinks(staff){
   ["chart","รายงานผล","ติดตามพัฒนาการ","progress","#1c8a4b","#e2f4e6"],
   staff?["video","เวลาเรียน Zoom","จัดการเวลาเรียน","zoom","#1f78d0","#dfeefd"]:["video","เวลาเรียน Zoom","ดูเวลาเข้าเรียน","progress","#1f78d0","#dfeefd"]
  ];
- return '<nav class="hx-quick" aria-label="ทางลัด">'+items.map(x=>'<button type="button" data-view="'+x[3]+'" style="--c:'+x[4]+';--b:'+x[5]+'"><i>'+homeIcon(x[0])+'</i><b>'+x[1]+'</b><small>'+x[2]+'</small></button>').join("")+'</nav>';
+ const set=copy=>'<div class="hx-quick-set"'+(copy?' aria-hidden="true"':'')+'>'+items.map(x=>'<button type="button"'+(copy?' tabindex="-1"':'')+' data-view="'+x[3]+'" style="--c:'+x[4]+';--b:'+x[5]+'"><i>'+homeIcon(x[0])+'</i><b>'+x[1]+'</b><small>'+x[2]+'</small></button>').join("")+'</div>';
+ // Home renders again when its data arrives; the negative delay keeps the loop from jumping back to the start.
+ return '<nav class="hx-quick" aria-label="ทางลัด"><div class="hx-quick-track" style="--at:-'+(performance.now()/1000%36).toFixed(2)+'s">'+set(false)+set(true)+'</div></nav>';
 }
 function homeSkillLinks(){
  return '<div class="hx-skills" role="group" aria-label="ฝึกทักษะ">'+[["ear","ฟัง","speaking","#1f6f55"],["mic","พูด","speaking","#33474f"],["book","อ่าน","tests","#2b83c6"],["pen","เขียน","games","#c17f0b"],["game","ฝึกผ่านเกม","games","#7447b8"]].map(x=>'<button type="button" data-view="'+x[2]+'" style="--c:'+x[3]+'">'+homeIcon(x[0])+x[1]+'</button>').join("")+'</div>';
