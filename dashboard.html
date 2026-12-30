@@ -1524,7 +1524,15 @@ button:not(.primary):not(.danger){border-color:#d2e2dc}
 .games-view .game-overall-score-head b{font-size:16px;color:#1c3a2e}
 .games-view .game-overall-score-head small{font-size:12px;color:#66796f}
 .games-view .game-overall-score-track{flex:1;min-width:80px;height:14px;margin:0;background:#dfe9e2}
-.games-view .game-overall-score-track span{background:linear-gradient(90deg,#5fae86,#28745d)}
+/* Each game has its own colour; the total bar is the five games side by side, each up to a fifth. games.js starts the drawing. */
+.gx-color-flashcards{--gc:#2f8365}.gx-color-matching{--gc:#b57a0c}.gx-color-fill{--gc:#1f86b5}.gx-color-builder{--gc:#c9425a}.gx-color-writing{--gc:#7a55c7}
+.games-view .game-overall-score-track{display:flex}
+.games-view .game-overall-score-track .gx-part{border-radius:0;background:var(--gc)}.games-view .game-overall-score-track .gx-part:not(:last-child){background:linear-gradient(90deg,var(--gc) calc(100% - 2px),#fffefa 0)}
+.gx-score .gx-check:has(svg),.gx-status .gx-check:has(svg){background:var(--gc);border-color:var(--gc)}
+.is-drawing .gx-part{animation:gx-part-draw .5s ease-in-out calc(var(--i)*.4s) backwards}
+.is-drawing .is-new .gx-check svg{stroke-dasharray:18 40;animation:gx-check-draw .45s ease-out calc(var(--i)*.4s + .3s) backwards}
+@media screen{.is-waiting .gx-part,.is-waiting .is-new .gx-check svg{animation-play-state:paused!important}}
+@keyframes gx-part-draw{from{width:var(--from)}}@keyframes gx-check-draw{from{stroke-dashoffset:22}}
 .games-view .game-overall-score-head strong{display:flex;align-items:center;gap:8px;padding:6px 18px;border:1px solid #d3e6d8;border-radius:99px;background:#f1f8f2;font-size:26px;color:#1f5f45}
 .games-view .game-overall-score-detail{display:grid;grid-template-columns:1.1fr repeat(5,1fr);align-items:center;margin-top:14px;padding:11px 14px;border:1px solid #dce9df;border-radius:14px;background:#fbfdf8;color:#234638}
 .gx-done b{font-size:14px}
@@ -1994,7 +2002,7 @@ body.course-view{background:#fbf8ed}
 <script src="mobile-pinyin-audio.js?v=20261225-ti4-aspirated-1"></script>
 <script src="course-lessons.js?v=20261225-early-catalog-1"></script>
 <script src="student-activity.js?v=20261218-verified-assessments-1"></script>
-<script src="games.js?v=20261225-game-center-design-1"></script>
+<script src="games.js?v=20261225-game-center-design-1-draw-1"></script>
 <script src="review.js?v=20261230-review-draw-1"></script>
 <script src="speaking.js?v=20261223-speaking-mic-delegation-2"></script>
 <script src="tests.js?v=20261225-test-center-design-1"></script>

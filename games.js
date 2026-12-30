@@ -218,9 +218,9 @@
   function gameScoreSummaryHtml() {
     const summary=gameScoreSummary(attempts().filter(row=>row.lesson_id===lessonId));
     return '<section class="game-overall-score"><div class="game-overall-score-head"><span class="gx-target">'+svgIcon('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l8-8M17 4v3h3"/>')+'</span><div><b>ความก้าวหน้ารวมเกมการเรียนรู้</b><small>รวมคะแนน 5 เกม · แต่ละเกมมีน้ำหนักเท่ากัน 20%</small></div>'+
-      '<div class="game-overall-score-track"><span style="width:'+summary.percent+'%"></span></div><strong>'+summary.percent+'%'+(summary.percent>=100?'<i class="gx-check">'+svgIcon(ICON_CHECK)+'</i>':'')+'</strong></div>'+
-      '<div class="game-overall-score-detail"><div class="gx-done"><b>ทำแล้ว '+summary.played+' / '+summary.total+' เกม</b></div>'+summary.scores.map(x=>
-        '<div class="gx-score '+(x.percent>=100?'is-full':x.played?'is-played':'')+'"><i class="gx-check">'+(x.played?svgIcon(ICON_CHECK):'')+'</i><div><small>'+x.label.replace(/^\d+\. /,"")+'</small><b>'+(x.type==="writing"?x.characterCount+'/'+x.expectedCharacters+' ตัวอักษร':Math.round(x.percent)+'%')+'</b></div></div>').join("")+'</div>'+
+      '<div class="game-overall-score-track">'+summary.scores.map((x,i)=>x.percent>0?'<span class="gx-part gx-color-'+x.type+'" data-gx-part="'+i+'" style="width:'+(x.percent/TYPES.length).toFixed(2)+'%"></span>':"").join("")+'</div><strong>'+summary.percent+'%'+(summary.percent>=100?'<i class="gx-check">'+svgIcon(ICON_CHECK)+'</i>':'')+'</strong></div>'+
+      '<div class="game-overall-score-detail"><div class="gx-done"><b>ทำแล้ว '+summary.played+' / '+summary.total+' เกม</b></div>'+summary.scores.map((x,i)=>
+        '<div data-gx-part="'+i+'" class="gx-score gx-color-'+x.type+' '+(x.percent>=100?'is-full':x.played?'is-played':'')+'"><i class="gx-check">'+(x.played?svgIcon(ICON_CHECK):'')+'</i><div><small>'+x.label.replace(/^\d+\. /,"")+'</small><b>'+(x.type==="writing"?x.characterCount+'/'+x.expectedCharacters+' ตัวอักษร':Math.round(x.percent)+'%')+'</b></div></div>').join("")+'</div>'+
       '<small class="game-overall-score-note">Chinese Writing นับจากอักษรที่เขียนผ่านไม่ซ้ำกัน 5 ตัว · เกมอื่นใช้คะแนนล่าสุดของแต่ละเกม</small></section>';
   }
   function tabStatus(score) {
@@ -232,7 +232,7 @@
     const scores=gameScoreSummary(attempts().filter(row=>row.lesson_id===lessonId)).scores;
     return '<div class="game-type-tabs">'+TYPES.map((t,index)=>{
       const score=scores[index],full=score.percent>=100;
-      return '<button type="button" class="game-type-tab gx-'+t[0]+' '+(mode===t[0]?'active':'')+'" data-game-mode="'+t[0]+'" aria-pressed="'+(mode===t[0])+'">'+
+      return '<button type="button" data-gx-part="'+index+'" class="game-type-tab gx-'+t[0]+' gx-color-'+t[0]+' '+(mode===t[0]?'active':'')+'" data-game-mode="'+t[0]+'" aria-pressed="'+(mode===t[0])+'">'+
         (full?'<span class="gx-crown" title="ได้เต็ม 100%">'+svgIcon(ICON_CROWN)+'</span>':'')+ART[t[0]]+
         '<span class="gx-tab-text"><span><b>'+t[1]+'</b><small>'+t[2]+'</small></span><span class="gx-go">'+svgIcon(ICON_ARROW)+'</span></span>'+
         '<span class="gx-status '+(score.played?'is-played':'')+'"><i class="gx-check">'+(score.played?svgIcon(ICON_CHECK):'')+'</i>'+tabStatus(score)+'</span></button>';
@@ -440,9 +440,35 @@
     } catch(e) { status.textContent="ไม่พบข้อมูลลำดับขีดของอักษรนี้"; }
   }
 
+  // Scores draw when first seen, then move on from the last result when a game is finished.
+  // Every move in a game redraws the page, so unchanged scores stay still.
+  let shownScores={};
+  function drawScores() {
+    if(!window.IntersectionObserver||window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)return;
+    const now=gameScoreSummary(attempts().filter(row=>row.lesson_id===lessonId)).scores.map(x=>x.percent);
+    [".game-type-tabs",".game-overall-score"].forEach(name=>{
+      const box=root.querySelector(name),last=shownScores[name];
+      const from=last?.lessonId===lessonId?last.scores:null;
+      if(!box||(from&&now.every((value,i)=>value===from[i])))return;
+      box.querySelectorAll("[data-gx-part]").forEach(part=>{
+        const i=Number(part.dataset.gxPart),before=from?from[i]:0;
+        part.style.setProperty("--from",(before/TYPES.length).toFixed(2)+"%");
+        part.style.setProperty("--i",from?0:i);
+        if(!before&&now[i])part.classList.add("is-new");
+      });
+      box.classList.add("is-drawing","is-waiting");
+      const observer=new IntersectionObserver(entries=>{
+        if(!entries.some(entry=>entry.isIntersecting))return;
+        observer.disconnect();box.classList.remove("is-waiting");
+        if(box.isConnected)shownScores[name]={lessonId,scores:now};
+      },{threshold:.4});
+      observer.observe(box);
+    });
+  }
   function render() {
     if(!root)return;
     root.innerHTML=gameHtml();
+    drawScores();
     const select=root.querySelector("#birdGameLesson");
     select.addEventListener("change",()=>{
       lessonId=select.value;flash=null;matching=null;fill=null;builder=null;writingChar="";writingChars=[];writingCharsLessonId="";writingPreparing=false;writingPreparationError="";writingPreparationToken++;
@@ -520,7 +546,7 @@
   }
 
   async function mount(target, _lessons, uid) {
-    root=target;userId=String(uid||"");availableLessons=Array.isArray(_lessons)?_lessons:[];remoteAttempts=null;activitySyncWarning="";writingChars=[];writingCharsLessonId="";writingPreparing=false;writingPreparationError="";writingPreparationToken++;
+    root=target;userId=String(uid||"");availableLessons=Array.isArray(_lessons)?_lessons:[];remoteAttempts=null;shownScores={};activitySyncWarning="";writingChars=[];writingCharsLessonId="";writingPreparing=false;writingPreparationError="";writingPreparationToken++;
     if(window.BirdCourseDefaultLessonId&&availableLessons.some(x=>x.id===window.BirdCourseDefaultLessonId))lessonId=window.BirdCourseDefaultLessonId;
     window.BirdCourseDefaultLessonId="";
     if(!availableLessons.some(x=>x.id===lessonId))lessonId=availableLessons[0]?.id||"lesson-01";
