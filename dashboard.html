@@ -1348,14 +1348,22 @@ button:not(.primary):not(.danger){border-color:#d2e2dc}
 .report-view .lr-tile strong{display:block;font-size:22px;line-height:1.3;color:#1f4435}
 .report-view .lr-tile span:not(.lr-icon){display:block;font-size:11.5px;line-height:1.4;color:#66796f}
 .report-view .lr-lessons{display:flex;flex-direction:column}
-.report-view .lr-lesson-list{display:grid;align-content:start;gap:2px;max-height:290px;scrollbar-width:thin;scrollbar-color:#b9d3c2 transparent;overflow:auto;margin-right:-8px;padding-right:8px}
-.report-view .lr-lesson{border-bottom:1px solid #edf2ed}
-.report-view .lr-lesson:last-child{border-bottom:0}
-.report-view .lr-lesson summary{display:grid;grid-template-columns:56px minmax(40px,1fr) 44px 12px;align-items:center;gap:8px;min-height:44px;cursor:pointer;list-style:none;font-size:13px;color:#2f5041;border-radius:8px}
+.report-view .lr-lesson-list{display:grid;align-content:start;max-height:290px;scrollbar-width:thin;scrollbar-color:#b9d3c2 transparent;overflow:auto;margin-right:-8px;padding-right:8px}
+.report-view .lr-lesson summary{display:grid;grid-template-columns:52px minmax(40px,1fr) 44px 12px;align-items:center;gap:8px;min-height:44px;cursor:pointer;list-style:none;font-size:13px;color:#2f5041;border-radius:8px}
 .report-view .lr-lesson summary::-webkit-details-marker{display:none}
 .report-view .lr-lesson summary strong{text-align:right;color:#1f4435}
-.report-view .lr-lesson summary i{width:7px;height:7px;border:solid #28745d;border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .15s}
-.report-view .lr-lesson[open] summary i{transform:rotate(45deg)}
+.report-view .lr-lesson summary>i{width:7px;height:7px;border:solid #28745d;border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .15s}
+.report-view .lr-lesson[open] summary>i{transform:rotate(45deg)}
+/* Lesson bar chart (owner-approved 2026-12-30): --v is the score, --c the colour that lesson keeps. */
+.report-view .lr-lessonbar{display:block;height:22px;border-radius:0 6px 6px 0;background:#ecefeb}
+.report-view .lr-lessonbar i{position:relative;display:block;width:calc(var(--v)*1%);height:100%;overflow:hidden;border:0;border-radius:0 6px 6px 0;transform:none}
+.report-view .lr-lessonbar i:before{content:"";position:absolute;inset:0;background:var(--c)}
+.report-view .lr-lessonbar svg{position:absolute;inset:0;width:100%;height:100%}
+.report-view .lr-lessonbar rect{x:-10px;y:1px;width:calc(100% + 9px);height:calc(100% - 2px);rx:5px;fill:none;stroke:var(--c);stroke-width:2}
+@media screen{.lr-lesson-list.is-waiting .lr-lessonbar i{opacity:0}}
+.lr-lesson-list.is-drawing .lr-lessonbar rect{stroke-dasharray:1.01 2;animation:lr-draw .8s ease-in-out calc(var(--i)*.13s) backwards}
+.lr-lesson-list.is-drawing .lr-lessonbar i:before{animation:lr-wipe .5s cubic-bezier(.2,.75,.3,1) calc(var(--i)*.13s + .65s) backwards}
+@keyframes lr-wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 .report-view .lr-bar{display:block;height:9px;overflow:hidden;border-radius:99px;background:#e4ece5}
 .report-view .lr-bar span{display:block;height:100%;border-radius:99px;background:#2f8365}
 .report-view .lr-lesson-more{display:grid;gap:6px;padding:0 0 12px;font-size:12px;line-height:1.5;color:#5d7367}
@@ -2722,7 +2730,7 @@ let drawnCharts={};
 // Charts draw when seen, and again on the next visit or when the numbers change, but not on every background refresh.
 function drawReportCharts(){
  if(!window.IntersectionObserver||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
- [".lr-gauge svg",".lr-trend svg",".lr-skills"].forEach(name=>{
+ [".lr-gauge svg",".lr-lesson-list",".lr-trend svg",".lr-skills"].forEach(name=>{
   const chart=root.querySelector(name),key=chart&&progressStudentId+chart.outerHTML;
   if(!chart||key===drawnCharts[name])return;
   chart.classList.add("is-waiting");
@@ -3193,7 +3201,9 @@ function progressSkillRows(chapterData){
   {id:"vocabulary",label:"คำศัพท์ 词汇",value:vocabulary,note:reviewAssessed?reviewKnown+" จาก "+reviewTotal+" คำที่มีสถานะจำได้":"ยังไม่มีการประเมินสถานะคำศัพท์",view:"review"}
  ];
 }
-function progressChapterBar(data,zoomSummary){
+// Lessons keep these colours in order; after eight they start again.
+const LESSON_COLORS=["#2f8365","#d9692a","#2f6fc4","#c9425a","#7a55c7","#0d8f9c","#b57a0c","#bd4a97"];
+function progressChapterBar(data,zoomSummary,index=0){
  const lesson=data.lesson||{number:data.lessonId,title:data.lessonId};
  const lessonNumber=Number(lesson.number??lesson.lesson_number??String(data.lessonId).match(/\d+/)?.[0]??0);
  const percentValue=Math.max(0,Math.min(100,Math.round(Number(data.progressPercent)||0)));
@@ -3201,7 +3211,7 @@ function progressChapterBar(data,zoomSummary){
  const zoomPercent=zoomSummary?zoomSummary.percent:null;
  const zoomLabel=zoomSummary?"ผ่าน "+zoomSummary.passed+"/"+zoomSummary.total+" ครั้ง · ครั้งละอย่างน้อย 30 นาที":"ยังไม่มีวันที่เรียน Zoom ที่ผูกกับบทนี้";
  const bar=(value,name)=>'<span class="lr-bar" role="progressbar" aria-label="'+escapeHTML(label+" "+name)+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+value+'"><span style="width:'+value+'%"></span></span>';
- return '<details class="lr-lesson"><summary><span>บทที่ '+lessonNumber+'</span>'+bar(percentValue,"ความก้าวหน้ากิจกรรม")+'<strong>'+percentValue+'%</strong><i aria-hidden="true"></i></summary>'+
+ return '<details class="lr-lesson"><summary><span>บทที่ '+lessonNumber+'</span><span class="lr-lessonbar" style="--v:'+percentValue+';--i:'+Math.min(index,9)+';--c:'+LESSON_COLORS[index%LESSON_COLORS.length]+'" role="progressbar" aria-label="'+escapeHTML(label+" ความก้าวหน้ากิจกรรม")+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+percentValue+'">'+(percentValue?'<i><svg aria-hidden="true"><rect pathLength="1"/></svg></i>':"")+'</span><strong>'+percentValue+'%</strong><i aria-hidden="true"></i></summary>'+
   '<div class="lr-lesson-more"><b>'+escapeHTML(label)+'</b><span>เวลาเรียน Zoom '+(zoomPercent===null?"—":zoomPercent+"%")+' · '+escapeHTML(zoomLabel)+'</span>'+bar(zoomPercent===null?0:zoomPercent,"เวลาเรียน Zoom")+'</div></details>';
 }
 
@@ -3391,9 +3401,9 @@ function renderProgress(){
   return numberA-numberB;
  });
   const zoomByLesson=zoomAttendanceByLesson(zoomClassSessionsAvailable?zoomClassSessions:[],attendanceRecords.filter(row=>row.user_id===learnerId));
-  const chapterHtml=progressChapterData.map(data=>{
+  const chapterHtml=progressChapterData.map((data,index)=>{
    const number=Number(data.lesson?.number??data.lesson?.lesson_number??String(data.lessonId).match(/\d+/)?.[0]??0);
-   return progressChapterBar(data,zoomByLesson.get(number)||null);
+   return progressChapterBar(data,zoomByLesson.get(number)||null,index);
   }).join("");
  const reportName=escapeHTML(learnerProfile?.display_name||learnerProfile?.email||"ผู้เรียน");
  const reportEmail=escapeHTML(learnerProfile?.email||"");
