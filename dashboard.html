@@ -1901,6 +1901,13 @@ body.course-view{background:#fbf8ed}
 .hx-skills button:hover{text-decoration:none;translate:0 -2px;box-shadow:inset 0 -9px 13px -7px color-mix(in srgb,var(--c) 58%,transparent),inset 0 8px 10px -8px #fff,0 2px 3px #1c3a2e24,0 12px 22px -4px #1c3a2e47}
 .hx-skills button:active{translate:0 0;scale:.96}
 }
+/* Home skill bars: one colour per skill, each line drawn from left to right, started by drawReportCharts. */
+.hx-six>div{background:color-mix(in srgb,var(--c) 8%,#fffefa)}.hx-six i{color:var(--c)}
+.hx-six .hx-bar{background:#e3e7e2;background:color-mix(in srgb,var(--c) 18%,#fffefa)}.hx-six .hx-bar span{background:none;overflow:hidden}
+.hx-six .hx-bar svg{width:100%;height:100%}.hx-six .hx-bar line{stroke:var(--c);stroke-width:8;stroke-linecap:round}
+@media screen{.hx-six.is-waiting line{opacity:0}}
+.hx-six.is-drawing line{stroke-dasharray:1.01 2;animation:hx-line-draw 1s cubic-bezier(.45,.05,.3,1) calc(var(--i)*.14s) backwards}
+@keyframes hx-line-draw{from{stroke-dashoffset:1.12}}
 /* Home progress ring draws itself clockwise from the top, started by drawReportCharts. */
 @media screen{.hx-ring.is-waiting .hx-arc{opacity:0}}
 .hx-ring.is-drawing .hx-arc{animation:hx-arc-draw 1.5s cubic-bezier(.45,.05,.3,1) backwards}
@@ -2735,11 +2742,13 @@ function reportTrendChart(testRows,speakingRows){
   '<path class="lr-line" pathLength="1" d="'+line+'" fill="none" stroke="#0a84ff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>'+
   points.map((p,i)=>'<g style="--t:'+(p.along/length).toFixed(3)+'"><title>'+escapeHTML(p.label)+" · "+formatSkillPercent(p.value)+'</title><circle cx="'+p.x+'" cy="'+p.y.toFixed(1)+'" r="14" fill="transparent"/><circle class="lr-dot" cx="'+p.x+'" cy="'+p.y.toFixed(1)+'" r="5" fill="'+(i<points.length-1?"#fffefa":"#0a84ff")+'" stroke="#0a84ff" stroke-width="2.5"/><text class="lr-value" x="'+(p.x+labelShift(i))+'" y="'+(p.y-10).toFixed(1)+'" text-anchor="middle">'+Math.round(p.value)+'%</text><text x="'+p.x+'" y="213" text-anchor="middle">'+escapeHTML(p.label)+'</text></g>').join("")+'</svg>';
 }
+// Each skill keeps one colour on the home page and in the report.
+const SKILL_COLORS={vocabulary:"#7a55c7",sentences:"#b57a0c",listening:"#1f86b5",conversation:"#d0652f",reading:"#2f8365",speaking:"#c9425a"};
 let drawnCharts={};
 // Charts draw when seen, and again on the next visit or when the numbers change, but not on every background refresh.
 function drawReportCharts(){
  if(!window.IntersectionObserver||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
- [".hx-ring",".lr-gauge svg",".lr-lesson-list",".lr-trend svg",".lr-skills"].forEach(name=>{
+ [".hx-ring",".hx-six",".lr-gauge svg",".lr-lesson-list",".lr-trend svg",".lr-skills"].forEach(name=>{
   const chart=root.querySelector(name),key=chart&&progressStudentId+chart.outerHTML;
   if(!chart||key===drawnCharts[name])return;
   chart.classList.add("is-waiting");
@@ -2839,7 +2848,7 @@ function reportSourceCards(chapterData,learnerId,attendance,lessonListHtml){
  ];
  const tiles=cards.slice(1).map((x,i)=>'<article class="lr-tile"><span class="lr-icon" style="--c:'+tileLooks[i][1]+';--b:'+tileLooks[i][2]+'">'+reportIcon(tileLooks[i][0])+'</span><div><small>'+x[1]+'</small><strong>'+x[2]+'</strong><span>'+tileLooks[i][3]+'</span></div></article>').join("");
  const overall=Math.max(0,Math.min(100,Number(sixSkillSummary.overall)||0));
- const skillLooks={vocabulary:["word","Vocabulary","#7a55c7"],sentences:["sentence","Sentences","#b57a0c"],listening:["listen","Listening","#1f86b5"],conversation:["talk","Conversation","#d0652f"],reading:["read","Reading","#2f8365"],speaking:["mic","Speaking","#c9425a"]};
+ const skillLooks={vocabulary:["word","Vocabulary",SKILL_COLORS.vocabulary],sentences:["sentence","Sentences",SKILL_COLORS.sentences],listening:["listen","Listening",SKILL_COLORS.listening],conversation:["talk","Conversation",SKILL_COLORS.conversation],reading:["read","Reading",SKILL_COLORS.reading],speaking:["mic","Speaking",SKILL_COLORS.speaking]};
  let sliceStart=0;
  // The overall score is the six skills averaged, so each skill's slice is a sixth of its own score.
  const slices=sixSkillSummary.scores.map(item=>{
@@ -2978,10 +2987,10 @@ function homeTaskList(staff,items){
 }
 function homeSixSkills(metrics){
  const icons={vocabulary:"cards",sentences:"pen",listening:"ear",conversation:"talk",reading:"book",speaking:"mic"};
- return '<div class="hx-six home-six-skill-grid">'+(metrics.sixSkillScores||[]).map(item=>{
+ return '<div class="hx-six home-six-skill-grid">'+(metrics.sixSkillScores||[]).map((item,index)=>{
   const value=Math.max(0,Math.min(100,Math.round(Number(item.percent)||0)));
   if(!homeReady)item={...item,percent:null};
-  return '<div><i>'+homeIcon(icons[item.key]||"book")+'</i><span>'+item.label+'</span><strong>'+(homeReady?formatSkillPercent(item.percent):'<span class="hx-wait">00%</span>')+'</strong><div class="hx-bar"><span style="width:'+value+'%"></span></div></div>';
+  return '<div style="--c:'+(SKILL_COLORS[item.key]||"#1c8a4b")+';--i:'+index+'"><i>'+homeIcon(icons[item.key]||"book")+'</i><span>'+item.label+'</span><strong>'+(homeReady?formatSkillPercent(item.percent):'<span class="hx-wait">00%</span>')+'</strong><div class="hx-bar"><span style="width:'+value+'%">'+(value?'<svg aria-hidden="true"><line x1="0" y1="50%" x2="100%" y2="50%" pathLength="1"/></svg>':"")+'</span></div></div>';
  }).join("")+'</div><p class="hx-note">คะแนนรวมใช้ผลสอบล่าสุดของแต่ละหมวด หารด้วย 6 เสมอ · หมวดที่ยังไม่มีผลสอบนับเป็น 0</p>';
 }
 function renderHome(){
