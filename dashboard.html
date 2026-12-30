@@ -1339,14 +1339,14 @@ button:not(.primary):not(.danger){border-color:#d2e2dc}
 .lr-gauge .is-drawing .lr-slice{animation:lr-slice calc(var(--l)*18ms) linear calc(var(--s)*18ms) backwards}
 @keyframes lr-slice{0%{opacity:0;stroke-dasharray:0 200}1%{opacity:1}100%{opacity:1;stroke-dasharray:var(--l) 200}}
 .report-view .lr-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:1;margin-top:12px}
-.report-view .lr-tile{display:flex;align-items:center;gap:10px;min-width:0;padding:11px;background:#fff;border:1px solid #e3ece5;border-radius:14px}
+.report-view .lr-tile{display:flex;align-items:center;gap:10px;min-width:0;padding:11px;color:var(--c);background:linear-gradient(150deg,color-mix(in srgb,var(--b) 62%,#fff),var(--b) 65%);border-radius:14px}
 .report-view .lr-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:11px;color:var(--c);background:var(--b)}
 .report-view .lr-icon svg{width:21px;height:21px}
 .report-view .lr-summary,.report-view .lr-skill-card{display:flex;flex-direction:column}
 .report-view .lr-tile div{min-width:0}
-.report-view .lr-tile small{display:block;font-size:12px;line-height:1.35;font-weight:700;color:#425e51}
-.report-view .lr-tile strong{display:block;font-size:22px;line-height:1.3;color:#1f4435}
-.report-view .lr-tile span:not(.lr-icon){display:block;font-size:11.5px;line-height:1.4;color:#66796f}
+.report-view .lr-tile small{display:block;font-size:12px;line-height:1.35;font-weight:700}
+.report-view .lr-tile strong{display:block;font-size:22px;line-height:1.3}
+.report-view .lr-tile span:not(.lr-icon){display:block;font-size:11.5px;line-height:1.4}
 .report-view .lr-lessons{display:flex;flex-direction:column}
 .report-view .lr-lesson-list{display:grid;align-content:start;max-height:290px;scrollbar-width:thin;scrollbar-color:#b9d3c2 transparent;overflow:auto;margin-right:-8px;padding-right:8px}
 .report-view .lr-lesson summary{display:grid;grid-template-columns:52px minmax(40px,1fr) 44px 12px;align-items:center;gap:8px;min-height:44px;cursor:pointer;list-style:none;font-size:13px;color:#2f5041;border-radius:8px}
@@ -1441,9 +1441,9 @@ button:not(.primary):not(.danger){border-color:#d2e2dc}
  .report-view .lr-details dl{grid-template-columns:minmax(0,1fr)}
 }
 /* Learning summary icons as Liquid Glass (owner-approved 2026-12-30, icons only). */
-.report-view .lr-tile .lr-icon{position:relative;isolation:isolate;border-radius:14px;background:linear-gradient(160deg,#ffffffe6 8%,var(--b) 48%,color-mix(in srgb,var(--c) 30%,var(--b)) 100%);box-shadow:inset 0 -8px 10px -7px color-mix(in srgb,var(--c) 55%,transparent),inset 0 5px 7px -4px #fff,0 1px 2px #1c3a2e29,0 7px 13px -5px color-mix(in srgb,var(--c) 60%,transparent)}
+.report-view .lr-tile .lr-icon{position:relative;isolation:isolate;border-radius:14px;color:#fff;background:linear-gradient(160deg,color-mix(in srgb,var(--i) 78%,#fff),var(--i) 55%);box-shadow:inset 0 -8px 10px -7px #0003,0 1px 2px #1c3a2e29,0 7px 13px -5px color-mix(in srgb,var(--i) 70%,transparent)}
 .report-view .lr-tile .lr-icon:before{content:"";position:absolute;inset:0;z-index:-1;padding:1.5px;border-radius:inherit;background:linear-gradient(150deg,#fff 18%,color-mix(in srgb,var(--c) 45%,#fff) 46%,#ffffff80 66%,#fff 92%);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-.report-view .lr-tile .lr-icon:after{content:"";position:absolute;inset:3px 5px auto;z-index:-1;height:40%;border-radius:10px 10px 50% 50%;background:linear-gradient(#ffffffe6,#fff0)}
+.report-view .lr-tile .lr-icon:after{content:"";position:absolute;inset:3px 5px auto;z-index:-1;height:40%;border-radius:10px 10px 50% 50%;background:linear-gradient(#ffffff59,#fff0)}
 </style>
 <style id="game-center-theme">
 /* เกมการเรียนรู้: presentation only, active while the games view is open */
@@ -2874,19 +2874,19 @@ function reportSourceCards(chapterData,learnerId,attendance,lessonListHtml){
     "เริ่มนับเวลา 19:00 น. · ผ่านคิดเป็น 100%"
   ].join(" · ")]
  ];
- // Presentation for cards[1..9]: icon, icon colour, icon background, short caption.
+ // Presentation for cards[1..9]: icon, text colour, pastel tile colour, short caption, icon colour.
  const tileLooks=[
-  ["book","#28745d","#e3f2e8",studied+" / "+lessonTotal+" บท"],
-  ["check","#8a6410","#fdf1cf",completedLessonCount+" / "+lessonTotal+" บท"],
-  ["test","#b0562a","#fdeadd",tests.length+" ครั้ง"],
-  ["read","#28745d","#e3f2e8",readingCompleted+" / "+readingExpected+" บท"],
-  ["listen","#1f6f94","#e0f1f8","ฟังแล้ว "+listeningUnique+" / "+listeningExpected+" ประโยค"],
-  ["mic","#b5483f","#fde8e4","พูดแล้ว "+speakingUnique+" / "+speakingExpected+" ประโยค"],
-  ["game","#6d4fae","#eee8fa",gameSummary.played+" / "+gameSummary.expected+" รูปแบบ"],
-  ["word","#6d4fae","#eee8fa",known+" / "+totalWords+" คำ"],
-  ["zoom","#2b62a8","#e4edfa",zoomSessionCount?(zoomSummary?.passed??0)+" / "+zoomSessionCount+" ครั้ง":"ยังไม่มีข้อมูล"]
+  ["book","#4b6312","#d6f28a",studied+" / "+lessonTotal+" บท","#2b8a3e"],
+  ["check","#765200","#ffe57a",completedLessonCount+" / "+lessonTotal+" บท","#d02f2f"],
+  ["test","#8f3f0c","#ffc891",tests.length+" ครั้ง","#1c74d0"],
+  ["read","#0f6245","#97edc6",readingCompleted+" / "+readingExpected+" บท","#dd5410"],
+  ["listen","#0b5a80","#9adfff","ฟังแล้ว "+listeningUnique+" / "+listeningExpected+" ประโยค","#c2259d"],
+  ["mic","#9c1f3b","#ffb3c0","พูดแล้ว "+speakingUnique+" / "+speakingExpected+" ประโยค","#0b7f92"],
+  ["game","#8a2272","#f9b8ef",gameSummary.played+" / "+gameSummary.expected+" รูปแบบ","#5f3dc4"],
+  ["word","#5534a0","#d2c0ff",known+" / "+totalWords+" คำ","#b36b00"],
+  ["zoom","#1f4b98","#b0c8ff",zoomSessionCount?(zoomSummary?.passed??0)+" / "+zoomSessionCount+" ครั้ง":"ยังไม่มีข้อมูล","#96502a"]
  ];
- const tiles=cards.slice(1).map((x,i)=>'<article class="lr-tile"><span class="lr-icon" style="--c:'+tileLooks[i][1]+';--b:'+tileLooks[i][2]+'">'+reportIcon(tileLooks[i][0])+'</span><div><small>'+x[1]+'</small><strong>'+x[2]+'</strong><span>'+tileLooks[i][3]+'</span></div></article>').join("");
+ const tiles=cards.slice(1).map((x,i)=>'<article class="lr-tile" style="--c:'+tileLooks[i][1]+';--b:'+tileLooks[i][2]+';--i:'+tileLooks[i][4]+'"><span class="lr-icon">'+reportIcon(tileLooks[i][0])+'</span><div><small>'+x[1]+'</small><strong>'+x[2]+'</strong><span>'+tileLooks[i][3]+'</span></div></article>').join("");
  const overall=Math.max(0,Math.min(100,Number(sixSkillSummary.overall)||0));
  const skillLooks={vocabulary:["word","Vocabulary",SKILL_COLORS.vocabulary],sentences:["sentence","Sentences",SKILL_COLORS.sentences],listening:["listen","Listening",SKILL_COLORS.listening],conversation:["talk","Conversation",SKILL_COLORS.conversation],reading:["read","Reading",SKILL_COLORS.reading],speaking:["mic","Speaking",SKILL_COLORS.speaking]};
  let sliceStart=0;
